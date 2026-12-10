@@ -1,0 +1,4 @@
+{
+  "devmode": "yes",
+  "_note": "devmode: 'yes' → le code de vérification s'affiche dans la réponse de login et sur la page (devCode), même si l'email n'arrive pas. 'no' → code par email uniquement. Le code ne s'affiche QUE si le skip verification est désactivé pour l'utilisateur (code requis)."
+}
