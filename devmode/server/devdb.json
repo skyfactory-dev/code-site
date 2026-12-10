@@ -1,0 +1,2836 @@
+{
+  "users": [
+    {
+      "id": "sadmin-skycat-001",
+      "name": "SkyCAT",
+      "email": "skycatgaming.espore74@gmail.com",
+      "password": "Majoly.7473",
+      "role": "superadmin",
+      "banned": false,
+      "bannedAt": null,
+      "banReason": null,
+      "createdAt": 1746547200000,
+      "bio": "Administateur et dev",
+      "updatedAt": 1781629943559,
+      "avatar": "/api/user/sadmin-skycat-001/avatar",
+      "skipVerification": false,
+      "services": [
+        "skybot",
+        "acting",
+        "patiencenaw"
+      ],
+      "actingRole": "realisateur",
+      "points": 1040,
+      "sessionToken": "a2b394a9-c5fd-48a8-a22c-81374b257757"
+    },
+    {
+      "id": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "name": "noahm",
+      "email": "noahmmichelspariez@gmail.com",
+      "password": "Majoly.7473",
+      "role": "user",
+      "banned": false,
+      "createdAt": 1778089341550,
+      "bannedAt": null,
+      "banReason": null,
+      "unbannedAt": 1778425015492,
+      "bio": "",
+      "updatedAt": 1781380786444,
+      "avatar": "/api/user/fc6cd577-a64a-4b9c-bd07-4c80eca37d39/avatar",
+      "skipVerification": false,
+      "sessionToken": "02423e52-bf80-49fe-aabb-b5d67ad608c9"
+    },
+    {
+      "id": "a3083f04-f508-4baa-913e-b38dcc9da955",
+      "name": "skycatdev",
+      "email": "noahmmichelpariez@gmail.com",
+      "password": " bnfghyedhfxgkjk054ml",
+      "role": "builder",
+      "banned": false,
+      "createdAt": 1778090212005,
+      "skipVerification": true,
+      "updatedAt": 1781381889017
+    },
+    {
+      "id": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "name": "Bradi",
+      "email": "37646@student.zavo.be",
+      "password": "jesuisbradi",
+      "role": "admin",
+      "banned": false,
+      "createdAt": 1780826927374,
+      "updatedAt": 1781380785713,
+      "skipVerification": false
+    },
+    {
+      "id": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "name": "hngfcj",
+      "email": "interwinogame@gmail.com",
+      "password": "Majoly.7473",
+      "role": "user",
+      "banned": false,
+      "createdAt": 1780937495187
+    },
+    {
+      "id": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "name": "Skycatgaming.espore74@gmail.com",
+      "email": "michels.noahm@gmail.com",
+      "password": "Majoly.7473",
+      "role": "user",
+      "banned": false,
+      "createdAt": 1781037555445,
+      "services": [
+        "skybot"
+      ],
+      "serviceConfig": {
+        "skybot": {
+          "PREFIX": "/",
+          "GUILD_ID": "1348103289769562122",
+          "BOT_TOKEN": "MTM5Njg1MDg2MzQwMTYwMzE5NA.GsIUEc.bcUgPIC1mrhBEugkBe8OoUB-_poKBuopUQhN-Y"
+        }
+      },
+      "discordId": "1348103289769562122"
+    },
+    {
+      "id": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "name": "245",
+      "email": "rv3h",
+      "password": "m2p",
+      "role": "moderateur",
+      "services": [],
+      "createdAt": 1781305775496,
+      "createdBy": "sadmin-skycat-001",
+      "banned": false,
+      "skipVerification": true,
+      "inviteToken": "4PYpGSISlm3u3k12ILnbAYQc",
+      "inviteUsed": true,
+      "inviteExpiresAt": 1781910575496,
+      "avatar": null,
+      "bio": "",
+      "inviteUsedAt": 1781305788285,
+      "updatedAt": 1781305887197
+    },
+    {
+      "id": "d9f7ebcd-5c38-4fd4-956f-86994296cb27",
+      "name": "D",
+      "email": "d",
+      "password": "Majoly.7473",
+      "role": "moderateur",
+      "services": [],
+      "createdAt": 1781305988991,
+      "createdBy": "sadmin-skycat-001",
+      "banned": false,
+      "skipVerification": true,
+      "inviteToken": "rKi1aXFqvegzFJ59wgIwzkIB",
+      "inviteUsed": true,
+      "inviteExpiresAt": 1781910788991,
+      "avatar": null,
+      "bio": "",
+      "updatedAt": 1781306018543,
+      "inviteUsedAt": 1781306043017
+    },
+    {
+      "id": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "name": "Devskyweb",
+      "email": "patientenaw@gmail.com",
+      "password": "Majoly.74",
+      "role": "user",
+      "banned": false,
+      "createdAt": 1781381622340,
+      "services": [
+        "skybot",
+        "patiencenaw"
+      ],
+      "serviceConfig": {
+        "skybot": {
+          "BOT_TOKEN": "MTUxNDM3MTc4NjU3MjE2OTMxNg.GV8uAT.ntYg8jBeWHenyMwCwVy8DuwvtANaScrx4mjnkM",
+          "GUILD_ID": "1370026470013014116",
+          "PREFIX": "/"
+        },
+        "patiencenaw": {
+          "DISCORD_TOKEN": "MTUxNTQ0MzM1ODA5OTcwNTg2Nw.GmhGrr.pJKINwrx1U6EzQ85U97GCPwdGeeLm0eEYVOi2k",
+          "YOUTUBE_CHANNEL": "UCWXBoLFOVGrYgHpu-PYIRHg",
+          "TWITCH_TOKEN": "",
+          "TIKTOK_USERNAME": ""
+        },
+        "sertourn": {}
+      },
+      "discordId": "1340907519815450704"
+    },
+    {
+      "id": "devmode-builder",
+      "name": "Builder Dev",
+      "email": "devmode-builder@devmode.local",
+      "role": "builder",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-06-20T22:41:36.554Z"
+    },
+    {
+      "id": "devmode-admin",
+      "name": "Admin Dev",
+      "email": "devmode-admin@devmode.local",
+      "role": "admin",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-06-20T22:42:25.003Z"
+    },
+    {
+      "id": "devmode-user",
+      "name": "User Dev",
+      "email": "devmode-user@devmode.local",
+      "role": "user",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-10-18T16:39:52.014Z"
+    },
+    {
+      "id": "devmode-moderateur",
+      "name": "Modérateur Dev",
+      "email": "devmode-moderateur@devmode.local",
+      "role": "moderateur",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-10-18T16:39:52.477Z"
+    },
+    {
+      "id": "devmode-superadmin",
+      "name": "Super Admin Dev",
+      "email": "devmode-superadmin@devmode.local",
+      "role": "superadmin",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-10-18T16:39:53.473Z"
+    },
+    {
+      "id": "devmode-trial_moderateur",
+      "name": "Trial Modo Dev",
+      "email": "devmode-trial_moderateur@devmode.local",
+      "role": "trial_moderateur",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting"
+      ],
+      "createdAt": "2026-10-18T16:41:18.655Z"
+    },
+    {
+      "id": "devmode-beta_tester",
+      "name": "Bêta Dev",
+      "username": "Bêta Dev",
+      "email": "devmode-beta_tester@devmode.local",
+      "password": "88159e1e-f8ef-42f7-8962-8c1eb91f4463",
+      "role": "beta_tester",
+      "skipVerification": true,
+      "services": [
+        "skybot",
+        "patience",
+        "sertourn",
+        "acting",
+        "skweby",
+        "skypointy",
+        "skymail"
+      ],
+      "createdAt": 1792341867427
+    }
+  ],
+  "requests": [
+    {
+      "id": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "name": "Bradi",
+      "email": "37646@student.zavo.be",
+      "password": "jesuisbradi",
+      "status": "accepted",
+      "createdAt": 1780826911210
+    },
+    {
+      "id": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "name": "hngfcj",
+      "email": "interwinogame@gmail.com",
+      "password": "Majoly.7473",
+      "status": "accepted",
+      "createdAt": 1780937454175
+    },
+    {
+      "id": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "name": "Skycatgaming.espore74@gmail.com",
+      "email": "michels.noahm@gmail.com",
+      "password": "Majoly.7473",
+      "status": "accepted",
+      "createdAt": 1781036791549,
+      "services": [
+        "skybot"
+      ],
+      "serviceConfig": {
+        "skybot": {
+          "PREFIX": "/",
+          "GUILD_ID": "1348103289769562122",
+          "BOT_TOKEN": "MTM5Njg1MDg2MzQwMTYwMzE5NA.GsIUEc.bcUgPIC1mrhBEugkBe8OoUB-_poKBuopUQhN-Y"
+        }
+      },
+      "discordId": "1348103289769562122"
+    },
+    {
+      "id": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "name": "Devskyweb",
+      "email": "patientenaw@gmail.com",
+      "password": "Majoly.74",
+      "status": "accepted",
+      "createdAt": 1781380604128,
+      "services": [
+        "skybot",
+        "patiencenaw"
+      ],
+      "serviceConfig": {
+        "skybot": {
+          "BOT_TOKEN": "MTUxNDM3MTc4NjU3MjE2OTMxNg.GV8uAT.ntYg8jBeWHenyMwCwVy8DuwvtANaScrx4mjnkM",
+          "GUILD_ID": "1370026470013014116",
+          "PREFIX": "/"
+        },
+        "patiencenaw": {
+          "DISCORD_TOKEN": "MTUxNTQ0MzM1ODA5OTcwNTg2Nw.GmhGrr.pJKINwrx1U6EzQ85U97GCPwdGeeLm0eEYVOi2k",
+          "YOUTUBE_CHANNEL": "UCWXBoLFOVGrYgHpu-PYIRHg",
+          "TWITCH_TOKEN": "",
+          "TIKTOK_USERNAME": ""
+        },
+        "sertourn": {}
+      },
+      "discordId": "1340907519815450704"
+    }
+  ],
+  "appeals": [],
+  "adminMessages": [
+    {
+      "id": "42a9e249-026c-4599-9ed9-c7454bb5e425",
+      "targetId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "targetName": "👤 Bradi (37646@student.zavo.be)",
+      "content": "Tu est officiellement admin\nTon identité numérique :\ny!FqET6CVwlr\n\nLien vers le portail (sans le bot) :\n\nhttps://e65cf8d9-a308-4a03-9b9c-30a66ebda36b-00-1znijhx3bc0ti.worf.replit.dev:3000/portal.html",
+      "from": "SkyCAT",
+      "createdAt": 1780827028739
+    }
+  ],
+  "supportTickets": [],
+  "activityLog": [
+    {
+      "id": "9c0cee85-dd28-4941-a800-db45b1ef9402",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792398830103
+    },
+    {
+      "id": "4be9848a-d5c3-4fff-93b3-38d417cc4ff7",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 1/9 services non actifs : main→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792398829863
+    },
+    {
+      "id": "e4ebcc7a-a792-44c3-b035-91dd5ab1dc51",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792398828232
+    },
+    {
+      "id": "62c34f6e-5044-4897-a529-67c8db78d7b3",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792398828221
+    },
+    {
+      "id": "2b92fc87-d550-4cd2-9c5c-1d496fd15c59",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342488519
+    },
+    {
+      "id": "f27ddf35-17a9-41e7-b3fe-ad1c977bd6e0",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 1/9 services non actifs : main→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342488362
+    },
+    {
+      "id": "5d030948-0e5b-4f15-9e0f-fa3044560492",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342486727
+    },
+    {
+      "id": "5b47f561-f80c-4b29-a20e-fa3ffaaaa7d2",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342486718
+    },
+    {
+      "id": "e7d08f29-baab-47b3-8c3e-5b362dfde2c1",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342300261
+    },
+    {
+      "id": "adcaa916-a77e-4a47-9ccf-647e3c4d4914",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 1/9 services non actifs : main→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342299994
+    },
+    {
+      "id": "a203b3ac-4a77-41ab-8703-55f805187203",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342298203
+    },
+    {
+      "id": "036198f4-b094-4325-8734-77c51bda6953",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342298194
+    },
+    {
+      "id": "c66cccc6-f7e5-48ae-bc64-f20ae6245e21",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342246344
+    },
+    {
+      "id": "951f698e-bb58-4f9c-9b3b-6d1f8a5ca3dd",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 1/9 services non actifs : main→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342246186
+    },
+    {
+      "id": "961f3a86-a966-4d75-bbe6-67ec64af5b62",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342244744
+    },
+    {
+      "id": "5aaa43fe-a0a2-46f2-a274-8f99ee008d5b",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342133827
+    },
+    {
+      "id": "ffc72e89-30bb-4e9d-ae10-0a202e260d25",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792342133818
+    },
+    {
+      "id": "ea15458e-98b3-4a5f-8f13-4c3d7cd0f255",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341982392
+    },
+    {
+      "id": "2baffe32-0eab-4f0d-a716-67d71dba099f",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341982384
+    },
+    {
+      "id": "ff4a863e-617d-49fa-9983-019cb2e8e2e8",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : Tous les services actifs · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341922150
+    },
+    {
+      "id": "38b58076-741b-434b-aefc-af6faf653c0f",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD : 9/9 services non actifs : main→lock, patience→lock, skybot→lock, sertourn→lock, acting→lock, skweby→lock, skypointy→lock, skymail→lock, skyads→lock · boutons : 0",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341922142
+    },
+    {
+      "id": "d7ac1c74-3604-47bc-9b6b-eeaaf5152133",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341698380
+    },
+    {
+      "id": "db5ed114-9206-41c3-b06d-5c15cd4b15e8",
+      "userId": "devmode-superadmin",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "devmode-superadmin",
+      "performedByName": "Super Admin Dev",
+      "ts": 1792341698370
+    },
+    {
+      "id": "22c47225-17db-4981-8d81-8a870480bac9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781819388043
+    },
+    {
+      "id": "b086a0f8-ee12-4154-a704-09bf1a4904f0",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781819359196
+    },
+    {
+      "id": "d3d37b15-57b2-4ad3-9506-1d0364806e0f",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Service activé : patiencenaw",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781641262687
+    },
+    {
+      "id": "b95d7db2-ff64-44db-85dd-4cc5adbb97c5",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781641260333
+    },
+    {
+      "id": "22fda22e-4c7a-4a60-a433-32d903f49393",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781641226406
+    },
+    {
+      "id": "224f3587-f231-4e2c-8974-b5bc164ef217",
+      "userId": "sadmin-skycat-001",
+      "action": "points_redeemed",
+      "details": "Code WELCOME utilisé (+1000 pts)",
+      "icon": "📋",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781641078093
+    },
+    {
+      "id": "04397dcd-7d72-4384-bb95-3aa54d1cff7b",
+      "userId": "Staff remove: user sadmin-skycat-001 → skybot",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781640870909
+    },
+    {
+      "id": "5539e7c2-025a-4470-9ef1-ff90c37f9bb9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781640853659
+    },
+    {
+      "id": "195e7fa9-da07-406b-8e94-059f4c6092c9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781639941707
+    },
+    {
+      "id": "255cb0bf-7099-48e9-b5c1-a14e272bb949",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781639911677
+    },
+    {
+      "id": "a47b731d-2f84-4ade-9dcf-3eca171a2b92",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781639903723
+    },
+    {
+      "id": "959a3ec8-b4db-46aa-8d3a-4cf9f1e5379f",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781639887481
+    },
+    {
+      "id": "1e0f6baa-ba6f-4dfa-9d0e-d7592d456286",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Service activé : acting",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781637553889
+    },
+    {
+      "id": "41da1df1-52e6-4ec7-901f-c4d135f64900",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781637400396
+    },
+    {
+      "id": "13ed4421-628d-4e95-a27b-63cea3d7e284",
+      "userId": "sadmin-skycat-001",
+      "action": "role_changed",
+      "details": "Rôle changé : superadmin → beta_tester (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629943560
+    },
+    {
+      "id": "935a9070-e4d5-4ae6-8b05-26149e9e749f",
+      "userId": "sadmin-skycat-001",
+      "action": "role_changed",
+      "details": "Staff service skybot approuvé par SkyCAT",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629738526
+    },
+    {
+      "id": "09b586f9-a197-4ec4-b632-d068eb32336a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629724788
+    },
+    {
+      "id": "6dd74537-14df-4012-9be1-b91946d28b9a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629692925
+    },
+    {
+      "id": "843d4226-2d70-4df7-9059-26f9ced6642a",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Service activé : skybot",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629571919
+    },
+    {
+      "id": "ff78a2e8-c748-48bd-a526-ca3817beb1c1",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629569016
+    },
+    {
+      "id": "1dc1ec48-0f6c-4376-ac1c-d8f7174f3f11",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781629544000
+    },
+    {
+      "id": "1d4f5db4-9166-4cd1-b649-71e92ec18e4f",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627898357
+    },
+    {
+      "id": "24e40e13-99cd-4f4f-8778-03e44a469279",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627888738
+    },
+    {
+      "id": "be926c0e-3c1e-4609-8c05-bf90abebf472",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627887905
+    },
+    {
+      "id": "6ee72a77-efd7-4a84-8a81-1ac701df4663",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627871490
+    },
+    {
+      "id": "bbc5ac9d-2b36-4ede-b44b-f1cd20d347d1",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627871247
+    },
+    {
+      "id": "6c7f3196-153c-4867-af4f-e97471d1b8a5",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627869039
+    },
+    {
+      "id": "d798d6db-04c4-47e2-a6b0-202d1854edd1",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781627844118
+    },
+    {
+      "id": "2e6f42e2-e095-4039-b7ce-a8e40bf8bbc6",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781626998631
+    },
+    {
+      "id": "865738a1-4d61-470b-8bce-fb4827e970b3",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781626545598
+    },
+    {
+      "id": "6a70ee2a-dc2e-4e14-9192-b36f7fbc26ca",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781626501154
+    },
+    {
+      "id": "4711aa77-348a-417e-aeda-193e6b97fa0d",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781626484858
+    },
+    {
+      "id": "071adb12-79e8-4ddf-bbe8-8937ef499bfc",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781626440497
+    },
+    {
+      "id": "664dca47-246f-4028-b85b-7b37a0265aa4",
+      "userId": "Staff remove: user sadmin-skycat-001 → skybot",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781626107043
+    },
+    {
+      "id": "665635d6-d207-4c44-9893-557cb6b25c73",
+      "userId": "Staff remove: user sadmin-skycat-001 → patience",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781626106199
+    },
+    {
+      "id": "5784373a-2bc7-4b83-b880-e2e68c1098d5",
+      "userId": "Staff add: user sadmin-skycat-001 → patience",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781626095545
+    },
+    {
+      "id": "715b2ac1-36f6-4a20-8968-ef4ef1bc9bf3",
+      "userId": "sadmin-skycat-001",
+      "action": "role_changed",
+      "details": "Staff service skybot approuvé par SkyCAT",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781626057327
+    },
+    {
+      "id": "9508b05e-b020-4673-9928-c7d109b3e21d",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781625939789
+    },
+    {
+      "id": "21fa20f2-c200-4df6-af3c-9154886e33ba",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781625901785
+    },
+    {
+      "id": "7108cd48-cf1b-4237-8432-f1d6f9f4180c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781547647614
+    },
+    {
+      "id": "ad38301d-e61a-4f9e-b6a7-0961b9c60ad3",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781466763593
+    },
+    {
+      "id": "2c8ee6ec-d710-4f9a-b797-6cfa76063947",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466664542
+    },
+    {
+      "id": "4bcfe0ea-cd5c-4e80-8e25-a301b51b535c",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466664358
+    },
+    {
+      "id": "12f964af-9db4-42d6-9630-2ad475d1b0d8",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466664160
+    },
+    {
+      "id": "2a8667b0-f87a-436e-9081-044cef46ccef",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466663748
+    },
+    {
+      "id": "3bb56a92-3728-48ca-9e41-bc8a19972359",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466662088
+    },
+    {
+      "id": "a0e73558-a7f1-4ff9-8606-d714eb23071b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781466318086
+    },
+    {
+      "id": "db2375ee-591d-4bed-9134-a5b0796b3aaf",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781466188484
+    },
+    {
+      "id": "28a6dee9-5b7b-46f1-aab3-1b145f7a2f78",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781465947072
+    },
+    {
+      "id": "3f8742e2-fed9-4379-9fcd-63dd53d725b3",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781465895474
+    },
+    {
+      "id": "6712ba25-0f58-48a0-a445-f0a775301bf4",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781465894089
+    },
+    {
+      "id": "7bd594b6-8136-404f-96ea-a3674b2531f3",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781465450525
+    },
+    {
+      "id": "d6be0219-e7b1-4647-89db-2b502ca6698e",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "",
+      "ts": 1781465139437
+    },
+    {
+      "id": "5a4a02c5-50eb-4940-8037-9469772eaf75",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781465109329
+    },
+    {
+      "id": "566f9eb8-223a-4d90-bb2a-61840b617216",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781465096392
+    },
+    {
+      "id": "34b55311-5139-4e6a-a543-c43c35753a40",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781465042034
+    },
+    {
+      "id": "405444bc-8ec6-43cf-aa2d-5f859d8a743a",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781464880329
+    },
+    {
+      "id": "5d246f78-a317-437a-8be6-9ac98cf3a030",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "login",
+      "details": "Connexion réussie (rôle : user)",
+      "icon": "🔐",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781464595936
+    },
+    {
+      "id": "e2ad536a-d352-43e7-a4c3-36cd7ca13572",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à patientenaw@gmail.com",
+      "icon": "🔐",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781464543980
+    },
+    {
+      "id": "08f9f603-1ca9-4a69-bebb-6b92a37bd7c6",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à patientenaw@gmail.com",
+      "icon": "🔐",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781464477777
+    },
+    {
+      "id": "f91865a3-8793-450d-a355-283f1f10ab01",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à patientenaw@gmail.com",
+      "icon": "🔐",
+      "performedById": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "performedByName": "Devskyweb",
+      "ts": 1781464468428
+    },
+    {
+      "id": "44b400c2-2687-42a4-a01f-db91e30d2425",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781381898975
+    },
+    {
+      "id": "9b2ecd67-555b-4354-8621-55b1d2be7035",
+      "userId": "a3083f04-f508-4baa-913e-b38dcc9da955",
+      "action": "role_changed",
+      "details": "Rôle changé : superadmin → builder (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381889018
+    },
+    {
+      "id": "41fe7e3e-56ea-463c-8ee0-9a15392349f1",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Accès bot lié : Discord 1340907519815450704 → skycatdev (identity: Majoly.7474)",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381878093
+    },
+    {
+      "id": "543087e7-141d-4f0c-96a6-c8e20edc68b4",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381809432
+    },
+    {
+      "id": "a8beab48-dbf5-4a19-9c0b-2f73f781ba7e",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781381649211
+    },
+    {
+      "id": "b11ec5b5-82a5-45f9-8bb4-576b2e305622",
+      "userId": "f2600a5f-5ef8-404b-b50a-9fd7152c2dc6",
+      "action": "account_created",
+      "details": "Compte créé — demande acceptée par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381622341
+    },
+    {
+      "id": "1176e12c-0e3f-4496-b4d3-e4e78b8d42d5",
+      "userId": "sadmin-skycat-001",
+      "action": "role_changed",
+      "details": "Rôle changé : superadmin → admin (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381609737
+    },
+    {
+      "id": "630ae563-5222-45e1-b4c2-8b054fe7fc32",
+      "userId": "a3083f04-f508-4baa-913e-b38dcc9da955",
+      "action": "role_changed",
+      "details": "Rôle changé : user → superadmin (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381581067
+    },
+    {
+      "id": "533de740-a687-4913-aa5e-062492209179",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381520166
+    },
+    {
+      "id": "b638ec66-71c8-4426-8d0f-a5981e47c01b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381479926
+    },
+    {
+      "id": "dec0cc0a-a906-4c33-8798-3e62a864f014",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381322889
+    },
+    {
+      "id": "b42bf01a-5a71-4668-bd69-f871e028cd3a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381283088
+    },
+    {
+      "id": "d625bac1-50f9-4f1b-af9d-4e3c58ade9ea",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381137505
+    },
+    {
+      "id": "45f00d09-cbcf-4242-a247-01d220a1e290",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781381133107
+    },
+    {
+      "id": "4fa977f9-9279-4cd3-a4c0-6f90733e721b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381120701
+    },
+    {
+      "id": "64da81ff-3bc6-4118-a81e-9ead43a70709",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381092450
+    },
+    {
+      "id": "1113c4ef-aeb9-4091-a685-da75da2b5f47",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381042819
+    },
+    {
+      "id": "157e129b-73fa-49e7-adc6-9274385c97a9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381038083
+    },
+    {
+      "id": "a45e1544-00a8-41ff-a3ff-ac373159b955",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381031247
+    },
+    {
+      "id": "014a0176-84a2-4be5-b5f4-4e3ae9d7ccc0",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781381018584
+    },
+    {
+      "id": "df95bbce-b7a9-4a96-885e-74340c54ea93",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380988626
+    },
+    {
+      "id": "5fc625a0-64a4-44e3-b74d-891adbb5e31e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380852288
+    },
+    {
+      "id": "bd52094a-2a85-4693-acf0-490d74e11175",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380826437
+    },
+    {
+      "id": "cf6e210a-a37f-4894-9f26-8700147b7207",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781380792077
+    },
+    {
+      "id": "bb3935ad-e9ec-4cf9-b800-75e69f54e2f6",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380784814
+    },
+    {
+      "id": "22a12c4e-579f-4fc8-b385-0cc2d9fac4a1",
+      "userId": "a3083f04-f508-4baa-913e-b38dcc9da955",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380784572
+    },
+    {
+      "id": "f725c64d-7534-40fa-91e1-15ccc2bbebbd",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781380642588
+    },
+    {
+      "id": "6f84975c-b2d8-4802-9de4-9f81051bafa7",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781379962740
+    },
+    {
+      "id": "5ad3644e-0f3f-4538-950b-193a377c3c37",
+      "userId": "d9f7ebcd-5c38-4fd4-956f-86994296cb27",
+      "action": "login",
+      "details": "Première connexion via lien d'invitation",
+      "icon": "🔐",
+      "performedById": "d9f7ebcd-5c38-4fd4-956f-86994296cb27",
+      "performedByName": "D",
+      "ts": 1781306043018
+    },
+    {
+      "id": "6331ec82-0124-4d16-9c72-4beba8f1cd65",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781306023707
+    },
+    {
+      "id": "a1575726-2958-4233-adc5-9d9259a77789",
+      "userId": "d9f7ebcd-5c38-4fd4-956f-86994296cb27",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781306015839
+    },
+    {
+      "id": "e4a6891e-6e08-459b-a532-90fc5968fe17",
+      "userId": "d9f7ebcd-5c38-4fd4-956f-86994296cb27",
+      "action": "account_created",
+      "details": "Compte créé directement par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305988993
+    },
+    {
+      "id": "49c70fdd-2773-4de8-a4c3-893ba9679b7a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305970457
+    },
+    {
+      "id": "8e6ced4c-974a-4f29-adaf-e92dd25c5fd4",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781305907004
+    },
+    {
+      "id": "b3cadcbb-fd15-4f04-b3a9-99e42a0c2a29",
+      "userId": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305880889
+    },
+    {
+      "id": "44d7fd1b-fa4a-429b-8671-e7cc34df2fb0",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305853045
+    },
+    {
+      "id": "e9c2dcfd-c330-4939-ae0a-bdbaf9edfbfe",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305840362
+    },
+    {
+      "id": "4704bc34-9cb3-44f7-b2c8-13ff0a5a243a",
+      "userId": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "performedByName": "",
+      "ts": 1781305811830
+    },
+    {
+      "id": "c78980c2-644c-441c-a8fe-5d1c761911ba",
+      "userId": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "action": "login",
+      "details": "Première connexion via lien d'invitation",
+      "icon": "🔐",
+      "performedById": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "performedByName": "245",
+      "ts": 1781305788285
+    },
+    {
+      "id": "59d065ec-1742-4f02-b60e-22cfa94f87b3",
+      "userId": "158f4034-5cea-4419-8dfe-79afbb6df019",
+      "action": "account_created",
+      "details": "Compte créé directement par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305775499
+    },
+    {
+      "id": "9d1fc3a3-157a-4aaf-a690-4233b4955db8",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion directe (vérification désactivée) — rôle : superadmin",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305735134
+    },
+    {
+      "id": "2b77843c-4dbc-4699-9b41-35b1a91d823e",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781305723211
+    },
+    {
+      "id": "cd1660ce-ca92-45e4-b730-f1349c5c9e94",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305715259
+    },
+    {
+      "id": "86cdf53b-d533-4db9-863c-8f969e48f559",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — vérification : activée → désactivée",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305668108
+    },
+    {
+      "id": "08e2b21a-ef6e-4ffe-a528-1ae87b2b3ce9",
+      "userId": "Staff remove: user sadmin-skycat-001 → skybot",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781305652293
+    },
+    {
+      "id": "01e5d18f-a464-4889-9ce0-c3cf72ceae75",
+      "userId": "Staff add: user sadmin-skycat-001 → skybot",
+      "action": "sadmin-skycat-001",
+      "details": "SkyCAT",
+      "icon": "📋",
+      "performedById": "system",
+      "performedByName": "Système",
+      "ts": 1781305633834
+    },
+    {
+      "id": "c970e5b4-e491-4920-bcbf-168ccd694300",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305569554
+    },
+    {
+      "id": "1fae6a9e-9dce-4823-825b-90cc93cb4bf9",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781305516713
+    },
+    {
+      "id": "537a499f-2367-4e0e-a3b5-7f37a886ab8e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305505434
+    },
+    {
+      "id": "608ed5d8-eb97-4d16-a752-d936788b467a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781305465082
+    },
+    {
+      "id": "9217cfbf-9077-4e62-ac0e-f08f654bca10",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781303171546
+    },
+    {
+      "id": "932b0a82-a186-49b2-8e01-78006566f9a1",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781303140651
+    },
+    {
+      "id": "05f5d325-da49-4013-9890-054421fe8f04",
+      "userId": "sadmin-skycat-001",
+      "action": "role_changed",
+      "details": "Rôle changé : superadmin → moderateur (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781302659909
+    },
+    {
+      "id": "9b3a30e4-4862-4255-83f1-5180b613f017",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781302526883
+    },
+    {
+      "id": "39286ec6-496b-442d-8cdb-56a911863e98",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781302473920
+    },
+    {
+      "id": "c4604917-e849-47d9-8523-edd8278994a3",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781302307232
+    },
+    {
+      "id": "0baa38d1-208e-4a30-92b7-5afba999a92e",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781127640757
+    },
+    {
+      "id": "2f2b34d6-771f-4bd4-921c-ff424001ddf3",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Commande /cc approuvée pour SkyCAT",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127536901
+    },
+    {
+      "id": "84e13eaa-94e8-474b-b4b6-befbe5432ef9",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Commande personnalisée créée : /cc",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127525870
+    },
+    {
+      "id": "cbf43587-4a4b-494f-8b03-1369ba41045e",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Accès bot lié : Discord 1490034776206213273 → Bradi (identity: y!FqET6CVwlr)",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127389768
+    },
+    {
+      "id": "d7f115d9-6116-471e-88f9-c0f4248bd8f3",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Accès bot lié : Discord 1340907519815450704 → SkyCAT (identity: 7^Im7VfpmfHq)",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127374731
+    },
+    {
+      "id": "291e9f17-3fd2-454c-8a57-09a2a7725766",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127254763
+    },
+    {
+      "id": "6a09d6a0-c804-40de-a497-9e12056775af",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Tournoi supprimé : Yjj",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127249525
+    },
+    {
+      "id": "a16ea6a5-a91e-40d4-9b2d-5e2ca082a79d",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Tournoi supprimé : sky1",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127246277
+    },
+    {
+      "id": "037bde1f-5327-42b4-813d-6f5b66696137",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Tournoi créé : Yjj",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127137994
+    },
+    {
+      "id": "4f754199-daf6-4ad6-827a-95376e7a8d9c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127076240
+    },
+    {
+      "id": "399dbde5-9725-460b-8150-8397e954de3d",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127053598
+    },
+    {
+      "id": "985b25c6-17e9-475f-b59f-c1c300e7bd08",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781127007016
+    },
+    {
+      "id": "f594c333-16e1-48cb-bded-4c1681b95d73",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Config ENV skybot mise à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781125097498
+    },
+    {
+      "id": "fa7580ec-e072-46ec-a9c3-6d68ac12efac",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124672848
+    },
+    {
+      "id": "ab7796cc-bf94-45a1-a0ff-add292846a72",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Accès bot lié : Discord 1490034776206213273 → Bradi (identity: y!FqET6CVwlr)",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124511372
+    },
+    {
+      "id": "2e61f678-61a8-4c44-bc11-8c1fd14fe6fe",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "role_changed",
+      "details": "Rôle changé : superadmin → admin (par SkyCAT)",
+      "icon": "🛡️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124384492
+    },
+    {
+      "id": "42344420-47ab-4d9c-bd13-320b25631b6b",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Accès bot lié : Discord 1340907519815450704 → SkyCAT (identity: 7^Im7VfpmfHq)",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124344000
+    },
+    {
+      "id": "c458262d-c12b-40df-834a-87bfc4bd9833",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124239865
+    },
+    {
+      "id": "d8b29b65-65b9-446a-9b04-ca70f3206e3e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781124211868
+    },
+    {
+      "id": "c1fd82e0-3ea6-4755-a7ea-783831adde9e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781121572345
+    },
+    {
+      "id": "cb8ef17a-5a2b-43e4-8393-f643f6c7c6b3",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781121539909
+    },
+    {
+      "id": "618b9f53-007c-4bbf-8e35-4b5cd43ab121",
+      "userId": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "action": "login",
+      "details": "Connexion réussie (rôle : user)",
+      "icon": "🔐",
+      "performedById": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "performedByName": "Skycatgaming.espore74@gmail.com",
+      "ts": 1781038117149
+    },
+    {
+      "id": "214928e7-d839-4db4-b2de-b71f3586f653",
+      "userId": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à michels.noahm@gmail.com",
+      "icon": "🔐",
+      "performedById": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "performedByName": "Skycatgaming.espore74@gmail.com",
+      "ts": 1781038087783
+    },
+    {
+      "id": "98816f51-cd7a-4851-9af1-20d1e2f485f1",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781037708400
+    },
+    {
+      "id": "43874ca5-07cc-43c0-8fce-92b678a26eeb",
+      "userId": "f88a0c18-a6ec-49ff-9494-30a876d97997",
+      "action": "account_created",
+      "details": "Compte créé — demande acceptée par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037555446
+    },
+    {
+      "id": "9ee0803f-fcbd-4fca-8d38-be701c84ca9d",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037524383
+    },
+    {
+      "id": "bdc44bbb-b99e-45b5-91f2-c4becb8fc18e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037498534
+    },
+    {
+      "id": "45a9b5d9-c96a-4b03-8d9d-d19e15dd364c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037378403
+    },
+    {
+      "id": "786b7eae-8a18-461c-b191-6896c5a312cb",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037356331
+    },
+    {
+      "id": "cbb89979-f7d6-4241-bb5f-e3aaf381e1e7",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037175372
+    },
+    {
+      "id": "1c7276c4-372c-4cbf-9351-2cd5d1b7f96c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037149723
+    },
+    {
+      "id": "1453408c-65c2-42fb-ae5c-9fea697250f6",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037100561
+    },
+    {
+      "id": "4fdeafef-13bb-4b2b-bd3d-fb816ce4c592",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037084927
+    },
+    {
+      "id": "c5424f75-74df-4762-a9ba-f982a2b53308",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781037028163
+    },
+    {
+      "id": "3905b723-3aaa-4116-a809-b1d1368b83be",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036981142
+    },
+    {
+      "id": "6138d70f-a95c-40f1-9154-aec44c2aef2c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036969380
+    },
+    {
+      "id": "d25b5046-4589-4729-9b1b-e93a6dd8215b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036941777
+    },
+    {
+      "id": "22fe2b84-3e65-4fd4-82be-dd2e4d962a9e",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036869817
+    },
+    {
+      "id": "a286d970-68a0-4207-837a-a829649254eb",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036843438
+    },
+    {
+      "id": "dfa6f689-b80e-4b45-be7b-84090706e219",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781036378176
+    },
+    {
+      "id": "7e804097-33e9-4219-b362-2d28accf6e7b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036257826
+    },
+    {
+      "id": "527409ed-1ce9-419f-9a30-0ea6d13c8096",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781036238920
+    },
+    {
+      "id": "fdd97eff-c8dd-4bd2-99ba-14eeb8f1abac",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1781035995561
+    },
+    {
+      "id": "73b0dc83-8276-4fcf-bb98-033e0ea0375c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781035964136
+    },
+    {
+      "id": "ba7d7ddb-ddb2-4db7-9367-836d24564ba4",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781035937492
+    },
+    {
+      "id": "4a209613-bb32-4dd7-9e41-7dddf3095a24",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781035344218
+    },
+    {
+      "id": "25888ed7-9cb2-4a8d-81c0-09ea0f0f613d",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781035292175
+    },
+    {
+      "id": "eba32b78-0dbd-4c48-9723-ba9ebf40dd53",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781034230619
+    },
+    {
+      "id": "7e067241-7bc0-45f6-ac56-6531714e763c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781034157269
+    },
+    {
+      "id": "743bb084-4df1-4a22-8366-40e6c155df6a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1781034131200
+    },
+    {
+      "id": "f449c25c-0e91-4e6a-9460-56c69ccd1c83",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780947977193
+    },
+    {
+      "id": "ee80443a-4c90-4f5a-a18b-cfe4588ddb04",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780947948721
+    },
+    {
+      "id": "6fba2ccf-26f5-4d9a-8f86-3d3040d7557d",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780946690761
+    },
+    {
+      "id": "c44a9c1e-4135-4431-8e29-c5d99cc261db",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780946667592
+    },
+    {
+      "id": "2ed3ffd1-e4cb-4228-a0c8-7adcd4de095a",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780946586223
+    },
+    {
+      "id": "5ccfad06-3a66-4d68-85ba-9a3421d38ec9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780946569515
+    },
+    {
+      "id": "07fa7cc5-4f29-4a92-b6be-0a74cd7bc4f2",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1780946075588
+    },
+    {
+      "id": "fcd68530-b5d7-4c52-8524-a89c9aca5d30",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780945874507
+    },
+    {
+      "id": "d44f606a-465e-49d8-88fd-2ec36dd0e9eb",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Statuts ACTTD mis à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780943250190
+    },
+    {
+      "id": "950350a9-ce1e-44f7-b136-0a31e5fab208",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : superadmin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780943035259
+    },
+    {
+      "id": "20abba1b-931c-42fd-8105-b173787e5a9c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780943005544
+    },
+    {
+      "id": "7d9f2a3d-03ba-4e18-bad6-376940558be9",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1780942959964
+    },
+    {
+      "id": "044386f1-6360-424d-b146-db7c78508f02",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780942814531
+    },
+    {
+      "id": "113fc33f-d716-4f2c-958d-f08f9b8cc4fc",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "performedByName": "Bradi",
+      "ts": 1780940221879
+    },
+    {
+      "id": "ad470811-ac5c-4d87-9214-1af70613c930",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780937995628
+    },
+    {
+      "id": "5111563f-c47f-4450-846c-571b93ae9f37",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780937978002
+    },
+    {
+      "id": "c1e57fdc-51e2-4024-b2bc-1c823290546e",
+      "userId": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "action": "login",
+      "details": "Connexion réussie (rôle : user)",
+      "icon": "🔐",
+      "performedById": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "performedByName": "hngfcj",
+      "ts": 1780937545514
+    },
+    {
+      "id": "7304535e-0fd8-4274-82a1-66939d0bbcca",
+      "userId": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à interwinogame@gmail.com",
+      "icon": "🔐",
+      "performedById": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "performedByName": "hngfcj",
+      "ts": 1780937504061
+    },
+    {
+      "id": "a15066f6-3e46-440f-a6c5-7378bf232d15",
+      "userId": "7ef2276b-aa89-4f47-ad1d-1c533a29778b",
+      "action": "account_created",
+      "details": "Compte créé — demande acceptée par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780937495187
+    },
+    {
+      "id": "be48e921-7a08-4eaf-bc15-e6ba57f983e5",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à noahmmichelspariez@gmail.com",
+      "icon": "🔐",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780937445079
+    },
+    {
+      "id": "c21fd05a-0e19-4cf5-be9c-1d3dd0e69634",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780937145418
+    },
+    {
+      "id": "635588bf-0d7c-48be-8d47-b1b8942ec1bb",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780937125087
+    },
+    {
+      "id": "df1344dd-b11a-4d78-89f2-4bc3344ec3e9",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780934046099
+    },
+    {
+      "id": "4164ea58-fd87-47c3-9f0f-9b213d293b6f",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1780926676174
+    },
+    {
+      "id": "a3c574bc-6435-4fec-b6d4-15a5ab2cf9c5",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780926389796
+    },
+    {
+      "id": "ccdc1a91-3187-411a-a491-f9188e8b13cb",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780926360901
+    },
+    {
+      "id": "f91ccc11-1888-49f7-803e-46015cbdfb66",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "",
+      "ts": 1780926230112
+    },
+    {
+      "id": "1f508b71-d93f-461f-a2dc-6851beece4a4",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "login",
+      "details": "Connexion réussie (rôle : user)",
+      "icon": "🔐",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780926201965
+    },
+    {
+      "id": "a7b252fb-f990-41e5-a0fa-1fdb27c462e3",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à noahmmichelspariez@gmail.com",
+      "icon": "🔐",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780926156220
+    },
+    {
+      "id": "2c264fea-20f5-447a-80cd-ee1a85db077f",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780897332847
+    },
+    {
+      "id": "c9208b21-a1b3-4c70-8b78-1d16e72590e5",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1780859468741
+    },
+    {
+      "id": "9eaadee6-57b4-4eee-b21c-e61ab0d1d29d",
+      "userId": "sadmin-skycat-001",
+      "action": "profile_edited",
+      "details": "Photo de profil mise à jour",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780859126843
+    },
+    {
+      "id": "7989f552-e745-4836-b4f3-02a3ef494f7c",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780858623767
+    },
+    {
+      "id": "8a01eace-3dbb-4364-aae1-2ae1c576e8c0",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780858599002
+    },
+    {
+      "id": "395896f2-4145-4a9f-9e8b-e14f6ccd5ff4",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780858553007
+    },
+    {
+      "id": "016ba029-2cc3-4771-9168-07b92270be55",
+      "userId": "sadmin-skycat-001",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "",
+      "ts": 1780858548640
+    },
+    {
+      "id": "6d70fdc6-bc8c-4c74-98e4-94594003da3b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780858500344
+    },
+    {
+      "id": "3022ba1f-ab43-4c12-b8af-f8392eb2f553",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "logout",
+      "details": "Déconnexion",
+      "icon": "🚪",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "",
+      "ts": 1780854437823
+    },
+    {
+      "id": "955c5a7d-7ac2-4a46-a3b6-6284c57839c9",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "profile_edited",
+      "details": "Photo de profil mise à jour",
+      "icon": "✏️",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780854427318
+    },
+    {
+      "id": "8529f8a1-4dd4-4fa2-a674-15e6456f308c",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "login",
+      "details": "Connexion réussie (rôle : user)",
+      "icon": "🔐",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780854372312
+    },
+    {
+      "id": "15df2895-6f7a-44d6-b282-c147d7c7e5f5",
+      "userId": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à noahmmichelspariez@gmail.com",
+      "icon": "🔐",
+      "performedById": "fc6cd577-a64a-4b9c-bd07-4c80eca37d39",
+      "performedByName": "noahm",
+      "ts": 1780854341275
+    },
+    {
+      "id": "af9e0e70-abc0-416c-88f9-6073995876a4",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780854295910
+    },
+    {
+      "id": "972f1318-3964-45a9-91b6-3c551c301b99",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion via lien Discord bot",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780853584178
+    },
+    {
+      "id": "5499fc3b-b158-41af-8053-7a85d1b5f6ac",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780853375895
+    },
+    {
+      "id": "5fa25e6a-d975-4474-8f83-1515297e383a",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780853355953
+    },
+    {
+      "id": "81cdfb21-edb8-4073-acdf-2139f8f1a96b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780853032718
+    },
+    {
+      "id": "af11dee6-9207-4a37-b76a-61fcb5e2dbe7",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780853005645
+    },
+    {
+      "id": "9a9d0438-ef0f-440f-84ee-919275fb258f",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "performedByName": "Bradi",
+      "ts": 1780827181952
+    },
+    {
+      "id": "f7c1ca70-ee14-4f06-b03f-71619df80235",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à 37646@student.zavo.be",
+      "icon": "🔐",
+      "performedById": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "performedByName": "Bradi",
+      "ts": 1780827153363
+    },
+    {
+      "id": "25414505-6d53-4178-a116-24f9a447a034",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "profile_edited",
+      "details": "Modifié par SkyCAT — rôle : user → admin",
+      "icon": "✏️",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780827044960
+    },
+    {
+      "id": "d477ad35-9740-4134-980b-b63a602b0ab6",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "message_received",
+      "details": "Message de SkyCAT : \"Tu est officiellement admin\nTon identité numérique :\ny!FqET6CVwlr\n\nLien vers le …\"",
+      "icon": "📣",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780827028739
+    },
+    {
+      "id": "1bab406f-d82c-481a-acae-202f518f82c2",
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "action": "account_created",
+      "details": "Compte créé — demande acceptée par SkyCAT",
+      "icon": "🎉",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780826927374
+    },
+    {
+      "id": "0969ce49-d593-45b0-9e4a-c250ae52879b",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Connexion réussie (rôle : admin)",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780826536287
+    },
+    {
+      "id": "aa053de0-1248-4ebc-b6d7-dd204d6941d4",
+      "userId": "sadmin-skycat-001",
+      "action": "login",
+      "details": "Tentative de connexion — code envoyé à skycatgaming.espore74@gmail.com",
+      "icon": "🔐",
+      "performedById": "sadmin-skycat-001",
+      "performedByName": "SkyCAT",
+      "ts": 1780826505011
+    }
+  ],
+  "botGlobalSettings": {
+    "patience": {}
+  },
+  "permissions": {},
+  "rolesConfig": {},
+  "servicesConfig": {},
+  "systemCodes": {},
+  "adminLogs": [],
+  "builderThemes": {},
+  "serviceRequests": [],
+  "staffRequests": [
+    {
+      "id": "88b85dd0-ffc1-49ba-ab9d-ccc414cdef34",
+      "type": "staff",
+      "userId": "sadmin-skycat-001",
+      "userName": "SkyCAT",
+      "userRole": "superadmin",
+      "service": "skybot",
+      "message": "",
+      "status": "approved",
+      "createdAt": 1781626040635,
+      "reviewedAt": 1781626057326,
+      "reviewedBy": "SkyCAT"
+    },
+    {
+      "id": "dca59077-c0ee-44e6-863a-f339f4c55755",
+      "type": "staff",
+      "userId": "sadmin-skycat-001",
+      "userName": "SkyCAT",
+      "userRole": "superadmin",
+      "service": "skybot",
+      "message": "",
+      "status": "approved",
+      "createdAt": 1781629732785,
+      "reviewedAt": 1781629738524,
+      "reviewedBy": "SkyCAT"
+    }
+  ],
+  "botAccess": {
+    "1340907519815450704": {
+      "userId": "sadmin-skycat-001",
+      "identity": "7^Im7VfpmfHq",
+      "addedAt": "2026-06-13T20:17:58.092Z",
+      "addedBy": "sadmin-skycat-001"
+    },
+    "1490034776206213273": {
+      "userId": "a8a12544-af21-4d6e-a3f2-036214a2b1b0",
+      "identity": "y!FqET6CVwlr",
+      "addedAt": "2026-06-10T21:36:29.766Z",
+      "addedBy": "sadmin-skycat-001"
+    }
+  },
+  "skybotCustomCommands": [],
+  "superAdmins": {}
+}

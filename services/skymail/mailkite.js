@@ -1,0 +1,126 @@
+// ══════════════════════════════════════════════════════════════════════════
+//  SKYMAIL ↔ MAILKITE — module d'intégration (doc officielle : mailkite.dev/docs)
+//  • Réception : webhook `email.received` signé (x-mailkite-signature).
+//    Signature = HMAC-SHA256(secret, t + "." + rawBody) en hexadécimal,
+//    fenêtre anti-replay ±5 min (doc /docs/webhook-security).
+//  • Envoi : POST https://api.mailkite.dev/v1/send (Authorization: Bearer <key>).
+//    Réponse 202 Accepted { id, status }. from doit être sur un domaine vérifié.
+//  Aucune clé n'est exposée au frontend : tout passe par le backend SkyMail.
+// ══════════════════════════════════════════════════════════════════════════
+"use strict";
+const crypto = require("crypto");
+const dns = require("dns").promises;
+
+const API_BASE = "https://api.mailkite.dev";
+const SEND_PATH = "/v1/send";
+const WEBHOOK_PATH = "/api/mail/inbound";
+const REPLAY_WINDOW_MS = 5 * 60 * 1000; // ±5 min (doc officielle)
+
+// ── Signature du webhook ──
+// Header : `x-mailkite-signature: t=<ms>,v1=<hex>` — v1 = HMAC-SHA256(secret, t + "." + rawBody).
+// rawBody doit être le corps BRUT reçu (octets exacts), jamais un objet ré-sérialisé.
+function verifyWebhookSignature(header, rawBody, secret) {
+  if (!header || !secret || !rawBody) return false;
+  const parts = {};
+  for (const p of String(header).split(",")) {
+    const i = p.indexOf("=");
+    if (i > 0) parts[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+  }
+  const t = parts.t, v1 = parts.v1;
+  if (!t || !/^\d+$/.test(t) || !v1) return false;
+  const ts = Number(t);
+  // Fenêtre anti-replay : ±5 minutes (doc officielle).
+  if (Math.abs(Date.now() - ts) > REPLAY_WINDOW_MS) return false;
+  const signed = Buffer.concat([Buffer.from(t + "."), Buffer.from(rawBody)]);
+  const expected = crypto.createHmac("sha256", String(secret)).update(signed).digest("hex");
+  const got = String(v1).toLowerCase();
+  if (expected.length !== got.length) return false;
+  try { return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(got)); } catch (e) { return false; }
+}
+
+// Construit la signature (pour les tests locaux qui simulent MailKite).
+function computeSignature(rawBody, secret, t) {
+  const ts = t || Date.now();
+  const signed = Buffer.concat([Buffer.from(String(ts) + "."), Buffer.from(rawBody)]);
+  return { t: String(ts), v1: crypto.createHmac("sha256", String(secret)).update(signed).digest("hex") };
+}
+
+// ── Payload d'envoi (POST /v1/send) ──
+// attachments : [{ name, type, data(base64) }] SkyMail → [{ filename, content(base64), contentType }].
+function buildSendPayload({ boxAddress, to, cc, bcc, subject, bodyText, bodyHtml, attachments, inReplyTo, replyTo }) {
+  const payload = { from: boxAddress, to };
+  if (Array.isArray(cc) && cc.length) payload.cc = cc;
+  if (Array.isArray(bcc) && bcc.length) payload.bcc = bcc;
+  if (subject) payload.subject = String(subject);
+  if (bodyText) payload.text = String(bodyText);
+  if (bodyHtml) payload.html = String(bodyHtml);
+  if (inReplyTo) payload.inReplyTo = String(inReplyTo); // fil de discussion (threadId)
+  if (replyTo) payload.replyTo = String(replyTo);
+  if (Array.isArray(attachments) && attachments.length) {
+    payload.attachments = attachments.map((a) => ({
+      filename: String((a && a.name) || "fichier").slice(0, 120),
+      content: String((a && a.data) || ""),
+      contentType: (a && a.type) || "application/octet-stream",
+    }));
+  }
+  return payload;
+}
+
+// Appel d'envoi — jamais depuis le navigateur. Retourne { ok, status, id, error }.
+async function sendViaApi(payload, apiKey) {
+  if (!apiKey) return { ok: false, status: 503, error: "MAILKITE_API_KEY non configurée" };
+  try {
+    const res = await fetch(API_BASE + SEND_PATH, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000),
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    if (res.ok) return { ok: true, status: res.status, id: (json && json.id) || null };
+    return { ok: false, status: res.status, error: (json && (json.error || json.message)) || text.slice(0, 200), json: json && !res.ok ? json : undefined };
+  } catch (e) {
+    return { ok: false, status: 0, error: e.message };
+  }
+}
+
+// ── Vérification DNS du domaine (état réel, jamais deviné) ──
+// MX, SPF, DMARC : vérifiés par requêtes DNS réelles. DKIM : sélecteur inconnu →
+// on sonde les sélecteurs courants et on n'accepte qu'un record `v=DKIM1` réel.
+const DKIM_SELECTORS = ["mailkite", "default", "dkim", "k1", "s1", "selector1", "mailkite2024", "2025", "2024"];
+let dnsCache = null, dnsCacheAt = 0;
+async function dnsStatus(domain) {
+  const d = String(domain || "").trim();
+  if (dnsCache && dnsCache.domain === d && Date.now() - dnsCacheAt < 10 * 60 * 1000) return dnsCache.result;
+  const result = { domain: d, mx: { state: "non_vérifié", detail: "" }, spf: { state: "non_vérifié", detail: "" }, dkim: { state: "non_vérifié", detail: "sélecteur inconnu" }, dmarc: { state: "non_vérifié", detail: "" }, checkedAt: new Date().toISOString() };
+  try {
+    const mx = await dns.resolveMx(d);
+    result.mx = mx.length ? { state: "ok", detail: mx.slice().sort((a, b) => a.priority - b.priority).map((m) => m.priority + " " + m.exchange).join(", ") } : { state: "missing", detail: "aucun enregistrement MX" };
+  } catch (e) { result.mx = { state: "missing", detail: e.code || e.message }; }
+  try {
+    const txts = (await dns.resolveTxt(d)).map((t) => t.join(""));
+    const spf = txts.find((t) => /^v=spf1\b/.test(t));
+    result.spf = spf ? { state: "ok", detail: spf } : { state: "missing", detail: "aucun enregistrement SPF (v=spf1)" };
+  } catch (e) { result.spf = { state: "missing", detail: e.code || e.message }; }
+  try {
+    const txts = (await dns.resolveTxt("_dmarc." + d)).map((t) => t.join(""));
+    const dmarc = txts.find((t) => /^v=DMARC1/.test(t));
+    result.dmarc = dmarc ? { state: "ok", detail: dmarc } : { state: "missing", detail: "aucun enregistrement _dmarc (v=DMARC1)" };
+  } catch (e) { result.dmarc = { state: "missing", detail: e.code || e.message }; }
+  let found = false;
+  for (const sel of DKIM_SELECTORS) {
+    try {
+      const txts = (await dns.resolveTxt(sel + "._domainkey." + d)).map((t) => t.join(""));
+      const rec = txts.find((t) => /^v=DKIM1/i.test(t) || /^k=rsa/.test(t));
+      if (rec) { result.dkim = { state: "ok", detail: sel + "._domainkey (" + rec.slice(0, 40) + "…)" }; found = true; break; }
+    } catch (e) { /* sélecteur absent → suivant */ }
+  }
+  if (!found) result.dkim.state = "non_vérifié"; // jamais « ok » sans v=DKIM1 réel
+  dnsCache = { domain: d, result };
+  dnsCacheAt = Date.now();
+  return result;
+}
+
+module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, verifyWebhookSignature, computeSignature, buildSendPayload, sendViaApi, dnsStatus };

@@ -1,0 +1,16 @@
+{
+  "sites": {
+    "main": "active",
+    "patience": "active",
+    "skybot": "active",
+    "sertourn": "active",
+    "acting": "active",
+    "skweby": "active",
+    "skypointy": "active",
+    "skymail": "active",
+    "skyads": "active"
+  },
+  "buttons": {},
+  "updatedAt": 1792398830102,
+  "updatedBy": "Super Admin Dev"
+}

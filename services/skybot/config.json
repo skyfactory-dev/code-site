@@ -1,0 +1,15 @@
+{
+  "name": "SkyBot Tournament",
+  "icon": "🏆",
+  "color": "#3b82f6",
+  "description": "Bot Discord pour la gestion de tournois et équipes",
+  "envFields": [
+    { "key": "BOT_TOKEN", "label": "Token du bot Discord", "type": "password", "required": true, "help": "Trouvé dans le portail développeur Discord" },
+    { "key": "GUILD_ID", "label": "ID du serveur Discord", "type": "text", "required": true, "help": "Clic droit sur votre serveur → Copier l'identifiant" },
+    { "key": "CLIENT_ID", "label": "ID de l'application", "type": "text", "required": true, "help": "Trouvé dans le portail développeur Discord" },
+    { "key": "PREFIX", "label": "Préfixe des commandes", "type": "text", "required": false, "default": "!", "help": "Caractère avant les commandes (ex: !tournoi)" },
+    { "key": "LOG_CHANNEL_ID", "label": "Salon de logs", "type": "text", "required": false, "help": "ID du salon Discord pour les logs du bot" },
+    { "key": "WELCOME_CHANNEL_ID", "label": "Salon de bienvenue", "type": "text", "required": false, "help": "ID du salon Discord pour les messages d'accueil" }
+  ],
+  "features": ["Création de tournois", "Gestion des équipes", "Classements automatiques", "Annonces de matchs"]
+}

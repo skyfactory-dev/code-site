@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tournely — Paiement</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050b18;--card:rgba(8,16,34,.9);--b:rgba(76,110,245,.15);--blue:#4c6ef5;--blue2:#748ffc;--text:#e2e8f0;--sub:#64748b;--green:#4ade80;--gold:#f59e0b;--red:#f87171}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(ellipse at 15% 10%,rgba(76,110,245,.06) 0%,transparent 55%);pointer-events:none;z-index:0}
+.box{position:relative;z-index:1;width:100%;max-width:460px;background:var(--card);border:1px solid var(--b);border-radius:16px;padding:1.6rem}
+.brand{display:flex;align-items:center;gap:.45rem;font-weight:900;margin-bottom:1.2rem}
+.brand img{width:22px;height:22px}
+.brand i{font-style:normal;font-size:.56rem;font-weight:600;color:var(--sub);letter-spacing:.05em;display:block}
+h1{font-size:1.15rem;font-weight:900;margin-bottom:.3rem}
+.lede{font-size:.78rem;color:var(--sub);margin-bottom:1.2rem}
+.row{display:flex;justify-content:space-between;align-items:center;padding:.7rem .2rem;border-bottom:1px solid rgba(76,110,245,.08);font-size:.82rem}
+.row .v{font-weight:800}
+.price{font-size:1.7rem;font-weight:900;color:var(--gold);margin:.8rem 0}
+.btn{display:block;width:100%;padding:.7rem;border:none;border-radius:10px;font-size:.85rem;font-weight:800;font-family:inherit;cursor:pointer;margin-top:1rem}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
+.btn-ghost{background:rgba(76,110,245,.08);color:var(--blue2);border:1px solid rgba(76,110,245,.25)}
+.note{font-size:.68rem;color:var(--sub);margin-top:1rem;line-height:1.6}
+.msg{font-size:.78rem;margin-top:.8rem;text-align:center}
+.msg-ok{color:var(--green)}
+.msg-err{color:var(--red)}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.62rem;font-weight:800}
+.badge-pending{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.badge-paid{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.25)}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="box">
+  <div class="brand"><img src="/logo/sertourn.png" alt="" onerror="this.style.display='none'"><span>Tournely <i>Tournament Manager</i></span></div>
+  <h1 id="pay-title">Paiement</h1>
+  <div class="lede" id="pay-lede">Finalisez votre commande.</div>
+  <div id="pay-body">
+    <div class="row"><span>Commande</span><span class="v" id="o-id">…</span></div>
+    <div class="row"><span>Produit</span><span class="v" id="o-plan">…</span></div>
+    <div class="row"><span>Statut</span><span id="o-status"></span></div>
+    <div class="price" id="o-amount">…</div>
+    <button class="btn btn-gold" id="btn-confirm">Confirmer le paiement</button>
+    <button class="btn btn-gold" id="btn-paypal" style="display:none">💳 Payer avec PayPal</button>
+    <button class="btn btn-gold" id="btn-skyp" style="display:none">🪙 Payer avec Skypoints (<span id="skyp-pts">…</span>)</button>
+    <div class="msg" id="pay-msg"></div>
+    <div class="note" id="pay-note"></div>
+  </div>
+  <button class="btn btn-ghost" id="btn-panel" style="display:none">🏆 Ouvrir le panel organisateur</button>
+</div>
+<script>
+const BACKEND = localStorage.getItem("tm_backend_url") || "";
+const q = new URLSearchParams(location.search);
+const orderId = q.get("order") || "";
+let token = q.get("token") || localStorage.getItem("tm_token") || "";
+if (token) localStorage.setItem("tm_token", token);
+// Retour de PayPal : ?paypalCaptured=1&order=… (le serveur a déjà capturé)
+const paypalReturned = q.get("paypalCaptured") === "1";
+// Retour de Skypointy : ?skp_code=… (autorisation OAuth, débit en points)
+const skpCode = q.get("skp_code") || "";
+// Où retourner après paiement : retour=URL complète du panel (sinon panneau par défaut)
+const panelReturnUrl = q.get("return") || "/sertourn/panel";
+let approveUrl = null;
+let currentUser = null;
+function goBackToPanel() {
+  // Chemin canonique du panel : /sertourn/panel/{matcherinoId}/{userId} (jamais /sertourn/panel seul)
+  if (currentUser && currentUser.matcherinoId && currentUser.id) {
+    const canonical = "/sertourn/panel/" + encodeURIComponent(currentUser.matcherinoId) + "/" + encodeURIComponent(currentUser.id);
+    if (panelReturnUrl.indexOf("/sertourn/panel/") >= 0) { location.href = panelReturnUrl; return; }
+    location.href = canonical + (token ? "?token=" + encodeURIComponent(token) : "");
+  } else {
+    location.href = panelReturnUrl;
+  }
+}
+const PLAN = {
+  ia: { label: "🤖 Mode IA — 15 € / mois", desc: "Assistance IA pour organiser votre tournoi : structure, équipes, bracket, matchs, présence, communications, tickets, live." },
+  neon: { label: "✨ Style Néon — 3 € (une fois)", desc: "Thème néon pour votre panel organisateur (option payante)." },
+};
+async function api(method, path, body) {
+  try {
+    const res = await fetch((BACKEND || location.origin) + path, {
+      method, headers: { "Content-Type": "application/json", ...(token ? { "x-tourn-token": token } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    return await res.json();
+  } catch (e) { return { success: false, _serverDown: true }; }
+}
+async function load() {
+  const d = await api("GET", "/api/tourn/payments");
+  if (!d.success) { document.getElementById("pay-lede").textContent = "❌ Session invalide — reconnectez-vous."; return; }
+  currentUser = d.user || currentUser;
+  const order = (d.payments || []).find(p => p.id === orderId);
+  if (!order) { document.getElementById("pay-lede").textContent = "❌ Commande introuvable."; return; }
+  const p = PLAN[order.plan] || { label: order.plan, desc: "" };
+  document.getElementById("pay-title").textContent = p.label;
+  document.getElementById("pay-lede").textContent = p.desc;
+  document.getElementById("o-id").textContent = order.id;
+  document.getElementById("o-plan").textContent = p.label;
+  document.getElementById("o-amount").textContent = order.amount.toFixed(2).replace(".", ",") + " €";
+  const st = document.getElementById("o-status");
+  if (order.status === "paid") {
+    st.innerHTML = '<span class="badge badge-paid">✅ Payé</span>';
+    document.getElementById("btn-confirm").style.display = "none";
+    document.getElementById("btn-panel").style.display = "block";
+    document.getElementById("pay-msg").textContent = "✅ Paiement confirmé — merci !";
+    document.getElementById("pay-msg").className = "msg msg-ok";
+    // Redirection automatique vers le panel (retour après achat)
+    setTimeout(goBackToPanel, 1500);
+  } else {
+    st.innerHTML = '<span class="badge badge-pending">⏳ En attente</span>';
+    const provider = d.provider || order.provider || "simulate";
+    const btn = document.getElementById("btn-confirm");
+    const ppBtn = document.getElementById("btn-paypal");
+    const skBtn = document.getElementById("btn-skyp");
+    if (provider === "paypal" && order.ppOrderId) {
+      btn.style.display = "none";
+      ppBtn.style.display = "block";
+      approveUrl = order.approveUrl || "";
+    } else {
+      btn.style.display = "block";
+    }
+    // Paiement en points virtuels Skypointy — toujours proposé (indépendant du provider)
+    const skp = d.skypoints || {};
+    const pts = skp[order.plan];
+    if (pts) {
+      document.getElementById("skyp-pts").textContent = pts.toLocaleString("fr-FR");
+      skBtn.style.display = "block";
+    }
+  }
+  document.getElementById("pay-note").textContent = (d.provider || order.provider || "simulate") === "paypal"
+    ? "💳 Paiement sécurisé via PayPal. Vous serez redirigé vers PayPal pour approuver le paiement, puis automatiquement ramené ici."
+    : "Mode simulation : aucune clé de paiement (PayPal/Stripe) n'est configurée. En production, le provider gérera la transaction et Tournely confirmera via webhook.";
+}
+// Après un retour de PayPal : vérifier la capture puis rafraîchir l'état
+async function verifyPayPalReturn() {
+  const d = await api("POST", "/api/tourn/payments/paypal/capture", { orderId });
+  const msg = document.getElementById("pay-msg");
+  if (d.success) {
+    msg.textContent = "✅ Paiement confirmé — merci !";
+    msg.className = "msg msg-ok";
+    load();
+  } else {
+    msg.textContent = "❌ " + (d.message || "Erreur de paiement PayPal");
+    msg.className = "msg msg-err";
+    setTimeout(load, 1500);
+  }
+}
+// Pendant que l'utilisateur est sur PayPal : l'ordre peut être marqué payé au retour ;
+// sinon on interroge l'état tant que la commande reste en attente (max 2 min).
+function pollUntilPaid() {
+  let tries = 0;
+  const iv = setInterval(async () => {
+    tries++;
+    const d = await api("GET", "/api/tourn/payments");
+    const o = (d.payments || []).find(p => p.id === orderId);
+    if (o && o.status === "paid") { clearInterval(iv); load(); return; }
+    if (tries >= 24) clearInterval(iv);
+  }, 5000);
+}
+async function confirmDone(d) {
+  const btn = document.getElementById("btn-confirm");
+  const msg = document.getElementById("pay-msg");
+  if (d.success) {
+    msg.textContent = "✅ Paiement confirmé — merci !";
+    msg.className = "msg msg-ok";
+    btn.style.display = "none";
+    document.getElementById("btn-paypal").style.display = "none";
+    document.getElementById("btn-panel").style.display = "block";
+    const st = document.getElementById("o-status");
+    if (st) st.innerHTML = '<span class="badge badge-paid">✅ Payé</span>';
+  } else {
+    msg.textContent = "❌ " + (d.message || "Erreur de paiement");
+    msg.className = "msg msg-err";
+    btn.disabled = false; btn.textContent = "Confirmer le paiement";
+  }
+}
+document.getElementById("btn-confirm").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-confirm");
+  btn.disabled = true; btn.textContent = "…";
+  confirmDone(await api("POST", "/api/tourn/payments/confirm", { orderId }));
+});
+document.getElementById("btn-paypal").addEventListener("click", () => {
+  if (approveUrl) location.href = approveUrl;
+});
+document.getElementById("btn-skyp").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-skyp");
+  btn.disabled = true; btn.textContent = "…";
+  const d = await api("POST", "/api/tourn/payments/skypoints/begin", { orderId });
+  if (!d.success) {
+    const msg = document.getElementById("pay-msg");
+    msg.textContent = "❌ " + (d.message || "Erreur paiement Skypoints");
+    msg.className = "msg msg-err";
+    btn.disabled = false;
+    btn.innerHTML = '🪙 Payer avec Skypoints (<span id="skyp-pts">' + (d.points || "…") + "</span>)";
+    return;
+  }
+  location.href = d.consentUrl;
+});
+document.getElementById("btn-panel").addEventListener("click", goBackToPanel);
+async function verifySkypReturn() {
+  const msg = document.getElementById("pay-msg");
+  const d = await api("POST", "/api/tourn/payments/skypoints/confirm", { orderId, code: skpCode });
+  if (d.success) {
+    msg.textContent = "✅ Paiement confirmé (" + (d.points || "") + " pts) — merci !";
+    msg.className = "msg msg-ok";
+    load();
+  } else {
+    msg.textContent = "❌ " + (d.message || "Erreur de paiement Skypoints");
+    msg.className = "msg msg-err";
+    setTimeout(load, 2000);
+  }
+}
+if (paypalReturned) { verifyPayPalReturn(); } else if (skpCode) { verifySkypReturn(); } else { load(); pollUntilPaid(); }
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

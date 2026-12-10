@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tournely — Panel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gr:#10b981;--gr2:#34d399;--dark:#020d0a;--card:rgba(5,20,15,.9);--b:rgba(16,185,129,.16)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh}
+#loader{position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:999}
+.spin{width:36px;height:36px;border:3px solid rgba(16,185,129,.2);border-top-color:#10b981;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.5rem;border-bottom:1px solid var(--b);background:rgba(2,13,10,.94);backdrop-filter:blur(16px);position:sticky;top:0;z-index:50}
+.tl{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:.95rem}
+.li{background:linear-gradient(135deg,#047857,#10b981);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ab{padding:.22rem .6rem;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.28);border-radius:999px;font-size:.66rem;font-weight:700}
+.tr{display:flex;align-items:center;gap:.7rem}
+.tu{font-size:.78rem;color:#475569}
+.bout{padding:.32rem .75rem;background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:7px;font-size:.76rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.bout:hover{background:rgba(239,68,68,.2)}
+.layout{display:flex}
+.side{width:195px;flex-shrink:0;background:rgba(2,13,10,.88);border-right:1px solid var(--b);padding:.75rem 0;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto}
+.ns{padding:.45rem .9rem .2rem;font-size:.6rem;color:#334155;text-transform:uppercase;letter-spacing:.09em}
+.ni{display:flex;align-items:center;gap:.55rem;padding:.5rem .9rem;font-size:.8rem;color:#475569;cursor:pointer;border-left:2px solid transparent;transition:all .15s;background:none;border-top:none;border-right:none;font-family:'Inter',sans-serif;width:100%;text-align:left}
+.ni:hover{background:rgba(255,255,255,.025);color:#94a3b8}
+.ni.active{border-left-color:#10b981;color:#34d399;background:rgba(16,185,129,.07)}
+.main{flex:1;overflow-x:hidden}
+.sec{display:none;padding:1.75rem}.sec.active{display:block}
+h2{font-size:1.1rem;font-weight:800;margin-bottom:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.85rem;margin-bottom:1.75rem}
+.stat{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1rem;display:flex;align-items:center;gap:.75rem}
+.sv{font-size:1.4rem;font-weight:900;color:#34d399}
+.sl{font-size:.68rem;color:#475569;margin-top:.1rem}
+table{width:100%;border-collapse:collapse}
+th{font-size:.68rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;padding:.55rem .75rem;border-bottom:1px solid var(--b);text-align:left}
+td{padding:.65rem .75rem;font-size:.82rem;border-bottom:1px solid rgba(16,185,129,.06)}
+.btn{padding:.38rem .8rem;border:none;border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-gr{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.22)}
+.btn-gr:hover{background:rgba(16,185,129,.22)}
+.btn-red{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.btn-red:hover{background:rgba(239,68,68,.18)}
+.btn-blue{background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.btn-blue:hover{background:rgba(59,130,246,.18)}
+.badge-r{padding:.12rem .45rem;border-radius:999px;font-size:.63rem;font-weight:700}
+.br-admin{background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.22)}
+.br-user{background:rgba(71,85,105,.12);color:#94a3b8;border:1px solid rgba(71,85,105,.2)}
+.br-ban{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.empty{text-align:center;color:#334155;padding:2.5rem;font-size:.82rem;font-style:italic}
+.req-card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1.1rem;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.req-info{flex:1}
+.req-name{font-size:.88rem;font-weight:700}
+.req-email{font-size:.75rem;color:#64748b;margin-top:.15rem}
+.req-date{font-size:.68rem;color:#334155;margin-top:.1rem}
+.btns-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.log-line{padding:.45rem .65rem;border-radius:7px;font-size:.75rem;margin-bottom:.3rem;font-family:monospace}
+.ll-info{background:rgba(16,185,129,.05);color:#94a3b8;border-left:2px solid rgba(16,185,129,.25)}
+.ll-error{background:rgba(239,68,68,.06);color:#f87171;border-left:2px solid rgba(239,68,68,.3)}
+.ll-warn{background:rgba(245,158,11,.05);color:#fbbf24;border-left:2px solid rgba(245,158,11,.25)}
+.act-row{display:flex;align-items:center;gap:.65rem;padding:.6rem 0;border-bottom:1px solid rgba(16,185,129,.07)}
+.act-row:last-child{border-bottom:none}
+.act-icon{font-size:1.1rem;flex-shrink:0}
+.act-inf{flex:1}.act-a{font-size:.8rem;font-weight:600}.act-d{font-size:.72rem;color:#475569}
+.act-t{font-size:.67rem;color:#334155;flex-shrink:0}
+@media(max-width:768px){.side{display:none}}
+</style>
+</head>
+<body>
+<script>window.location.replace('/portal.html');</script>
+<script src="/admin-guard.js" data-guard="admin"></script>
+<div id="loader"><div class="spin"></div><div style="font-size:.78rem;color:#334155">Vérification admin…</div></div>
+
+<div class="top">
+  <div class="tl"><div class="li">🏆</div><span>Tournely Admin</span><span class="ab">ADMIN</span></div>
+  <div class="tr"><span class="tu" id="tu">—</span><button class="bout" onclick="doLogout()">Déconnexion</button></div>
+</div>
+
+<div class="layout">
+  <div class="side">
+    <div class="ns">Gestion</div>
+    <button class="ni active" data-sec="overview">📊 Vue d'ensemble</button>
+    <button class="ni" data-sec="requests">📋 Demandes</button>
+    <button class="ni" data-sec="users">👥 Utilisateurs</button>
+    <button class="ni" data-sec="appeals">📨 Appels</button>
+    <div class="ns">Communication</div>
+    <button class="ni" data-sec="messages">📣 Messages</button>
+    <button class="ni" data-sec="support">💬 Support</button>
+    <div class="ns">Système</div>
+    <button class="ni" data-sec="activity">📋 Activité</button>
+    <button class="ni" data-sec="logs">🖥️ Logs</button>
+    <div class="ns">Navigation</div>
+    <button class="ni" onclick="window.location.href='/service.html'">🌐 Services</button>
+    <button class="ni" onclick="window.location.href='/sertourn/'">🏠 Accueil</button>
+  </div>
+
+  <div class="main">
+    <!-- OVERVIEW -->
+    <div class="sec active" id="sec-overview">
+      <h2>Vue d'ensemble</h2>
+      <div class="stats">
+        <div class="stat"><div><div class="sv" id="cnt-users">—</div><div class="sl">Utilisateurs</div></div></div>
+        <div class="stat"><div><div class="sv" id="cnt-req">—</div><div class="sl">Demandes</div></div></div>
+        <div class="stat"><div><div class="sv" id="cnt-appeals">—</div><div class="sl">Appels</div></div></div>
+        <div class="stat"><div><div class="sv" id="cnt-tickets">—</div><div class="sl">Tickets</div></div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem">
+        <div style="font-size:.78rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem">Activité récente</div>
+        <div id="recent-act"><div class="empty">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- DEMANDES -->
+    <div class="sec" id="sec-requests">
+      <h2>Demandes d'inscription</h2>
+      <div id="req-list"><div class="empty">Chargement…</div></div>
+    </div>
+
+    <!-- UTILISATEURS -->
+    <div class="sec" id="sec-users">
+      <h2>Utilisateurs</h2>
+      <div style="overflow-x:auto;background:var(--card);border:1px solid var(--b);border-radius:14px">
+        <table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- APPELS -->
+    <div class="sec" id="sec-appeals">
+      <h2>Appels de ban</h2>
+      <div id="appeals-list"><div class="empty">Chargement…</div></div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="sec" id="sec-messages">
+      <h2>Envoyer un message</h2>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem">
+        <div style="margin-bottom:1rem">
+          <label style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35rem">Destinataire</label>
+          <select id="msg-target" style="background:rgba(2,13,10,.6);border:1px solid rgba(16,100,60,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-family:'Inter',sans-serif"><option value="all">📢 Tous les utilisateurs</option></select>
+        </div>
+        <div style="margin-bottom:1rem">
+          <label style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35rem">Message</label>
+          <textarea id="msg-content" placeholder="Votre message…" style="background:rgba(2,13,10,.6);border:1px solid rgba(16,100,60,.5);border-radius:9px;color:#e2e8f0;padding:.65rem .9rem;font-family:'Inter',sans-serif;width:100%;min-height:100px;resize:vertical;outline:none"></textarea>
+        </div>
+        <div class="btns-row">
+          <button class="btn btn-gr" onclick="sendMsg()">📣 Envoyer</button>
+        </div>
+        <div id="msg-alert" style="margin-top:.75rem;font-size:.8rem"></div>
+      </div>
+    </div>
+
+    <!-- SUPPORT -->
+    <div class="sec" id="sec-support">
+      <h2>Tickets support</h2>
+      <div id="support-list"><div class="empty">Chargement…</div></div>
+    </div>
+
+    <!-- ACTIVITÉ -->
+    <div class="sec" id="sec-activity">
+      <h2>Logs d'activité</h2>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem">
+        <div id="act-list"><div class="empty">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="sec" id="sec-logs">
+      <h2>Logs serveur</h2>
+      <div style="background:#000;border:1px solid rgba(16,185,129,.15);border-radius:14px;padding:1.25rem;max-height:600px;overflow-y:auto" id="logs-container">
+        <div class="empty">Chargement…</div>
+      </div>
+      <button class="btn btn-gr" onclick="loadLogs()" style="margin-top:.75rem">🔄 Actualiser</button>
+    </div>
+  </div>
+</div>
+
+<script>
+console.log('[sertourn/admin.html] Chargé');
+const token = localStorage.getItem('token');
+const role  = localStorage.getItem('role');
+if (!token || role !== 'admin') { window.location.href = '/sertourn/login.html'; }
+
+const H = { Authorization: 'Bearer ' + token };
+const HJ = { ...H, 'Content-Type': 'application/json' };
+const fmt = ts => new Date(ts).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+document.querySelectorAll('.ni[data-sec]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sec-' + btn.dataset.sec).classList.add('active');
+    console.log('[sertourn/admin] Section:', btn.dataset.sec);
+    if (btn.dataset.sec === 'requests') loadRequests();
+    if (btn.dataset.sec === 'users') loadUsers();
+    if (btn.dataset.sec === 'appeals') loadAppeals();
+    if (btn.dataset.sec === 'support') loadSupport();
+    if (btn.dataset.sec === 'activity') loadActivity();
+    if (btn.dataset.sec === 'logs') loadLogs();
+  });
+});
+
+async function init() {
+  try {
+    const d = await fetch('/api/me', { headers: H }).then(r => r.json());
+    if (!d.success || d.user.role !== 'admin') { localStorage.clear(); window.location.href = '/sertourn/login.html'; return; }
+    document.getElementById('tu').textContent = d.user.name + ' · Admin';
+    document.getElementById('loader').style.display = 'none';
+    console.log('[sertourn/admin] Admin connecté:', d.user.name);
+    await Promise.all([loadOverview(), loadMsgTargets()]);
+  } catch(e) { console.error('[sertourn/admin] Erreur init:', e); }
+}
+
+async function loadOverview() {
+  try {
+    const [users, reqs, appeals, tickets, acts] = await Promise.all([
+      fetch('/users', { headers: H }).then(r => r.json()),
+      fetch('/requests', { headers: H }).then(r => r.json()),
+      fetch('/api/appeals', { headers: H }).then(r => r.json()),
+      fetch('/api/support', { headers: H }).then(r => r.json()),
+      fetch('/api/activity?limit=10', { headers: H }).then(r => r.json()),
+    ]);
+    document.getElementById('cnt-users').textContent = users.length;
+    document.getElementById('cnt-req').textContent = reqs.filter(r => r.status === 'pending').length;
+    document.getElementById('cnt-appeals').textContent = appeals.filter(a => a.status === 'pending').length;
+    document.getElementById('cnt-tickets').textContent = tickets.filter(t => t.status === 'open').length;
+    const el = document.getElementById('recent-act');
+    if (!acts.length) { el.innerHTML = '<div class="empty">Aucune activité.</div>'; return; }
+    el.innerHTML = acts.slice(0,8).map(a => `
+      <div class="act-row">
+        <span class="act-icon">${a.icon||'📋'}</span>
+        <div class="act-inf"><div class="act-a">${a.action} · <span style="color:#64748b;font-size:.72rem">${a.performedByName||'Système'}</span></div><div class="act-d">${a.details||''}</div></div>
+        <span class="act-t">${fmt(a.ts)}</span>
+      </div>`).join('');
+    console.log('[sertourn/admin] Overview chargé');
+  } catch(e) { console.error('[sertourn/admin] Erreur overview:', e); }
+}
+
+async function loadRequests() {
+  try {
+    const reqs = await fetch('/requests', { headers: H }).then(r => r.json());
+    const pending = reqs.filter(r => r.status === 'pending');
+    const el = document.getElementById('req-list');
+    if (!pending.length) { el.innerHTML = '<div class="empty">Aucune demande en attente.</div>'; return; }
+    el.innerHTML = pending.map(r => `
+      <div class="req-card">
+        <div class="req-info">
+          <div class="req-name">👤 ${r.name}</div>
+          <div class="req-email">${r.email}</div>
+          <div class="req-date">${fmt(r.createdAt)}</div>
+        </div>
+        <div class="btns-row">
+          <button class="btn btn-gr" onclick="acceptReq('${r.id}')">✅ Accepter</button>
+          <button class="btn btn-red" onclick="rejectReq('${r.id}')" data-need="admin">❌ Refuser</button>
+        </div>
+      </div>`).join('');
+    console.log('[sertourn/admin] Demandes:', pending.length);
+  } catch(e) { console.error('[sertourn/admin] Erreur requests:', e); }
+}
+
+async function acceptReq(id) {
+  if (!confirm('Accepter cette demande ?')) return;
+  try {
+    await fetch('/accept/' + id, { method:'POST', headers: H });
+    console.log('[sertourn/admin] Demande acceptée:', id);
+    await loadRequests(); await loadOverview();
+  } catch(e) { console.error('[sertourn/admin] Erreur accept:', e); }
+}
+async function rejectReq(id) {
+  if (!confirm('Refuser cette demande ?')) return;
+  try {
+    await fetch('/reject/' + id, { method:'POST', headers: H });
+    console.log('[sertourn/admin] Demande refusée:', id);
+    await loadRequests();
+  } catch(e) { console.error('[sertourn/admin] Erreur reject:', e); }
+}
+
+async function loadUsers() {
+  try {
+    const users = await fetch('/users', { headers: H }).then(r => r.json());
+    const me = JSON.parse(localStorage.getItem('user') || '{}');
+    const tb = document.getElementById('users-tbody');
+    if (!users.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">Aucun utilisateur.</td></tr>'; return; }
+    tb.innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td style="color:#64748b;font-size:.78rem">${u.email}</td>
+        <td><span class="badge-r ${u.role==='admin'?'br-admin':'br-user'}">${u.role==='admin'?'🛡️ Admin':'👤 User'}</span></td>
+        <td><span class="badge-r ${u.banned?'br-ban':'br-user'}">${u.banned?'⛔ Banni':'✅ Actif'}</span></td>
+        <td>
+          <div class="btns-row">
+            ${u.id !== me.id ? (u.banned
+              ? `<button class="btn btn-gr" onclick="unbanUser('${u.id}')">Débannir</button>`
+              : `<button class="btn btn-red" onclick="banUser('${u.id}')">Bannir</button>`) : ''}
+            ${u.role !== 'admin' && u.id !== me.id ? `<button class="btn btn-blue" onclick="makeAdmin('${u.id}')">→ Admin</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+    console.log('[sertourn/admin] Utilisateurs:', users.length);
+  } catch(e) { console.error('[sertourn/admin] Erreur users:', e); }
+}
+
+async function banUser(id) {
+  const reason = prompt('Raison du ban (optionnel) :') ?? '';
+  try {
+    await fetch('/ban/' + id, { method:'POST', headers: HJ, body: JSON.stringify({ reason }) });
+    console.log('[sertourn/admin] Ban:', id);
+    await loadUsers();
+  } catch(e) { console.error('[sertourn/admin] Erreur ban:', e); }
+}
+async function unbanUser(id) {
+  if (!confirm('Débannir cet utilisateur ?')) return;
+  try {
+    await fetch('/unban/' + id, { method:'POST', headers: H });
+    console.log('[sertourn/admin] Unban:', id);
+    await loadUsers();
+  } catch(e) { console.error('[sertourn/admin] Erreur unban:', e); }
+}
+async function makeAdmin(id) {
+  if (!confirm('Donner les droits admin à cet utilisateur ?')) return;
+  try {
+    await fetch('/user/' + id, { method:'PUT', headers: HJ, body: JSON.stringify({ role: 'admin' }) });
+    console.log('[sertourn/admin] MakeAdmin:', id);
+    await loadUsers();
+  } catch(e) { console.error('[sertourn/admin] Erreur makeAdmin:', e); }
+}
+
+async function loadAppeals() {
+  try {
+    const appeals = await fetch('/api/appeals', { headers: H }).then(r => r.json());
+    const pending = appeals.filter(a => a.status === 'pending');
+    const el = document.getElementById('appeals-list');
+    if (!pending.length) { el.innerHTML = '<div class="empty">Aucun appel en attente.</div>'; return; }
+    el.innerHTML = pending.map(a => `
+      <div class="req-card">
+        <div class="req-info">
+          <div class="req-name">📨 ${a.userName}</div>
+          <div class="req-email">${a.userEmail}</div>
+          <div class="req-email" style="margin-top:.3rem;color:#94a3b8">${a.message}</div>
+          <div class="req-date">${fmt(a.createdAt)}</div>
+        </div>
+        <div class="btns-row">
+          <button class="btn btn-gr" onclick="acceptAppeal('${a.id}')">✅ Débannir</button>
+          <button class="btn btn-red" onclick="rejectAppeal('${a.id}')" data-need="admin">❌ Refuser</button>
+        </div>
+      </div>`).join('');
+    console.log('[sertourn/admin] Appels:', pending.length);
+  } catch(e) { console.error('[sertourn/admin] Erreur appeals:', e); }
+}
+
+async function acceptAppeal(id) {
+  if (!confirm('Accepter cet appel et débannir l\'utilisateur ?')) return;
+  try { await fetch('/api/appeal/accept/' + id, { method:'POST', headers: H }); await loadAppeals(); } catch(e) { console.error(e); }
+}
+async function rejectAppeal(id) {
+  if (!confirm('Refuser cet appel ?')) return;
+  try { await fetch('/api/appeal/reject/' + id, { method:'POST', headers: H }); await loadAppeals(); } catch(e) { console.error(e); }
+}
+
+async function loadMsgTargets() {
+  try {
+    const users = await fetch('/users', { headers: H }).then(r => r.json());
+    const sel = document.getElementById('msg-target');
+    users.filter(u => !u.banned).forEach(u => {
+      const opt = document.createElement('option'); opt.value = u.id; opt.textContent = '👤 ' + u.name; sel.appendChild(opt);
+    });
+  } catch(e) { console.error('[sertourn/admin] Erreur loadMsgTargets:', e); }
+}
+
+async function sendMsg() {
+  const content = document.getElementById('msg-content').value.trim();
+  const targetId = document.getElementById('msg-target').value;
+  const al = document.getElementById('msg-alert'); al.textContent = '';
+  if (!content) { al.textContent = '⚠️ Message vide.'; al.style.color = '#f87171'; return; }
+  try {
+    const sel = document.getElementById('msg-target');
+    const targetName = sel.options[sel.selectedIndex].text;
+    const d = await fetch('/api/admin/message', { method:'POST', headers: HJ, body: JSON.stringify({ targetId, content, targetName }) }).then(r => r.json());
+    if (d.success) { al.textContent = '✅ Message envoyé !'; al.style.color = '#34d399'; document.getElementById('msg-content').value = ''; console.log('[sertourn/admin] Message envoyé'); }
+    else { al.textContent = d.message || 'Erreur.'; al.style.color = '#f87171'; }
+  } catch(e) { console.error('[sertourn/admin] Erreur sendMsg:', e); al.textContent = 'Erreur réseau.'; al.style.color='#f87171'; }
+}
+
+async function loadSupport() {
+  try {
+    const tickets = await fetch('/api/support', { headers: H }).then(r => r.json());
+    const open = tickets.filter(t => t.status === 'open');
+    const el = document.getElementById('support-list');
+    if (!open.length) { el.innerHTML = '<div class="empty">Aucun ticket ouvert.</div>'; return; }
+    el.innerHTML = open.map(t => `
+      <div class="req-card" style="flex-direction:column;align-items:flex-start;gap:.75rem">
+        <div><strong>${t.userName}</strong> <span style="color:#64748b;font-size:.75rem">${t.userEmail}</span> <span style="color:#334155;font-size:.68rem;margin-left:.3rem">${fmt(t.createdAt)}</span></div>
+        <div style="font-size:.82rem;color:#94a3b8">${t.message}</div>
+        <div style="display:flex;gap:.4rem;width:100%">
+          <input type="text" id="reply-${t.id}" placeholder="Votre réponse…" style="flex:1;background:rgba(2,13,10,.6);border:1px solid rgba(16,100,60,.5);border-radius:8px;color:#e2e8f0;padding:.55rem .85rem;font-size:.82rem;font-family:'Inter',sans-serif;outline:none">
+          <button class="btn btn-gr" onclick="replyTicket('${t.id}')">Répondre</button>
+        </div>
+      </div>`).join('');
+    console.log('[sertourn/admin] Tickets ouverts:', open.length);
+  } catch(e) { console.error('[sertourn/admin] Erreur support:', e); }
+}
+
+async function replyTicket(id) {
+  const reply = document.getElementById('reply-' + id).value.trim();
+  if (!reply) return;
+  try {
+    await fetch('/api/support/reply/' + id, { method:'POST', headers: HJ, body: JSON.stringify({ reply }) });
+    console.log('[sertourn/admin] Réponse ticket:', id);
+    await loadSupport();
+  } catch(e) { console.error('[sertourn/admin] Erreur reply:', e); }
+}
+
+async function loadActivity() {
+  try {
+    const acts = await fetch('/api/activity?limit=50', { headers: H }).then(r => r.json());
+    const el = document.getElementById('act-list');
+    if (!acts.length) { el.innerHTML = '<div class="empty">Aucune activité.</div>'; return; }
+    el.innerHTML = acts.map(a => `
+      <div class="act-row">
+        <span class="act-icon">${a.icon||'📋'}</span>
+        <div class="act-inf"><div class="act-a">${a.action} · <span style="color:#64748b;font-size:.72rem">${a.performedByName||'Système'}</span></div><div class="act-d">${a.details||''}</div></div>
+        <span class="act-t">${fmt(a.ts)}</span>
+      </div>`).join('');
+    console.log('[sertourn/admin] Activité:', acts.length, 'entrées');
+  } catch(e) { console.error('[sertourn/admin] Erreur activity:', e); }
+}
+
+async function loadLogs() {
+  try {
+    const logs = await fetch('/api/logs', { headers: H }).then(r => r.json());
+    const el = document.getElementById('logs-container');
+    if (!logs.length) { el.innerHTML = '<div class="empty">Aucun log.</div>'; return; }
+    el.innerHTML = [...logs].reverse().map(l => `
+      <div class="log-line ll-${l.level}">${new Date(l.ts).toLocaleTimeString('fr-FR')} [${l.level.toUpperCase()}] ${l.msg}</div>`).join('');
+    el.scrollTop = el.scrollHeight;
+    console.log('[sertourn/admin] Logs:', logs.length);
+  } catch(e) { console.error('[sertourn/admin] Erreur logs:', e); }
+}
+
+async function doLogout() {
+  console.log('[sertourn/admin] Déconnexion…');
+  try { await fetch('/api/logout', { method:'POST', headers: H }); } catch {}
+  localStorage.clear(); window.location.href = '/sertourn/login.html';
+}
+
+init();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

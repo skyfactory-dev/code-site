@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Espace — TournAdmin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#020817;color:#e2e8f0}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.o1{width:500px;height:500px;background:rgba(29,78,216,.1);top:-150px;left:-100px}
+.o2{width:350px;height:350px;background:rgba(96,165,250,.07);bottom:-80px;right:-80px}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.75rem;border-bottom:1px solid rgba(51,65,85,.5);background:rgba(2,8,23,.85);backdrop-filter:blur(14px)}
+.tl{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.05rem}
+.tl .icon{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.tr{display:flex;align-items:center;gap:.9rem}
+.role-badge{padding:.28rem .7rem;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.28);border-radius:999px;font-size:.7rem;font-weight:600}
+.btn-out{padding:.35rem .85rem;background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:8px;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-out:hover{background:rgba(239,68,68,.2)}
+
+/* Tabs nav */
+.tabs-nav{display:flex;gap:0;border-bottom:1px solid rgba(51,65,85,.45);margin-bottom:2rem;overflow-x:auto}
+.tab-btn{padding:.62rem 1.25rem;font-size:.82rem;font-weight:600;color:#475569;cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tab-btn:hover{color:#94a3b8}
+.tab-btn.active{color:#60a5fa;border-bottom-color:#3b82f6}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Main */
+.main{position:relative;z-index:5;max-width:780px;margin:0 auto;padding:2.5rem 1.5rem}
+.welcome{margin-bottom:2rem}
+.welcome h1{font-size:1.9rem;font-weight:800;margin-bottom:.3rem}
+.welcome h1 span{background:linear-gradient(135deg,#3b82f6,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.welcome p{color:#475569;font-size:.85rem}
+
+.card{background:rgba(15,23,42,.8);border:1px solid rgba(59,130,246,.18);border-radius:18px;padding:1.75rem;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(to right,transparent,rgba(96,165,250,.5),transparent)}
+
+.avatar{width:68px;height:68px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:700;color:#fff;margin-bottom:1.25rem;box-shadow:0 8px 24px rgba(59,130,246,.3);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+
+.info-grid{display:grid;gap:.65rem}
+.info-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:rgba(2,8,23,.5);border:1px solid rgba(51,65,85,.45);border-radius:10px}
+.il{font-size:.72rem;color:#475569;text-transform:uppercase;letter-spacing:.06em}
+.iv{font-weight:500;color:#e2e8f0;font-size:.88rem}
+.iv.blue{color:#60a5fa}
+.iv.mono{font-family:monospace;font-size:.72rem;color:#475569}
+
+.section-title{font-size:.72rem;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin:.75rem 0 .6rem}
+
+.msg-card{background:rgba(15,23,42,.8);border:1px solid rgba(59,130,246,.2);border-radius:14px;padding:1.25rem;margin-bottom:.75rem}
+.msg-from{font-size:.7rem;color:#3b82f6;font-weight:600;margin-bottom:.4rem}
+.msg-content{color:#e2e8f0;font-size:.88rem;line-height:1.6}
+.msg-date{font-size:.68rem;color:#334155;margin-top:.35rem}
+.empty-state{text-align:center;color:#334155;padding:1.5rem;font-size:.82rem;font-style:italic}
+
+/* Bot config modules */
+.svc-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.svc-tab{padding:.38rem .9rem;border-radius:999px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid rgba(51,65,85,.45);background:transparent;color:#475569;font-family:inherit;transition:all .2s}
+.svc-tab:hover{border-color:rgba(59,130,246,.35);color:#94a3b8}
+.svc-tab.active{color:#fff;border-color:transparent}
+.svc-panel{display:none}
+.svc-panel.active{display:block}
+
+.svc-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.svc-icon{font-size:2rem;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.svc-info h3{font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem}
+.svc-info p{font-size:.75rem;color:#475569;line-height:1.5}
+
+.env-field{margin-bottom:.85rem}
+.env-field label{display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.env-field .env-help{font-size:.68rem;color:#334155;margin-top:.3rem;font-style:italic}
+.env-inp{width:100%;background:rgba(2,8,23,.7);border:1px solid rgba(51,65,85,.6);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:monospace;outline:none;transition:border-color .2s}
+.env-inp:focus{border-color:#3b82f6}
+.env-inp.required-empty{border-color:rgba(239,68,68,.5)}
+
+.env-group-title{font-size:.65rem;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.1em;margin:1.2rem 0 .6rem;padding-bottom:.3rem;border-bottom:1px solid rgba(51,65,85,.3)}
+
+.btn-save{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:none;border-radius:10px;padding:.6rem 1.4rem;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-save:hover{opacity:.88;transform:translateY(-1px)}
+.btn-save:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.tag-feature{display:inline-flex;padding:.15rem .55rem;background:rgba(59,130,246,.08);color:#60a5fa;border:1px solid rgba(59,130,246,.18);border-radius:999px;font-size:.65rem;font-weight:600;margin:.15rem}
+
+.save-status{font-size:.75rem;margin-left:.75rem;transition:all .3s}
+.save-status.ok{color:#4ade80}
+.save-status.err{color:#f87171}
+
+/* Support popup */
+#support-btn{position:fixed;bottom:1.75rem;right:1.75rem;width:56px;height:56px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;z-index:200;box-shadow:0 8px 28px rgba(59,130,246,.45);border:none;transition:transform .2s,box-shadow .2s}
+#support-btn:hover{transform:scale(1.1);box-shadow:0 12px 36px rgba(59,130,246,.55)}
+#support-btn .notif{position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:#ef4444;border-radius:50%;border:2px solid #020817;display:none}
+#support-btn .notif.show{display:block}
+#support-popup{display:none;position:fixed;bottom:5.5rem;right:1.75rem;width:330px;max-height:480px;background:#0d1526;border:1px solid rgba(59,130,246,.25);border-radius:18px;z-index:201;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.7);overflow:hidden}
+#support-popup.open{display:flex}
+.sp-header{padding:1rem 1.1rem;border-bottom:1px solid rgba(51,65,85,.5);background:rgba(2,8,23,.6);display:flex;align-items:center;justify-content:space-between}
+.sp-header h4{font-size:.9rem;font-weight:700;color:#f1f5f9}
+.sp-header span{color:#475569;font-size:.75rem}
+.sp-close{background:none;border:none;color:#475569;font-size:1.1rem;cursor:pointer;padding:.15rem .4rem;border-radius:6px;transition:color .15s}
+.sp-close:hover{color:#f1f5f9}
+.sp-msgs{flex:1;overflow-y:auto;padding:.85rem;display:flex;flex-direction:column;gap:.6rem}
+.sp-msg{padding:.65rem .85rem;border-radius:10px;font-size:.8rem;line-height:1.5;max-width:88%}
+.sp-msg.user{background:rgba(59,130,246,.15);color:#93c5fd;align-self:flex-end;border:1px solid rgba(59,130,246,.2)}
+.sp-msg.admin{background:rgba(34,197,94,.08);color:#86efac;align-self:flex-start;border:1px solid rgba(34,197,94,.2)}
+.sp-msg .sp-label{font-size:.62rem;opacity:.6;margin-bottom:.2rem}
+.sp-empty{text-align:center;color:#334155;font-size:.78rem;padding:1.5rem}
+.sp-input-row{padding:.75rem;border-top:1px solid rgba(51,65,85,.5);display:flex;gap:.5rem;background:rgba(2,8,23,.5)}
+.sp-input-row input{flex:1;background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.7);border-radius:8px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none;transition:border-color .2s}
+.sp-input-row input:focus{border-color:#3b82f6}
+.sp-send{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:none;border-radius:8px;padding:.5rem .8rem;font-size:.85rem;cursor:pointer;transition:opacity .2s}
+.sp-send:hover{opacity:.88}
+
+/* Responsive */
+@media(max-width:640px){
+  .topbar{padding:.7rem 1rem}
+  .tl{font-size:.92rem}
+  .tl .icon{width:28px;height:28px;font-size:.8rem}
+  .main{padding:1.5rem 1rem}
+  .welcome h1{font-size:1.45rem}
+  .card{padding:1.25rem}
+  .avatar{width:54px;height:54px;font-size:1.5rem}
+}
+@media(max-width:480px){
+  .topbar{padding:.6rem .85rem}
+  .tr{gap:.5rem}
+  .role-badge{display:none}
+  .btn-out{font-size:.72rem;padding:.3rem .6rem}
+  .main{padding:1.2rem .85rem}
+  .welcome h1{font-size:1.25rem}
+  .welcome p{font-size:.78rem}
+  .info-row{flex-direction:column;align-items:flex-start;gap:.2rem;padding:.6rem .8rem}
+  .iv.mono{font-size:.68rem;word-break:break-all}
+  #support-popup{width:calc(100vw - 1.25rem);right:.6rem;bottom:4.8rem;max-height:420px}
+  #support-btn{bottom:1.1rem;right:1.1rem;width:50px;height:50px;font-size:1.2rem}
+  .card::before{display:none}
+  input{font-size:16px}
+}
+.svc-inner-tabs{display:flex;gap:.35rem;margin-bottom:1rem;border-bottom:1px solid rgba(51,65,85,.3);padding-bottom:.5rem}
+.svc-inner-tab{padding:.3rem .8rem;border-radius:6px;font-size:.73rem;font-weight:600;cursor:pointer;border:1px solid rgba(51,65,85,.35);background:transparent;color:#475569;font-family:inherit;transition:all .15s}
+.svc-inner-tab:hover{color:#94a3b8;border-color:rgba(51,65,85,.6)}
+.svc-inner-tab.active{background:rgba(59,130,246,.12);color:#60a5fa;border-color:rgba(59,130,246,.28)}
+.svc-inner-panel{display:none}
+.svc-inner-panel.active{display:block}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<header class="topbar">
+  <div class="tl"><div class="icon">🏆</div>TournAdmin</div>
+  <div class="tr">
+    <span class="role-badge" id="top-role">Utilisateur</span>
+    <button class="btn-out" onclick="logout()">Déconnexion</button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="welcome">
+    <h1>Bienvenue, <span id="uname">…</span> 👋</h1>
+    <p>Gérez votre profil, personnalisez vos bots et consultez vos messages.</p>
+  </div>
+
+  <!-- Tabs principales -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('profil',this)">👤 Mon Profil</button>
+    <button class="tab-btn" onclick="switchTab('bots',this)" id="tab-bots-btn">🤖 Mes Bots</button>
+    <button class="tab-btn" onclick="switchTab('messages',this)">📣 Messages</button>
+    <button class="tab-btn" onclick="switchTab('activite',this)">📋 Activité</button>
+  </div>
+
+  <!-- ── Onglet PROFIL ── -->
+  <div class="tab-panel active" id="tab-profil">
+    <div class="card">
+      <div class="avatar" id="uavatar">?</div>
+      <div class="info-grid">
+        <div class="info-row"><span class="il">Nom / Pseudo</span><span class="iv" id="iname">—</span></div>
+        <div class="info-row"><span class="il">Adresse e-mail</span><span class="iv blue" id="iemail">—</span></div>
+        <div class="info-row"><span class="il">Rôle</span><span class="iv" id="irole">—</span></div>
+        <div class="info-row"><span class="il">Membre depuis</span><span class="iv" id="idate">—</span></div>
+        <div class="info-row"><span class="il">ID du compte</span><span class="iv mono" id="iid">—</span></div>
+        <div class="info-row"><span class="il">Discord ID</span><span class="iv mono" id="idiscord">—</span></div>
+      </div>
+    </div>
+
+    <div class="section-title">Services activés</div>
+    <div class="card" id="services-list" style="padding:1.1rem 1.5rem">
+      <div class="empty-state">Chargement…</div>
+    </div>
+  </div>
+
+  <!-- ── Onglet BOTS ── -->
+  <div class="tab-panel" id="tab-bots">
+    <div class="card" id="bots-card">
+      <div class="empty-state">Chargement des configurations…</div>
+    </div>
+  </div>
+
+  <!-- ── Onglet MESSAGES ── -->
+  <div class="tab-panel" id="tab-messages">
+    <div class="section-title" style="margin-top:0">Messages de l'administration</div>
+    <div id="msgs-container"></div>
+  </div>
+
+  <!-- ── Onglet ACTIVITE ── -->
+  <div class="tab-panel" id="tab-activite">
+    <div class="section-title" style="margin-top:0">Historique d'activité</div>
+    <div class="card" id="activity-box" style="padding:1.25rem">
+      <div class="empty-state">Chargement…</div>
+    </div>
+  </div>
+</main>
+
+<!-- Support popup -->
+<button id="support-btn" onclick="toggleSupport()" title="Assistance">💬<span class="notif" id="notif-dot"></span></button>
+<div id="support-popup">
+  <div class="sp-header">
+    <div><h4>💬 Assistance</h4><span>L'équipe vous répond ici</span></div>
+    <button class="sp-close" onclick="toggleSupport()">✕</button>
+  </div>
+  <div class="sp-msgs" id="sp-msgs"><div class="sp-empty">Aucun message. Posez votre question !</div></div>
+  <div class="sp-input-row">
+    <input type="text" id="sp-input" placeholder="Votre message…">
+    <button class="sp-send" onclick="sendSupport()">➤</button>
+  </div>
+</div>
+
+<script>
+const TOKEN = localStorage.getItem('token');
+if (!TOKEN) window.location.href = '/login.html';
+
+setInterval(async () => {
+  try {
+    const r = await fetch('/api/ban-check', { headers: { Authorization: 'Bearer ' + TOKEN } });
+    const d = await r.json();
+    if (d.banned) { localStorage.clear(); window.location.href = '/login.html'; }
+  } catch {}
+}, 15000);
+
+const H = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN });
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Tabs ──
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'messages') loadMessages();
+  if (name === 'activite') loadActivity();
+  if (name === 'bots') loadBots();
+}
+
+// ── Profil ──
+let currentUser = null;
+async function load() {
+  try {
+    const r = await fetch('/api/me', { headers: H() });
+    const d = await r.json();
+    if (!d.success) { localStorage.clear(); window.location.href = '/login.html'; return; }
+    const u = d.user;
+    currentUser = u;
+    if (u.role === 'admin') { window.location.href = '/admin.html'; return; }
+
+    document.getElementById('uname').textContent  = u.name;
+    document.getElementById('top-role').textContent = roleLabel(u.role);
+
+    // Avatar
+    const av = document.getElementById('uavatar');
+    if (u.id) {
+      const img = document.createElement('img');
+      img.src = `/api/user/${u.id}/avatar?t=${Date.now()}`;
+      img.onerror = () => { av.innerHTML = ''; av.textContent = (u.name?.[0]||'?').toUpperCase(); };
+      av.innerHTML = ''; av.appendChild(img);
+    } else {
+      av.textContent = (u.name?.[0]||'?').toUpperCase();
+    }
+
+    document.getElementById('iname').textContent    = u.name;
+    document.getElementById('iemail').textContent   = u.email;
+    document.getElementById('irole').textContent    = roleLabel(u.role);
+    document.getElementById('idate').textContent    = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR') : '—';
+    document.getElementById('iid').textContent      = u.id;
+    document.getElementById('idiscord').textContent = u.discordId || 'Non lié';
+
+    // Services activés
+    const svcs = u.services || [];
+    const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 PatienceNaw', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail' };
+    const SVC_COLORS = { skybot:'#3b82f6', patiencenaw:'#8b5cf6', sertourn:'#22c55e', skymail:'#818cf8' };
+    const SVC_LINKS = { skybot:'/skybot/dashboard.html', patiencenaw:'/patience/dashboard.html', sertourn:'/sertourn/dashboard.html', skymail:'/mail/' };
+    const box = document.getElementById('services-list');
+    if (!svcs.length) {
+      box.innerHTML = '<div class="empty-state">Aucun service activé sur votre compte.</div>';
+    } else {
+      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:.6rem">${svcs.map(s=>{
+        const href = SVC_LINKS[s];
+        const chip = `<span style="display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .85rem;background:rgba(${hexToRgb(SVC_COLORS[s]||'#475569')},.1);color:${SVC_COLORS[s]||'#94a3b8'};border:1px solid rgba(${hexToRgb(SVC_COLORS[s]||'#475569')},.25);border-radius:999px;font-size:.78rem;font-weight:600">${SVC_NAMES[s]||s}</span>`;
+        return href ? `<a href="${href}" style="text-decoration:none">${chip}</a>` : chip;
+      }).join('')}</div>`;
+    }
+
+    // Afficher onglet bots seulement si services (SkyMail n'est pas un bot → pas d'onglet config)
+    const botSvcs = svcs.filter(s => s !== 'skymail');
+    if (botSvcs.length) document.getElementById('tab-bots-btn').style.display = '';
+    else document.getElementById('tab-bots-btn').style.display = 'none';
+
+  } catch { localStorage.clear(); window.location.href = '/login.html'; }
+}
+
+function roleLabel(r) {
+  const m = { user:'👤 Utilisateur', trial_moderateur:'🔰 Trial Modérateur', moderateur:'🛡️ Modérateur', admin:'⚡ Administrateur', superadmin:'👑 Super Admin', builder:'🏗️ Builder' };
+  return m[r] || r;
+}
+function hexToRgb(hex) {
+  const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return r ? `${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}` : '100,116,139';
+}
+
+// ── Bots config ──
+let svcConfigs = null;
+async function loadBots() {
+  if (!currentUser) return;
+  const svcs = (currentUser.services || []).filter(s => s !== 'skymail');
+  const botsCard = document.getElementById('bots-card');
+
+  if (!svcs.length) {
+    botsCard.innerHTML = '<div class="empty-state">Aucun service activé sur votre compte.<br>Contactez un admin pour activer des services.</div>';
+    return;
+  }
+
+  if (!svcConfigs) {
+    try {
+      const r = await fetch('/api/services/configs', { headers: H() });
+      const d = await r.json();
+      svcConfigs = d.configs || {};
+    } catch { svcConfigs = {}; }
+  }
+
+  const SVC_COLORS = { skybot:'#3b82f6', patiencenaw:'#8b5cf6', sertourn:'#22c55e' };
+  const tabsHtml = svcs.map((s,i) => {
+    const cfg = svcConfigs[s] || {};
+    return `<button class="svc-tab${i===0?' active':''}" onclick="switchSvc('${s}',this)" style="${i===0?`background:${SVC_COLORS[s]||'#3b82f6'};color:#fff;border-color:transparent`:''}">${cfg.icon||'⚙️'} ${cfg.name||s}</button>`;
+  }).join('');
+
+  const panelsHtml = svcs.map((s,i) => {
+    const cfg      = svcConfigs[s] || {};
+    const color    = SVC_COLORS[s] || '#3b82f6';
+    const fields   = cfg.envFields || [];
+    const isSkybot = s === 'skybot';
+
+    const fieldsHtml = fields.map(f => `
+      <div class="env-field">
+        <label for="env-${s}-${f.key}">${f.label}${f.required ? ' <span style="color:#f87171">*</span>' : ''}</label>
+        <input class="env-inp" type="${f.type==='password'?'password':'text'}" id="env-${s}-${f.key}" name="${f.key}" placeholder="${f.default||''}" autocomplete="off" spellcheck="false">
+        ${f.help ? `<div class="env-help">${esc(f.help)}</div>` : ''}
+      </div>`).join('');
+
+    const featuresHtml = (cfg.features||[]).map(f => `<span class="tag-feature">${esc(f)}</span>`).join('');
+
+    const configInner = `
+      <div class="svc-inner-panel active" id="svc-inner-${s}-config">
+        <div style="background:rgba(2,8,23,.4);border:1px solid rgba(51,65,85,.35);border-radius:10px;padding:.65rem .9rem;margin-bottom:1.25rem;font-size:.76rem;color:#475569;line-height:1.6">
+          💡 Ces valeurs correspondent aux variables d'environnement de votre bot. Elles sont stockées dans votre dossier personnel.
+        </div>
+        <div id="env-fields-${s}">${fieldsHtml}</div>
+        <div style="display:flex;align-items:center;margin-top:.5rem">
+          <button class="btn-save" onclick="saveEnv('${s}')">💾 Sauvegarder</button>
+          <span class="save-status" id="status-${s}"></span>
+        </div>
+      </div>`;
+
+    const skybotExtra = isSkybot ? `
+      <div class="svc-inner-panel" id="svc-inner-${s}-status">
+        <div id="skybot-status-display" style="margin-bottom:.85rem">
+          <div style="text-align:center;color:#334155;font-size:.8rem;padding:1.2rem">⏳ Chargement du statut…</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;margin-top:.5rem">
+          <button class="btn-save" onclick="restartSkybotBot()">🔄 Redémarrer le bot</button>
+          <span class="save-status" id="status-skybot-restart"></span>
+        </div>
+      </div>
+      <div class="svc-inner-panel" id="svc-inner-${s}-tournois">
+        <div id="skybot-tournois-list">
+          <div style="text-align:center;color:#334155;font-size:.8rem;padding:1.2rem">⏳ Chargement des tournois…</div>
+        </div>
+      </div>` : '';
+
+    const innerTabs = isSkybot ? `
+      <div class="svc-inner-tabs">
+        <button class="svc-inner-tab active" onclick="switchSvcInner('${s}','config',this)">⚙️ Config</button>
+        <button class="svc-inner-tab" onclick="switchSvcInner('${s}','status',this)">📊 Statut</button>
+        <button class="svc-inner-tab" onclick="switchSvcInner('${s}','tournois',this)">🏆 Tournois</button>
+      </div>` : '';
+
+    return `<div class="svc-panel${i===0?' active':''}" id="svc-panel-${s}">
+      <div class="svc-header">
+        <div class="svc-icon" style="background:rgba(${hexToRgb(color)},.12);border:1px solid rgba(${hexToRgb(color)},.2)">${cfg.icon||'⚙️'}</div>
+        <div class="svc-info">
+          <h3>${cfg.name||s}</h3>
+          <p>${cfg.description||''}</p>
+        </div>
+      </div>
+      ${featuresHtml ? `<div style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:.1rem">${featuresHtml}</div>` : ''}
+      ${innerTabs}
+      ${configInner}
+      ${skybotExtra}
+    </div>`;
+  }).join('');
+
+  botsCard.innerHTML = `
+    <div class="svc-tabs">${tabsHtml}</div>
+    ${panelsHtml}`;
+
+  // Charger les valeurs ENV pour chaque service
+  svcs.forEach(s => loadEnv(s));
+  // Charger le statut SkyBot si service activé
+  if (svcs.includes('skybot')) loadSkybotStatus();
+}
+
+function switchSvc(svc, btn) {
+  const SVC_COLORS = { skybot:'#3b82f6', patiencenaw:'#8b5cf6', sertourn:'#22c55e' };
+  document.querySelectorAll('.svc-tab').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+    b.style.borderColor = '';
+  });
+  document.querySelectorAll('.svc-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const c = SVC_COLORS[svc] || '#3b82f6';
+  btn.style.background = c;
+  btn.style.color = '#fff';
+  btn.style.borderColor = 'transparent';
+  document.getElementById('svc-panel-' + svc)?.classList.add('active');
+}
+
+async function loadEnv(svc) {
+  try {
+    const r = await fetch(`/api/me/env/${svc}`, { headers: H() });
+    const d = await r.json();
+    if (!d.success) return;
+    const env = d.vars || {};
+    Object.entries(env).forEach(([k, v]) => {
+      const inp = document.getElementById(`env-${svc}-${k}`);
+      if (inp) inp.value = v;
+    });
+  } catch {}
+}
+
+async function saveEnv(svc) {
+  const cfg = svcConfigs?.[svc] || {};
+  const fields = cfg.envFields || [];
+  const env = {};
+  let hasError = false;
+
+  fields.forEach(f => {
+    const inp = document.getElementById(`env-${svc}-${f.key}`);
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (f.required && !val) {
+      inp.classList.add('required-empty');
+      hasError = true;
+    } else {
+      inp.classList.remove('required-empty');
+      env[f.key] = val;
+    }
+  });
+
+  if (hasError) {
+    showStatus(svc, '❌ Remplissez les champs obligatoires', 'err');
+    return;
+  }
+
+  const btn = document.querySelector(`#svc-panel-${svc} .btn-save`);
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Sauvegarde…'; }
+
+  try {
+    const r = await fetch(`/api/me/env/${svc}`, {
+      method: 'PUT', headers: H(), body: JSON.stringify({ vars: env })
+    });
+    const d = await r.json();
+    if (d.success) showStatus(svc, '✅ Sauvegardé !', 'ok');
+    else showStatus(svc, '❌ ' + (d.message || 'Erreur'), 'err');
+  } catch {
+    showStatus(svc, '❌ Erreur réseau', 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Sauvegarder'; }
+  }
+}
+
+function showStatus(svc, msg, type) {
+  const el = document.getElementById('status-' + svc);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'save-status ' + type;
+  setTimeout(() => { el.textContent = ''; el.className = 'save-status'; }, 3500);
+}
+
+// ── SkyBot sous-onglets ──
+function switchSvcInner(svc, tab, btn) {
+  document.querySelectorAll(`#svc-panel-${svc} .svc-inner-tab`).forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`#svc-panel-${svc} .svc-inner-panel`).forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`svc-inner-${svc}-${tab}`)?.classList.add('active');
+  if (svc === 'skybot') {
+    if (tab === 'status')   loadSkybotStatus();
+    if (tab === 'tournois') loadSkybotTournois();
+  }
+}
+
+async function loadSkybotStatus() {
+  const el = document.getElementById('skybot-status-display');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/me/bots/skybot/status', { headers: H() });
+    const d = await r.json();
+    const STATUS_COLORS = { running:'#4ade80', starting:'#fbbf24', stopped:'#f87171', error:'#f87171' };
+    const STATUS_ICONS  = { running:'🟢', starting:'🟡', stopped:'🔴', error:'🔴' };
+    const status    = d.status  || 'stopped';
+    const startedAt = d.startedAt ? new Date(d.startedAt).toLocaleString('fr-FR') : '—';
+    const restarts  = d.restarts || 0;
+    const color     = STATUS_COLORS[status] || '#94a3b8';
+    const icon      = STATUS_ICONS[status]  || '⚫';
+    const logs      = (d.logs || []).slice(-5);
+    el.innerHTML = `
+      <div style="background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.35);border-radius:12px;padding:1rem">
+        <div style="display:flex;align-items:center;gap:.75rem;${logs.length?'margin-bottom:.7rem':''}">
+          <span style="font-size:1.5rem">${icon}</span>
+          <div>
+            <div style="font-weight:700;color:${color};font-size:.9rem">${status.charAt(0).toUpperCase()+status.slice(1)}</div>
+            <div style="font-size:.72rem;color:#475569">Démarré le ${startedAt} · ${restarts} redémarrage(s)</div>
+          </div>
+        </div>
+        ${logs.map(l=>`<div style="font-family:monospace;font-size:.67rem;color:#64748b;padding:.12rem 0;border-top:1px solid rgba(51,65,85,.18);white-space:pre-wrap;word-break:break-all">${esc(String(l.line||l))}</div>`).join('')}
+      </div>`;
+  } catch {
+    el.innerHTML = '<div style="color:#475569;font-size:.8rem;padding:.5rem">Impossible de récupérer le statut.</div>';
+  }
+}
+
+async function loadSkybotTournois() {
+  const el = document.getElementById('skybot-tournois-list');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/me/bots/skybot/data', { headers: H() });
+    const d = await r.json();
+    if (!d.success) { el.innerHTML = '<div style="text-align:center;color:#334155;padding:1.5rem;font-size:.8rem">Aucune donnée disponible.</div>'; return; }
+    const tournois = d.data?.tournois || {};
+    const entries  = Object.entries(tournois);
+    if (!entries.length) {
+      el.innerHTML = '<div style="text-align:center;color:#334155;padding:1.5rem;font-size:.8rem;line-height:1.7">Aucun tournoi enregistré.<br>Utilisez <code style="background:rgba(2,8,23,.6);padding:.1rem .3rem;border-radius:4px;color:#93c5fd">/ajoutertournoi</code> sur Discord.</div>';
+      return;
+    }
+    el.innerHTML = `<div style="font-size:.7rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem">${entries.length} tournoi(s)</div>` +
+      entries.map(([nom,t]) => {
+        const nbEq = Object.keys(t.equipes||{}).length;
+        return `<div style="background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.3);border-radius:10px;padding:.85rem 1rem;margin-bottom:.55rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem">
+            <span style="font-weight:700;color:#f1f5f9;font-size:.88rem">${esc(nom)}</span>
+            <span style="font-size:.65rem;background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2);border-radius:999px;padding:.1rem .5rem;white-space:nowrap">${esc(t.niveau||'?')}</span>
+          </div>
+          <div style="font-size:.72rem;color:#475569;display:flex;gap:.85rem;flex-wrap:wrap">
+            <span>📅 ${esc(t.date||'—')}</span>
+            <span>👥 ${nbEq} équipe(s)</span>
+            <span>🔢 max ${t.maxJoueurs||'?'} joueurs/équipe</span>
+          </div>
+        </div>`;
+      }).join('');
+  } catch {
+    el.innerHTML = '<div style="color:#475569;font-size:.8rem;padding:.5rem">Impossible de charger les tournois.</div>';
+  }
+}
+
+async function restartSkybotBot() {
+  const statusEl = document.getElementById('status-skybot-restart');
+  if (statusEl) { statusEl.textContent = '⏳ Redémarrage…'; statusEl.className = 'save-status'; }
+  try {
+    const r = await fetch('/api/me/bots/skybot/restart', { method:'POST', headers: H() });
+    const d = await r.json();
+    if (d.success) {
+      if (statusEl) { statusEl.textContent = '✅ Redémarré !'; statusEl.className = 'save-status ok'; }
+      setTimeout(() => loadSkybotStatus(), 2500);
+    } else {
+      if (statusEl) { statusEl.textContent = '❌ ' + (d.message||'Erreur'); statusEl.className = 'save-status err'; }
+    }
+  } catch {
+    if (statusEl) { statusEl.textContent = '❌ Erreur réseau'; statusEl.className = 'save-status err'; }
+  }
+  setTimeout(() => { if (statusEl) { statusEl.textContent=''; statusEl.className='save-status'; } }, 3500);
+}
+
+// ── Messages ──
+async function loadMessages() {
+  try {
+    const r = await fetch('/api/my-messages', { headers: H() });
+    const msgs = await r.json();
+    const box = document.getElementById('msgs-container');
+    if (!Array.isArray(msgs) || !msgs.length) {
+      box.innerHTML = '<div class="empty-state">Aucun message de l\'administration.</div>';
+      return;
+    }
+    const sorted = [...msgs].sort((a,b) => b.createdAt - a.createdAt);
+    box.innerHTML = sorted.map(m => `
+      <div class="msg-card">
+        <div class="msg-from">📣 ${esc(m.from)}${m.targetId==='all'?' · <em>Tous les utilisateurs</em>':''}</div>
+        <div class="msg-content">${esc(m.content)}</div>
+        <div class="msg-date">${new Date(m.createdAt).toLocaleString('fr-FR')}</div>
+      </div>`).join('');
+  } catch {}
+}
+
+// ── Support popup ──
+let supportOpen = false;
+function toggleSupport() {
+  supportOpen = !supportOpen;
+  document.getElementById('support-popup').classList.toggle('open', supportOpen);
+  if (supportOpen) { loadSupportTickets(); document.getElementById('notif-dot').classList.remove('show'); }
+}
+async function loadSupportTickets() {
+  try {
+    const r = await fetch('/api/support/my', { headers: H() });
+    const tickets = await r.json();
+    const box = document.getElementById('sp-msgs');
+    if (!Array.isArray(tickets) || !tickets.length) {
+      box.innerHTML = '<div class="sp-empty">Aucun message. Posez votre question !</div>';
+      return;
+    }
+    box.innerHTML = tickets.map(t => `
+      <div class="sp-msg user">
+        <div class="sp-label">Vous · ${new Date(t.createdAt).toLocaleTimeString('fr-FR')}</div>
+        ${esc(t.message)}
+      </div>
+      ${t.adminReply ? `<div class="sp-msg admin">
+        <div class="sp-label">Admin · ${new Date(t.repliedAt).toLocaleTimeString('fr-FR')}</div>
+        ${esc(t.adminReply)}
+      </div>` : ''}
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+    const hasReply = tickets.some(t => t.adminReply);
+    if (hasReply && !supportOpen) document.getElementById('notif-dot').classList.add('show');
+  } catch {}
+}
+async function sendSupport() {
+  const input = document.getElementById('sp-input');
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = '';
+  try {
+    await fetch('/api/support', { method: 'POST', headers: H(), body: JSON.stringify({ message }) });
+    loadSupportTickets();
+  } catch {}
+}
+document.getElementById('sp-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendSupport(); });
+
+// ── Activité ──
+async function loadActivity() {
+  const box = document.getElementById('activity-box');
+  try {
+    const r = await fetch('/api/activity/me', { headers: H() });
+    const list = await r.json();
+    if (!Array.isArray(list) || !list.length) {
+      box.innerHTML = '<div class="empty-state">Aucune activité enregistrée pour l\'instant.</div>';
+      return;
+    }
+    const colorMap = { login:'#3b82f6', logout:'#64748b', banned:'#ef4444', unbanned:'#22c55e', role_changed:'#a855f7', profile_edited:'#60a5fa', account_created:'#22c55e', appeal_submitted:'#f59e0b', appeal_accepted:'#22c55e', appeal_rejected:'#ef4444', message_received:'#3b82f6', support_sent:'#8b5cf6', support_replied:'#22c55e' };
+    const labelMap = { login:'Connexion', logout:'Déconnexion', banned:'Compte suspendu', unbanned:'Compte réactivé', role_changed:'Rôle modifié', profile_edited:'Profil modifié', account_created:'Compte créé', appeal_submitted:'Appel de ban envoyé', appeal_accepted:'Appel accepté', appeal_rejected:'Appel refusé', message_received:'Message admin reçu', support_sent:'Ticket assistance', support_replied:'Réponse reçue' };
+    box.innerHTML = `<div style="position:relative;padding-left:1.4rem">
+      <div style="position:absolute;left:.5rem;top:0;bottom:0;width:2px;background:rgba(51,65,85,.5);border-radius:999px"></div>
+      ${list.map(e => {
+        const color = colorMap[e.action] || '#475569';
+        const label = labelMap[e.action] || e.action;
+        return `<div style="position:relative;margin-bottom:.85rem;padding-left:.8rem">
+          <div style="position:absolute;left:-.92rem;top:.3rem;width:9px;height:9px;border-radius:50%;background:${color};box-shadow:0 0 0 3px rgba(2,8,23,1),0 0 0 5px ${color}33"></div>
+          <div style="background:rgba(2,8,23,.5);border:1px solid rgba(51,65,85,.4);border-radius:9px;padding:.65rem .9rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem;margin-bottom:.25rem">
+              <span style="font-size:.78rem;font-weight:600;color:${color}">${e.icon||''} ${esc(label)}</span>
+              <span style="font-size:.62rem;color:#334155;font-family:monospace">${new Date(e.ts).toLocaleString('fr-FR')}</span>
+            </div>
+            <div style="font-size:.78rem;color:#64748b;line-height:1.5">${esc(e.details)}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } catch {
+    box.innerHTML = '<div class="empty-state">Impossible de charger l\'historique.</div>';
+  }
+}
+
+function logout() {
+  fetch('/api/logout', { method: 'POST', headers: H() }).catch(() => {});
+  localStorage.clear();
+  window.location.href = '/login.html';
+}
+
+load();
+loadMessages();
+setInterval(loadSupportTickets, 20000);
+</script>
+<script src="/profile-widget.js"></script>
+<script src="/lang.js"></script>
+<script src="/skypointy/widget.js"></script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

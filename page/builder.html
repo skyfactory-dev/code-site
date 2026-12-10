@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Builder — TournAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#020817;--sidebar:#0a0f1e;--card:rgba(13,20,40,.88);
+  --b:rgba(51,65,85,.4);--blue:#3b82f6;--blue2:#1d4ed8;
+  --text:#e2e8f0;--muted:#475569;--accent:#60a5fa
+}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;background:rgba(2,8,23,.97);border-bottom:1px solid var(--b);flex-shrink:0;z-index:100}
+.brand{font-weight:800;font-size:.9rem;color:#f1f5f9;text-decoration:none;display:flex;align-items:center;gap:.4rem}
+.sep{color:#1e3a5f}
+#page-name-badge{font-size:.82rem;font-weight:700;color:var(--accent);background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);padding:.2rem .65rem;border-radius:999px}
+.topbar-center{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.mode-btn{padding:.35rem .85rem;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid var(--b);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s}
+.mode-btn.active{background:rgba(59,130,246,.12);color:var(--accent);border-color:rgba(59,130,246,.3)}
+.mode-btn:hover:not(.active){color:var(--text);border-color:rgba(59,130,246,.2)}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.btn{padding:.38rem .85rem;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;display:inline-flex;align-items:center;gap:.35rem}
+.btn-ghost{background:rgba(51,65,85,.25);color:var(--muted);border:1px solid var(--b)}
+.btn-ghost:hover{color:var(--text);border-color:rgba(59,130,246,.3)}
+.btn-blue{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 2px 8px rgba(59,130,246,.25)}
+.btn-blue:hover{opacity:.9;transform:translateY(-1px)}
+.btn-green{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;box-shadow:0 2px 8px rgba(34,197,94,.25)}
+.btn-green:hover{opacity:.9;transform:translateY(-1px)}
+.btn-red{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.btn-red:hover{background:rgba(239,68,68,.2)}
+.badge-unsaved{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25);padding:.2rem .55rem;border-radius:999px;font-size:.68rem;font-weight:700;display:none}
+.badge-unsaved.show{display:inline-flex}
+
+/* ── Layout ── */
+.workspace{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--b);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-panel{flex:1;overflow-y:auto;padding:.75rem}
+.sidebar-panel::-webkit-scrollbar{width:4px}
+.sidebar-panel::-webkit-scrollbar-track{background:transparent}
+.sidebar-panel::-webkit-scrollbar-thumb{background:rgba(51,65,85,.6);border-radius:999px}
+
+.right-panel{width:280px;flex-shrink:0;background:var(--sidebar);border-left:1px solid var(--b);display:flex;flex-direction:column;overflow:hidden}
+
+/* Sidebar tabs */
+.stabs{display:flex;border-bottom:1px solid var(--b)}
+.stab{flex:1;padding:.55rem .3rem;font-size:.68rem;font-weight:700;text-align:center;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.03em;text-transform:uppercase}
+.stab:hover{color:var(--text)}
+.stab.active{color:var(--accent);border-bottom-color:var(--blue)}
+
+/* ── Canvas area ── */
+.canvas-area{flex:1;overflow:auto;background:rgba(2,8,23,.6);position:relative;display:flex;flex-direction:column}
+.canvas-toolbar{padding:.5rem 1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:.5rem;background:rgba(2,8,23,.5);flex-shrink:0}
+.zoom-label{font-size:.7rem;color:var(--muted);min-width:3rem;text-align:center}
+.canvas-scroller{flex:1;overflow:auto;padding:2rem;display:flex;justify-content:center;align-items:flex-start}
+.preview-frame-wrap{position:relative;background:#fff;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;transition:width .2s, transform .2s;transform-origin:top center}
+#preview-frame{width:100%;border:none;display:block}
+
+/* ── Section: pages list ── */
+.section-title{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.55rem;margin-top:.9rem}
+.section-title:first-child{margin-top:0}
+.page-item{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:8px;cursor:pointer;font-size:.78rem;color:#94a3b8;transition:all .15s;border:1px solid transparent;margin-bottom:.2rem}
+.page-item:hover{background:rgba(59,130,246,.06);color:var(--text);border-color:rgba(59,130,246,.15)}
+.page-item.active{background:rgba(59,130,246,.1);color:var(--accent);border-color:rgba(59,130,246,.25);font-weight:600}
+.page-item .pi-icon{font-size:.9rem}
+.page-item .pi-name{flex:1}
+.page-item .pi-badge{font-size:.58rem;background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);padding:.08rem .35rem;border-radius:999px}
+
+/* ── Components library ── */
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.5rem}
+.comp-card{background:rgba(2,8,23,.5);border:1px solid var(--b);border-radius:10px;padding:.65rem .5rem;text-align:center;cursor:grab;transition:all .15s;user-select:none}
+.comp-card:hover{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.06);transform:translateY(-1px)}
+.comp-card:active{cursor:grabbing}
+.comp-card .cc-icon{font-size:1.2rem;margin-bottom:.25rem}
+.comp-card .cc-name{font-size:.65rem;font-weight:600;color:#94a3b8}
+
+/* ── Right panel: properties ── */
+.prop-section{border-bottom:1px solid var(--b);padding:.75rem}
+.prop-title{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.65rem}
+.prop-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.prop-row label{font-size:.7rem;color:#64748b;min-width:75px;flex-shrink:0}
+.prop-row input[type=text],.prop-row input[type=number],.prop-row select,.prop-row textarea{flex:1;background:rgba(2,8,23,.7);border:1px solid var(--b);border-radius:7px;color:var(--text);padding:.35rem .5rem;font-size:.75rem;font-family:'Inter',sans-serif;outline:none}
+.prop-row input[type=text]:focus,.prop-row select:focus,.prop-row textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(59,130,246,.12)}
+.prop-row input[type=color]{width:36px;height:28px;border:1px solid var(--b);border-radius:6px;cursor:pointer;background:none;padding:2px}
+.prop-row textarea{resize:vertical;min-height:60px}
+
+/* Color palette */
+.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.color-swatch{width:100%;aspect-ratio:1;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.color-swatch:hover,.color-swatch.active{border-color:#fff;transform:scale(1.1)}
+
+/* ── Code editor ── */
+.code-editor-wrap{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.code-editor-tabs{display:flex;border-bottom:1px solid var(--b);padding:0 .75rem}
+.ctab{padding:.45rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+.ctab:hover{color:var(--text)}
+.ctab.active{color:var(--accent);border-bottom-color:var(--blue)}
+#code-editor{flex:1;width:100%;background:rgba(2,8,23,.9);border:none;color:#a5b4fc;font-family:'Fira Code','Courier New',monospace;font-size:.78rem;padding:1rem;outline:none;resize:none;line-height:1.65;tab-size:2}
+
+/* ── History panel ── */
+.hist-item{display:flex;align-items:flex-start;gap:.5rem;padding:.55rem .6rem;border-radius:8px;cursor:pointer;transition:all .15s;border:1px solid transparent;margin-bottom:.2rem}
+.hist-item:hover{background:rgba(59,130,246,.05);border-color:rgba(59,130,246,.12)}
+.hist-item .hi-icon{font-size:.9rem;flex-shrink:0;margin-top:.05rem}
+.hist-item .hi-info{flex:1;min-width:0}
+.hist-item .hi-ts{font-size:.62rem;color:var(--muted)}
+.hist-item .hi-by{font-size:.72rem;color:#94a3b8}
+.hist-item .hi-desc{font-size:.7rem;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item .hi-restore{font-size:.6rem;padding:.18rem .5rem;border-radius:5px;background:rgba(59,130,246,.1);color:var(--accent);border:1px solid rgba(59,130,246,.2);cursor:pointer;flex-shrink:0}
+
+/* ── Overlay preview ── */
+#preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;backdrop-filter:blur(6px);align-items:center;justify-content:center;flex-direction:column;gap:1rem}
+#preview-overlay.show{display:flex}
+.preview-close{position:absolute;top:1rem;right:1.25rem;font-size:1.5rem;cursor:pointer;color:#94a3b8;transition:color .15s;background:none;border:none;font-family:inherit}
+.preview-close:hover{color:var(--text)}
+.preview-device-bar{display:flex;gap:.5rem}
+#full-preview{border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.7);border:none;transition:width .3s,height .3s}
+
+/* ── Notifications ── */
+#notif{position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;display:flex;flex-direction:column;gap:.4rem}
+.notif-item{padding:.65rem 1rem;border-radius:10px;font-size:.8rem;font-weight:600;animation:slide-in .2s ease;max-width:280px}
+.notif-item.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);color:#4ade80}
+.notif-item.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171}
+.notif-item.info{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);color:var(--accent)}
+@keyframes slide-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.show{display:flex}
+.modal{background:var(--sidebar);border:1px solid var(--b);border-radius:18px;padding:1.75rem;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h3{font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:.5rem}
+.modal p{font-size:.82rem;color:var(--muted);margin-bottom:1.25rem;line-height:1.6}
+.modal-btns{display:flex;gap:.5rem;justify-content:flex-end}
+
+/* ── Scrollbar global ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(51,65,85,.5);border-radius:999px}
+
+/* ── Spinner ── */
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle;margin-right:.3rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--muted)}
+.empty-state .es-icon{font-size:2rem;margin-bottom:.5rem}
+.empty-state p{font-size:.78rem;line-height:1.5}
+</style>
+</head>
+<body data-guard="superadmin">
+
+<!-- ── Topbar ── -->
+<div class="topbar">
+  <a class="brand" href="/portal.html">🏆 <span>TournAdmin</span></a>
+  <span class="sep">›</span>
+  <span id="page-name-badge">Builder</span>
+  <span class="badge-unsaved" id="badge-unsaved">● Non sauvegardé</span>
+
+  <div class="topbar-center">
+    <button class="mode-btn active" id="mode-visual" onclick="setMode('visual')">✏️ Éditeur</button>
+    <button class="mode-btn" id="mode-code" onclick="setMode('code')">‹/› Code</button>
+    <button class="mode-btn" id="mode-preview" onclick="openPreview()">👁 Aperçu</button>
+    <button class="mode-btn" id="mode-static" onclick="toggleStaticMode()" title="Mode Statique — inspecter les boutons sans les déclencher">🔒 Statique</button>
+  </div>
+
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="openHistory()">🕐 Historique</button>
+    <button class="btn btn-blue" id="btn-save" onclick="savePage()">💾 Sauvegarder</button>
+    <button class="btn btn-green" id="btn-publish" onclick="publishPage()">🚀 Publier</button>
+  </div>
+</div>
+
+<!-- ── Workspace ── -->
+<div class="workspace">
+
+  <!-- ── Sidebar gauche ── -->
+  <div class="sidebar">
+    <div class="stabs">
+      <div class="stab active" onclick="switchSideTab(this,'tab-pages')">Pages</div>
+      <div class="stab" onclick="switchSideTab(this,'tab-comp')">Composants</div>
+      <div class="stab" onclick="switchSideTab(this,'tab-theme')">Thème</div>
+    </div>
+
+    <!-- Tab pages -->
+    <div class="sidebar-panel" id="tab-pages">
+      <div class="section-title">Pages disponibles</div>
+      <div id="pages-list"></div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:.5rem;font-size:.72rem" onclick="promptNewPage()">+ Nouvelle page</button>
+    </div>
+
+    <!-- Tab composants -->
+    <div class="sidebar-panel" id="tab-comp" style="display:none">
+      <div class="section-title">Sections</div>
+      <div class="comp-grid" id="comp-sections"></div>
+      <div class="section-title">Éléments</div>
+      <div class="comp-grid" id="comp-elements"></div>
+    </div>
+
+    <!-- Tab thème -->
+    <div class="sidebar-panel" id="tab-theme" style="display:none">
+      <div class="section-title">Couleurs principales</div>
+      <div id="theme-colors"></div>
+      <div class="section-title" style="margin-top:1rem">Typographie</div>
+      <div id="theme-typo"></div>
+    </div>
+  </div>
+
+  <!-- ── Zone centrale ── -->
+  <div class="canvas-area" id="canvas-area">
+    <div class="canvas-toolbar">
+      <button class="btn btn-ghost" style="font-size:.7rem" onclick="changeZoom(-10)">−</button>
+      <span class="zoom-label" id="zoom-lbl">100%</span>
+      <button class="btn btn-ghost" style="font-size:.7rem" onclick="changeZoom(10)">+</button>
+      <button class="btn btn-ghost" style="font-size:.7rem" onclick="resetZoom()">Réinitialiser</button>
+      <span style="flex:1"></span>
+      <select id="device-select" onchange="changeDevice(this.value)" style="background:rgba(2,8,23,.7);border:1px solid rgba(51,65,85,.4);border-radius:7px;color:#94a3b8;padding:.25rem .5rem;font-size:.7rem;font-family:inherit;outline:none">
+        <option value="desktop">🖥 Bureau (1280px)</option>
+        <option value="tablet">📱 Tablette (768px)</option>
+        <option value="mobile">📲 Mobile (390px)</option>
+      </select>
+    </div>
+    <div class="canvas-scroller" id="canvas-scroller">
+      <div class="preview-frame-wrap" id="frame-wrap">
+        <iframe id="preview-frame" scrolling="yes" style="height:600px"></iframe>
+      </div>
+    </div>
+
+    <!-- Code editor (hidden by default) -->
+    <div class="code-editor-wrap" id="code-editor-wrap" style="display:none">
+      <div class="code-editor-tabs">
+        <div class="ctab active" onclick="switchCodeTab(this,'html-editor')">HTML</div>
+        <div class="ctab" onclick="switchCodeTab(this,'css-editor')">CSS</div>
+      </div>
+      <textarea id="html-editor" style="flex:1;width:100%;background:rgba(2,8,23,.9);border:none;color:#a5b4fc;font-family:'Fira Code','Courier New',monospace;font-size:.78rem;padding:1rem;outline:none;resize:none;line-height:1.65" spellcheck="false" oninput="onCodeChange()"></textarea>
+      <textarea id="css-editor" style="display:none;flex:1;width:100%;background:rgba(2,8,23,.9);border:none;color:#86efac;font-family:'Fira Code','Courier New',monospace;font-size:.78rem;padding:1rem;outline:none;resize:none;line-height:1.65" spellcheck="false" oninput="onCodeChange()"></textarea>
+    </div>
+  </div>
+
+  <!-- ── Panneau droit ── -->
+  <div class="right-panel">
+    <div class="stabs">
+      <div class="stab active" onclick="switchRightTab(this,'rtab-props')">Propriétés</div>
+      <div class="stab" onclick="switchRightTab(this,'rtab-hist')">Historique</div>
+    </div>
+
+    <div class="sidebar-panel" id="rtab-props">
+      <div class="prop-section">
+        <div class="prop-title">Page</div>
+        <div class="prop-row">
+          <label>Titre</label>
+          <input type="text" id="prop-title" placeholder="Titre de la page" oninput="onPagePropChange()">
+        </div>
+        <div class="prop-row">
+          <label>Description</label>
+          <input type="text" id="prop-desc" placeholder="Meta description" oninput="onPagePropChange()">
+        </div>
+        <div class="prop-row">
+          <label>Fond</label>
+          <input type="color" id="prop-bg" value="#020817" oninput="onPagePropChange()">
+          <input type="text" id="prop-bg-txt" value="#020817" style="max-width:80px" oninput="syncColor('prop-bg','prop-bg-txt')">
+        </div>
+      </div>
+
+      <div class="prop-section">
+        <div class="prop-title">Typographie</div>
+        <div class="prop-row">
+          <label>Couleur texte</label>
+          <input type="color" id="prop-text-color" value="#e2e8f0" oninput="onPagePropChange()">
+          <input type="text" id="prop-text-color-txt" value="#e2e8f0" style="max-width:80px" oninput="syncColor('prop-text-color','prop-text-color-txt')">
+        </div>
+        <div class="prop-row">
+          <label>Police</label>
+          <select id="prop-font" onchange="onPagePropChange()">
+            <option value="Inter">Inter</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Raleway">Raleway</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="prop-section">
+        <div class="prop-title">Couleur d'accent</div>
+        <div class="color-grid" id="accent-swatches"></div>
+        <div class="prop-row" style="margin-top:.5rem">
+          <label>Personnalisée</label>
+          <input type="color" id="prop-accent" value="#3b82f6" oninput="onPagePropChange()">
+          <input type="text" id="prop-accent-txt" value="#3b82f6" style="max-width:80px" oninput="syncColor('prop-accent','prop-accent-txt')">
+        </div>
+      </div>
+
+      <div class="prop-section">
+        <div class="prop-title">Sections de la page</div>
+        <div id="sections-list" style="margin-bottom:.5rem"></div>
+        <button class="btn btn-ghost" style="width:100%;font-size:.72rem" onclick="addNewSection()">+ Ajouter une section</button>
+      </div>
+    </div>
+
+    <div class="sidebar-panel" id="rtab-hist" style="display:none">
+      <div class="section-title">Versions sauvegardées</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Preview overlay ── -->
+<div id="preview-overlay">
+  <button class="preview-close" onclick="closePreview()">✕</button>
+  <div class="preview-device-bar">
+    <button class="btn btn-ghost" onclick="setPreviewDevice(1280,900)">🖥 Bureau</button>
+    <button class="btn btn-ghost" onclick="setPreviewDevice(768,1024)">📱 Tablette</button>
+    <button class="btn btn-ghost" onclick="setPreviewDevice(390,844)">📲 Mobile</button>
+  </div>
+  <iframe id="full-preview" style="width:1280px;height:90vh;border:none"></iframe>
+</div>
+
+<!-- ── Confirm modal ── -->
+<div class="modal-bg" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Confirmer</h3>
+    <p id="modal-body">Êtes-vous sûr ?</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-blue" id="modal-ok" onclick="confirmModal()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Notifications ── -->
+<div id="notif"></div>
+
+<script src="/admin-guard.js" data-guard="superadmin"></script>
+<script>
+const TOKEN = localStorage.getItem('token');
+if(!TOKEN){ window.location.href='/login.html'; }
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentPage = null;
+let currentConfig = { html:'', css:'', title:'', description:'', bg:'#020817', textColor:'#e2e8f0', accent:'#3b82f6', font:'Inter', sections:[] };
+let zoom = 100;
+let currentMode = 'visual';
+let currentDevice = 'desktop';
+let historyData = [];
+let unsaved = false;
+let modalCallback = null;
+let currentCodeTab = 'html';
+let staticMode = false;
+
+const PAGES = [
+  { name:'index', label:'🏠 Accueil', icon:'🏠' },
+  { name:'service', label:'🛠 Services', icon:'🛠' },
+  { name:'login', label:'🔑 Connexion', icon:'🔑' },
+  { name:'dashboard', label:'📊 Dashboard', icon:'📊' },
+  { name:'status', label:'📡 Statut', icon:'📡' },
+];
+
+const ACCENT_COLORS = ['#3b82f6','#6366f1','#8b5cf6','#ec4899','#ef4444','#f97316','#22c55e','#14b8a6'];
+
+const COMPONENTS = {
+  sections: [
+    { icon:'🦸', name:'Hero', html: '<section style="padding:5rem 2rem;text-align:center;background:linear-gradient(135deg,#020817,#0f172a)"><h1 style="font-size:3rem;font-weight:900;color:#f1f5f9;margin-bottom:1rem">Titre principal</h1><p style="color:#64748b;font-size:1.1rem;max-width:600px;margin:0 auto 2rem">Sous-titre descriptif du service ou de la page.</p><a href="#" style="display:inline-block;padding:.9rem 2rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:12px;font-weight:700;text-decoration:none">Commencer →</a></section>' },
+    { icon:'📦', name:'Fonctionnalités', html: '<section style="padding:4rem 2rem;background:#0a0f1e"><div style="max-width:1100px;margin:0 auto;text-align:center"><h2 style="color:#f1f5f9;font-size:2rem;font-weight:800;margin-bottom:3rem">Nos fonctionnalités</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem"><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:16px;padding:2rem"><div style="font-size:2rem;margin-bottom:1rem">🏆</div><h3 style="color:#f1f5f9;font-weight:700;margin-bottom:.5rem">Fonctionnalité 1</h3><p style="color:#64748b;font-size:.9rem">Description courte de cette fonctionnalité.</p></div><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:16px;padding:2rem"><div style="font-size:2rem;margin-bottom:1rem">🤖</div><h3 style="color:#f1f5f9;font-weight:700;margin-bottom:.5rem">Fonctionnalité 2</h3><p style="color:#64748b;font-size:.9rem">Description courte de cette fonctionnalité.</p></div><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:16px;padding:2rem"><div style="font-size:2rem;margin-bottom:1rem">🎮</div><h3 style="color:#f1f5f9;font-weight:700;margin-bottom:.5rem">Fonctionnalité 3</h3><p style="color:#64748b;font-size:.9rem">Description courte de cette fonctionnalité.</p></div></div></div></section>' },
+    { icon:'📢', name:'CTA Banner', html: '<section style="padding:4rem 2rem;background:linear-gradient(135deg,rgba(29,78,216,.2),rgba(59,130,246,.1));border-top:1px solid rgba(59,130,246,.2);border-bottom:1px solid rgba(59,130,246,.2);text-align:center"><h2 style="color:#f1f5f9;font-size:1.8rem;font-weight:800;margin-bottom:1rem">Prêt à commencer ?</h2><p style="color:#64748b;margin-bottom:2rem">Rejoignez la communauté dès maintenant.</p><a href="#" style="display:inline-block;padding:.85rem 2rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:10px;font-weight:700;text-decoration:none">Créer un compte →</a></section>' },
+    { icon:'👟', name:'Footer', html: '<footer style="padding:2rem;background:#020817;border-top:1px solid rgba(51,65,85,.4);text-align:center"><p style="color:#334155;font-size:.82rem">© 2025 TournAdmin — Tous droits réservés</p></footer>' },
+  ],
+  elements: [
+    { icon:'📝', name:'Titre H2', html: '<h2 style="color:#f1f5f9;font-size:1.75rem;font-weight:800;margin:1rem 0">Titre de section</h2>' },
+    { icon:'💬', name:'Paragraphe', html: '<p style="color:#64748b;font-size:.95rem;line-height:1.7;margin:1rem 0">Votre texte ici. Cliquez pour éditer ce paragraphe.</p>' },
+    { icon:'🔘', name:'Bouton', html: '<a href="#" style="display:inline-block;padding:.75rem 1.5rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;font-size:.9rem">Bouton →</a>' },
+    { icon:'🖼', name:'Image', html: '<img src="https://via.placeholder.com/800x400/1e3a5f/60a5fa?text=Image" style="width:100%;border-radius:12px;display:block;margin:1rem 0">' },
+    { icon:'📊', name:'Tableau stats', html: '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0"><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:14px;padding:1.5rem;text-align:center"><div style="font-size:2rem;font-weight:900;color:#60a5fa">1.2k</div><div style="font-size:.78rem;color:#64748b;margin-top:.3rem">Utilisateurs</div></div><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:14px;padding:1.5rem;text-align:center"><div style="font-size:2rem;font-weight:900;color:#60a5fa">42</div><div style="font-size:.78rem;color:#64748b;margin-top:.3rem">Tournois</div></div><div style="background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.15);border-radius:14px;padding:1.5rem;text-align:center"><div style="font-size:2rem;font-weight:900;color:#60a5fa">99%</div><div style="font-size:.78rem;color:#64748b;margin-top:.3rem">Uptime</div></div></div>' },
+    { icon:'💡', name:'Alerte info', html: '<div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0;font-size:.88rem;color:#60a5fa;line-height:1.6">ℹ️ Message d\'information important à communiquer aux visiteurs.</div>' },
+    { icon:'✅', name:'Alerte succès', html: '<div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0;font-size:.88rem;color:#4ade80;line-height:1.6">✅ Message de succès ou confirmation.</div>' },
+    { icon:'🔴', name:'Alerte erreur', html: '<div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:1rem 1.25rem;margin:1rem 0;font-size:.88rem;color:#f87171;line-height:1.6">⛔ Message d\'avertissement ou erreur.</div>' },
+  ]
+};
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildComponentLibrary();
+  buildAccentSwatches();
+  buildThemePanel();
+  loadPagesList();
+});
+
+function buildComponentLibrary(){
+  const sg = document.getElementById('comp-sections');
+  const eg = document.getElementById('comp-elements');
+  COMPONENTS.sections.forEach(c => sg.appendChild(makeCompCard(c)));
+  COMPONENTS.elements.forEach(c => eg.appendChild(makeCompCard(c)));
+}
+
+function makeCompCard(c){
+  const d = document.createElement('div');
+  d.className = 'comp-card';
+  d.draggable = true;
+  d.innerHTML = `<div class="cc-icon">${c.icon}</div><div class="cc-name">${c.name}</div>`;
+  d.addEventListener('click', () => insertComponent(c.html));
+  d.addEventListener('dragstart', e => e.dataTransfer.setData('text/html', c.html));
+  return d;
+}
+
+function buildAccentSwatches(){
+  const container = document.getElementById('accent-swatches');
+  ACCENT_COLORS.forEach(color => {
+    const d = document.createElement('div');
+    d.className = 'color-swatch';
+    d.style.background = color;
+    d.title = color;
+    d.onclick = () => {
+      document.getElementById('prop-accent').value = color;
+      document.getElementById('prop-accent-txt').value = color;
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      d.classList.add('active');
+      onPagePropChange();
+    };
+    if(color === '#3b82f6') d.classList.add('active');
+    container.appendChild(d);
+  });
+}
+
+function buildThemePanel(){
+  const tc = document.getElementById('theme-colors');
+  tc.innerHTML = `
+    <div class="prop-row"><label>Primaire</label><input type="color" value="#3b82f6" id="tc-primary" oninput="applyThemeColor('primary',this.value)"><input type="text" value="#3b82f6" style="max-width:80px" oninput="applyThemeColor('primary',this.value)"></div>
+    <div class="prop-row"><label>Fond</label><input type="color" value="#020817" id="tc-bg" oninput="applyThemeColor('bg',this.value)"><input type="text" value="#020817" style="max-width:80px" oninput="applyThemeColor('bg',this.value)"></div>
+    <div class="prop-row"><label>Texte</label><input type="color" value="#e2e8f0" id="tc-text" oninput="applyThemeColor('text',this.value)"><input type="text" value="#e2e8f0" style="max-width:80px" oninput="applyThemeColor('text',this.value)"></div>
+  `;
+  const tt = document.getElementById('theme-typo');
+  tt.innerHTML = `
+    <div class="prop-row"><label>Police</label><select onchange="applyThemeFont(this.value)">
+      <option>Inter</option><option>Roboto</option><option>Poppins</option><option>Montserrat</option>
+    </select></div>
+    <div class="prop-row"><label>Taille base</label><input type="text" value="16px" placeholder="16px" oninput="markUnsaved()"></div>
+  `;
+}
+
+function applyThemeColor(key, val){ markUnsaved(); updatePreview(); }
+function applyThemeFont(val){ document.getElementById('prop-font').value = val; onPagePropChange(); }
+
+// ══════════════════════════════════════
+//  PAGES LIST
+// ══════════════════════════════════════
+async function loadPagesList(){
+  const list = document.getElementById('pages-list');
+  list.innerHTML = '<div style="font-size:.72rem;color:#334155;padding:.5rem 0">Chargement…</div>';
+  try{
+    const r = await api('/api/builder/pages');
+    const savedNames = (r.pages||[]).map(p=>p.name);
+    list.innerHTML = '';
+    PAGES.forEach(p => {
+      const saved = savedNames.includes(p.name);
+      const d = document.createElement('div');
+      d.className = 'page-item' + (currentPage===p.name?' active':'');
+      d.id = 'pi-'+p.name;
+      d.innerHTML = `<span class="pi-icon">${p.icon}</span><span class="pi-name">${p.label}</span>${saved?'<span class="pi-badge">Sauvé</span>':''}`;
+      d.onclick = () => loadPage(p.name, p.label);
+      list.appendChild(d);
+    });
+    if(!currentPage && PAGES.length) loadPage(PAGES[0].name, PAGES[0].label);
+  }catch(e){
+    list.innerHTML = '<div class="empty-state"><div class="es-icon">⚠️</div><p>Erreur de chargement</p></div>';
+  }
+}
+
+async function loadPage(name, label){
+  currentPage = name;
+  document.getElementById('page-name-badge').textContent = label||name;
+  document.querySelectorAll('.page-item').forEach(el => {
+    el.classList.toggle('active', el.id === 'pi-'+name);
+  });
+  try{
+    const r = await api(`/api/builder/page/${name}`);
+    if(r.page && r.page.config){
+      currentConfig = { html:'', css:'', title:'', description:'', bg:'#020817', textColor:'#e2e8f0', accent:'#3b82f6', font:'Inter', sections:[], ...r.page.config };
+    } else {
+      await initDefaultPage(name);
+    }
+  }catch{
+    await initDefaultPage(name);
+  }
+  applyConfigToPanel();
+  updatePreview();
+  loadHistory();
+  unsaved = false;
+  document.getElementById('badge-unsaved').classList.remove('show');
+}
+
+async function initDefaultPage(name){
+  const page = PAGES.find(p=>p.name===name);
+  try{
+    const res = await fetch(`/${name}.html`);
+    if(res.ok){
+      const html = await res.text();
+      currentConfig = { html, css:'', title: page?.label||name, description:'', bg:'#020817', textColor:'#e2e8f0', accent:'#3b82f6', font:'Inter', sections:[] };
+      return;
+    }
+  }catch{}
+  currentConfig = {
+    html: `<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<title>${page?.label||name}</title>\n<style>\nbody { background: #020817; color: #e2e8f0; font-family: Inter, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Page : ${page?.label||name}</h1>\n<script src="/lang.js"></script>
+</body>\n</html>`,
+    css:'', title: page?.label||name, description:'', bg:'#020817', textColor:'#e2e8f0', accent:'#3b82f6', font:'Inter', sections:[]
+  };
+}
+
+function applyConfigToPanel(){
+  document.getElementById('prop-title').value = currentConfig.title||'';
+  document.getElementById('prop-desc').value = currentConfig.description||'';
+  document.getElementById('prop-bg').value = currentConfig.bg||'#020817';
+  document.getElementById('prop-bg-txt').value = currentConfig.bg||'#020817';
+  document.getElementById('prop-text-color').value = currentConfig.textColor||'#e2e8f0';
+  document.getElementById('prop-text-color-txt').value = currentConfig.textColor||'#e2e8f0';
+  document.getElementById('prop-accent').value = currentConfig.accent||'#3b82f6';
+  document.getElementById('prop-accent-txt').value = currentConfig.accent||'#3b82f6';
+  document.getElementById('prop-font').value = currentConfig.font||'Inter';
+  buildSectionsList();
+  if(currentMode==='code'){
+    document.getElementById('html-editor').value = currentConfig.html||'';
+    document.getElementById('css-editor').value = currentConfig.css||'';
+  }
+}
+
+// ══════════════════════════════════════
+//  SECTIONS LIST
+// ══════════════════════════════════════
+function buildSectionsList(){
+  const container = document.getElementById('sections-list');
+  const secs = currentConfig.sections||[];
+  if(!secs.length){ container.innerHTML = '<div style="font-size:.72rem;color:#334155;text-align:center;padding:.5rem">Aucune section définie</div>'; return; }
+  container.innerHTML = secs.map((s,i)=>`
+    <div style="display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem;background:rgba(2,8,23,.4);border:1px solid rgba(51,65,85,.3);border-radius:7px;margin-bottom:.25rem">
+      <span style="font-size:.75rem;color:#60a5fa;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.name||'Section '+(i+1)}</span>
+      <button onclick="moveSec(${i},-1)" title="Monter" style="background:none;border:none;color:#475569;cursor:pointer;font-size:.75rem;padding:.1rem .25rem">↑</button>
+      <button onclick="moveSec(${i},1)" title="Descendre" style="background:none;border:none;color:#475569;cursor:pointer;font-size:.75rem;padding:.1rem .25rem">↓</button>
+      <button onclick="deleteSec(${i})" title="Supprimer" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:.75rem;padding:.1rem .25rem">✕</button>
+    </div>
+  `).join('');
+}
+
+function moveSec(i, dir){
+  const secs = currentConfig.sections||[];
+  const ni = i+dir;
+  if(ni<0||ni>=secs.length) return;
+  [secs[i],secs[ni]] = [secs[ni],secs[i]];
+  markUnsaved(); buildSectionsList(); updatePreview();
+}
+
+function deleteSec(i){
+  (currentConfig.sections||[]).splice(i,1);
+  markUnsaved(); buildSectionsList(); updatePreview();
+}
+
+function addNewSection(){
+  if(!currentConfig.sections) currentConfig.sections=[];
+  const name = prompt('Nom de la section :','Nouvelle section');
+  if(!name) return;
+  currentConfig.sections.push({ name, html:`<section style="padding:3rem 2rem;text-align:center"><h2 style="color:#f1f5f9;font-size:1.5rem">${name}</h2><p style="color:#64748b;margin-top:.75rem">Contenu de la section "${name}".</p></section>` });
+  markUnsaved(); buildSectionsList(); updatePreview();
+}
+
+// ══════════════════════════════════════
+//  INSERT COMPONENT
+// ══════════════════════════════════════
+function insertComponent(html){
+  if(currentMode==='code'){
+    const editor = document.getElementById('html-editor');
+    const pos = editor.selectionStart;
+    const val = editor.value;
+    editor.value = val.slice(0,pos) + '\n' + html + '\n' + val.slice(pos);
+    currentConfig.html = editor.value;
+    markUnsaved(); return;
+  }
+  const secName = prompt('Nom de la section (pour l\'ajouter) :', 'Section ajoutée');
+  if(!secName) return;
+  if(!currentConfig.sections) currentConfig.sections=[];
+  currentConfig.sections.push({ name:secName, html });
+  markUnsaved(); buildSectionsList(); updatePreview();
+}
+
+// ══════════════════════════════════════
+//  PREVIEW
+// ══════════════════════════════════════
+function updatePreview(){
+  const frame = document.getElementById('preview-frame');
+  const content = buildPageContent();
+  frame.srcdoc = content;
+  frame.style.height = Math.max(600, window.innerHeight - 200) + 'px';
+}
+
+function buildPageContent(){
+  const cfg = currentConfig;
+  const staticScript = staticMode ? `
+<style>*{cursor:crosshair!important}a,button,input,select,textarea{pointer-events:auto!important}</style>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    const el=e.target;
+    const info={type:'static-inspect',tag:el.tagName.toLowerCase(),id:el.id||'',classes:el.className||'',text:(el.textContent||'').trim().substring(0,120),href:el.href||el.getAttribute('href')||'',onclick:el.getAttribute('onclick')||'',elmType:el.type||''};
+    window.parent.postMessage(info,'*');
+    el.style.outline='2px solid #3b82f6';setTimeout(()=>{el.style.outline='';},800);
+  },true);
+  document.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();},true);
+})();
+<\/script>` : '';
+  if(cfg.html && cfg.html.includes('<!DOCTYPE')) {
+    if(!staticMode) return cfg.html;
+    return cfg.html.replace('<script src="/lang.js"></script>
+</body>', staticScript+'<script src="/lang.js"></script>
+</body>');
+  }
+  const sections = (cfg.sections||[]).map(s=>s.html||'').join('\n');
+  const fontImport = cfg.font && cfg.font !== 'Inter' ? `@import url('https://fonts.googleapis.com/css2?family=${cfg.font}:wght@400;600;700;900&display=swap');` : '';
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>${cfg.title||'Page'}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+${fontImport}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'${cfg.font||'Inter'}',sans-serif;background:${cfg.bg||'#020817'};color:${cfg.textColor||'#e2e8f0'}}
+:root{--accent:${cfg.accent||'#3b82f6'}}
+${cfg.css||''}
+</style>
+</head>
+<body>
+${sections}
+${staticScript}
+<script src="/lang.js"></script>
+</body>
+</html>`;
+}
+
+// ══════════════════════════════════════
+//  MODES
+// ══════════════════════════════════════
+function setMode(mode){
+  currentMode = mode;
+  document.getElementById('mode-visual').classList.toggle('active', mode==='visual');
+  document.getElementById('mode-code').classList.toggle('active', mode==='code');
+  const codeWrap = document.getElementById('code-editor-wrap');
+  const scroller = document.getElementById('canvas-scroller');
+  if(mode==='code'){
+    codeWrap.style.display='flex';
+    scroller.style.display='none';
+    document.getElementById('html-editor').value = currentConfig.html||'';
+    document.getElementById('css-editor').value = currentConfig.css||'';
+  } else {
+    codeWrap.style.display='none';
+    scroller.style.display='flex';
+    updatePreview();
+  }
+}
+
+function onCodeChange(){
+  if(currentCodeTab==='html') currentConfig.html = document.getElementById('html-editor').value;
+  else currentConfig.css = document.getElementById('css-editor').value;
+  markUnsaved();
+}
+
+function switchCodeTab(el, id){
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentCodeTab = id==='html-editor'?'html':'css';
+  document.getElementById('html-editor').style.display = id==='html-editor'?'block':'none';
+  document.getElementById('css-editor').style.display = id==='css-editor'?'block':'none';
+}
+
+// ══════════════════════════════════════
+//  ZOOM + DEVICE
+// ══════════════════════════════════════
+function changeZoom(delta){ zoom = Math.min(200, Math.max(25, zoom+delta)); applyZoom(); }
+function resetZoom(){ zoom=100; applyZoom(); }
+function applyZoom(){
+  document.getElementById('zoom-lbl').textContent = zoom+'%';
+  document.getElementById('frame-wrap').style.transform = `scale(${zoom/100})`;
+}
+
+const DEVICE_WIDTHS = { desktop:'100%', tablet:'768px', mobile:'390px' };
+function changeDevice(v){
+  currentDevice = v;
+  document.getElementById('frame-wrap').style.width = DEVICE_WIDTHS[v]||'100%';
+}
+
+// ══════════════════════════════════════
+//  PROPS
+// ══════════════════════════════════════
+function onPagePropChange(){
+  currentConfig.title = document.getElementById('prop-title').value;
+  currentConfig.description = document.getElementById('prop-desc').value;
+  currentConfig.bg = document.getElementById('prop-bg').value;
+  currentConfig.textColor = document.getElementById('prop-text-color').value;
+  currentConfig.accent = document.getElementById('prop-accent').value;
+  currentConfig.font = document.getElementById('prop-font').value;
+  document.getElementById('prop-bg-txt').value = currentConfig.bg;
+  document.getElementById('prop-text-color-txt').value = currentConfig.textColor;
+  document.getElementById('prop-accent-txt').value = currentConfig.accent;
+  markUnsaved(); updatePreview();
+}
+
+function syncColor(colorId, textId){
+  const val = document.getElementById(textId).value;
+  if(/^#[0-9a-fA-F]{6}$/.test(val)){ document.getElementById(colorId).value=val; onPagePropChange(); }
+}
+
+// ══════════════════════════════════════
+//  PREVIEW OVERLAY
+// ══════════════════════════════════════
+function openPreview(){
+  const ol = document.getElementById('preview-overlay');
+  const frame = document.getElementById('full-preview');
+  frame.srcdoc = buildPageContent();
+  ol.classList.add('show');
+}
+function closePreview(){ document.getElementById('preview-overlay').classList.remove('show'); }
+function setPreviewDevice(w,h){
+  const frame = document.getElementById('full-preview');
+  frame.style.width = w+'px';
+  frame.style.maxWidth = '95vw';
+}
+
+// ══════════════════════════════════════
+//  SAVE / PUBLISH
+// ══════════════════════════════════════
+async function savePage(){
+  if(!currentPage) return notif('Sélectionnez une page','err');
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Sauvegarde…';
+  try{
+    const config = { ...currentConfig };
+    if(currentMode==='code'){
+      config.html = document.getElementById('html-editor').value;
+      config.css = document.getElementById('css-editor').value;
+    }
+    await api(`/api/builder/page/${currentPage}`, 'PUT', { config, description:`Sauvegarde manuelle` });
+    unsaved = false;
+    document.getElementById('badge-unsaved').classList.remove('show');
+    notif('Page sauvegardée ✓','ok');
+    loadPagesList();
+    loadHistory();
+  }catch(e){ notif('Erreur : '+e.message,'err'); }
+  finally{ btn.disabled=false; btn.innerHTML='💾 Sauvegarder'; }
+}
+
+async function publishPage(){
+  if(!currentPage) return notif('Sélectionnez une page','err');
+  if(unsaved){ notif('Sauvegardez d\'abord la page','err'); return; }
+  showModal('Publier la page ?',
+    `La page "${currentPage}.html" sera écrasée avec la version actuelle du builder. Cette action est irréversible.`,
+    async () => {
+      const btn = document.getElementById('btn-publish');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>Publication…';
+      try{
+        await api(`/api/builder/page/${currentPage}/publish`,'POST',{});
+        notif('Page publiée → /'+currentPage+'.html ✓','ok');
+      }catch(e){ notif('Erreur : '+e.message,'err'); }
+      finally{ btn.disabled=false; btn.innerHTML='🚀 Publier'; }
+    }
+  );
+}
+
+// ══════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════
+async function loadHistory(){
+  if(!currentPage) return;
+  try{
+    const r = await api(`/api/builder/page/${currentPage}/history`);
+    historyData = r.history||[];
+    buildHistoryList();
+  }catch{}
+}
+
+function buildHistoryList(){
+  const container = document.getElementById('history-list');
+  if(!historyData.length){ container.innerHTML='<div class="empty-state"><div class="es-icon">🕐</div><p>Aucun historique</p></div>'; return; }
+  container.innerHTML = historyData.map((h,i)=>`
+    <div class="hist-item">
+      <span class="hi-icon">📄</span>
+      <div class="hi-info">
+        <div class="hi-desc">${h.description||'Sauvegarde'}</div>
+        <div class="hi-by">par ${h.by||'—'}</div>
+        <div class="hi-ts">${new Date(h.ts).toLocaleString('fr-FR')}</div>
+      </div>
+      <button class="hi-restore" onclick="restoreVersion(${i})">Restaurer</button>
+    </div>
+  `).join('');
+}
+
+async function openHistory(){
+  switchRightTab(document.querySelector('[onclick*="rtab-hist"]'),'rtab-hist');
+  await loadHistory();
+}
+
+async function restoreVersion(idx){
+  showModal('Restaurer cette version ?',
+    'La version actuelle sera sauvegardée dans l\'historique avant la restauration.',
+    async () => {
+      try{
+        const r = await api(`/api/builder/page/${currentPage}/restore/${idx}`,'POST',{});
+        currentConfig = r.page.config;
+        applyConfigToPanel();
+        updatePreview();
+        notif('Version restaurée ✓','ok');
+        await loadHistory();
+      }catch(e){ notif('Erreur : '+e.message,'err'); }
+    }
+  );
+}
+
+// ══════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════
+function switchSideTab(el, id){
+  document.querySelectorAll('.sidebar>.stabs>.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-pages','tab-comp','tab-theme'].forEach(t=>{ const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
+}
+
+function switchRightTab(el, id){
+  document.querySelectorAll('.right-panel>.stabs>.stab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  ['rtab-props','rtab-hist'].forEach(t=>{ const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
+}
+
+// ══════════════════════════════════════
+//  UNSAVED
+// ══════════════════════════════════════
+function markUnsaved(){ unsaved=true; document.getElementById('badge-unsaved').classList.add('show'); }
+
+// ══════════════════════════════════════
+//  MODE STATIQUE
+// ══════════════════════════════════════
+function toggleStaticMode(){
+  staticMode = !staticMode;
+  const btn = document.getElementById('mode-static');
+  btn.classList.toggle('active', staticMode);
+  if(staticMode){
+    btn.textContent = '🔓 Statique ON';
+    notif('Mode statique activé — cliquez sur les éléments de l\'aperçu pour inspecter.','ok');
+  } else {
+    btn.textContent = '🔒 Statique';
+    const ip = document.getElementById('static-info-panel');
+    if(ip) ip.remove();
+  }
+  updatePreview();
+}
+
+// Écouter les messages de l'iframe en mode statique
+window.addEventListener('message', e => {
+  if(!staticMode || !e.data || e.data.type !== 'static-inspect') return;
+  const info = e.data;
+  let panel = document.getElementById('static-info-panel');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = 'static-info-panel';
+    panel.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:#0a0f1e;border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:1rem 1.1rem;max-width:340px;font-family:Inter,sans-serif;font-size:.78rem;box-shadow:0 8px 32px rgba(0,0,0,.5)';
+    document.body.appendChild(panel);
+  }
+  panel.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
+      <span style="font-weight:700;color:#60a5fa">🔍 Élément inspecté</span>
+      <button onclick="this.closest('#static-info-panel').remove()" style="background:none;border:none;color:#475569;cursor:pointer;font-size:.9rem">✕</button>
+    </div>
+    <div style="display:grid;gap:.3rem">
+      ${info.tag ? `<div><span style="color:#64748b">Tag:</span> <code style="color:#f59e0b;background:rgba(245,158,11,.1);padding:.05rem .3rem;border-radius:4px">&lt;${info.tag}&gt;</code></div>` : ''}
+      ${info.id ? `<div><span style="color:#64748b">ID:</span> <code style="color:#4ade80;background:rgba(74,222,128,.1);padding:.05rem .3rem;border-radius:4px">#${info.id}</code></div>` : ''}
+      ${info.classes ? `<div><span style="color:#64748b">Classes:</span> <code style="color:#c084fc;background:rgba(192,132,252,.08);padding:.05rem .3rem;border-radius:4px">.${info.classes.split(' ').join(' .')}</code></div>` : ''}
+      ${info.text ? `<div><span style="color:#64748b">Texte:</span> <span style="color:#e2e8f0">"${info.text.substring(0,60)}${info.text.length>60?'…':''}"</span></div>` : ''}
+      ${info.href ? `<div><span style="color:#64748b">Href:</span> <span style="color:#60a5fa">${info.href}</span></div>` : ''}
+      ${info.onclick ? `<div><span style="color:#64748b">onclick:</span> <code style="color:#fbbf24;background:rgba(251,191,36,.08);padding:.05rem .3rem;border-radius:4px">${info.onclick.substring(0,80)}</code></div>` : ''}
+      ${info.elmType ? `<div><span style="color:#64748b">Type:</span> <code style="color:#e2e8f0">${info.elmType}</code></div>` : ''}
+    </div>
+    <div style="margin-top:.6rem;font-size:.68rem;color:#334155">Clic intercepté — aucune action exécutée.</div>
+  `;
+});
+
+// ══════════════════════════════════════
+//  NEW PAGE
+// ══════════════════════════════════════
+function promptNewPage(){
+  const name = prompt('Nom du fichier (sans .html) :');
+  if(!name||!/^[a-z0-9-_]+$/i.test(name)) return notif('Nom invalide (lettres, chiffres, - _)','err');
+  if(PAGES.find(p=>p.name===name)){ return notif('Page déjà dans la liste','info'); }
+  PAGES.push({ name, label:'📄 '+name, icon:'📄' });
+  loadPage(name, name);
+  loadPagesList();
+}
+
+// ══════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════
+function showModal(title, body, cb){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  modalCallback = cb;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('confirm-modal').classList.remove('show'); modalCallback=null; }
+function confirmModal(){ closeModal(); if(modalCallback) modalCallback(); }
+
+// ══════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════
+function notif(msg, type='info'){
+  const d=document.createElement('div');
+  d.className='notif-item '+type;
+  d.textContent=msg;
+  document.getElementById('notif').appendChild(d);
+  setTimeout(()=>d.remove(), 3500);
+}
+
+// ══════════════════════════════════════
+//  API
+// ══════════════════════════════════════
+async function api(url, method='GET', body=null){
+  const opts = { method, headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN} };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  const d = await r.json();
+  if(!d.success && r.status===401){ localStorage.clear(); window.location.href='/login.html'; }
+  return d;
+}
+
+// Warn unsaved
+window.addEventListener('beforeunload', e => { if(unsaved){ e.preventDefault(); e.returnValue=''; } });
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

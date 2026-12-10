@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skypointy — Autorisation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+<link rel="stylesheet" href="/skypointy/style.css">
+<style>
+.oauth-wrap{max-width:520px;margin:3rem auto;padding:0 1rem}
+.oauth-card{background:var(--card,#0f172a);border:1px solid var(--border,rgba(99,102,241,.25));border-radius:16px;padding:1.6rem}
+.oauth-app{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+.oauth-app .oa-ic{font-size:2rem}
+.oauth-app b{font-size:1.05rem}
+.oauth-app span{color:var(--sub,#94a3b8);font-size:.78rem}
+.oauth-row{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:.85rem;color:var(--text,#e2e8f0)}
+.oauth-row span:last-child{font-weight:700;text-align:right}
+.oauth-pts{font-size:1.5rem;font-weight:900;color:var(--gold,#f59e0b);margin:.6rem 0 1rem}
+.oauth-scopes{background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.14);border-radius:10px;padding:.7rem .9rem;margin-bottom:1rem;font-size:.78rem;color:var(--sub,#94a3b8)}
+.oauth-scopes li{margin:.25rem 0;list-style:none}
+.oauth-scopes li::before{content:"✓ ";color:#4ade80}
+.oauth-note{font-size:.7rem;color:var(--sub,#94a3b8);line-height:1.6;margin-top:.8rem}
+.oauth-actions{display:flex;gap:.6rem;margin-top:1.1rem}
+.oauth-actions .btn{flex:1;padding:.65rem;border:none;border-radius:10px;font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-allow{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-deny{background:rgba(148,163,184,.1);color:var(--sub,#94a3b8)}
+.msg{font-size:.8rem;margin-top:.8rem;text-align:center;color:var(--sub,#94a3b8)}
+.msg-err{color:#f87171}
+a.login{color:#818cf8;font-weight:700}
+</style>
+</head>
+<body>
+<div class="oauth-wrap">
+  <div class="oauth-card" id="oauth-card">
+    <div class="oauth-app">
+      <div class="oa-ic" id="oa-ic">🔗</div>
+      <div><b id="oa-app">Service tiers</b><span>demande l'accès à votre compte Skypointy</span></div>
+    </div>
+    <div class="msg" id="oa-msg">Chargement de la demande…</div>
+    <div id="oa-body" style="display:none">
+      <div class="oauth-row"><span>Commande</span><span id="oa-order">—</span></div>
+      <div class="oauth-row"><span>Produit</span><span id="oa-plan">—</span></div>
+      <div class="oauth-pts" id="oa-points">—</div>
+      <div class="oauth-scopes">
+        <b>Ce service récupérera :</b>
+        <ul>
+          <li>Votre identifiant utilisateur</li>
+          <li>Votre nom et votre email</li>
+          <li>Votre solde de points (vérification du paiement)</li>
+        </ul>
+        <b>Action :</b> débiter les points indiqués pour payer ce produit.
+      </div>
+      <div class="oauth-note" id="oa-note">En autorisant, vous acceptez que ce service débite ces points de votre solde virtuel Skypointy. Aucune donnée sensible n'est transmise.</div>
+      <div class="oauth-actions">
+        <button class="btn btn-deny" id="btn-deny">Refuser</button>
+        <button class="btn btn-allow" id="btn-allow">✅ Autoriser le paiement</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const requestId = Q.get("request") || "";
+const T = () => new URLSearchParams(location.search).get("token") || localStorage.getItem("token") || "";
+async function api(path, opts) {
+  try {
+    const res = await fetch(path, {
+      ...(opts || {}),
+      headers: { "Content-Type": "application/json", ...((opts && opts.headers) || {}) },
+    });
+    return await res.json();
+  } catch (e) { return { success: false, message: "Erreur réseau" }; }
+}
+async function load() {
+  if (!requestId) { setMsg("❌ Demande manquante dans l'URL.", true); return; }
+  const d = await api("/api/skypointy/oauth/info?request=" + encodeURIComponent(requestId));
+  if (!d.success) { setMsg("❌ " + (d.message || "Demande invalide."), true); return; }
+  // Session du site (même clé que la SPA Skypointy)
+  const me = await api("/api/skypointy/me", { headers: { Authorization: "Bearer " + (T() || "") } });
+  document.getElementById("oa-app").textContent = d.app;
+  document.getElementById("oa-order").textContent = d.orderId;
+  document.getElementById("oa-plan").textContent = d.planLabel || d.plan || "—";
+  document.getElementById("oa-points").textContent = d.points.toLocaleString("fr-FR") + " points";
+  document.getElementById("oa-body").style.display = "block";
+  document.getElementById("oa-msg").style.display = "none";
+  if (!me || !me.success) {
+    document.getElementById("btn-allow").style.display = "none";
+    document.getElementById("oa-note").innerHTML = "Vous devez être <a class='login' href='/login.html'>connecté à Skypointy</a> pour autoriser ce paiement. Revenez ici après connexion (lien dans votre email/tableau de bord).";
+    return;
+  }
+  const bal = (me.balances && me.balances.virtual) || 0;
+  if (bal < d.points) {
+    document.getElementById("btn-allow").style.display = "none";
+    document.getElementById("oa-note").innerHTML = "⚠️ Solde insuffisant : vous avez <b>" + bal.toLocaleString("fr-FR") + "</b> points, il en faut <b>" + d.points.toLocaleString("fr-FR") + "</b>. <a class='login' href='/skypointy'>Gagnez des points avec les sondages</a>.";
+  } else {
+    document.getElementById("oa-note").textContent = "Solde actuel : " + bal.toLocaleString("fr-FR") + " points. En autorisant, ce service débitera " + d.points.toLocaleString("fr-FR") + " points de votre solde. Aucune donnée sensible n'est transmise.";
+  }
+}
+function setMsg(t, err) {
+  const m = document.getElementById("oa-msg");
+  m.textContent = t; m.className = "msg" + (err ? " msg-err" : "");
+  m.style.display = "block";
+}
+document.getElementById("btn-allow").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-allow");
+  btn.disabled = true; btn.textContent = "…";
+  const d = await api("/api/skypointy/oauth/authorize", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + (T() || "") },
+    body: JSON.stringify({ request: requestId }),
+  });
+  if (!d.success) { setMsg("❌ " + (d.message || "Autorisation refusée."), true); btn.disabled = false; btn.textContent = "✅ Autoriser le paiement"; return; }
+  const back = d.redirectUrl || "/skypointy";
+  location.href = back + encodeURIComponent(d.code);
+});
+document.getElementById("btn-deny").addEventListener("click", () => {
+  location.href = "/skypointy";
+});
+load();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

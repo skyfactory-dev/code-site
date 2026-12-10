@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mise en service — Checklist TheoremReach — Skypointy</title>
+<meta name="description" content="Checklist de mise en service TheoremReach : exigences (application fonctionnelle, politique de confidentialité RGPD/CCPA, consentement explicite, captcha, monnaie interne) et recommandations.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+<style>
+  :root{
+    --bg:#0b101d; --bg2:#0e1526; --card:#0f172a; --card2:#131d33;
+    --line:rgba(99,102,241,.16); --line2:rgba(148,163,184,.14);
+    --txt:#e2e8f0; --sub:#8b9bb4; --dim:#5b6b84;
+    --acc:#6366f1; --acc2:#8b5cf6; --green:#2f9e63; --gold:#f59e0b; --red:#ef4444; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(99,102,241,.12),transparent 60%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.65}
+  a{color:#a5b4fc;text-decoration:none}
+  a:hover{color:#c7d2fe;text-decoration:underline}
+  .wrap{max-width:800px;margin:0 auto;padding:1.4rem 1.4rem 3rem}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.4rem;background:rgba(11,16,29,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  .brand{display:flex;flex-direction:column;line-height:1.1;color:var(--txt);font-size:1.05rem;font-weight:800}
+  .brand-sub{font-size:.6rem;color:var(--dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .back{text-decoration:none;font-size:.78rem;font-weight:600;padding:.38rem .75rem;border-radius:8px;background:var(--card);border:1px solid var(--line2);color:var(--sub)}
+  .back:hover{color:var(--txt);border-color:var(--acc);text-decoration:none}
+  .card{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:1.6rem 1.7rem;margin-bottom:1rem}
+  h1{font-size:1.5rem;margin-bottom:.4rem;background:linear-gradient(135deg,#c7d2fe,#a5b4fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lead{color:var(--sub);font-size:.92rem;margin-bottom:1.4rem}
+  h2{font-size:1.05rem;margin:1.6rem 0 .6rem;color:#e0e7ff;display:flex;align-items:center;gap:.4rem}
+  p{color:var(--sub);font-size:.9rem;margin-bottom:.8rem}
+  p b, p strong{color:var(--txt)}
+  ol{margin:.3rem 0 .9rem 1.3rem;color:var(--sub);font-size:.9rem}
+  ol li{margin-bottom:.6rem;padding-left:.2rem}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.5rem 0 .4rem}
+  th{text-align:left;color:#c7d2fe;font-weight:700;padding:.55rem .7rem;border-bottom:1px solid var(--line);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  td{padding:.55rem .7rem;border-bottom:1px solid var(--line2);color:var(--sub);vertical-align:top}
+  td b{color:var(--txt);font-weight:600}
+  .st{white-space:nowrap;font-weight:700;font-size:.76rem}
+  .st.ok{color:#4ade80}
+  .st.opt{color:#fbbf24}
+  .warn{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:.85rem 1rem;font-size:.85rem;color:#fecaca;margin:.6rem 0 1rem}
+  .ok{background:rgba(47,158,99,.08);border:1px solid rgba(47,158,99,.25);border-radius:10px;padding:.85rem 1rem;font-size:.85rem;color:#a7f3d0;margin:.6rem 0 1rem}
+  .ref{font-size:.78rem;color:var(--dim);border-top:1px solid var(--line2);margin-top:1.2rem;padding-top:.9rem}
+  .foot{text-align:center;color:var(--dim);font-size:.72rem;margin-top:1.6rem}
+  @media (max-width:560px){.wrap{padding:1rem .9rem 2.5rem}.card{padding:1.2rem 1.1rem}h1{font-size:1.25rem}th,td{padding:.45rem .4rem}.st{white-space:normal}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="brand" href="/skypointy">🪙 Skypointy<span class="brand-sub">Sondages &amp; Récompenses</span></a>
+  <a class="back" href="/skypointy">← Retour à Skypointy</a>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Mise en service — Checklist TheoremReach</h1>
+    <p class="lead">Pour que la mise en œuvre de TheoremReach soit approuvée, vous devez disposer des éléments suivants&nbsp;:</p>
+
+    <h2>✅ Exigences</h2>
+    <ol>
+      <li><strong>Une application / un site web fonctionnel.</strong> Pour les applications et sites web tout nouveaux, une vérification supplémentaire est nécessaire — veuillez contacter <a href="mailto:publishers@theoremreach.com">publishers@theoremreach.com</a> pour en discuter.</li>
+      <li><strong>Politique de confidentialité conforme au RGPD/CCPA.</strong></li>
+      <li><strong>Un consentement explicite</strong> à la Politique de confidentialité et aux Conditions générales d'utilisation sur votre formulaire d'inscription.</li>
+      <li><strong>Un point de contact clairement indiqué</strong> pour que les utilisateurs puissent obtenir des informations sur la politique de confidentialité et les conditions d'utilisation.</li>
+      <li><strong>Les utilisateurs doivent créer un compte</strong> pour participer aux sondages.</li>
+      <li><strong>Un système de captcha</strong> lors de la connexion ou d'autres mesures de sécurité pour les formulaires d'inscription.</li>
+      <li><strong>Une monnaie interne à l'application</strong> pour les sondages, permettant de récompenser les participants, et une infrastructure pour récompenser les utilisateurs.</li>
+    </ol>
+
+    <h2>💡 Recommandations (non exigées)</h2>
+    <p>Mesures supplémentaires de protection contre la fraude et de contrôle de la qualité des utilisateurs, telles que la <strong>vérification du numéro de téléphone</strong> ou de <strong>l'adresse du domicile</strong> lors de l'inscription au compte.</p>
+
+    <h2>📋 État chez Skypointy</h2>
+    <table>
+      <tr><th>Exigence</th><th>État</th></tr>
+      <tr><td><b>Application / site web fonctionnel</b></td><td><span class="st ok">✅ En place</span></td></tr>
+      <tr><td><b>Politique de confidentialité RGPD/CCPA</b></td><td><span class="st ok">✅ En place</span> — <a href="/privacy.html">/privacy.html</a></td></tr>
+      <tr><td><b>Consentement explicite à l'inscription</b></td><td><span class="st ok">✅ En place</span> — case à cocher sur le formulaire · <a href="/skypointy/consentement-actif.html">Qu'est-ce qu'un consentement actif&nbsp;?</a></td></tr>
+      <tr><td><b>Point de contact indiqué</b></td><td><span class="st ok">✅ En place</span> — <a href="mailto:noahmmichelspariez@gmail.com">noahmmichelspariez@gmail.com</a></td></tr>
+      <tr><td><b>Compte obligatoire pour les sondages</b></td><td><span class="st ok">✅ En place</span></td></tr>
+      <tr><td><b>Captcha / sécurité des formulaires</b></td><td><span class="st ok">✅ En place</span> — captcha serveur, honeypot, rate-limit</td></tr>
+      <tr><td><b>Monnaie interne + récompenses</b></td><td><span class="st ok">✅ En place</span> — points virtuels, ledger, récompenses</td></tr>
+      <tr><td><b>Vérification téléphone / adresse (recommandation)</b></td><td><span class="st opt">⏳ Optionnel</span></td></tr>
+    </table>
+
+    <p class="ref">Le consentement actif est détaillé sur la page <a href="/skypointy/consentement-actif.html">«&nbsp;Qu'est-ce qu'un consentement actif&nbsp;?&nbsp;»</a> — mécanismes de consentement explicite&nbsp;: <a href="https://www.privacypolicies.com/blog/examples-i-agree-checkboxes/" target="_blank" rel="noopener">privacypolicies.com/blog/examples-i-agree-checkboxes/</a></p>
+  </div>
+
+  <div class="foot">Skypointy — Sondages &amp; Récompenses · <a href="/privacy.html">Politique de confidentialité</a> · <a href="/cgu.html">Conditions d'utilisation</a> · <a href="/skypointy/consentement-actif.html">Consentement actif</a></div>
+</div>
+
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

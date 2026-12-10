@@ -1,0 +1,14 @@
+{
+  "name": "Sertourn",
+  "icon": "🎮",
+  "color": "#22c55e",
+  "description": "Serveur et site web pour vos tournois",
+  "envFields": [
+    { "key": "BOT_TOKEN", "label": "Token du bot", "type": "password", "required": true, "help": "Token de votre bot Discord" },
+    { "key": "GUILD_ID", "label": "ID du serveur", "type": "text", "required": true, "help": "Identifiant de votre serveur Discord" },
+    { "key": "API_SECRET", "label": "Clé secrète API", "type": "password", "required": true, "help": "Clé secrète pour sécuriser les appels API" },
+    { "key": "SITE_URL", "label": "URL du site", "type": "text", "required": false, "help": "URL publique de votre site web" },
+    { "key": "ADMIN_ROLE_ID", "label": "ID Rôle Admin Discord", "type": "text", "required": false, "help": "Rôle Discord avec accès admin" }
+  ],
+  "features": ["Gestion tournois web", "Synchronisation Discord", "Classements en temps réel", "Pages joueurs publiques"]
+}

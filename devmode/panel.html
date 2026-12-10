@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔧 DevMode Panel — TournAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#040c14;--card:rgba(10,20,35,.9);--border:rgba(251,191,36,.15);--amber:#fbbf24;--text:#fef3c7;--muted:#92400e}
+body{font-family:'Inter',monospace;background:var(--bg);color:var(--text);min-height:100vh;padding-top:0}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.5rem;background:linear-gradient(90deg,#78350f,#b45309,#d97706);border-bottom:2px solid var(--amber)}
+.brand{font-size:1rem;font-weight:900;color:#fef3c7;display:flex;align-items:center;gap:.5rem}
+.brand em{color:#fff;font-style:normal;opacity:.7}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.btn{padding:.4rem .9rem;border:1px solid rgba(251,191,36,.35);border-radius:8px;font-size:.77rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;background:rgba(0,0,0,.3);color:#fef3c7}
+.btn:hover{background:rgba(251,191,36,.15);border-color:var(--amber)}
+.btn-green{border-color:rgba(74,222,128,.4);color:#86efac}
+.btn-green:hover{background:rgba(74,222,128,.12);border-color:#4ade80}
+.btn-red{border-color:rgba(248,113,113,.4);color:#fca5a5}
+.btn-red:hover{background:rgba(248,113,113,.12);border-color:#f87171}
+.btn-blue{border-color:rgba(96,165,250,.4);color:#93c5fd}
+.btn-blue:hover{background:rgba(96,165,250,.12);border-color:#60a5fa}
+/* Layout */
+.main{max-width:1200px;margin:0 auto;padding:2rem 1.5rem;display:grid;gap:1.5rem}
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid rgba(251,191,36,.1);background:rgba(0,0,0,.2)}
+.card-title{font-size:.85rem;font-weight:800;color:var(--amber);display:flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.08em}
+.card-body{padding:1.25rem}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.stat{background:rgba(0,0,0,.4);border:1px solid rgba(251,191,36,.12);border-radius:12px;padding:1rem;text-align:center}
+.stat .sv{font-size:2rem;font-weight:900;color:var(--amber)}
+.stat .sl{font-size:.65rem;color:#92400e;margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em}
+/* Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#92400e;padding:.6rem 1rem;text-align:left;border-bottom:1px solid rgba(251,191,36,.1)}
+.tbl td{padding:.7rem 1rem;border-bottom:1px solid rgba(251,191,36,.07);font-size:.83rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(251,191,36,.04)}
+/* Role badge */
+.rb{padding:.18rem .55rem;border-radius:999px;font-size:.6rem;font-weight:700;border:1px solid;white-space:nowrap}
+.rb-user{background:rgba(100,116,139,.12);color:#94a3b8;border-color:rgba(100,116,139,.25)}
+.rb-modo{background:rgba(34,197,94,.1);color:#4ade80;border-color:rgba(34,197,94,.25)}
+.rb-admin{background:rgba(59,130,246,.12);color:#60a5fa;border-color:rgba(59,130,246,.25)}
+.rb-super{background:rgba(245,158,11,.12);color:#fbbf24;border-color:rgba(245,158,11,.25)}
+.rb-build{background:rgba(168,85,247,.12);color:#c084fc;border-color:rgba(168,85,247,.25)}
+/* Select inline */
+select.dm-sel{background:rgba(0,0,0,.5);border:1px solid rgba(251,191,36,.3);border-radius:6px;color:#fef3c7;font-size:.75rem;font-weight:600;padding:3px 6px;cursor:pointer;outline:none;font-family:inherit}
+select.dm-sel option{background:#1c1008}
+/* Log */
+.log-box{background:rgba(0,0,0,.6);border:1px solid rgba(251,191,36,.1);border-radius:10px;padding:1rem;height:280px;overflow-y:auto;font-size:.72rem;line-height:1.7;font-family:monospace}
+.log-info{color:#86efac}
+.log-warn{color:#fbbf24}
+.log-error{color:#f87171}
+/* Status chip */
+.chip{padding:.15rem .55rem;border-radius:999px;font-size:.62rem;font-weight:700;border:1px solid}
+.chip-pending{background:rgba(251,191,36,.1);color:#fbbf24;border-color:rgba(251,191,36,.3)}
+.chip-approved{background:rgba(74,222,128,.1);color:#4ade80;border-color:rgba(74,222,128,.3)}
+.chip-rejected{background:rgba(248,113,113,.1);color:#fca5a5;border-color:rgba(248,113,113,.3)}
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1c1008;border:1px solid var(--amber);border-radius:12px;padding:.75rem 1.25rem;font-size:.82rem;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.6);z-index:9999;pointer-events:none;transition:opacity .3s}
+/* Responsive */
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.main{padding:1rem}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">⚙ <em>DEVMODE</em> Panel — TournAdmin</div>
+  <div class="topbar-right">
+    <span id="top-port" style="font-size:.72rem;color:rgba(254,243,199,.5)">port 3001</span>
+    <button class="btn btn-blue" onclick="loadAll()">↻ Actualiser</button>
+    <button class="btn btn-red" onclick="resetDB()">🔄 Reset DB</button>
+    <button class="btn" onclick="window.open('/','_blank')">↗ Voir le site</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Connexion rapide par rôle -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">🎭 Connexion rapide — Tester un rôle</div>
+      <span id="role-session-info" style="font-size:.72rem;color:#92400e"></span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.75rem;color:#92400e;margin-bottom:.85rem;line-height:1.5">Connectez-vous en tant qu'un rôle précis, <strong style="color:#fef3c7">sans compte réel</strong>. Ouvre le site principal dans un nouvel onglet avec la session active.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn" id="btn-role-user" onclick="loginAsRole('user')" style="border-color:rgba(100,116,139,.4);color:#94a3b8">👤 Utilisateur</button>
+        <button class="btn" id="btn-role-beta" onclick="loginAsRole('beta_tester')" style="border-color:rgba(6,182,212,.35);color:#67e8f9">🧪 Bêta</button>
+        <button class="btn" id="btn-role-modo" onclick="loginAsRole('moderateur')" style="border-color:rgba(34,197,94,.3);color:#86efac">🎭 Modérateur</button>
+        <button class="btn" id="btn-role-admin" onclick="loginAsRole('admin')" style="border-color:rgba(96,165,250,.3);color:#93c5fd">🛡️ Admin</button>
+        <button class="btn" id="btn-role-super" onclick="loginAsRole('superadmin')" style="border-color:rgba(251,191,36,.4);color:#fbbf24">👑 Super Admin</button>
+        <button class="btn" id="btn-role-builder" onclick="loginAsRole('builder')" style="border-color:rgba(168,85,247,.3);color:#d8b4fe">🏗️ Builder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats-row">
+    <div class="stat"><div class="sv" id="st-users">—</div><div class="sl">Utilisateurs</div></div>
+    <div class="stat"><div class="sv" id="st-pending">—</div><div class="sl">En attente</div></div>
+    <div class="stat"><div class="sv" id="st-total-req">—</div><div class="sl">Total demandes</div></div>
+    <div class="stat"><div class="sv" id="st-logs">—</div><div class="sl">Logs serveur</div></div>
+  </div>
+
+  <!-- Actions rapides -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">⚡ Actions rapides — Demandes de service</div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-green" onclick="approveAll()">✅ Tout approuver</button>
+        <button class="btn btn-red" onclick="rejectAll()">❌ Tout refuser</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="requests-list" style="font-size:.8rem;color:#92400e;text-align:center;padding:1rem">Chargement…</div>
+    </div>
+  </div>
+
+  <!-- Utilisateurs -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">👥 Gestion des utilisateurs</div>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Nom</th><th>Email</th><th>Rôle</th><th>Skip Vérif</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="5" style="text-align:center;color:#92400e;padding:2rem">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Logs serveur -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📋 Logs serveur</div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <select class="dm-sel" id="log-filter" onchange="renderLogs()">
+          <option value="all">Tous</option>
+          <option value="info">Info</option>
+          <option value="warn">Warn</option>
+          <option value="error">Erreur</option>
+        </select>
+        <button class="btn" onclick="loadLogs()">↻</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:.75rem">
+      <div class="log-box" id="log-box">Chargement…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ROLES = ['user','beta_tester','trial_moderateur','moderateur','admin','superadmin','builder'];
+const ROLE_LABELS = {user:'User',beta_tester:'Bêta',trial_moderateur:'Trial Modo',moderateur:'Modérateur',admin:'Admin',superadmin:'Super Admin',builder:'Builder'};
+let allLogs = [];
+
+function rbClass(role) {
+  return role === 'user' ? 'rb-user'
+    : role === 'moderateur' || role === 'trial_moderateur' ? 'rb-modo'
+    : role === 'admin' ? 'rb-admin'
+    : role === 'builder' ? 'rb-build'
+    : 'rb-super';
+}
+
+async function api(method, url, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  return r.json().catch(() => ({}));
+}
+
+function toast(msg, color = '#fbbf24') {
+  let t = document.querySelector('.toast');
+  if (t) t.remove();
+  t = document.createElement('div');
+  t.className = 'toast';
+  t.style.borderColor = color;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 350); }, 2500);
+}
+
+async function loadStatus() {
+  const data = await api('GET', '/devmode/status');
+  document.getElementById('st-users').textContent = (data.users || []).length;
+  document.getElementById('st-pending').textContent = data.pendingRequests || 0;
+  document.getElementById('st-total-req').textContent = data.totalRequests || 0;
+  return data;
+}
+
+async function loadUsers() {
+  const data = await api('GET', '/devmode/status');
+  const users = data.users || [];
+  const tbody = document.getElementById('users-tbody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#92400e;padding:2rem">Aucun utilisateur</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.username || u.name || '—'}</strong></td>
+      <td style="color:#92400e;font-size:.75rem">${u.email || '—'}</td>
+      <td>
+        <select class="dm-sel" onchange="changeRole('${u.id}', this.value)">
+          ${ROLES.map(r => `<option value="${r}" ${u.role===r?'selected':''}>${ROLE_LABELS[r]}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <button class="btn ${u.skipVerification ? 'btn-green' : 'btn-red'}" style="font-size:.7rem;padding:.25rem .65rem" onclick="toggleSkip('${u.id}', ${!u.skipVerification}, this)">
+          ${u.skipVerification ? '✓ ON' : '✗ OFF'}
+        </button>
+      </td>
+      <td>
+        <button class="btn btn-blue" style="font-size:.7rem;padding:.25rem .65rem" onclick="loginAs('${u.id}')">⚡ Login As</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function loadRequests() {
+  const data = await api('GET', '/api/service-requests').catch(() => ({}));
+  const list = document.getElementById('requests-list');
+  const reqs = data.requests || data || [];
+  if (!Array.isArray(reqs) || !reqs.length) {
+    list.innerHTML = '<span style="color:#92400e">Aucune demande de service trouvée.</span>';
+    return;
+  }
+  const pending = reqs.filter(r => r.status === 'pending');
+  if (!pending.length) {
+    list.innerHTML = '<span style="color:#86efac">✅ Aucune demande en attente.</span>';
+    return;
+  }
+  list.innerHTML = `<table class="tbl" style="margin-top:-.75rem">
+    <thead><tr><th>Utilisateur</th><th>Service</th><th>Statut</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+      ${pending.map(r => `
+        <tr>
+          <td>${r.username || r.userId || '—'}</td>
+          <td>${r.service || '—'}</td>
+          <td><span class="chip chip-${r.status}">${r.status}</span></td>
+          <td style="font-size:.7rem;color:#92400e">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '—'}</td>
+          <td style="display:flex;gap:.4rem">
+            <button class="btn btn-green" style="font-size:.7rem;padding:.2rem .6rem" onclick="approveOne('${r.id}')">✅</button>
+            <button class="btn btn-red" style="font-size:.7rem;padding:.2rem .6rem" onclick="rejectOne('${r.id}')">❌</button>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>`;
+}
+
+async function loadLogs() {
+  const data = await api('GET', '/devmode/logs');
+  allLogs = data.logs || [];
+  document.getElementById('st-logs').textContent = allLogs.length;
+  renderLogs();
+}
+
+function renderLogs() {
+  const filter = document.getElementById('log-filter').value;
+  const box = document.getElementById('log-box');
+  const filtered = filter === 'all' ? allLogs : allLogs.filter(l => l.level === filter);
+  if (!filtered.length) { box.textContent = 'Aucun log.'; return; }
+  box.innerHTML = filtered.slice(-200).reverse().map(l => {
+    const cls = l.level === 'error' ? 'log-error' : l.level === 'warn' ? 'log-warn' : 'log-info';
+    const ts = new Date(l.ts).toLocaleTimeString('fr-FR');
+    return `<div class="${cls}">[${ts}] ${escHtml(l.msg)}</div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function changeRole(userId, role) {
+  const res = await api('PUT', '/devmode/role', { userId, role });
+  if (res.ok) toast(`✅ Rôle → ${ROLE_LABELS[role]}`, '#4ade80');
+  else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function toggleSkip(userId, value, btn) {
+  const res = await api('PUT', '/devmode/option', { userId, option: 'skipVerification', value });
+  if (res.ok) {
+    btn.textContent = value ? '✓ ON' : '✗ OFF';
+    btn.className = 'btn ' + (value ? 'btn-green' : 'btn-red');
+    toast(value ? '✓ Skip vérif activé' : '✗ Skip vérif désactivé');
+  } else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function loginAs(userId) {
+  const res = await api('POST', '/devmode/login-as', { userId });
+  if (res.ok && res.token) {
+    localStorage.setItem('token', res.token);
+    if (res.user) localStorage.setItem('user', JSON.stringify(res.user));
+    toast(`⚡ Connecté en tant que ${res.user.name || res.user.username}`, '#60a5fa');
+    setTimeout(() => window.open('/portal.html', '_blank'), 500);
+  } else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function loginAsRole(role) {
+  const KEY = {user:'user',beta_tester:'beta',trial_moderateur:'trial',moderateur:'modo',admin:'admin',superadmin:'super',builder:'builder'};
+  const btn = document.getElementById('btn-role-' + KEY[role]);
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  const res = await api('POST', '/devmode/login-as-role', { role });
+  if (btn) { btn.disabled = false; btn.textContent = orig; loadUsers(); }
+  if (res.ok && res.token) {
+    localStorage.setItem('token', res.token);
+    if (res.user) localStorage.setItem('user', JSON.stringify(res.user));
+    document.getElementById('role-session-info').textContent = `✓ Session : ${res.user.name}`;
+    toast(`🎭 Connecté en tant que ${res.user.name}`, '#4ade80');
+    setTimeout(() => window.open('/portal.html', '_blank'), 400);
+  } else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function approveAll() {
+  if (!confirm('Approuver TOUTES les demandes en attente ?')) return;
+  const res = await api('POST', '/devmode/approve-all');
+  if (res.ok) { toast(`✅ ${res.count} demande(s) approuvée(s)`, '#4ade80'); loadAll(); }
+  else toast('❌ Erreur', '#f87171');
+}
+
+async function rejectAll() {
+  if (!confirm('Refuser TOUTES les demandes en attente ?')) return;
+  const res = await api('POST', '/devmode/reject-all');
+  if (res.ok) { toast(`❌ ${res.count} demande(s) refusée(s)`, '#f87171'); loadAll(); }
+  else toast('❌ Erreur', '#f87171');
+}
+
+async function approveOne(id) {
+  const res = await api('PUT', `/api/service-requests/${id}/approve`, {});
+  if (res.ok) { toast('✅ Approuvée', '#4ade80'); loadAll(); }
+  else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function rejectOne(id) {
+  const res = await api('PUT', `/api/service-requests/${id}/reject`, {});
+  if (res.ok) { toast('❌ Refusée', '#f87171'); loadAll(); }
+  else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function resetDB() {
+  if (!confirm('Réinitialiser la DB sandbox depuis database.json ?\nToutes les modifications sandbox seront perdues.')) return;
+  const res = await api('POST', '/devmode/reset-db');
+  if (res.ok) { toast('🔄 DB sandbox réinitialisée', '#60a5fa'); loadAll(); }
+  else toast('❌ ' + (res.error || 'Erreur'), '#f87171');
+}
+
+async function loadAll() {
+  await Promise.all([loadStatus(), loadUsers(), loadRequests(), loadLogs()]);
+}
+
+loadAll();
+setInterval(loadLogs, 10000);
+</script>
+</body>
+</html>

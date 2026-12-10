@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Skweby — Navigateur Chromium</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a101f;--bar:#0d1424;--card:#121a2e;--line:rgba(76,110,245,.18);--blue:#4c6ef5;--blue2:#748ffc;--text:#e2e8f0;--sub:#64748b;--green:#4ade80;--red:#f87171;--gold:#fbbf24}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* ── Barre du navigateur ── */
+#bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#tabs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;padding:2px}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px 8px 0 0;background:rgba(255,255,255,.04);color:var(--sub);font-size:.78rem;cursor:pointer;white-space:nowrap;max-width:180px;border:1px solid transparent;border-bottom:none}
+.tab.active{background:var(--card);color:var(--text);border-color:var(--line);font-weight:700}
+.tab .tt{overflow:hidden;text-overflow:ellipsis}
+.tab .tc{opacity:.6;padding:0 3px;border-radius:4px}
+.tab .tc:hover{opacity:1;background:rgba(248,113,113,.2);color:var(--red)}
+#add-tab{background:rgba(76,110,245,.12);color:var(--blue2);border:1px solid var(--line);border-radius:8px;width:26px;height:26px;cursor:pointer;font-size:1rem;font-weight:700}
+.nav-btn{background:rgba(76,110,245,.1);color:var(--blue2);border:1px solid var(--line);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:.95rem}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-btn:hover:not(:disabled){background:rgba(76,110,245,.22)}
+#addr{flex:1;min-width:120px;background:#0f1830;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:.82rem;outline:none}
+#go-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:.8rem}
+#go-btn:hover{background:var(--blue2)}
+.pw-btn{background:rgba(76,110,245,.1);color:var(--blue2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.78rem;font-weight:700}
+.pw-btn:hover{background:rgba(76,110,245,.22)}
+.pw-btn.on{background:var(--gold);color:#0a101f}
+.pw-btn.danger{color:var(--red);border-color:rgba(248,113,113,.3)}
+#status{font-size:.72rem;color:var(--sub);display:flex;align-items:center;gap:6px;width:100%}
+#status .dot{width:8px;height:8px;border-radius:50%;background:var(--sub)}
+#status .dot.ok{background:var(--green)}
+#status .dot.loading{background:var(--gold);animation:pulse 1s infinite}
+#status .dot.err{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+/* ── Viewport (captures Chromium) ── */
+#viewport{flex:1;position:relative;background:#060a14;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#frame-img{max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;user-select:none}
+#inspect-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(251,191,36,.95);color:#0a101f;padding:5px 12px;border-radius:8px;font-size:.78rem;font-weight:700;display:none;z-index:5}
+#loading-ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,10,20,.7);z-index:4;font-size:.9rem;color:var(--blue2)}
+/* ── Barre de défilement de la page (scroll du Chromium contrôlé) ── */
+#scrollbar{position:absolute;top:6px;right:6px;bottom:6px;width:18px;display:none;align-items:center;justify-content:center;z-index:6;background:rgba(13,20,36,.6);border:1px solid var(--line);border-radius:9px}
+#scrollbar.show{display:flex}
+#scroll-range{width:16px;height:100%;-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;accent-color:var(--blue);cursor:pointer;background:transparent}
+#scroll-pct{position:absolute;bottom:3px;font-size:.55rem;color:var(--sub);pointer-events:none}
+/* ── Barre clavier (saisie dans la page Chromium) ── */
+#kbd{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bar);border-top:1px solid var(--line);flex-wrap:wrap}
+#kbd .kbd-label{font-size:.85rem;flex-shrink:0}
+#kbd-input{flex:1;min-width:140px;background:#0f1830;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:.82rem;outline:none}
+#kbd-input:focus{border-color:var(--blue)}
+.kbd-key{background:rgba(76,110,245,.1);color:var(--blue2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit}
+.kbd-key:hover{background:rgba(76,110,245,.22)}
+.kbd-key.enter{background:var(--blue);color:#fff}
+.kbd-hint{font-size:.68rem;color:var(--sub);flex-shrink:0}
+/* ── Panneau d'inspection (dock bas) ── */
+#dock{height:280px;background:var(--card);border-top:1px solid var(--line);display:none;flex-direction:column}
+#dock.open{display:flex}
+.dt-toolbar{display:flex;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.dt-tab{background:none;border:none;color:var(--sub);padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
+.dt-tab.active{color:var(--blue2);border-bottom-color:var(--blue)}
+.dt-body{flex:1;overflow:auto;padding:8px;font-size:.76rem;line-height:1.5}
+.dt-body pre{white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace}
+.tree-node{margin-left:14px;border-left:1px solid var(--line);padding-left:6px}
+.tree-tag{color:#7dd3fc;cursor:pointer}
+.tree-tag:hover{text-decoration:underline;color:#fff}
+.tree-id{color:var(--gold)}
+.tree-cls{color:#86efac}
+.tree-attr{color:#fca5a5}
+.kv{display:flex;gap:8px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.kv b{color:var(--blue2);min-width:130px;flex-shrink:0}
+.c-log{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px}
+.c-log .lv{font-weight:700;min-width:52px;flex-shrink:0}
+.c-log.err .lv{color:var(--red)} .c-log.warn .lv{color:var(--gold)} .c-log.log .lv{color:var(--sub)}
+.n-req{display:flex;gap:8px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04);align-items:center;font-size:.72rem}
+.n-req .st{min-width:34px;font-weight:700}
+.n-req .st.good{color:var(--green)} .n-req .st.bad{color:var(--red)}
+.n-req .ty{min-width:70px;color:var(--sub);flex-shrink:0}
+.n-req .ur{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div id="tabs"></div>
+  <button id="add-tab" title="Nouvel onglet (Ctrl+T)">+</button>
+  <div style="display:flex;gap:4px">
+    <button class="nav-btn" id="btn-back" title="Retour (Alt+←)">←</button>
+    <button class="nav-btn" id="btn-fwd" title="Suivant (Alt+→)">→</button>
+    <button class="nav-btn" id="btn-reload" title="Actualiser (Ctrl+R)">↻</button>
+    <button class="nav-btn" id="btn-stop" title="Arrêter (Échap)">✕</button>
+    <button class="nav-btn" id="btn-home" title="Accueil Matcherino">🏠</button>
+  </div>
+  <input id="addr" placeholder="https://www.matcherino.com/ ou une recherche…" spellcheck="false">
+  <button id="go-btn">Go</button>
+  <button class="pw-btn" id="btn-inspect" title="Mode sélection d'élément : cliquez dans la page">🔍 Inspecter</button>
+  <button class="pw-btn" id="btn-dock" title="Ouvrir/fermer le panneau d'inspection">🧩 Panneau</button>
+  <div id="status"><span class="dot" id="status-dot"></span><span id="status-text">Démarrage…</span></div>
+</div>
+<div id="viewport">
+  <div id="loading-ov">Chargement…</div>
+  <div id="inspect-banner">🎯 Mode inspect — cliquez sur un élément de la page</div>
+  <img id="frame-img" alt="Chromium viewport">
+  <div id="scrollbar">
+    <input type="range" id="scroll-range" min="0" max="1000" value="0" step="1" orient="vertical">
+    <span id="scroll-pct">0%</span>
+  </div>
+</div>
+<div id="kbd">
+  <span class="kbd-label">⌨️</span>
+  <input id="kbd-input" placeholder="Taper dans la page — cliquez d'abord le champ (ex. identifiant)…" spellcheck="false">
+  <button class="kbd-key enter" data-key="Enter">⏎ Entrée</button>
+  <button class="kbd-key" data-key="Tab">⇥ Tab</button>
+  <button class="kbd-key" data-key="Backspace">⌫</button>
+  <button class="kbd-key" data-key="Escape">⎋ Échap</button>
+  <span class="kbd-hint">clic dans la page → tapez ici → ⏎ pour valider</span>
+</div>
+<div id="dock">
+  <div class="dt-toolbar">
+    <button class="dt-tab active" data-tab="elements">🧩 Éléments</button>
+    <button class="dt-tab" data-tab="css">🎨 CSS</button>
+    <button class="dt-tab" data-tab="console">🖥️ Console</button>
+    <button class="dt-tab" data-tab="network">📡 Réseau</button>
+    <button class="dt-tab" data-tab="js">📜 JS</button>
+    <span style="flex:1"></span>
+    <button class="pw-btn danger" id="btn-clear">🗑️ Vider</button>
+    <button class="pw-btn" id="btn-dock-close">✕</button>
+  </div>
+  <div class="dt-body" id="dt-body"></div>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let activeTab = 0, inspectMode = false, dockTab = "elements", dockOpen = false, frameTimer = null;
+let lastScroll = null, scrollDragging = false;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  return r.json().catch(() => ({}));
+}
+function fmtTime(t) { const d = new Date(t); return d.toLocaleTimeString("fr-FR", { hour12: false }); }
+
+// ── Onglets ──
+async function refreshState() {
+  try {
+    const st = await api("/pw/state");
+    if (!st.ok) throw new Error(st.error || "état");
+    activeTab = st.active;
+    renderTabs(st.tabs);
+    $("addr").value = st.url || "";
+    if (st.scroll) updateScrollbar(st.scroll);
+    setStatus(st.loading ? "Chargement de " + st.url + "…" : st.url ? "Page : " + st.url : "Prêt", st.loading ? "loading" : "ok");
+    return st;
+  } catch (e) {
+    setStatus("Chromium non lancé : " + e.message, "err");
+    return null;
+  }
+}
+function renderTabs(tabs) {
+  const el = $("tabs");
+  el.innerHTML = "";
+  tabs.forEach((t, i) => {
+    const d = document.createElement("div");
+    d.className = "tab" + (i === activeTab ? " active" : "");
+    const tt = document.createElement("span");
+    tt.className = "tt";
+    tt.textContent = t.title || hostOf(t.url) || "Nouvel onglet";
+    tt.title = t.url || "";
+    tt.onclick = () => selectTab(t.id);
+    const tc = document.createElement("span");
+    tc.className = "tc";
+    tc.textContent = "✕";
+    tc.onclick = (e) => { e.stopPropagation(); closeTab(t.id); };
+    d.appendChild(tt); d.appendChild(tc);
+    el.appendChild(d);
+  });
+}
+function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return u; } }
+async function selectTab(id) { await api("/pw/select", { id }); frameTimer && tickFrame(true); refreshState(); }
+async function closeTab(id) { await api("/pw/close", { id }); tickFrame(true); refreshState(); }
+async function newTab() { await api("/pw/tab", {}); tickFrame(true); refreshState(); }
+
+// ── Captures (polling) ──
+function tickFrame(force) {
+  const img = $("frame-img");
+  const cur = img.getAttribute("src");
+  const ts = Date.now();
+  img.src = "/pw/frame?t=" + ts;
+  img.onload = () => setStatusText(undefined);
+  img.onerror = () => { if (force) setStatus("Capture indisponible.", "err"); };
+  if (!cur || force) refreshState();
+}
+function startFrameLoop() {
+  if (frameTimer) return;
+  frameTimer = setInterval(() => tickFrame(false), 800);
+  tickFrame(true);
+}
+
+// ── Statut ──
+function setStatus(msg, state) {
+  $("status-dot").className = "dot " + (state || "");
+  $("status-text").textContent = msg;
+}
+function setStatusText() {}
+
+// ── Navigation ──
+async function nav(u) {
+  u = u.trim();
+  if (!u) return;
+  if (!/^https?:\/\//i.test(u)) {
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(u)) u = "https://" + u;
+    else { u = "https://duckduckgo.com/html/?q=" + encodeURIComponent(u); }
+  }
+  await api("/pw/nav", { url: u });
+  $("addr").value = u;
+  setStatus("Chargement de " + u + "…", "loading");
+  setTimeout(() => { tickFrame(true); }, 400);
+}
+$("go-btn").onclick = () => nav($("addr").value);
+$("addr").addEventListener("keydown", (e) => { if (e.key === "Enter") nav($("addr").value); });
+$("btn-back").onclick = () => api("/pw/act", { action: "back" }).then(() => setTimeout(() => tickFrame(true), 400));
+$("btn-fwd").onclick = () => api("/pw/act", { action: "forward" }).then(() => setTimeout(() => tickFrame(true), 400));
+$("btn-reload").onclick = () => api("/pw/act", { action: "reload" }).then(() => setTimeout(() => tickFrame(true), 400));
+$("btn-stop").onclick = () => api("/pw/act", { action: "stop" });
+$("btn-home").onclick = () => nav("https://www.matcherino.com/");
+$("add-tab").onclick = newTab;
+
+// ── Défilement de la page (molette + barre) ──
+function updateScrollbar(s) {
+  lastScroll = s;
+  const bar = $("scrollbar");
+  const range = $("scroll-range");
+  if (!s || !s.max) { bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  range.max = String(Math.round(s.max));
+  if (!scrollDragging) range.value = String(Math.round(s.y));
+  const pct = s.max ? Math.round((s.y / s.max) * 100) : 0;
+  $("scroll-pct").textContent = pct + "%";
+}
+$("frame-img").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const delta = e.deltaY || (e.detail ? e.detail * 40 : 0);
+  api("/pw/scroll", { delta }).then((r) => { if (r.scroll) { updateScrollbar(r.scroll); tickFrame(false); } });
+}, { passive: false });
+$("scroll-range").addEventListener("input", () => {
+  scrollDragging = true;
+});
+$("scroll-range").addEventListener("change", async (e) => {
+  const to = Number(e.target.value);
+  const r = await api("/pw/scroll", { to });
+  scrollDragging = false;
+  if (r.scroll) updateScrollbar(r.scroll);
+  tickFrame(false);
+});
+
+// ── Mode inspect + clic sur la page ──
+$("btn-inspect").onclick = () => {
+  inspectMode = !inspectMode;
+  $("btn-inspect").classList.toggle("on", inspectMode);
+  $("inspect-banner").style.display = inspectMode ? "block" : "none";
+  $("frame-img").style.cursor = inspectMode ? "crosshair" : "default";
+};
+$("frame-img").addEventListener("click", async (e) => {
+  const img = $("frame-img");
+  if (!img.complete || !img.naturalWidth) return;
+  const scaleX = img.naturalWidth / img.clientWidth;
+  const scaleY = img.naturalHeight / img.clientHeight;
+  const rect = img.getBoundingClientRect();
+  const x = Math.round((e.clientX - rect.left) * scaleX);
+  const y = Math.round((e.clientY - rect.top) * scaleY);
+  if (inspectMode) {
+    const r = await api("/pw/click", { x, y });
+    if (r.detail) showElementDetail(r.detail);
+    else if (r.error) setStatus("Inspection : " + r.error, "err");
+    openDock();
+  } else {
+    await api("/pw/click", { x, y });
+    setTimeout(() => tickFrame(false), 300);
+  }
+});
+
+// ── Saisie clavier dans la page (connexion Matcherino…) ──
+async function kbdType() {
+  const v = $("kbd-input").value;
+  if (!v) return;
+  $("kbd-input").value = "";
+  const r = await api("/pw/type", { text: v });
+  if (!r.ok && r.error) setStatus("Saisie : " + r.error, "err");
+  setTimeout(() => tickFrame(false), 250);
+}
+$("kbd-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); kbdType(); }
+});
+document.querySelectorAll(".kbd-key").forEach((b) => {
+  b.onclick = async () => {
+    const r = await api("/pw/type", { keys: [b.dataset.key] });
+    if (!r.ok && r.error) setStatus("Touche : " + r.error, "err");
+    setTimeout(() => tickFrame(false), 250);
+  };
+});
+
+// ── Dock / panneau ──
+function openDock() { dockOpen = true; $("dock").classList.add("open"); renderDock(); }
+function toggleDock() { dockOpen = !dockOpen; $("dock").classList.toggle("open", dockOpen); if (dockOpen) renderDock(); }
+$("btn-dock").onclick = toggleDock;
+$("btn-dock-close").onclick = toggleDock;
+document.querySelectorAll(".dt-tab").forEach((b) => {
+  b.onclick = () => { dockTab = b.dataset.tab; document.querySelectorAll(".dt-tab").forEach((x) => x.classList.toggle("active", x === b)); renderDock(); };
+});
+$("btn-clear").onclick = async () => {
+  if (dockTab === "console") { try { await api("/pw/eval", { js: "console.clear(); 1" }); } catch (e) {} }
+  renderDock();
+};
+
+let lastElement = null;
+function showElementDetail(d) {
+  lastElement = d;
+  dockTab = "elements";
+  document.querySelectorAll(".dt-tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === "elements"));
+  renderDock();
+}
+
+async function renderDock() {
+  const body = $("dt-body");
+  if (!dockOpen) return;
+  if (dockTab === "elements") {
+    if (lastElement) {
+      body.innerHTML = "<h3 style='color:var(--gold);margin-bottom:6px'>Élément sélectionné</h3>" + renderEl(lastElement) + "<hr style='border-color:var(--line);margin:8px 0'><h3 style='color:var(--blue2);margin-bottom:6px'>Arbre DOM</h3>";
+    } else {
+      body.innerHTML = "<p style='color:var(--sub);margin-bottom:6px'>Cliquez sur <b>🔍 Inspecter</b> puis sur un élément de la page pour voir son DOM, ses attributs et ses styles.</p><h3 style='color:var(--blue2);margin-bottom:6px'>Arbre DOM</h3>";
+    }
+    const tree = await api("/pw/dom");
+    body.innerHTML += renderTree(tree.error ? { tag: "erreur", children: [] } : tree, 0);
+  } else if (dockTab === "css") {
+    body.innerHTML = "<h3 style='color:var(--blue2);margin-bottom:6px'>Styles</h3>";
+    if (lastElement) body.innerHTML += renderEl(lastElement);
+    const css = await api("/pw/css");
+    body.innerHTML += "<hr style='border-color:var(--line);margin:8px 0'><h3 style='color:var(--blue2);margin-bottom:6px'>Feuilles de style (" + (css.sheets || []).length + ")</h3>" +
+      (css.sheets || []).map((s) => "<div class='kv'><b>#" + s.idx + "</b><span>" + esc(s.href) + " <span style='color:var(--sub)'>(" + s.rules + " règles)</span></span></div>").join("") +
+      "<h3 style='color:var(--blue2);margin:10px 0 6px'>Polices (" + (css.fonts || []).length + ")</h3>" + (css.fonts || []).map((f) => "<div class='kv'><b>font</b><span>" + esc(f) + "</span></div>").join("");
+  } else if (dockTab === "console") {
+    const c = await api("/pw/console");
+    body.innerHTML = (c.logs || []).slice().reverse().map((l) => "<div class='c-log " + esc(l.type) + "'><span class='lv'>" + esc(l.type.toUpperCase()) + "</span><span>" + esc(l.text) + "</span><span style='margin-left:auto;color:var(--sub);flex-shrink:0'>" + fmtTime(l.t) + "</span></div>").join("") || "<p style='color:var(--sub)'>Aucun message console.</p>";
+  } else if (dockTab === "network") {
+    const n = await api("/pw/network");
+    body.innerHTML = (n.entries || []).slice().reverse().map((r) => {
+      const st = r.status != null ? "<span class='st " + (r.status < 400 ? "good" : "bad") + "'>" + r.status + "</span>" : (r.kind === "err" ? "<span class='st bad'>ERR</span>" : "");
+      return "<div class='n-req'>" + st + "<span class='ty'>" + esc(r.type || (r.kind === "res" ? "response" : r.kind)) + "</span><span class='ur' title='" + esc(r.url) + "'>" + esc(r.method || "") + " " + esc(r.url) + "</span>" + (r.dur != null ? "<span style='color:var(--sub)'>" + r.dur + "ms</span>" : "") + "<span style='color:var(--sub);flex-shrink:0'>" + fmtTime(r.t) + "</span></div>";
+    }).join("") || "<p style='color:var(--sub)'>Aucune requête capturée.</p>";
+  } else if (dockTab === "js") {
+    const j = await api("/pw/js");
+    body.innerHTML = "<h3 style='color:var(--blue2);margin-bottom:6px'>Scripts chargés (" + (j.scripts || []).length + ")</h3>" +
+      (j.scripts || []).map((s) => "<div class='kv'><b>script</b><span>" + esc(s) + "</span></div>").join("") +
+      "<h3 style='color:var(--blue2);margin:10px 0 6px'>Modules / chunks JS (" + (j.modules || []).length + ")</h3>" +
+      (j.modules || []).map((s) => "<div class='kv'><b>module</b><span>" + esc(s) + "</span></div>").join("");
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+function renderEl(d) {
+  let html = "<div class='kv'><b>balise</b><span>&lt;" + esc(d.tag) + "&gt;" + (d.path ? " <span style='color:var(--sub)'>(" + esc(d.path.join(" › ")) + ")</span>" : "") + "</span></div>";
+  if (d.id) html += "<div class='kv'><b>id</b><span>" + esc(d.id) + "</span></div>";
+  if (d.classes && d.classes.length) html += "<div class='kv'><b>classes</b><span>" + d.classes.map((c) => esc(c)).join(" ") + "</span></div>";
+  if (d.text) html += "<div class='kv'><b>texte</b><span>" + esc(d.text) + "</span></div>";
+  (d.attrs || []).forEach((a) => { html += "<div class='kv'><b>" + esc(a[0]) + "</b><span>" + esc(a[1]) + "</span></div>"; });
+  html += "<h3 style='color:var(--blue2);margin:8px 0 4px'>Styles calculés</h3>";
+  Object.entries(d.css || {}).forEach(([k, v]) => { html += "<div class='kv'><b>" + esc(k) + "</b><span>" + esc(v) + "</span></div>"; });
+  return html;
+}
+
+function renderTree(n, depth) {
+  if (!n || n.error) return "<p style='color:var(--red)'>" + esc(n && n.error ? n.error : "Arbre indisponible.") + "</p>";
+  let html = "<div class='tree-node' style='margin-left:" + (depth ? 14 : 0) + "px'>";
+  html += "<span class='tree-tag' title='&lt;" + esc(n.tag) + "&gt;'>" + esc(n.tag) + "</span>";
+  if (n.id) html += "<span class='tree-id'>#" + esc(n.id) + "</span>";
+  if (n.classes) html += "<span class='tree-cls'>." + esc(n.classes.join(".")) + "</span>";
+  if (n.href) html += " <span class='tree-attr'>href=\"" + esc(n.href) + "\"</span>";
+  if (n.src) html += " <span class='tree-attr'>src=\"" + esc(n.src) + "\"</span>";
+  if (n.children) html += n.children.map((c) => renderTree(c, depth + 1)).join("");
+  html += "</div>";
+  return html;
+}
+
+// ── Raccourcis ──
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); $("addr").focus(); $("addr").select(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "r") { e.preventDefault(); $("btn-reload").click(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "t") { e.preventDefault(); newTab(); }
+  else if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); $("btn-back").click(); }
+  else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); $("btn-fwd").click(); }
+  else if (e.key === "Escape") { if (inspectMode) $("btn-inspect").click(); }
+});
+
+// ── Démarrage ──
+(async () => {
+  setStatus("Démarrage de Chromium (Playwright)…", "loading");
+  try {
+    const st = await api("/pw/state");
+    if (!st.ok) throw new Error(st.error || "état");
+    renderTabs(st.tabs);
+    $("addr").value = st.url || "";
+    setStatus(st.loading ? "Chargement…" : st.url ? "Page : " + st.url : "Prêt", st.loading ? "loading" : "ok");
+    startFrameLoop();
+  } catch (e) {
+    setStatus("Chromium indisponible : " + e.message, "err");
+  }
+})();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

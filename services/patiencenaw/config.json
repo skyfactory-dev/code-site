@@ -1,0 +1,15 @@
+{
+  "name": "PatienceNaw",
+  "icon": "🤖",
+  "color": "#8b5cf6",
+  "description": "Bot multi-plateformes (Discord, Twitch, TikTok, YouTube)",
+  "envFields": [
+    { "key": "DISCORD_TOKEN", "label": "Token Discord", "type": "password", "required": true, "help": "Token de votre bot Discord" },
+    { "key": "DISCORD_GUILD_ID", "label": "ID Serveur Discord", "type": "text", "required": true, "help": "Identifiant de votre serveur Discord" },
+    { "key": "TWITCH_TOKEN", "label": "Token Twitch", "type": "password", "required": false, "help": "oauth:xxxxxxx — Obtenu sur Twitch Developer" },
+    { "key": "TWITCH_CHANNEL", "label": "Chaîne Twitch", "type": "text", "required": false, "help": "Nom de votre chaîne Twitch" },
+    { "key": "TIKTOK_USERNAME", "label": "Compte TikTok", "type": "text", "required": false, "help": "@moncompte — sans le @" },
+    { "key": "YOUTUBE_CHANNEL", "label": "ID Chaîne YouTube", "type": "text", "required": false, "help": "UCxxxx — trouvé dans les paramètres de la chaîne" }
+  ],
+  "features": ["Alertes Twitch live", "Notifications TikTok", "Alertes nouvelles vidéos YouTube", "Commandes Discord customs"]
+}

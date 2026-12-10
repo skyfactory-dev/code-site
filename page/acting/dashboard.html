@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* Android API base override — nouvelle URL serveur */window.ACTING_API_BASE='https://3ba2f476-7936-4c0d-9417-5e423fea1028-00-2bu2npbn94zpx.picard.replit.dev:3000/';</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Acting Studio — Dashboard</title>
+<style>.beta-badge{font-size:.58rem;font-weight:800;padding:.14rem .38rem;border-radius:999px;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.28);color:#dca01e;letter-spacing:.05em;vertical-align:middle;margin-left:.3rem}</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#dca01e;--gold2:#b87d0f;--dark:#06030a;--card:rgba(14,9,28,.88);--b:rgba(220,160,30,.15);--bh:rgba(220,160,30,.35)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column}
+
+/* Top Bar */
+.topbar{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.5rem;background:rgba(6,3,10,.95);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:100;backdrop-filter:blur(18px)}
+.brand{font-size:.9rem;font-weight:900;color:#f1f5f9;display:flex;align-items:center;gap:.5rem;text-decoration:none;flex-shrink:0}
+.brand em{color:var(--gold);font-style:normal}
+.spacer{flex:1}
+.pts-chip{display:flex;align-items:center;gap:.4rem;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.3);border-radius:999px;padding:.28rem .75rem;font-size:.75rem;font-weight:700;color:var(--gold)}
+.role-chip{padding:.18rem .55rem;border-radius:999px;font-size:.65rem;font-weight:700}
+.ham{background:none;border:none;cursor:pointer;padding:.35rem;display:flex;flex-direction:column;gap:4px;border-radius:7px}
+.ham span{display:block;width:20px;height:2px;background:#e2e8f0;border-radius:2px;transition:all .2s}
+.ham.open span:nth-child(1){transform:translateY(6px)rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6px)rotate(-45deg)}
+
+/* Layout */
+.layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:220px;background:rgba(6,3,10,.92);border-right:1px solid var(--b);padding:1.25rem .85rem;display:flex;flex-direction:column;gap:.2rem;flex-shrink:0;transition:transform .25s;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.6rem .85rem;border-radius:10px;cursor:pointer;font-size:.82rem;font-weight:600;color:#64748b;transition:all .18s;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.nav-item:hover{color:#e2e8f0;background:rgba(220,160,30,.06)}
+.nav-item.active{color:var(--gold);background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.18)}
+.nav-icon{font-size:1rem;flex-shrink:0}
+.nav-sep{height:1px;background:rgba(220,160,30,.1);margin:.5rem 0}
+.nav-exit{color:#475569;margin-top:auto}
+
+/* Overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:49}
+.overlay.show{display:block}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:1.75rem}
+.page{display:none}
+.page.active{display:block}
+
+/* Cards */
+.section-title{font-size:.65rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:1.35rem;margin-bottom:1.25rem}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:.95rem;font-weight:800;color:#f1f5f9}
+
+/* Form */
+.field{margin-bottom:.8rem}
+.field label{display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.32rem}
+.field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.62rem .85rem;font-size:.84rem;font-family:inherit;outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(220,160,30,.5)}
+.field textarea{resize:vertical;min-height:80px}
+.field select option{background:#0e0920}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* Buttons */
+.btn-gold{background:rgba(220,160,30,.15);border:1px solid rgba(220,160,30,.4);border-radius:9px;color:var(--gold);padding:.55rem 1rem;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-gold:hover{background:rgba(220,160,30,.25)}
+.btn-ghost{background:rgba(51,65,85,.15);border:1px solid rgba(51,65,85,.4);border-radius:9px;color:#64748b;padding:.45rem .85rem;font-size:.77rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-ghost:hover{color:#94a3b8;border-color:rgba(100,116,139,.5)}
+.btn-danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);border-radius:7px;color:#f87171;padding:.3rem .65rem;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-sm{padding:.3rem .65rem;font-size:.74rem}
+
+/* Items list */
+.item-list{display:flex;flex-direction:column;gap:.65rem}
+.item-card{background:rgba(255,255,255,.025);border:1px solid rgba(220,160,30,.1);border-radius:12px;padding:.9rem 1.1rem;display:flex;align-items:flex-start;gap:.9rem;transition:border-color .2s}
+.item-card:hover{border-color:rgba(220,160,30,.25)}
+.item-icon{font-size:1.6rem;flex-shrink:0}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:.87rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem}
+.item-sub{font-size:.73rem;color:#64748b;line-height:1.45}
+.item-actions{display:flex;gap:.4rem;align-items:center;flex-shrink:0;flex-wrap:wrap}
+
+/* Badges */
+.badge{padding:.1rem .45rem;border-radius:999px;font-size:.62rem;font-weight:700}
+.b-gold{background:rgba(220,160,30,.12);color:var(--gold);border:1px solid rgba(220,160,30,.3)}
+.b-purple{background:rgba(180,50,220,.1);color:#c084fc;border:1px solid rgba(180,50,220,.25)}
+.b-green{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.22)}
+.b-blue{background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.22)}
+.b-red{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.22)}
+
+/* Profile section */
+.profile-hero{display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem}
+.avatar-big{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,rgba(220,160,30,.2),rgba(180,50,220,.2));border:2px solid rgba(220,160,30,.3);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;font-weight:700;color:var(--gold)}
+.pts-display{display:inline-flex;align-items:center;gap:.5rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.25);border-radius:12px;padding:.65rem 1rem;font-size:1.4rem;font-weight:900;color:var(--gold);margin-bottom:.5rem}
+.pts-sub{font-size:.7rem;color:#64748b}
+
+/* Role selector */
+.role-select-wrap{display:flex;gap:.65rem;margin-top:.75rem}
+.role-opt{flex:1;padding:.75rem;border-radius:12px;border:1px solid rgba(51,65,85,.4);background:rgba(255,255,255,.03);text-align:center;cursor:pointer;transition:all .2s}
+.role-opt.selected-acteur{border-color:rgba(220,160,30,.5);background:rgba(220,160,30,.1)}
+.role-opt.selected-realisateur{border-color:rgba(180,50,220,.5);background:rgba(180,50,220,.1)}
+.role-opt-icon{font-size:1.5rem;margin-bottom:.3rem}
+.role-opt-name{font-size:.82rem;font-weight:700;color:#94a3b8}
+.role-opt.selected-acteur .role-opt-name{color:var(--gold)}
+.role-opt.selected-realisateur .role-opt-name{color:#c084fc}
+.role-opt-desc{font-size:.68rem;color:#475569;margin-top:.15rem}
+
+/* Stats grid */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat-box{background:rgba(220,160,30,.06);border:1px solid rgba(220,160,30,.12);border-radius:12px;padding:.85rem;text-align:center}
+.stat-num{font-size:1.5rem;font-weight:900;color:var(--gold)}
+.stat-lbl{font-size:.65rem;color:#475569;margin-top:.15rem;font-weight:600}
+
+/* Points purchase */
+.pts-packages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:1rem}
+.pkg-card{border-radius:12px;border:1px solid rgba(220,160,30,.2);background:rgba(220,160,30,.05);padding:1rem;text-align:center;cursor:pointer;transition:all .2s}
+.pkg-card:hover{border-color:rgba(220,160,30,.5);background:rgba(220,160,30,.1);transform:translateY(-2px)}
+.pkg-pts{font-size:1.4rem;font-weight:900;color:var(--gold)}
+.pkg-price{font-size:.75rem;color:#64748b;margin-top:.2rem}
+.pkg-bonus{font-size:.62rem;color:#4ade80;font-weight:700;margin-top:.15rem}
+
+/* Script editor */
+.script-content{white-space:pre-wrap;font-family:'Courier New',monospace;background:rgba(0,0,0,.4);border:1px solid rgba(51,65,85,.4);border-radius:10px;padding:1rem;color:#e2e8f0;font-size:.82rem;line-height:1.65;max-height:340px;overflow-y:auto;word-break:break-word}
+
+/* Empty state */
+.empty{text-align:center;padding:2.5rem;color:#334155;font-size:.83rem}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem 1.2rem;font-size:.82rem;color:#f1f5f9;z-index:9999;animation:fadeIn .18s ease;box-shadow:0 8px 28px rgba(0,0,0,.5);display:none}
+.toast.ok{border-color:rgba(34,197,94,.3);color:#4ade80;display:flex}
+.toast.err{border-color:rgba(239,68,68,.3);color:#f87171;display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Loading */
+.loading{color:#334155;font-size:.82rem;padding:1.5rem;text-align:center}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);z-index:999;display:none;align-items:center;justify-content:center;padding:1.25rem}
+.modal-bg.show{display:flex}
+.modal{background:rgba(14,9,28,.97);border:1px solid rgba(220,160,30,.2);border-radius:18px;padding:1.75rem;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:1.25rem}
+
+@media(max-width:680px){
+  .sidebar{position:fixed;left:0;top:0;height:100%;z-index:50;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .field-row{grid-template-columns:1fr}
+}
+@media(min-width:681px){#ham{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="ham" id="ham" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+  <a class="brand" href="/service.html"><img src="/acting/icon-192.png" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:7px;flex-shrink:0"> <em>Acting</em> Studio <span class="beta-badge" id="site-version-badge">Bêta · v0.65</span></a>
+  <div class="spacer"></div>
+  <div class="pts-chip" id="pts-chip" onclick="showPage('points')" style="cursor:pointer" title="Voir mes points">💎 —</div>
+  <div id="u-role-chip" class="role-chip" style="background:rgba(220,160,30,.1);color:var(--gold);border:1px solid rgba(220,160,30,.25)"></div>
+</div>
+
+<div class="layout">
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <button class="nav-item active" id="nav-films" onclick="showPage('films')"><span class="nav-icon">🎬</span>Films</button>
+    <button class="nav-item" id="nav-home" onclick="showPage('home')"><span class="nav-icon">👤</span>Mon profil</button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="nav-projects" onclick="showPage('projects')"><span class="nav-icon">📁</span>Mes Projets</button>
+    <button class="nav-item" id="nav-scripts" onclick="showPage('scripts')"><span class="nav-icon">📝</span>Scripts</button>
+    <button class="nav-item" id="nav-myactor" onclick="showPage('myactor')"><span class="nav-icon">🪞</span>Ma fiche acteur</button>
+    <button class="nav-item" id="nav-accounts" onclick="showPage('accounts')" style="display:none"><span class="nav-icon">🛡️</span>Comptes</button>
+    <button class="nav-item" id="nav-logs" onclick="showPage('logs')" style="display:none"><span class="nav-icon">📜</span>Journaux</button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="nav-votes" onclick="showPage('votes')"><span class="nav-icon">🗳️</span>Votes</button>
+    <button class="nav-item" id="nav-appointments" onclick="showPage('appointments')"><span class="nav-icon">📅</span>RDV Tournage</button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="nav-android" onclick="showPage('android')"><span class="nav-icon">📱</span>App Android</button>
+    <button class="nav-item" id="nav-notes" onclick="location.href='/acting/notes.html'"><span class="nav-icon">📄</span>Notes de version</button>
+    <div class="nav-sep"></div>
+    <button class="nav-item nav-exit" id="btn-nav-logout" onclick="logout()"><span class="nav-icon">🚪</span>Déconnexion</button>
+  </nav>
+
+  <div class="content">
+
+    <!-- ═══ HOME ═══ -->
+    <div class="page" id="page-home">
+      <div class="profile-hero">
+        <div class="avatar-big" id="avatar-big">?</div>
+        <div>
+          <div style="font-size:1.05rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem" id="user-name">…</div>
+          <div style="font-size:.75rem;color:#64748b" id="user-email">…</div>
+          <div style="margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap">
+            <div class="pts-display" id="home-pts">💎 <span id="home-pts-num">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mon rôle Acting -->
+      <div class="card" id="card-role-acteur" style="display:none">
+        <div class="card-head"><div class="card-title">🎭 Mon rôle</div></div>
+        <p style="font-size:.78rem;color:#64748b;margin-bottom:.85rem;line-height:1.6">Vous participez aux productions en tant qu'acteur. Envoyez une demande pour devenir réalisateur et créer vos propres films.</p>
+        <div id="director-req-status"></div>
+        <div id="director-req-btn-wrap">
+          <button class="btn-gold" onclick="openDirectorRequestModal()" style="font-size:.8rem">🎬 Demander à devenir réalisateur</button>
+        </div>
+      </div>
+      <div class="card" id="card-role-realisateur" style="display:none">
+        <div class="card-head"><div class="card-title">🎬 Réalisateur</div></div>
+        <p style="font-size:.78rem;color:#64748b;line-height:1.6">Vous pouvez créer des films, constituer des équipes et gérer vos productions.</p>
+      </div>
+
+      <!-- Mon ID acteur (obligatoire pour participer à un film) -->
+      <div class="card" id="card-actor-id">
+        <div class="card-head"><div class="card-title">🎭 Mon ID acteur</div></div>
+        <p style="font-size:.78rem;color:#64748b;margin-bottom:.7rem;line-height:1.6">Cet identifiant vous permet de vous connecter en tant qu'acteur et de jouer dans les films. Obligatoire pour participer à un casting.</p>
+        <div id="actor-id-view" style="display:none;margin-bottom:.5rem"></div>
+        <div id="actor-id-form" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <input id="my-actor-id" placeholder="ex: skycat" maxlength="30" style="flex:1;min-width:160px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f1f5f9;padding:.55rem .7rem;font-size:.82rem;font-family:inherit">
+          <button class="btn-gold" onclick="saveMyActorId()">Enregistrer</button>
+        </div>
+      </div>
+      <!-- Admin : demandes réalisateur en attente -->
+      <div class="card" id="card-admin-director-reqs" style="display:none">
+        <div class="card-head">
+          <div class="card-title">📋 Demandes réalisateur</div>
+          <span id="admin-req-badge" class="badge-count" style="background:#dca01e;color:#18181b;font-size:.7rem;padding:.15rem .55rem;border-radius:99px;font-weight:800;display:none"></span>
+        </div>
+        <div id="admin-director-reqs-list"><div class="loading">Chargement…</div></div>
+      </div>
+
+      <!-- Modal demande réalisateur -->
+      <div id="modal-director-req" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;align-items:center;justify-content:center">
+        <div style="background:#1e293b;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.5rem;width:min(90vw,420px)">
+          <div style="font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:.3rem">🎬 Devenir réalisateur</div>
+          <p style="font-size:.78rem;color:#64748b;margin-bottom:1rem;line-height:1.6">Expliquez en quelques mots pourquoi vous souhaitez créer des films sur Acting Studio.</p>
+          <textarea id="director-req-note" placeholder="Votre message (optionnel)…" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f1f5f9;font-size:.82rem;padding:.65rem .8rem;resize:vertical;min-height:90px;outline:none;box-sizing:border-box"></textarea>
+          <div style="display:flex;gap:.75rem;margin-top:1rem;justify-content:flex-end">
+            <button onclick="document.getElementById('modal-director-req').style.display='none'" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;border-radius:8px;padding:.55rem 1rem;font-size:.82rem;cursor:pointer">Annuler</button>
+            <button onclick="submitDirectorRequest()" class="btn-gold" style="font-size:.82rem">Envoyer la demande</button>
+          </div>
+          <div id="director-req-err" style="font-size:.75rem;color:#f87171;margin-top:.6rem;display:none"></div>
+        </div>
+      </div>
+
+      <!-- Stats rapides -->
+      <div class="section-title">Vue d'ensemble</div>
+      <div class="stats-row" id="home-stats">
+        <div class="stat-box"><div class="stat-num" id="stat-projects">—</div><div class="stat-lbl">Projets</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-scripts">—</div><div class="stat-lbl">Scripts</div></div>
+      </div>
+
+      <!-- Projets récents -->
+      <div class="section-title">Projets récents</div>
+      <div id="home-recent-projects" class="item-list">
+        <div class="loading">Chargement…</div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJETS ═══ -->
+    <div class="page" id="page-projects">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">🎬 Projets Films</h2>
+        <button class="btn-gold" id="btn-new-project" onclick="openProjectModal()">+ Nouveau film</button>
+      </div>
+      <div id="projects-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <div class="page" id="page-scripts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">📝 Scripts</h2>
+        <button class="btn-gold" id="btn-new-script" onclick="openScriptModal()">+ Nouveau script</button>
+      </div>
+      <div id="scripts-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ COMPTES (admin) ═══ -->
+    <div class="page" id="page-accounts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">🛡️ Comptes Acting</h2>
+        <button class="btn-gold" onclick="openCreateAccountModal()">+ Créer un compte</button>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:1.1rem;line-height:1.6">Tous les comptes et leur code de connexion acteur. Réservé aux admins Acting.</p>
+      <div id="accounts-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ MA FICHE ACTEUR (self-service) ═══ -->
+    <div class="page" id="page-myactor">
+      <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9;margin-bottom:.35rem">🪞 Ma fiche acteur</h2>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:1.1rem;line-height:1.6">Vos informations publiques d'acteur, modifiables vous-même depuis votre espace personnel.</p>
+      <div class="card" id="myactor-empty" style="display:none">
+        <div class="empty"><div class="empty-icon">🎭</div>Aucune fiche acteur n'est encore liée à votre compte.<br><span style="font-size:.78rem;color:#475569">Demandez à un réalisateur de vous ajouter à un casting.</span></div>
+      </div>
+      <div id="myactor-form" style="display:none">
+        <div class="card">
+          <div class="field-row">
+            <div class="field"><label>Nom / nom de scène</label><input type="text" id="myactor-name" maxlength="80"></div>
+            <div class="field"><label>Âge (optionnel)</label><input type="number" id="myactor-age" min="5" max="100"></div>
+          </div>
+          <div class="field"><label>Spécialités (optionnel)</label><input type="text" id="myactor-specs" placeholder="Comédie, Action, Chant…"></div>
+          <div class="field"><label>Biographie (optionnel)</label><textarea id="myactor-bio" rows="3"></textarea></div>
+          <div class="field"><label>URL photo (optionnel)</label><input type="text" id="myactor-photo" placeholder="https://…"></div>
+          <div style="display:flex;justify-content:flex-end"><button class="btn-gold" onclick="saveMyActor()">Enregistrer ma fiche</button></div>
+          <div id="myactor-msg" style="font-size:.78rem;margin-top:.5rem"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">📧 Email de récupération</div></div>
+        <p style="font-size:.78rem;color:#64748b;margin-bottom:.7rem;line-height:1.6">Renseignez votre email pour pouvoir récupérer votre mot de passe. Obligatoire pour les réalisateurs.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <input id="my-email" type="email" placeholder="vous@exemple.com" style="flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f1f5f9;padding:.55rem .7rem;font-size:.82rem;font-family:inherit">
+          <button class="btn-gold" onclick="saveMyEmail()">Enregistrer</button>
+        </div>
+        <div id="my-email-msg" style="font-size:.75rem;margin-top:.5rem"></div>
+      </div>
+    </div>
+
+    <!-- ═══ JOURNAUX (admin) ═══ -->
+    <div class="page" id="page-logs">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">📜 Journaux d'activité</h2>
+        <button class="btn-ghost" onclick="loadLogs()">🔄 Actualiser</button>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:1rem;line-height:1.6">Qui a fait quoi, quand et depuis quelle IP — réservé aux admins. 500 dernières actions.</p>
+      <div id="logs-list" class="item-list"><div class="loading">Chargement…</div></div>
+      <div class="section-title" style="margin-top:1.5rem">💡 Avis & idées bêta</div>
+      <div id="feedback-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ VOTES ═══ -->
+    <div class="page" id="page-votes">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">🗳️ Votes de réalisateurs</h2>
+        <button class="btn-gold" id="btn-new-vote" onclick="openVoteModal()">+ Créer un vote</button>
+      </div>
+      <div id="votes-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ RENDEZ-VOUS ═══ -->
+    <div class="page" id="page-appointments">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">📅 RDV de tournage</h2>
+        <button class="btn-gold" id="btn-new-appt" onclick="openApptModal()">+ Nouveau RDV</button>
+      </div>
+      <div id="appointments-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ FILMS (vue principale) ═══ -->
+    <div class="page active" id="page-films">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9">🎬 Tous les films</h2>
+        <button class="btn-ghost" id="btn-refresh-films" onclick="loadFilms()">🔄 Actualiser</button>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:1.25rem;line-height:1.6">Parcourez les productions Acting Studio. Cliquez sur un film pour accéder à son panel ou postulez pour rejoindre une production.</p>
+      <div id="films-list" class="item-list"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ POINTS ═══ -->
+    <div class="page" id="page-points">
+      <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9;margin-bottom:1.25rem">💎 Mes Points</h2>
+
+      <div class="card">
+        <div style="text-align:center;padding:.75rem 0">
+          <div class="pts-display">💎 <span id="pts-total">—</span></div>
+          <div class="pts-sub">Points disponibles</div>
+        </div>
+      </div>
+
+      <!-- Packages PayPal -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">🛒 Acheter des points</div></div>
+        <div class="pts-packages">
+          <div class="pkg-card" id="pkg-starter" onclick="buyPoints(100,1,'starter')"><div class="pkg-pts">100 💎</div><div class="pkg-price">1,00 €</div></div>
+          <div class="pkg-card" id="pkg-popular" onclick="buyPoints(525,4,'popular')"><div class="pkg-pts">525 💎</div><div class="pkg-price">4,00 €</div><div class="pkg-bonus">+25 bonus</div></div>
+          <div class="pkg-card" id="pkg-pro" onclick="buyPoints(1600,8,'pro')"><div class="pkg-pts">1 600 💎</div><div class="pkg-price">8,00 €</div><div class="pkg-bonus">+400 bonus</div></div>
+          <div class="pkg-card" id="pkg-ultimate" onclick="buyPoints(4000,18,'ultimate')"><div class="pkg-pts">4 000 💎</div><div class="pkg-price">18,00 €</div><div class="pkg-bonus">+1 000 bonus</div></div>
+        </div>
+        <p style="font-size:.72rem;color:#475569;line-height:1.6">Paiement via <strong style="color:#dca01e">PayPal</strong>. Après le paiement, soumettez votre ID de transaction — vos points sont crédités sous 24h par un administrateur.</p>
+      </div>
+
+      <!-- Code promo -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">🎟️ Utiliser un code</div></div>
+        <div style="display:flex;gap:.65rem">
+          <input type="text" id="code-input" placeholder="EX: WELCOME2024" style="flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.62rem .85rem;font-size:.84rem;font-family:inherit;outline:none;text-transform:uppercase">
+          <button class="btn-gold" id="btn-redeem-code" onclick="redeemCode()">Valider</button>
+        </div>
+        <div id="code-msg" style="font-size:.75rem;margin-top:.5rem;display:none"></div>
+      </div>
+    </div>
+
+    <!-- ═══ APPLICATION ANDROID ═══ -->
+    <div class="page" id="page-android">
+      <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9;margin-bottom:1.25rem">📱 Application Android</h2>
+
+      <!-- Bannière hero -->
+      <div style="background:linear-gradient(135deg,rgba(220,160,30,.12),rgba(180,50,220,.08));border:1px solid rgba(220,160,30,.2);border-radius:18px;padding:1.75rem 1.5rem;margin-bottom:1.25rem;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:.65rem">🎬📱</div>
+        <div style="font-size:1.1rem;font-weight:800;color:#f1f5f9;margin-bottom:.45rem">Acting Studio — App Android</div>
+        <p style="font-size:.82rem;color:#94a3b8;line-height:1.7;max-width:380px;margin:0 auto .85rem">Filmez directement depuis votre téléphone, envoyez les vidéos au serveur et gérez vos productions en déplacement.</p>
+        <div id="android-dl-wrap">
+          <a href="/download/acting-android" id="btn-dl-apk" style="display:inline-flex;align-items:center;gap:.6rem;background:rgba(220,160,30,.15);border:1px solid rgba(220,160,30,.35);color:#dca01e;text-decoration:none;font-size:.88rem;font-weight:800;padding:.75rem 1.5rem;border-radius:12px">
+            ⬇️ Télécharger l'APK
+          </a>
+          <div style="font-size:.7rem;color:#475569;margin-top:.55rem" id="android-version-info">Chargement…</div>
+        </div>
+      </div>
+
+      <!-- Fonctionnalités -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">✨ Fonctionnalités</div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.65rem;margin-top:.25rem">
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🎥</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Filmer</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Tournez directement depuis votre téléphone</div></div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📤</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Envoi auto</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Vidéos envoyées automatiquement au serveur</div></div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📺</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Visionnage</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Regardez les prises en temps réel</div></div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🗂️</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Fichiers</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Accédez à toutes vos vidéos enregistrées</div></div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📅</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Calendrier</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Consultez le planning de tournage</div></div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🔔</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Notifications</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Alertes pour les rendez-vous et annonces</div></div>
+        </div>
+      </div>
+
+      <!-- Prérequis -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">📋 Prérequis d'installation</div></div>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.82rem;color:#94a3b8;line-height:2">
+          <li>Android <strong style="color:#f1f5f9">8.0+</strong> (Oreo ou supérieur)</li>
+          <li>Autoriser l'installation depuis sources inconnues dans les paramètres</li>
+          <li>Connexion internet requise pour la synchronisation</li>
+          <li>Accès caméra et stockage nécessaires</li>
+        </ul>
+      </div>
+
+      <!-- Avis / idées bêta -->
+      <div class="card" id="beta-feedback-card">
+        <div class="card-head"><div class="card-title">💡 Aidez-nous à améliorer Acting Studio</div></div>
+        <p style="font-size:.78rem;color:#64748b;line-height:1.6;margin-bottom:.8rem">Acting Studio est en <strong style="color:#dca01e">bêta v0.65</strong>. Signalez un bug ou proposez une idée : chaque avis est lu par l'équipe.</p>
+        <div class="field"><label>Votre message *</label><textarea id="beta-msg" rows="3" placeholder="Ex : le bouton X ne marche pas… / j'aimerais pouvoir…"></textarea></div>
+        <div class="field"><label>Email de contact (optionnel)</label><input type="email" id="beta-email" placeholder="vous@exemple.com"></div>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:.65rem;flex-wrap:wrap">
+          <div id="beta-note" style="font-size:.75rem;flex:1"></div>
+          <button class="btn-gold" onclick="submitBetaFeedback()">Envoyer mon avis →</button>
+        </div>
+      </div>
+
+      <!-- Guide d'installation -->
+      <div class="card">
+        <div class="card-head"><div class="card-title">🔧 Guide d'installation</div></div>
+        <div style="display:flex;flex-direction:column;gap:.65rem;margin-top:.25rem">
+          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">1</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Télécharger l'APK</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Cliquez sur le bouton de téléchargement ci-dessus.</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">2</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Autoriser les sources inconnues</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Paramètres → Sécurité → Sources inconnues → Activer.</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">3</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Ouvrir le fichier APK</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Ouvrez le fichier téléchargé depuis le gestionnaire de fichiers.</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">4</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Installer</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Suivez les étapes d'installation Android.</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">5</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Connexion</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Utilisez vos identifiants Acting Studio pour vous connecter.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal Vote -->
+<div class="modal-bg" id="modal-vote">
+  <div class="modal">
+    <div class="modal-title">🗳️ Créer un vote</div>
+    <div class="field"><label>Titre du vote *</label><input type="text" id="vote-title" placeholder="Ex : Quel script pour le prochain film ?"></div>
+    <div class="field"><label>Options (une par ligne, min 2) *</label><textarea id="vote-opts" rows="4" placeholder="Option A&#10;Option B&#10;Option C"></textarea></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-vote')">Annuler</button>
+      <button class="btn-gold" onclick="saveVote()">Créer le vote →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Rendez-vous -->
+<div class="modal-bg" id="modal-appt">
+  <div class="modal">
+    <div class="modal-title">📅 Nouveau RDV de tournage</div>
+    <div class="field"><label>Titre *</label><input type="text" id="appt-title" placeholder="Session d'enregistrement scène 3"></div>
+    <div class="field"><label>Date et heure *</label><input type="datetime-local" id="appt-date"></div>
+    <div class="field"><label>Lieu</label><input type="text" id="appt-location" placeholder="Studio A, Discord, etc."></div>
+    <div class="field"><label>Notes</label><textarea id="appt-notes" rows="3" placeholder="Informations supplémentaires…"></textarea></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-appt')">Annuler</button>
+      <button class="btn-gold" onclick="saveAppt()">Créer le RDV →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Casting -->
+<div class="modal-bg" id="modal-cast">
+  <div class="modal">
+    <div class="modal-title">🎬 Ajouter au casting</div>
+    <div style="display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap">
+      <button id="cast-mode-account" class="btn-gold btn-sm" onclick="toggleCastMode('account')">🔗 Compte Acting</button>
+      <button id="cast-mode-existing" class="btn-ghost btn-sm" onclick="toggleCastMode('existing')">🎭 Profil enregistré</button>
+      <button id="cast-mode-new" class="btn-ghost btn-sm" onclick="toggleCastMode('new')">✨ Nouvel ID anonyme</button>
+    </div>
+    <!-- Mode: Compte Acting (lier un compte existant) -->
+    <div id="cast-wrap-account">
+      <div class="field">
+        <label>Rechercher par nom ou ID acteur</label>
+        <div style="display:flex;gap:.45rem">
+          <input type="text" id="cast-account-search" placeholder="Ex: Jean Dupont ou jean_dupont…" oninput="searchActingUsers()" style="flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.62rem .85rem;font-size:.84rem;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div id="cast-account-results" style="background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.3);border-radius:10px;max-height:180px;overflow-y:auto;display:none"></div>
+      <div id="cast-account-selected" style="display:none;margin-top:.65rem;padding:.6rem .85rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.25);border-radius:9px;font-size:.83rem;color:#dca01e">
+        <span id="cast-account-sel-name">—</span>
+        <button onclick="clearAccountSel()" style="float:right;background:none;border:none;color:#f87171;cursor:pointer;font-size:.8rem">✕</button>
+      </div>
+      <input type="hidden" id="cast-account-id">
+    </div>
+    <!-- Mode: Profil acteur enregistré -->
+    <div id="cast-wrap-existing" style="display:none">
+      <div class="field"><label>Choisir un profil acteur</label><select id="cast-actor-sel" style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.62rem .85rem;font-size:.84rem;font-family:inherit;outline:none"></select></div>
+    </div>
+    <!-- Mode: Nouveau ID anonyme -->
+    <div id="cast-wrap-new" style="display:none">
+      <div class="field"><label>Nom de l'acteur *</label><input type="text" id="cast-new-name" placeholder="Nom complet de l'acteur"></div>
+      <div class="field-row">
+        <div class="field"><label>Âge (optionnel)</label><input type="number" id="cast-new-age" min="5" max="100" placeholder="25"></div>
+        <div class="field"><label>Rôle dans le film (optionnel)</label><input type="text" id="cast-new-role" placeholder="Ex : Héros principal"></div>
+      </div>
+      <div class="field"><label>Spécialités (optionnel)</label><input type="text" id="cast-new-specs" placeholder="Comédie, Action…"></div>
+      <div class="field"><label>Note / bio (optionnel)</label><textarea id="cast-new-bio" rows="2" placeholder="Quelques mots sur cet acteur…"></textarea></div>
+    </div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-cast')">Annuler</button>
+      <button class="btn-gold" id="btn-save-cast" onclick="saveCast()">Ajouter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Candidature Film -->
+<div class="modal-bg" id="modal-apply">
+  <div class="modal">
+    <div class="modal-title">🎥 Postuler pour ce film</div>
+    <div id="apply-film-title" style="font-size:.8rem;color:#dca01e;margin-bottom:1rem;font-weight:700"></div>
+    <div class="field"><label>Motivation *</label><textarea id="apply-motivation" rows="4" placeholder="Pourquoi voulez-vous participer à ce film ? Quelle expérience apportez-vous ?"></textarea></div>
+    <div class="field"><label>Disponibilités</label><input type="text" id="apply-availability" placeholder="Ex: Soirs de semaine, week-ends…"></div>
+    <div id="apply-msg" style="font-size:.75rem;margin-top:.5rem;min-height:1rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-apply')">Annuler</button>
+      <button class="btn-gold" id="btn-apply-submit" onclick="submitFilmApplication()">Envoyer ma candidature →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Projet -->
+<div class="modal-bg" id="modal-project">
+  <div class="modal">
+    <div class="modal-title" id="modal-project-title">🎬 Nouveau film</div>
+    <div class="field"><label>Titre du film *</label><input type="text" id="proj-title" placeholder="Mon Film" maxlength="120"></div>
+    <div class="field-row">
+      <div class="field"><label>Genre</label>
+        <select id="proj-genre">
+          <option value="">— Choisir —</option>
+          <option>Action</option><option>Comédie</option><option>Drame</option><option>Horreur</option>
+          <option>Science-fiction</option><option>Thriller</option><option>Animation</option><option>Court-métrage</option><option>Documentaire</option>
+        </select>
+      </div>
+      <div class="field"><label>Statut</label>
+        <select id="proj-status">
+          <option value="development">En développement</option>
+          <option value="preproduction">Pré-production</option>
+          <option value="production">Production</option>
+          <option value="postproduction">Post-production</option>
+          <option value="finished">Terminé</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Synopsis</label><textarea id="proj-synopsis" placeholder="De quoi parle ce film…" rows="3"></textarea></div>
+    <div class="field"><label>Visibilité</label>
+      <select id="proj-visibility">
+        <option value="actors">🎭 Visible aux acteurs connectés (ils peuvent postuler)</option>
+        <option value="private">🔒 Privé — réalisateur uniquement</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end">
+      <button class="btn-ghost" id="btn-cancel-project" onclick="closeModal('modal-project')">Annuler</button>
+      <button class="btn-gold" id="proj-save-btn" onclick="saveProject()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Script -->
+<div class="modal-bg" id="modal-script">
+  <div class="modal">
+    <div class="modal-title" id="modal-script-title">📝 Nouveau script</div>
+    <div class="field"><label>Titre du script *</label><input type="text" id="script-title" placeholder="Scène 1 — L'arrivée" maxlength="120"></div>
+    <div class="field"><label>Projet lié</label>
+      <select id="script-project">
+        <option value="">— Aucun projet spécifique —</option>
+      </select>
+    </div>
+    <div class="field"><label>Contenu du script</label><textarea id="script-content" rows="10" placeholder="INTÉRIEUR — SALON — JOUR&#10;&#10;JEAN (entrant): Bonjour tout le monde !&#10;&#10;MARIE: Enfin tu arrives..." style="font-family:'Courier New',monospace;font-size:.82rem"></textarea></div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end">
+      <button class="btn-ghost" id="btn-cancel-script" onclick="closeModal('modal-script')">Annuler</button>
+      <button class="btn-gold" id="script-save-btn" onclick="saveScript()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Personnage -->
+<div class="modal-bg" id="modal-character">
+  <div class="modal">
+    <div class="modal-title" id="modal-char-title">👥 Nouveau personnage</div>
+    <div class="field-row">
+      <div class="field"><label>Nom du personnage *</label><input type="text" id="char-name" placeholder="Jean Dupont" maxlength="80"></div>
+      <div class="field"><label>Rôle / Type</label><input type="text" id="char-role" placeholder="Protagoniste, Antagoniste…" maxlength="60"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="char-desc" placeholder="Traits de caractère, backstory…" rows="3"></textarea></div>
+    <div class="field"><label>Notes de jeu</label><textarea id="char-notes" placeholder="Instructions pour l'acteur…" rows="2"></textarea></div>
+    <div class="field"><label>Acteur assigné</label>
+      <select id="char-actor">
+        <option value="">— Non assigné —</option>
+      </select>
+    </div>
+    <div class="field"><label>Script lié</label>
+      <select id="char-script">
+        <option value="">— Aucun —</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end">
+      <button class="btn-ghost" id="btn-cancel-character" onclick="closeModal('modal-character')">Annuler</button>
+      <button class="btn-gold" id="char-save-btn" onclick="saveCharacter()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Compte (admin) -->
+<div class="modal-bg" id="modal-account">
+  <div class="modal">
+    <div class="modal-title">🛡️ Nouveau compte</div>
+    <div class="field-row">
+      <div class="field"><label>Nom *</label><input type="text" id="acc-name" placeholder="Jean Dupont" maxlength="80"></div>
+      <div class="field"><label>ID acteur</label><input type="text" id="acc-actorid" placeholder="auto si vide" maxlength="30"></div>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="acc-email" placeholder="jean@email.com"></div>
+    <div class="field-row">
+      <div class="field"><label>Mot de passe *</label><input type="text" id="acc-password" placeholder="8 caractères min" maxlength="60"></div>
+      <div class="field"><label>Rôle</label>
+        <select id="acc-role"><option value="acteur">🎭 Acteur</option><option value="realisateur">🎬 Réalisateur</option><option value="admin">🛡️ Admin</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end">
+      <button class="btn-ghost" onclick="closeModal('modal-account')">Annuler</button>
+      <button class="btn-gold" onclick="createActingAccount()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Acteur -->
+<div class="modal-bg" id="modal-actor">
+  <div class="modal">
+    <div class="modal-title" id="modal-actor-title">🎭 Profil acteur</div>
+    <div class="field-row">
+      <div class="field"><label>Nom / Nom de scène *</label><input type="text" id="actor-name" placeholder="Jane Doe" maxlength="80"></div>
+      <div class="field"><label>Âge</label><input type="number" id="actor-age" min="5" max="100" placeholder="25"></div>
+    </div>
+    <div class="field"><label>Rôle</label>
+      <select id="actor-role">
+        <option value="acteur">🎭 Acteur</option>
+        <option value="realisateur">🎬 Réalisateur</option>
+      </select>
+    </div>
+    <div class="field"><label>Spécialités</label><input type="text" id="actor-specs" placeholder="Comédie, Action, Chant… (séparés par virgule)"></div>
+    <div class="field"><label>Biographie</label><textarea id="actor-bio" rows="3" placeholder="Parcours, formations, expériences…"></textarea></div>
+    <div class="field"><label>URL photo (optionnel)</label><input type="text" id="actor-photo" placeholder="https://…"></div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end">
+      <button class="btn-ghost" id="btn-cancel-actor" onclick="closeModal('modal-actor')">Annuler</button>
+      <button class="btn-gold" id="actor-save-btn" onclick="saveActor()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const T = () => localStorage.getItem('acting_token');
+if (!T()) window.location.href = '/acting/login.html';
+
+const api = async (url, optsOrMethod={}, body) => {
+  let opts = optsOrMethod;
+  if(typeof optsOrMethod === 'string'){
+    opts = { method: optsOrMethod };
+    if(body !== undefined) opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(url, {...opts, headers:{'Authorization':'Bearer '+T(),'Content-Type':'application/json',...(opts.headers||{})}});
+  if(r.status===401){localStorage.removeItem('acting_token');localStorage.removeItem('acting_user');window.location.href='/acting/login.html';return {success:false};}
+  return r.json();
+};
+
+function toast(msg, err=false){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast'+(err?' err':' ok');
+  el.style.display='flex';clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',3200);
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+let meData = {}, allProjects=[], allScripts=[], allCharacters=[], allActors=[];
+let editingProject=null, editingScript=null, editingCharacter=null, editingActor=null;
+let paypalConfig = {};
+
+// ── SIDEBAR ──
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar'), ov=document.getElementById('overlay'), h=document.getElementById('ham');
+  const o=sb.classList.toggle('open'); ov.classList.toggle('show',o); h.classList.toggle('open',o);
+}
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('page-'+name);
+  const nv = document.getElementById('nav-'+name);
+  if(pg) pg.classList.add('active');
+  if(nv) nv.classList.add('active');
+  // Mettre à jour le hash URL sans déclencher de scroll
+  history.replaceState(null,'','#'+name);
+  if(window.innerWidth<681){const sb=document.getElementById('sidebar');sb.classList.remove('open');document.getElementById('overlay').classList.remove('show');document.getElementById('ham').classList.remove('open');}
+  if(name==='projects')loadProjects();
+  if(name==='scripts')loadScripts();
+  if(name==='votes')loadVotes();
+  if(name==='myactor')loadMyActor();
+  if(name==='logs')loadLogs();
+  if(name==='android'){loadAndroidInfo();loadBetaEmail();}
+  if(name==='appointments')loadAppointments();
+  if(name==='points')loadPoints();
+  if(name==='films')loadFilms();
+  if(name==='android')loadAndroidInfo();
+  if(name==='accounts')loadAccounts();
+}
+function logout(){localStorage.removeItem('acting_token');localStorage.removeItem('acting_user');window.location.href='/acting/login.html';}
+
+// ── INIT ──
+(async()=>{
+  const d = await api('/api/acting/auth/me');
+  if(!d.success){localStorage.removeItem('acting_token');localStorage.removeItem('acting_user');window.location.href='/acting/login.html';return;}
+  meData = d.user || {};
+  const uname=meData.name||'—';
+  const identifier = meData.email || (meData.actorId ? 'ID: '+meData.actorId : '');
+  document.getElementById('user-name').textContent=uname;
+  document.getElementById('user-email').textContent=identifier;
+  const av=document.getElementById('avatar-big');
+  av.textContent=uname.charAt(0).toUpperCase();
+
+  // Role chip
+  const actingRole = meData.actingRole || 'acteur';
+  updateRoleUI(actingRole);
+  const rc=document.getElementById('u-role-chip');
+  rc.textContent = actingRole==='realisateur' ? '🎬 Réalisateur' : '🎭 Acteur';
+  rc.style.background = actingRole==='realisateur' ? 'rgba(180,50,220,.1)' : 'rgba(220,160,30,.1)';
+  rc.style.color = actingRole==='realisateur' ? '#c084fc' : '#dca01e';
+  rc.style.border = actingRole==='realisateur' ? '1px solid rgba(180,50,220,.25)' : '1px solid rgba(220,160,30,.25)';
+
+  // Admin Acting : menu Comptes + badge
+  if(meData.isAdmin){
+    const na=document.getElementById('nav-accounts'); if(na) na.style.display='';
+    const nlg=document.getElementById('nav-logs'); if(nlg) nlg.style.display='';
+    rc.textContent='🛡️ Admin';
+    rc.style.background='rgba(180,50,220,.12)';
+    rc.style.color='#c084fc';
+    rc.style.border='1px solid rgba(180,50,220,.3)';
+  }
+  refreshActorIdCard();
+  showNotesIfNew();
+
+  // Points
+  const pts = meData.points||0;
+  document.getElementById('pts-chip').textContent='💎 '+pts;
+  document.getElementById('home-pts-num').textContent=pts;
+
+  // PayPal config
+  try{const pc=await fetch('/api/acting/paypal-config/public').then(r=>r.json());paypalConfig=pc||{};}catch{}
+
+  // Afficher la carte de rôle adaptée
+  if(meData.isMainAdmin){
+    // admin voit les demandes à approuver
+    document.getElementById('card-admin-director-reqs').style.display='block';
+    loadAdminDirectorReqs();
+  } else if(actingRole==='realisateur'){
+    document.getElementById('card-role-realisateur').style.display='block';
+  } else {
+    document.getElementById('card-role-acteur').style.display='block';
+    loadMyDirectorReqStatus();
+  }
+
+  // Naviguer vers le hash URL (ou films par défaut)
+  const startPage = (location.hash||'').replace('#','') || 'films';
+  const validPages = ['films','home','projects','scripts','accounts','myactor','logs','votes','appointments','points','android'];
+  showPage(validPages.includes(startPage) ? startPage : 'films');
+  loadHomeStats();
+
+  // Force update check
+  checkActingAppVersion();
+})();
+
+// ── SERVICE WORKER + FORCE UPDATE ──
+const DASH_APP_VERSION = '1.0.0';
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/acting/sw.js',{scope:'/acting/'})
+    .then(r=>{
+      r.addEventListener('updatefound',()=>{
+        const nw=r.installing;
+        if(nw) nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){
+            const b=document.getElementById('dash-update-banner');
+            if(b)b.style.display='flex';
+          }
+        });
+      });
+    }).catch(e=>console.warn('[SW]',e));
+}
+async function checkActingAppVersion(){
+  try{
+    const d=await fetch('/api/acting/app-version').then(r=>r.json());
+    const stored=localStorage.getItem('actingAppVersion')||DASH_APP_VERSION;
+    function cmpVer(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)<(pb[i]||0))return -1;if((pa[i]||0)>(pb[i]||0))return 1;}return 0;}
+    if(d.forceUpdate&&d.minVersion&&cmpVer(stored,d.minVersion)<0){
+      const m=document.getElementById('dash-force-update-modal');
+      if(m){document.getElementById('dash-fu-desc').textContent=`Version ${d.version} est requise. Rechargez pour mettre à jour.`;m.style.display='flex';}
+    } else { localStorage.setItem('actingAppVersion',DASH_APP_VERSION); }
+  }catch(e){}
+}
+
+// ── DEMANDES RÉALISATEUR ──
+async function loadMyDirectorReqStatus(){
+  const d = await api('/api/acting/director-requests/me');
+  const reqs = d.requests || [];
+  const last = reqs[0];
+  const wrap = document.getElementById('director-req-status');
+  const btnWrap = document.getElementById('director-req-btn-wrap');
+  if(!last){ wrap.innerHTML=''; if(btnWrap)btnWrap.style.display=''; return; }
+  if(last.status==='pending'){
+    wrap.innerHTML=`<div style="background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.2);border-radius:8px;padding:.65rem .9rem;margin-bottom:.75rem;font-size:.8rem;color:#dca01e">⏳ Demande en attente de validation…</div>`;
+    if(btnWrap)btnWrap.style.display='none';
+  } else if(last.status==='accepted'){
+    wrap.innerHTML=`<div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:8px;padding:.65rem .9rem;margin-bottom:.75rem;font-size:.8rem;color:#4ade80">✅ Demande acceptée ! Rechargez la page pour accéder à vos fonctionnalités réalisateur.</div>`;
+    if(btnWrap)btnWrap.style.display='none';
+  } else if(last.status==='rejected'){
+    wrap.innerHTML=`<div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.65rem .9rem;margin-bottom:.75rem;font-size:.8rem;color:#f87171">❌ Demande refusée${last.rejectReason?' — '+esc(last.rejectReason):''}. Vous pouvez en soumettre une nouvelle.</div>`;
+    if(btnWrap)btnWrap.style.display='';
+  }
+}
+
+function openDirectorRequestModal(){
+  const m=document.getElementById('modal-director-req');
+  document.getElementById('director-req-note').value='';
+  document.getElementById('director-req-err').style.display='none';
+  m.style.display='flex';
+}
+
+async function submitDirectorRequest(){
+  const note=document.getElementById('director-req-note').value.trim();
+  const err=document.getElementById('director-req-err');
+  err.style.display='none';
+  const d=await api('/api/acting/director-requests','POST',{note});
+  if(!d.success){err.textContent=d.message||'Erreur';err.style.display='block';return;}
+  document.getElementById('modal-director-req').style.display='none';
+  toast('✅ Demande envoyée avec succès');
+  loadMyDirectorReqStatus();
+}
+
+async function loadAdminDirectorReqs(){
+  const d=await api('/api/acting/director-requests');
+  const reqs=(d.requests||[]).filter(r=>r.status==='pending');
+  const badge=document.getElementById('admin-req-badge');
+  const list=document.getElementById('admin-director-reqs-list');
+  if(reqs.length){badge.textContent=reqs.length;badge.style.display='';}
+  if(!reqs.length){list.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Aucune demande en attente.</div>';return;}
+  list.innerHTML=reqs.map(r=>`<div class="item-card">
+    <div class="item-icon">🎬</div>
+    <div class="item-body">
+      <div class="item-title">${esc(r.userName)}</div>
+      <div class="item-sub">${esc(r.userEmail||'')} · ${new Date(r.createdAt).toLocaleDateString('fr-FR')}</div>
+      ${r.note?`<div class="item-sub" style="margin-top:.3rem;font-style:italic">"${esc(r.note)}"</div>`:''}
+    </div>
+    <div class="item-actions" style="flex-direction:column;gap:.4rem">
+      <button class="btn-gold btn-sm" onclick="resolveDirectorReq('${r.id}','accept')">✅ Accepter</button>
+      <button class="btn-danger btn-sm" onclick="resolveDirectorReq('${r.id}','reject')">✕ Refuser</button>
+    </div>
+  </div>`).join('');
+}
+
+async function resolveDirectorReq(id,action){
+  const reason = action==='reject' ? (prompt('Raison du refus (optionnel) :')||'') : '';
+  const d=await api(`/api/acting/director-requests/${id}/${action}`,'PUT',{reason});
+  if(!d.success){toast('❌ Erreur');return;}
+  toast(action==='accept'?'✅ Réalisateur approuvé !':'✅ Demande refusée');
+  loadAdminDirectorReqs();
+}
+
+function updateRoleUI(role){
+  const ra=document.getElementById('role-acteur'), rr=document.getElementById('role-realisateur');
+  if(ra) ra.className='role-opt'+(role==='acteur'?' selected-acteur':'');
+  if(rr) rr.className='role-opt'+(role==='realisateur'?' selected-realisateur':'');
+}
+
+async function setActingRole(role){
+  updateRoleUI(role);
+  const st=document.getElementById('role-save-status');
+  if(st){st.style.display='block';setTimeout(()=>st.style.display='none',2500);}
+  toast('✅ Rôle '+role+' affiché (modifiable uniquement à l\'inscription)');
+}
+
+// ── HOME STATS ──
+async function loadHomeStats(){
+  const [pr,sc,ch,ac]=await Promise.all([
+    api('/api/acting/projects'),api('/api/acting/scripts'),
+    api('/api/acting/characters'),api('/api/acting/actors')
+  ]);
+  allProjects=pr.projects||[];allScripts=sc.scripts||[];allCharacters=ch.characters||[];allActors=ac.actors||[];
+  document.getElementById('stat-projects').textContent=allProjects.length;
+  document.getElementById('stat-scripts').textContent=allScripts.length;
+  // Recent projects
+  const el=document.getElementById('home-recent-projects');
+  const recent=allProjects.slice(0,4);
+  if(!recent.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div>Aucun projet. Créez votre premier film !</div>';return;}
+  el.innerHTML=recent.map(p=>`<div class="item-card">
+    <div class="item-icon">🎬</div>
+    <div class="item-body">
+      <div class="item-title">${esc(p.title)}</div>
+      <div class="item-sub">${esc(p.genre||'—')} · ${esc(statusLabel(p.status))}</div>
+    </div>
+    <button class="btn-ghost btn-sm" id="btn-home-proj-${p.id}" onclick="showPage('projects')">Voir →</button>
+  </div>`).join('');
+}
+
+function statusLabel(s){
+  return {development:'En développement',preproduction:'Pré-production',production:'Production',postproduction:'Post-production',finished:'Terminé'}[s]||s||'—';
+}
+function statusBadge(s){
+  const c={development:'b-blue',preproduction:'b-purple',production:'b-gold',postproduction:'b-gold',finished:'b-green'};
+  return `<span class="badge ${c[s]||'b-blue'}">${statusLabel(s)}</span>`;
+}
+
+// ── PROJECTS ──
+async function loadProjects(){
+  const d=await api('/api/acting/projects');
+  allProjects=d.projects||[];
+  const el=document.getElementById('projects-list');
+  if(!allProjects.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div>Aucun projet. Créez votre premier film !</div>';return;}
+  el.innerHTML=allProjects.map(p=>`<div class="item-card">
+    <div class="item-icon">🎬</div>
+    <div class="item-body">
+      <div class="item-title">${esc(p.title)}</div>
+      <div class="item-sub">Réalisateur : ${esc(p.directorName||'—')} · Genre : ${esc(p.genre||'—')}</div>
+      ${p.synopsis?`<div class="item-sub" style="margin-top:.3rem">${esc(p.synopsis.substring(0,120))}${p.synopsis.length>120?'…':''}</div>`:''}
+    </div>
+    <div class="item-actions">
+      ${statusBadge(p.status)}
+      <button class="btn-ghost btn-sm" id="btn-edit-proj-${p.id}" onclick="editProject('${p.id}')">✏️</button>
+      <button class="btn-danger btn-sm" id="btn-del-proj-${p.id}" onclick="deleteProject('${p.id}')">✕</button>
+    </div>
+  </div>`).join('');
+}
+function openProjectModal(id){
+  editingProject=id||null;
+  document.getElementById('modal-project-title').textContent=id?'✏️ Modifier le film':'🎬 Nouveau film';
+  document.getElementById('proj-save-btn').textContent=id?'Sauvegarder':'Créer →';
+  if(id){const p=allProjects.find(x=>x.id===id)||{};
+    document.getElementById('proj-title').value=p.title||'';
+    document.getElementById('proj-genre').value=p.genre||'';
+    document.getElementById('proj-status').value=p.status||'development';
+    document.getElementById('proj-synopsis').value=p.synopsis||'';
+    document.getElementById('proj-visibility').value=p.visibility||'actors';
+  } else {
+    ['proj-title','proj-synopsis'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('proj-genre').value='';
+    document.getElementById('proj-status').value='development';
+    document.getElementById('proj-visibility').value='actors';
+  }
+  document.getElementById('modal-project').classList.add('show');
+}
+function editProject(id){openProjectModal(id);}
+async function saveProject(){
+  const title=document.getElementById('proj-title').value.trim();
+  if(!title){toast('Titre requis',true);return;}
+  const body={
+    title,
+    genre:document.getElementById('proj-genre').value,
+    status:document.getElementById('proj-status').value,
+    synopsis:document.getElementById('proj-synopsis').value.trim(),
+    visibility:document.getElementById('proj-visibility').value||'actors'
+  };
+  const d=editingProject?await api('/api/acting/projects/'+editingProject,{method:'PUT',body:JSON.stringify(body)}):await api('/api/acting/projects',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Projet sauvegardé');closeModal('modal-project');loadProjects();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteProject(id){
+  if(!confirm('Supprimer ce projet ?')) return;
+  const d=await api('/api/acting/projects/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Projet supprimé');loadProjects();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── SCRIPTS ──
+async function loadScripts(){
+  const d=await api('/api/acting/scripts?mine=true');
+  allScripts=d.scripts||[];
+  populateProjectSelect('script-project',allProjects);
+  const el=document.getElementById('scripts-list');
+  if(!allScripts.length){el.innerHTML='<div class="empty"><div class="empty-icon">📝</div>Aucun script. Rédigez votre premier script !</div>';return;}
+  el.innerHTML=allScripts.map(s=>`<div class="item-card" style="flex-direction:column;align-items:stretch">
+    <div style="display:flex;align-items:flex-start;gap:.9rem">
+      <div class="item-icon">📝</div>
+      <div class="item-body">
+        <div class="item-title">${esc(s.title)}</div>
+        <div class="item-sub">Par ${esc(s.authorName||'—')} · ${s.projectId?(allProjects.find(p=>p.id===s.projectId)?.title||'Projet'):'Sans projet'}${(s.assignedNames||[]).length?' · 👤 '+esc((s.assignedNames||[]).join(', ')):''}${s.schedule?' · 🕒 '+esc(s.schedule):''}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-ghost btn-sm" id="btn-view-scr-${s.id}" onclick="viewScript('${s.id}')">👁</button>
+        <button class="btn-ghost btn-sm" id="btn-edit-scr-${s.id}" onclick="editScript('${s.id}')">✏️</button>
+        <button class="btn-danger btn-sm" id="btn-del-scr-${s.id}" onclick="deleteScript('${s.id}')">✕</button>
+      </div>
+    </div>
+    <div id="script-preview-${s.id}" style="display:none;margin-top:.65rem" class="script-content">${esc(s.content||'(Script vide)')}</div>
+  </div>`).join('');
+}
+function viewScript(id){const el=document.getElementById('script-preview-'+id);if(el)el.style.display=el.style.display==='none'?'':'none';}
+function openScriptModal(){
+  editingScript=null;
+  document.getElementById('modal-script-title').textContent='📝 Nouveau script';
+  document.getElementById('script-save-btn').textContent='Enregistrer →';
+  ['script-title','script-content'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('script-project').value='';
+  populateProjectSelect('script-project',allProjects);
+  document.getElementById('modal-script').classList.add('show');
+}
+function editScript(id){
+  editingScript=id;
+  const s=allScripts.find(x=>x.id===id)||{};
+  document.getElementById('modal-script-title').textContent='✏️ Modifier le script';
+  document.getElementById('script-save-btn').textContent='Sauvegarder';
+  document.getElementById('script-title').value=s.title||'';
+  document.getElementById('script-content').value=s.content||'';
+  populateProjectSelect('script-project',allProjects);
+  document.getElementById('script-project').value=s.projectId||'';
+  document.getElementById('modal-script').classList.add('show');
+}
+async function saveScript(){
+  const title=document.getElementById('script-title').value.trim();
+  if(!title){toast('Titre requis',true);return;}
+  const body={title,content:document.getElementById('script-content').value,projectId:document.getElementById('script-project').value||null};
+  const d=editingScript?await api('/api/acting/scripts/'+editingScript,{method:'PUT',body:JSON.stringify(body)}):await api('/api/acting/scripts',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Script enregistré');closeModal('modal-script');loadScripts();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteScript(id){
+  if(!confirm('Supprimer ce script ?')) return;
+  const d=await api('/api/acting/scripts/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Script supprimé');loadScripts();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── CHARACTERS ──
+async function loadCharacters(){
+  const [ch,sc,ac]=await Promise.all([api('/api/acting/characters'),api('/api/acting/scripts'),api('/api/acting/actors')]);
+  allCharacters=ch.characters||[];allScripts=sc.scripts||[];allActors=ac.actors||[];
+  const el=document.getElementById('characters-list');
+  if(!allCharacters.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Aucun personnage. Créez votre premier !</div>';return;}
+  el.innerHTML=allCharacters.map(c=>`<div class="item-card">
+    <div class="item-icon">👤</div>
+    <div class="item-body">
+      <div class="item-title">${esc(c.name)}${c.role?` <span class="badge b-purple">${esc(c.role)}</span>`:''}</div>
+      <div class="item-sub">${esc(c.description?c.description.substring(0,80)+(c.description.length>80?'…':''):'—')}</div>
+      ${c.actorName?`<div class="item-sub" style="margin-top:.2rem">🎭 Interprété par <strong style="color:#dca01e">${esc(c.actorName)}</strong></div>`:'<div class="item-sub" style="margin-top:.2rem;color:#475569">🎭 Acteur non assigné</div>'}
+    </div>
+    <div class="item-actions">
+      <button class="btn-ghost btn-sm" id="btn-edit-char-${c.id}" onclick="editCharacter('${c.id}')">✏️</button>
+      <button class="btn-danger btn-sm" id="btn-del-char-${c.id}" onclick="deleteCharacter('${c.id}')">✕</button>
+    </div>
+  </div>`).join('');
+}
+function openCharacterModal(){
+  editingCharacter=null;
+  document.getElementById('modal-char-title').textContent='👥 Nouveau personnage';
+  document.getElementById('char-save-btn').textContent='Enregistrer →';
+  ['char-name','char-role','char-desc','char-notes'].forEach(i=>document.getElementById(i).value='');
+  populateSelect('char-actor',allActors.map(a=>({value:a.id,label:'🎭 '+a.name})));
+  populateSelect('char-script',allScripts.map(s=>({value:s.id,label:'📝 '+s.title})));
+  document.getElementById('modal-character').classList.add('show');
+}
+function editCharacter(id){
+  editingCharacter=id;
+  const c=allCharacters.find(x=>x.id===id)||{};
+  document.getElementById('modal-char-title').textContent='✏️ Modifier le personnage';
+  document.getElementById('char-save-btn').textContent='Sauvegarder';
+  document.getElementById('char-name').value=c.name||'';
+  document.getElementById('char-role').value=c.role||'';
+  document.getElementById('char-desc').value=c.description||'';
+  document.getElementById('char-notes').value=c.notes||'';
+  populateSelect('char-actor',allActors.map(a=>({value:a.id,label:'🎭 '+a.name})));
+  populateSelect('char-script',allScripts.map(s=>({value:s.id,label:'📝 '+s.title})));
+  document.getElementById('char-actor').value=c.actorId||'';
+  document.getElementById('char-script').value=c.scriptId||'';
+  document.getElementById('modal-character').classList.add('show');
+}
+async function saveCharacter(){
+  const name=document.getElementById('char-name').value.trim();
+  if(!name){toast('Nom requis',true);return;}
+  const actorSel=document.getElementById('char-actor');
+  const actorOpt=actorSel.options[actorSel.selectedIndex];
+  const actorId=actorSel.value;
+  const actorName=actorId?(allActors.find(a=>a.id===actorId)?.name||''):'';
+  const body={name,role:document.getElementById('char-role').value,description:document.getElementById('char-desc').value,notes:document.getElementById('char-notes').value,actorId:actorId||null,actorName,scriptId:document.getElementById('char-script').value||null};
+  const d=editingCharacter?await api('/api/acting/characters/'+editingCharacter,{method:'PUT',body:JSON.stringify(body)}):await api('/api/acting/characters',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Personnage enregistré');closeModal('modal-character');loadCharacters();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteCharacter(id){
+  if(!confirm('Supprimer ce personnage ?')) return;
+  const d=await api('/api/acting/characters/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Supprimé');loadCharacters();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── ACTORS ──
+async function loadActors(){
+  const d=await api('/api/acting/actors');
+  allActors=d.actors||[];
+  const el=document.getElementById('actors-list');
+  if(!allActors.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎭</div>Aucun acteur. Ajoutez le premier !</div>';return;}
+  el.innerHTML=allActors.map(a=>`<div class="item-card">
+    ${a.photo?`<img src="${esc(a.photo)}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">`:`<div class="item-icon">🎭</div>`}
+    <div class="item-body">
+      <div class="item-title">${esc(a.name)}${a.age?` <span style="font-size:.72rem;color:#64748b">(${a.age} ans)</span>`:''}</div>
+      <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.2rem">
+        <span class="badge ${a.actingRole==='realisateur'?'b-purple':'b-gold'}">${a.actingRole==='realisateur'?'🎬 Réalisateur':'🎭 Acteur'}</span>
+        ${(a.specialties||[]).slice(0,3).map(s=>`<span class="badge b-blue">${esc(s)}</span>`).join('')}
+      </div>
+      ${a.bio?`<div class="item-sub">${esc(a.bio.substring(0,100))}${a.bio.length>100?'…':''}</div>`:''}
+    </div>
+    <div class="item-actions">
+      ${a.actingUserId?`<button class="btn-ghost btn-sm" onclick="resetActorPassword('${a.actingUserId}')" title="Réinitialiser le mot de passe">🔑</button>`:''}
+      <button class="btn-ghost btn-sm" id="btn-edit-actor-${a.id}" onclick="editActor('${a.id}')">✏️</button>
+      <button class="btn-danger btn-sm" id="btn-del-actor-${a.id}" onclick="deleteActor('${a.id}')">✕</button>
+    </div>
+  </div>`).join('');
+}
+// ── ID ACTEUR DU COMPTE ──
+function refreshActorIdCard(){
+  const view=document.getElementById('actor-id-view');
+  const form=document.getElementById('actor-id-form');
+  if(!view||!form) return;
+  if(meData.actorId){
+    view.style.display='block';
+    view.innerHTML='<span class="badge b-gold">🎭 '+esc(meData.actorId)+'</span> <span style="font-size:.72rem;color:#64748b">votre code de connexion acteur</span>';
+    form.style.display='none';
+  } else {
+    view.style.display='none';
+    form.style.display='flex';
+  }
+}
+async function saveMyActorId(){
+  const v=(document.getElementById('my-actor-id').value||'').trim().toLowerCase();
+  if(!v) return toast('ID acteur requis',true);
+  const d=await api('/api/acting/me/actor-id',{method:'PUT',body:JSON.stringify({actorId:v})});
+  if(d.success){
+    meData.actorId=d.actorId;
+    localStorage.setItem('acting_user',JSON.stringify(meData));
+    refreshActorIdCard();
+    toast('✅ ID acteur enregistré');
+  } else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── RESET MOT DE PASSE ACTEUR ──
+async function resetActorPassword(userId){
+  if(!confirm('Réinitialiser le mot de passe de ce compte acteur ?')) return;
+  const d=await api('/api/acting/users/'+userId+'/reset-password',{method:'POST'});
+  if(d.success) alert('Nouveau mot de passe de '+(d.user&&d.user.name||'l acteur')+' :\n\n'+d.password+'\n\nCommuniquez-le lui, il ne sera plus affiché.');
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── COMPTES (ADMIN) ──
+async function loadAccounts(){
+  const el=document.getElementById('accounts-list');
+  if(!el) return;
+  const d=await api('/api/acting/users');
+  if(!d.success){el.innerHTML='<div class="empty"><div class="empty-icon">🛡️</div>Accès réservé aux admins Acting.</div>';return;}
+  const users=d.users||[];
+  if(!users.length){el.innerHTML='<div class="empty">Aucun compte.</div>';return;}
+  el.innerHTML=users.map(u=>`<div class="item-card">
+    <div class="item-icon">${u.isAdmin?'🛡️':(u.actingRole==='realisateur'?'🎬':'🎭')}</div>
+    <div class="item-body">
+      <div class="item-title">${esc(u.name)} <span class="badge ${u.isAdmin?'b-purple':'b-gold'}">${esc(u.isAdmin?'admin':u.actingRole)}</span></div>
+      <div class="item-sub">Code acteur : <strong style="color:#dca01e">${esc(u.actorId||'—')}</strong>${u.email?' · '+esc(u.email):''}</div>
+    </div>
+    <div class="item-actions" style="flex-wrap:wrap">
+      <select onchange="setAccountRole('${u.id}',this.value)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#e2e8f0;font-size:.72rem;padding:.25rem">
+        ${['acteur','realisateur','admin'].map(r=>`<option value="${r}" ${(u.isAdmin?'admin':u.actingRole)===r?'selected':''}>${r}</option>`).join('')}
+      </select>
+      <button class="btn-ghost btn-sm" onclick="resetActorPassword('${u.id}')" title="Reset mot de passe">🔑</button>
+      <button class="btn-danger btn-sm" onclick="deleteActingAccount('${u.id}')" title="Supprimer le compte">✕</button>
+    </div>
+  </div>`).join('');
+}
+async function setAccountRole(id, role){
+  const d=await api('/api/acting/users/'+id+'/role',{method:'PUT',body:JSON.stringify({actingRole:role})});
+  if(d.success){toast('✅ Rôle mis à jour');loadAccounts();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteActingAccount(id){
+  if(!confirm('Supprimer définitivement ce compte Acting ?')) return;
+  const d=await api('/api/acting/users/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Compte supprimé');loadAccounts();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+function openCreateAccountModal(){
+  ['acc-name','acc-actorid','acc-email','acc-password'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  document.getElementById('modal-account').classList.add('show');
+}
+async function createActingAccount(){
+  const name=document.getElementById('acc-name').value.trim();
+  const password=document.getElementById('acc-password').value;
+  if(!name||!password) return toast('Nom et mot de passe requis',true);
+  const d=await api('/api/acting/users',{method:'POST',body:JSON.stringify({
+    name, password,
+    actorId:document.getElementById('acc-actorid').value.trim()||undefined,
+    email:document.getElementById('acc-email').value.trim()||undefined,
+    actingRole:document.getElementById('acc-role').value,
+  })});
+  if(d.success){closeModal('modal-account');toast('✅ Compte créé');loadAccounts();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+function openActorModal(){
+  editingActor=null;
+  document.getElementById('modal-actor-title').textContent='🎭 Ajouter un acteur';
+  document.getElementById('actor-save-btn').textContent='Enregistrer →';
+  ['actor-name','actor-specs','actor-bio','actor-photo'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('actor-age').value='';
+  document.getElementById('actor-role').value='acteur';
+  document.getElementById('modal-actor').classList.add('show');
+}
+function editActor(id){
+  editingActor=id;
+  const a=allActors.find(x=>x.id===id)||{};
+  document.getElementById('modal-actor-title').textContent='✏️ Modifier l\'acteur';
+  document.getElementById('actor-save-btn').textContent='Sauvegarder';
+  document.getElementById('actor-name').value=a.name||'';
+  document.getElementById('actor-age').value=a.age||'';
+  document.getElementById('actor-role').value=a.actingRole||'acteur';
+  document.getElementById('actor-specs').value=(a.specialties||[]).join(', ');
+  document.getElementById('actor-bio').value=a.bio||'';
+  document.getElementById('actor-photo').value=a.photo||'';
+  document.getElementById('modal-actor').classList.add('show');
+}
+async function saveActor(){
+  const name=document.getElementById('actor-name').value.trim();
+  if(!name){toast('Nom requis',true);return;}
+  const specs=document.getElementById('actor-specs').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const body={name,age:parseInt(document.getElementById('actor-age').value)||null,actingRole:document.getElementById('actor-role').value,specialties:specs,bio:document.getElementById('actor-bio').value.trim(),photo:document.getElementById('actor-photo').value.trim()};
+  const d=editingActor?await api('/api/acting/actors/'+editingActor,{method:'PUT',body:JSON.stringify(body)}):await api('/api/acting/actors',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Acteur enregistré');closeModal('modal-actor');loadActors();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteActor(id){
+  if(!confirm('Supprimer cet acteur ?')) return;
+  const d=await api('/api/acting/actors/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Supprimé');loadActors();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── VOTES ──
+let allVotes = [], currentUserRole = '';
+async function loadVotes(){
+  const d = await api('/api/acting/votes');
+  allVotes = d.votes || [];
+  const me = await api('/api/acting/auth/me');
+  currentUserRole = (me.user||{}).actingRole || 'acteur';
+  document.getElementById('btn-new-vote').style.display = ['realisateur','directeur'].includes(currentUserRole) ? '' : 'none';
+  const el = document.getElementById('votes-list');
+  if(!allVotes.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🗳️</div>Aucun vote en cours.</div>'; return; }
+  const meId = (me.user||{}).id || '';
+  el.innerHTML = allVotes.map(v => {
+    const total = v.options.reduce((s,o)=>s+o.votes.length,0);
+    const myVote = v.options.find(o=>o.votes.includes(meId));
+    const optHtml = v.options.map(o=>{
+      const pct = total ? Math.round(o.votes.length/total*100) : 0;
+      const isChosen = myVote?.id === o.id;
+      return `<div style="margin:.4rem 0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem">
+          <span style="font-size:.8rem;color:${isChosen?'#dca01e':'#94a3b8'};font-weight:${isChosen?'700':'400'}">${esc(o.label)}${isChosen?' ✓':''}</span>
+          <span style="font-size:.72rem;color:#64748b">${o.votes.length} vote${o.votes.length>1?'s':''} (${pct}%)</span>
+        </div>
+        <div style="height:5px;border-radius:3px;background:rgba(220,160,30,.12);overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${isChosen?'#dca01e':'rgba(220,160,30,.5)'};border-radius:3px;transition:width .4s"></div>
+        </div>
+        ${v.status==='open'?`<button class="btn-ghost btn-sm" style="margin-top:.3rem;font-size:.7rem" id="btn-vote-${v.id}-${o.id}" onclick="castVote('${v.id}','${o.id}')">Voter pour cette option</button>`:''}
+      </div>`;
+    }).join('');
+    const isOwner = v.createdBy === meId || ['realisateur','directeur'].includes(currentUserRole);
+    return `<div class="item-card" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <div>
+          <div class="item-title">${esc(v.title)}</div>
+          <div class="item-sub">Par ${esc(v.createdByName)} · ${total} vote${total>1?'s':''} · <span style="color:${v.status==='open'?'#4ade80':'#f87171'}">${v.status==='open'?'Ouvert':'Clôturé'}</span></div>
+        </div>
+        <div style="display:flex;gap:.35rem">
+          ${v.status==='open'&&isOwner?`<button class="btn-ghost btn-sm" id="btn-close-vote-${v.id}" onclick="closeVote('${v.id}')">🔒 Clôturer</button>`:''}
+          ${isOwner?`<button class="btn-danger btn-sm" id="btn-del-vote-${v.id}" onclick="deleteVote('${v.id}')">✕</button>`:''}
+        </div>
+      </div>
+      <div>${optHtml}</div>
+    </div>`;
+  }).join('');
+}
+function openVoteModal(){
+  document.getElementById('modal-vote').classList.add('show');
+  document.getElementById('vote-title').value='';
+  document.getElementById('vote-opts').value='';
+}
+async function saveVote(){
+  const title = document.getElementById('vote-title').value.trim();
+  const optsRaw = document.getElementById('vote-opts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!title||optsRaw.length<2){toast('Titre + au moins 2 options requis',true);return;}
+  const d = await api('/api/acting/votes',{method:'POST',body:JSON.stringify({title,options:optsRaw})});
+  if(d.success){toast('✅ Vote créé');closeModal('modal-vote');loadVotes();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function castVote(voteId, optionId){
+  const d = await api(`/api/acting/votes/${voteId}/vote`,{method:'POST',body:JSON.stringify({optionId})});
+  if(d.success){toast('✅ Vote enregistré');loadVotes();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function closeVote(id){
+  if(!confirm('Clôturer ce vote ?')) return;
+  const d = await api(`/api/acting/votes/${id}/close`,{method:'PUT'});
+  if(d.success){toast('✅ Vote clôturé');loadVotes();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteVote(id){
+  if(!confirm('Supprimer ce vote ?')) return;
+  const d = await api(`/api/acting/votes/${id}`,{method:'DELETE'});
+  if(d.success){toast('✅ Supprimé');loadVotes();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── RENDEZ-VOUS ──
+let allAppts = [];
+async function loadAppointments(){
+  const d = await api('/api/acting/appointments');
+  allAppts = d.appointments || [];
+  const me = await api('/api/acting/auth/me');
+  const meId = (me.user||{}).id || '';
+  currentUserRole = (me.user||{}).actingRole || 'acteur';
+  document.getElementById('btn-new-appt').style.display = ['realisateur','directeur'].includes(currentUserRole) ? '' : 'none';
+  const el = document.getElementById('appointments-list');
+  if(!allAppts.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Aucun RDV planifié.</div>'; return; }
+  el.innerHTML = allAppts.map(a => {
+    const dateStr = a.date ? new Date(a.date).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    const confirmed = (a.confirmed||[]).length;
+    const declined = (a.declined||[]).length;
+    const myConfirmed = (a.confirmed||[]).includes(meId);
+    const myDeclined = (a.declined||[]).includes(meId);
+    const isOwner = a.createdBy === meId;
+    const statusColor = {scheduled:'#60a5fa',cancelled:'#f87171',done:'#4ade80'}[a.status]||'#94a3b8';
+    return `<div class="item-card" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.6rem;gap:.5rem">
+        <div>
+          <div class="item-title">${esc(a.title)}</div>
+          <div class="item-sub">📅 ${dateStr}${a.location?' · 📍 '+esc(a.location):''}</div>
+          <div class="item-sub" style="margin-top:.2rem">✅ ${confirmed} · ❌ ${declined} · par ${esc(a.createdByName)}</div>
+          <span style="font-size:.65rem;font-weight:700;color:${statusColor}">${a.status||'scheduled'}</span>
+        </div>
+        <div style="display:flex;gap:.3rem;flex-shrink:0">
+          ${isOwner?`<button class="btn-danger btn-sm" id="btn-del-appt-${a.id}" onclick="deleteAppt('${a.id}')">✕</button>`:''}
+        </div>
+      </div>
+      ${a.notes?`<div style="font-size:.75rem;color:#64748b;background:rgba(255,255,255,.03);border-radius:8px;padding:.5rem .7rem;margin-bottom:.6rem">${esc(a.notes)}</div>`:''}
+      <div style="display:flex;gap:.4rem">
+        <button class="btn-gold btn-sm" style="${myConfirmed?'opacity:.5':''}" id="btn-confirm-appt-${a.id}" onclick="confirmAppt('${a.id}')">${myConfirmed?'✅ Confirmé':'✅ Confirmer'}</button>
+        <button class="btn-ghost btn-sm" style="${myDeclined?'opacity:.5':''}" id="btn-decline-appt-${a.id}" onclick="declineAppt('${a.id}')">${myDeclined?'❌ Décliné':'❌ Décliner'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openApptModal(){
+  document.getElementById('modal-appt').classList.add('show');
+  document.getElementById('appt-title').value='';
+  document.getElementById('appt-date').value='';
+  document.getElementById('appt-location').value='';
+  document.getElementById('appt-notes').value='';
+}
+async function saveAppt(){
+  const title = document.getElementById('appt-title').value.trim();
+  const date  = document.getElementById('appt-date').value;
+  if(!title||!date){toast('Titre et date requis',true);return;}
+  const body = {title,date,location:document.getElementById('appt-location').value,notes:document.getElementById('appt-notes').value};
+  const d = await api('/api/acting/appointments',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ RDV créé');closeModal('modal-appt');loadAppointments();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function confirmAppt(id){
+  const d = await api(`/api/acting/appointments/${id}/confirm`,{method:'POST'});
+  if(d.success){toast('✅ Présence confirmée');loadAppointments();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function declineAppt(id){
+  const d = await api(`/api/acting/appointments/${id}/decline`,{method:'POST'});
+  if(d.success){toast('✅ Décliné');loadAppointments();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteAppt(id){
+  if(!confirm('Supprimer ce RDV ?')) return;
+  const d = await api(`/api/acting/appointments/${id}`,{method:'DELETE'});
+  if(d.success){toast('✅ Supprimé');loadAppointments();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── CASTING ──
+let castProjectId = '', allCastActors = [];
+async function initCast(){
+  const proj = await api('/api/acting/projects');
+  const projects = proj.projects || [];
+  const sel = document.getElementById('cast-project-sel');
+  sel.innerHTML = '<option value="">— Sélectionner un projet —</option>' + projects.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('');
+  const actors = await api('/api/acting/actors');
+  allCastActors = actors.actors || [];
+}
+async function loadCast(){
+  const sel = document.getElementById('cast-project-sel');
+  castProjectId = sel.value;
+  const el = document.getElementById('cast-list');
+  const wrap = document.getElementById('btn-add-cast-wrap');
+  if(!castProjectId){ el.innerHTML=''; wrap.style.display='none'; return; }
+  const isDir = ['realisateur','directeur'].includes(currentUserRole);
+  wrap.style.display = isDir ? '' : 'none';
+  const d = await api(`/api/acting/projects/${castProjectId}/cast`);
+  const cast = d.cast || [];
+  if(!cast.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🎭</div>Aucun acteur dans ce projet.</div>'; return; }
+  el.innerHTML = cast.map(c=>{
+    const muteBtn = isDir ? `<button class="btn-ghost btn-sm" id="btn-mute-cast-${c.id}" onclick="muteCast('${c.id}')" title="${c.muted?'Réactiver':'Muter'}" style="color:${c.muted?'#f87171':'#64748b'}">${c.muted?'🔕':'🔊'}</button>` : '';
+    const accountBadge = c.actingUserId ? `<span style="font-size:.65rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.3);color:#dca01e;border-radius:5px;padding:.1rem .4rem;margin-left:.3rem">🔗 compte</span>` : '';
+    const mutedStyle = c.muted ? 'opacity:.55;' : '';
+    return `<div class="item-card" style="${mutedStyle}">
+      <div class="item-icon" style="${c.muted?'filter:grayscale(1)':''}">🎭</div>
+      <div class="item-body">
+        <div class="item-title">${esc(c.actorName)}${accountBadge}${c.muted?'<span style="font-size:.65rem;color:#f87171;margin-left:.4rem">🔕 Muté</span>':''}</div>
+        <div class="item-sub">Ajouté le ${new Date(c.addedAt).toLocaleDateString('fr-FR')}</div>
+      </div>
+      <div class="item-actions">
+        ${muteBtn}
+        ${isDir?`<button class="btn-danger btn-sm" id="btn-remove-cast-${c.id}" onclick="removeCast('${c.id}')">Retirer</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function openCastModal(){
+  if(!castProjectId){toast('Sélectionnez d\'abord un projet',true);return;}
+  document.getElementById('modal-cast').classList.add('show');
+  toggleCastMode('account');
+  const sel = document.getElementById('cast-actor-sel');
+  sel.innerHTML = '<option value="">— Choisir un profil —</option>' + allCastActors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  document.getElementById('cast-new-name').value='';
+  document.getElementById('cast-new-bio').value='';
+  document.getElementById('cast-new-age').value='';
+  document.getElementById('cast-new-role').value='';
+  document.getElementById('cast-new-specs').value='';
+  document.getElementById('cast-account-search').value='';
+  document.getElementById('cast-account-id').value='';
+  document.getElementById('cast-account-results').style.display='none';
+  document.getElementById('cast-account-selected').style.display='none';
+}
+function toggleCastMode(mode){
+  ['account','existing','new'].forEach(m => {
+    document.getElementById('cast-wrap-'+m).style.display = m===mode?'':'none';
+    const btn = document.getElementById('cast-mode-'+m);
+    if(btn){ btn.className = m===mode ? 'btn-gold btn-sm' : 'btn-ghost btn-sm'; }
+  });
+}
+let _castAccountSearchTimer = null;
+async function searchActingUsers(){
+  const q = document.getElementById('cast-account-search').value.trim();
+  const res = document.getElementById('cast-account-results');
+  if(!q){ res.style.display='none'; return; }
+  clearTimeout(_castAccountSearchTimer);
+  _castAccountSearchTimer = setTimeout(async()=>{
+    const d = await api('/api/acting/users/search?q='+encodeURIComponent(q));
+    const users = d.users || [];
+    if(!users.length){ res.style.display='block'; res.innerHTML='<div style="padding:.65rem 1rem;font-size:.8rem;color:#475569">Aucun compte trouvé.</div>'; return; }
+    res.style.display='block';
+    res.innerHTML = users.map(u=>`<div onclick="selectActingUser('${u.id}','${esc(u.name)}')" style="padding:.6rem 1rem;cursor:pointer;font-size:.82rem;color:#e2e8f0;border-bottom:1px solid rgba(51,65,85,.2);transition:background .15s" onmouseover="this.style.background='rgba(220,160,30,.07)'" onmouseout="this.style.background=''">
+      <span style="font-weight:700">${esc(u.name)}</span>${u.actorId?`<span style="color:#64748b;font-size:.72rem;margin-left:.4rem">ID: ${esc(u.actorId)}</span>`:''}
+    </div>`).join('');
+  }, 300);
+}
+function selectActingUser(id, name){
+  document.getElementById('cast-account-id').value = id;
+  document.getElementById('cast-account-sel-name').textContent = '🔗 ' + name;
+  document.getElementById('cast-account-selected').style.display = '';
+  document.getElementById('cast-account-results').style.display = 'none';
+  document.getElementById('cast-account-search').value = '';
+}
+function clearAccountSel(){
+  document.getElementById('cast-account-id').value='';
+  document.getElementById('cast-account-selected').style.display='none';
+}
+async function saveCast(){
+  const mode = document.getElementById('cast-wrap-new').style.display!=='none' ? 'new'
+             : document.getElementById('cast-wrap-existing').style.display!=='none' ? 'existing'
+             : 'account';
+  let body = {};
+  if(mode==='account'){
+    const actingUserId = document.getElementById('cast-account-id').value;
+    if(!actingUserId){toast('Sélectionnez un compte acting',true);return;}
+    body = {actingUserId};
+  } else if(mode==='existing'){
+    const actorId = document.getElementById('cast-actor-sel').value;
+    if(!actorId){toast('Sélectionnez un profil acteur',true);return;}
+    body = {actorId};
+  } else {
+    const name = document.getElementById('cast-new-name').value.trim();
+    if(!name){toast('Nom requis',true);return;}
+    body = {
+      name,
+      bio: document.getElementById('cast-new-bio').value,
+      age: parseInt(document.getElementById('cast-new-age').value, 10) || null,
+      specialties: document.getElementById('cast-new-specs').value.split(',').map(s=>s.trim()).filter(Boolean),
+      filmRole: document.getElementById('cast-new-role').value.trim(),
+    };
+  }
+  const d = await api(`/api/acting/projects/${castProjectId}/cast`,{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Acteur ajouté au casting');closeModal('modal-cast');loadCast();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function removeCast(castId){
+  if(!confirm('Retirer cet acteur du projet ?')) return;
+  const d = await api(`/api/acting/projects/${castProjectId}/cast/${castId}`,{method:'DELETE'});
+  if(d.success){toast('✅ Retiré');loadCast();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function muteCast(castId){
+  const d = await api(`/api/acting/projects/${castProjectId}/cast/${castId}/mute`,{method:'PUT'});
+  if(d.success){toast(d.muted?'🔕 Acteur muté':'🔊 Acteur réactivé');loadCast();}
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── FILMS DISPONIBLES (acteurs) ──
+let _applyFilmId = '';
+async function loadFilms(){
+  const el = document.getElementById('films-list');
+  if(!el) return;
+  el.innerHTML = '<div class="loading">Chargement…</div>';
+  const d = await api('/api/acting/films/available');
+  const films = d.films || [];
+  if(!films.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div><div style="font-size:.9rem;font-weight:700;color:#64748b;margin-bottom:.35rem">Aucun film pour le moment</div><div style="font-size:.78rem;color:#334155">Les films apparaîtront ici dès que des réalisateurs en créeront.</div></div>'; return; }
+  const STATUS_DOT  = {development:'🟡',preproduction:'🟡',filming:'🟢',production:'🟢',postproduction:'🔵','post-production':'🔵',finished:'⚪',terminé:'⚪'};
+  const STATUS_LABEL= {development:'En développement',preproduction:'Pré-production',filming:'En tournage',production:'En tournage',postproduction:'En post-production','post-production':'En post-production',finished:'Terminé',terminé:'Terminé'};
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem">`+films.map(f=>{
+    const dot  = STATUS_DOT[f.status]  || '⚪';
+    const lbl  = STATUS_LABEL[f.status]|| f.status||'—';
+    const appStatus = f.myApplication?.status;
+    let actionHtml = '';
+    if(f.inCast){
+      actionHtml = `<span style="font-size:.72rem;font-weight:700;color:#4ade80;padding:.25rem .6rem;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:7px">✅ Dans le casting</span>`;
+    } else if(appStatus==='pending'){
+      actionHtml = `<span style="font-size:.72rem;font-weight:700;color:#dca01e;padding:.25rem .6rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.2);border-radius:7px">⏳ Candidature envoyée</span>`;
+    } else if(appStatus==='accepted'){
+      actionHtml = `<span style="font-size:.72rem;font-weight:700;color:#4ade80;padding:.25rem .6rem;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:7px">✅ Accepté(e)</span>`;
+    } else if(appStatus==='rejected'){
+      actionHtml = `<span style="font-size:.72rem;font-weight:700;color:#f87171;padding:.25rem .6rem;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:7px">❌ Non retenu(e)</span>`;
+    } else if(f.applicationsOpen === false){
+      actionHtml = `<span style="font-size:.72rem;font-weight:700;color:#64748b;padding:.25rem .6rem;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.18);border-radius:7px">🔒 Candidatures fermées</span>`;
+    } else {
+      actionHtml = `<button class="btn-gold btn-sm" onclick="openApplyModal('${f.id}','${esc(f.title)}')">Postuler →</button>`;
+    }
+    const thumb = f.thumbnail ? `<img src="${f.thumbnail}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:10px 10px 0 0;display:block" onerror="this.style.display='none'">` : `<div style="width:100%;height:100px;background:linear-gradient(135deg,rgba(220,160,30,.08),rgba(180,50,220,.06));border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:2.5rem">🎬</div>`;
+    return `<div style="background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s" onmouseover="this.style.borderColor='rgba(220,160,30,.4)'" onmouseout="this.style.borderColor=''">
+      <a href="/acting/panel.html?id=${f.id}" style="text-decoration:none;display:block">${thumb}</a>
+      <div style="padding:.9rem 1rem;flex:1;display:flex;flex-direction:column;gap:.4rem">
+        <a href="/acting/panel.html?id=${f.id}" style="text-decoration:none">
+          <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.1rem">${esc(f.title)}</div>
+        </a>
+        <div style="font-size:.72rem;color:#64748b">🎬 ${esc(f.directorName||'—')}${f.genre?' · '+esc(f.genre):''}</div>
+        <div style="display:flex;align-items:center;gap:.5rem;margin-top:.1rem">
+          <span style="font-size:.65rem;font-weight:700;padding:.15rem .5rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.18);border-radius:999px;color:#dca01e">${dot} ${lbl}</span>
+          <span style="font-size:.65rem;color:#475569">${f.castCount||0} acteur${(f.castCount||0)>1?'s':''}</span>
+        </div>
+        ${f.synopsis?`<div style="font-size:.72rem;color:#475569;line-height:1.5;margin-top:.2rem">${esc(f.synopsis.substring(0,100))}${f.synopsis.length>100?'…':''}</div>`:''}
+        <div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap;align-items:center">
+          <a href="/acting/panel.html?id=${f.id}" style="font-size:.75rem;font-weight:700;color:#dca01e;text-decoration:none;padding:.28rem .65rem;border:1px solid rgba(220,160,30,.3);border-radius:7px;background:rgba(220,160,30,.06)">Voir le panel →</a>
+          ${actionHtml}
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+function openApplyModal(filmId, filmTitle){
+  _applyFilmId = filmId;
+  document.getElementById('apply-film-title').textContent = '🎬 ' + filmTitle;
+  document.getElementById('apply-motivation').value = '';
+  document.getElementById('apply-availability').value = '';
+  document.getElementById('apply-msg').textContent = '';
+  document.getElementById('modal-apply').classList.add('show');
+}
+async function submitFilmApplication(){
+  const motivation = document.getElementById('apply-motivation').value.trim();
+  const availability = document.getElementById('apply-availability').value.trim();
+  const msg = document.getElementById('apply-msg');
+  if(!motivation){ msg.style.color='#f87171'; msg.textContent='Veuillez écrire une motivation.'; return; }
+  const d = await api(`/api/acting/films/${_applyFilmId}/apply`,{method:'POST',body:JSON.stringify({motivation,availability})});
+  if(d.success){
+    msg.style.color='#4ade80'; msg.textContent='✅ Candidature envoyée ! Le réalisateur la recevra bientôt.';
+    setTimeout(()=>{ closeModal('modal-apply'); loadFilms(); }, 1500);
+  } else {
+    msg.style.color='#f87171'; msg.textContent='❌ '+(d.message||'Erreur');
+  }
+}
+
+// ── POINTS ──
+async function loadPoints(){
+  const d = await api('/api/acting/auth/me');
+  const pts = (d.user||{}).points||0;
+  document.getElementById('pts-total').textContent=pts;
+  document.getElementById('pts-chip').textContent='💎 '+pts;
+  document.getElementById('home-pts-num').textContent=pts;
+}
+async function redeemCode(){
+  const code=document.getElementById('code-input').value.trim();
+  const msg=document.getElementById('code-msg');
+  if(!code){msg.style.display='block';msg.style.color='#f87171';msg.textContent='Entrez un code.';return;}
+  const d=await api('/api/acting/points/redeem-code',{method:'POST',body:JSON.stringify({code})});
+  msg.style.display='block';
+  if(d.success){
+    msg.style.color='#4ade80';msg.textContent=`✅ +${d.gained} points ! Total : ${d.points} 💎`;
+    document.getElementById('code-input').value='';
+    document.getElementById('pts-chip').textContent='💎 '+d.points;
+    document.getElementById('pts-total').textContent=d.points;
+    document.getElementById('home-pts-num').textContent=d.points;
+  } else {msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+
+async function buyPoints(pts, euros, packageId){
+  if(!paypalConfig.paypalMe && !paypalConfig.email){
+    try{const pc=await fetch('/api/acting/paypal-config/public').then(r=>r.json());paypalConfig=pc||{};}catch{}
+  }
+  const paypalMe = paypalConfig.paypalMe||'';
+  const paypalEmail = paypalConfig.email||'';
+
+  if(!paypalMe && !paypalEmail){
+    toast('⚠️ PayPal non encore configuré. Contactez un administrateur.',true);
+    return;
+  }
+
+  let paypalUrl = '';
+  if(paypalMe){
+    paypalUrl = `https://paypal.me/${paypalMe}/${euros}EUR`;
+  } else {
+    paypalUrl = `https://www.paypal.com/paypalme/${paypalEmail}/${euros}EUR`;
+  }
+
+  const ok = window.confirm(`Vous allez payer ${euros}€ via PayPal pour ${pts} 💎 points.\n\nUne fenêtre PayPal va s'ouvrir. Après le paiement, revenez ici et entrez votre ID de transaction pour confirmer.`);
+  if(!ok) return;
+
+  window.open(paypalUrl, '_blank');
+
+  setTimeout(()=>{
+    const txId = window.prompt(`Entrez votre ID de transaction PayPal pour valider votre achat de ${pts} 💎 :\n(Visible dans votre email de confirmation PayPal)`);
+    if(!txId) { toast('Achat annulé. Soumettez votre transaction plus tard.',true); return; }
+    submitPurchaseRequest(pts, euros, packageId||'pkg_'+pts, txId.trim());
+  }, 1500);
+}
+
+async function submitPurchaseRequest(pts, euros, packageId, transactionId){
+  const d = await api('/api/acting/points/purchase-request',{method:'POST',body:JSON.stringify({packageId,points:pts,euros,transactionId})});
+  if(d.success){
+    toast(`✅ Demande envoyée ! Vos ${pts} 💎 seront crédités après vérification (24h max).`);
+  } else {
+    toast('❌ '+(d.message||'Erreur lors de la soumission'),true);
+  }
+}
+
+// ── HELPERS ──
+function populateProjectSelect(selId, projects){
+  const sel=document.getElementById(selId);
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Aucun projet —</option>'+projects.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+function populateSelect(selId, items){
+  const sel=document.getElementById(selId);
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Non assigné —</option>'+items.map(i=>`<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+
+// Close modals on bg click
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('show');});
+});
+
+// ── MA FICHE ACTEUR (self-service) ──
+async function loadMyActor(){
+  const d=await api('/api/acting/actors');
+  const a=(d.actors||[]).find(x=>x.actingUserId===meData.id || x.userId===meData.id);
+  const empty=document.getElementById('myactor-empty'), form=document.getElementById('myactor-form');
+  if(!a){ if(empty)empty.style.display=''; if(form)form.style.display='none'; }
+  else {
+    if(empty)empty.style.display='none'; if(form)form.style.display='';
+    document.getElementById('myactor-name').value=a.name||'';
+    document.getElementById('myactor-age').value=a.age||'';
+    document.getElementById('myactor-specs').value=(a.specialties||[]).join(', ');
+    document.getElementById('myactor-bio').value=a.bio||'';
+    document.getElementById('myactor-photo').value=a.photo||'';
+  }
+  const em=document.getElementById('my-email'); if(em) em.value=meData.email||'';
+}
+async function saveMyActor(){
+  const name=document.getElementById('myactor-name').value.trim();
+  const msg=document.getElementById('myactor-msg');
+  if(!name){msg.style.color='#f87171';msg.textContent='Nom requis.';return;}
+  const body={
+    name,
+    age: parseInt(document.getElementById('myactor-age').value,10)||null,
+    specialties: document.getElementById('myactor-specs').value.split(',').map(s=>s.trim()).filter(Boolean),
+    bio: document.getElementById('myactor-bio').value,
+    photo: document.getElementById('myactor-photo').value.trim(),
+  };
+  const d=await api('/api/acting/actors/me',{method:'PUT',body:JSON.stringify(body)});
+  if(d.success){meData.name=d.actor.name;msg.style.color='#4ade80';msg.textContent='✅ Fiche enregistrée';toast('✅ Fiche acteur mise à jour');}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function saveMyEmail(){
+  const email=document.getElementById('my-email').value.trim();
+  const msg=document.getElementById('my-email-msg');
+  const d=await api('/api/acting/me/email',{method:'PUT',body:JSON.stringify({email})});
+  if(d.success){meData.email=d.email;msg.style.color='#4ade80';msg.textContent='✅ Email enregistré — il servira à récupérer votre mot de passe.';}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+function loadBetaEmail(){
+  const el=document.getElementById('beta-email');
+  if(el && !el.value) el.value=meData.email||'';
+}
+async function submitBetaFeedback(){
+  const message=document.getElementById('beta-msg').value.trim();
+  const email=document.getElementById('beta-email').value.trim();
+  const note=document.getElementById('beta-note');
+  if(message.length<3){note.style.color='#f87171';note.textContent='Écrivez au moins quelques mots.';return;}
+  const d=await api('/api/acting/feedback',{method:'POST',body:JSON.stringify({message,email})});
+  if(d.success){document.getElementById('beta-msg').value='';note.style.color='#4ade80';note.textContent='✅ Merci ! Votre avis a été transmis à l\'équipe.';}
+  else{note.style.color='#f87171';note.textContent='❌ '+(d.message||'Erreur');}
+}
+
+// ── JOURNAUX (admin) ──
+async function loadLogs(){
+  const el=document.getElementById('logs-list');
+  const d=await api('/api/acting/logs?limit=200');
+  if(!d.success){el.innerHTML='<div class="empty"><div class="empty-icon">🛡️</div>Accès réservé aux admins.</div>';return;}
+  const logs=d.logs||[];
+  if(!logs.length){el.innerHTML='<div class="empty">Aucune activité enregistrée.</div>';}
+  else{
+    el.innerHTML=logs.map(l=>`<div class="item-card">
+      <div class="item-icon">${{connexion:'🔑'}[l.action]||'•'}</div>
+      <div class="item-body">
+        <div class="item-title">${esc(l.action)} <span style="font-size:.7rem;color:#64748b;font-weight:600">${new Date(l.at).toLocaleString('fr-FR')}</span></div>
+        <div class="item-sub">${esc(l.details||'—')}</div>
+        <div class="item-sub" style="font-size:.7rem;color:#475569">👤 ${esc(l.userName||'?')} · IP ${esc(l.ip||'—')}</div>
+      </div>
+    </div>`).join('');
+  }
+  const f=await api('/api/acting/feedback');
+  const fel=document.getElementById('feedback-list');
+  if(!f.success){fel.innerHTML='<div class="empty">Accès réservé aux admins.</div>';return;}
+  const items=f.feedback||[];
+  fel.innerHTML=items.length?items.map(x=>`<div class="item-card"><div class="item-icon">💡</div><div class="item-body"><div class="item-title">${esc(x.userName||'?')} <span style="font-size:.7rem;color:#64748b;font-weight:600">${new Date(x.createdAt).toLocaleString('fr-FR')}</span></div><div class="item-sub">${esc(x.message)}</div>${x.email?`<div class="item-sub" style="font-size:.72rem">✉️ ${esc(x.email)}</div>`:''}</div></div>`).join(''):'<div class="empty">Aucun avis pour le moment.</div>';
+}
+
+// ── NOTES DE VERSION ──
+const ACTING_NOTES_VERSION='0.65';
+function notesSeenKey(){ return 'acting_notes_seen_'+(meData.id||'anon'); }
+function showNotesIfNew(){
+  if(localStorage.getItem(notesSeenKey())===ACTING_NOTES_VERSION) return;
+  const m=document.getElementById('modal-notes');
+  if(m) m.classList.add('show');
+}
+function dismissNotes(){
+  localStorage.setItem(notesSeenKey(),ACTING_NOTES_VERSION);
+  closeModal('modal-notes');
+}
+
+// ── ANDROID ──
+async function loadAndroidInfo(){
+  try {
+    const d = await api('/api/acting/android/version');
+    const info = document.getElementById('android-version-info');
+    const btn = document.getElementById('btn-dl-apk');
+    if(d && d.available){
+      if(info) info.textContent = `v${d.version} · Android ${d.minAndroid}+ · ${Math.round(d.size/1024)} Ko`;
+        if(btn){
+          btn.style.opacity='1';
+          btn.style.pointerEvents='auto';
+          btn.href = '/download/acting-android';
+          btn.textContent = '⬇️ Télécharger l\'APK';
+        }
+      } else {
+        if(info) info.textContent = 'APK bientôt disponible — version en cours de développement';
+        if(btn){
+          btn.style.opacity='0.45';
+          btn.style.pointerEvents='none';
+          btn.href = '#';
+          btn.textContent='⏳ Pas encore disponible';
+        }
+      }
+    } catch(e){
+      console.warn('Android info error',e);
+      const info = document.getElementById('android-version-info');
+      if(info) info.textContent = 'Impossible de vérifier l\'APK pour le moment.';
+    }
+}
+</script>
+
+<!-- Notes de version v0.65 -->
+<div class="modal-bg" id="modal-notes">
+  <div class="modal">
+    <div class="modal-title">🆕 Acting Studio v0.65</div>
+    <div style="font-size:.8rem;color:#94a3b8;line-height:1.7;margin-bottom:1rem">
+      <p style="margin-bottom:.6rem">La mise à jour <strong style="color:#dca01e">v0.65</strong> est en ligne :</p>
+      <ul style="margin:0;padding-left:1.1rem;line-height:1.9">
+        <li><strong>Partage d’écran réparé</strong> : écran/fenêtre, audio système et repli vidéo seule</li>
+        <li><strong>Iriun Webcam</strong> reconnue comme caméra virtuelle</li>
+        <li>Mode <strong>Écran + Iriun</strong> avec caméra incrustée dans le flux</li>
+        <li><strong>Diagnostic live</strong> : permissions, périphériques, erreurs et tests caméra/écran</li>
+        <li>Messages d’erreur clairs (caméra refusée, Iriun absente, périphérique occupé)</li>
+        <li>Multi-live et enregistrement automatique consolidés</li>
+      </ul>
+    </div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap">
+      <a href="/acting/notes.html" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">📄 Lire la note complète</a>
+      <button class="btn-gold" onclick="dismissNotes()">J'ai compris</button>
+    </div>
+  </div>
+</div>
+
+<!-- Force update modal -->
+<div id="dash-force-update-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:rgba(14,9,28,.98);border:1px solid rgba(220,160,30,.4);border-radius:20px;padding:2rem;max-width:360px;width:100%;text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:.75rem">🔄</div>
+    <div style="font-size:1.15rem;font-weight:900;color:#f1f5f9;margin-bottom:.5rem">Mise à jour requise</div>
+    <div style="color:#64748b;font-size:.85rem;line-height:1.6;margin-bottom:1.5rem" id="dash-fu-desc">Une nouvelle version est requise.</div>
+    <a href="/acting/download.html" style="display:block;width:100%;padding:.7rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.35);color:#dca01e;border-radius:10px;font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center;margin-bottom:.65rem">📥 Page de téléchargement</a>
+    <button onclick="location.reload(true)" style="width:100%;padding:.7rem;background:linear-gradient(135deg,#dca01e,#b87d0f);color:#06030a;border:none;border-radius:10px;font-size:.9rem;font-weight:900;cursor:pointer;font-family:inherit">Recharger maintenant</button>
+  </div>
+</div>
+
+<!-- Update banner (nouvelle version SW) -->
+<div id="dash-update-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(14,9,28,.97);border-top:1px solid rgba(220,160,30,.3);padding:.8rem 1.5rem;z-index:200;align-items:center;gap:.85rem;backdrop-filter:blur(16px)">
+  <span style="flex:1;font-size:.83rem;font-weight:600;color:#f1f5f9">🔄 Une nouvelle version d'Acting Studio est disponible</span>
+  <button onclick="location.reload(true)" style="padding:.45rem 1rem;background:linear-gradient(135deg,#dca01e,#b87d0f);color:#06030a;border:none;border-radius:8px;font-size:.78rem;font-weight:800;cursor:pointer;font-family:inherit">Mettre à jour</button>
+  <button onclick="document.getElementById('dash-update-banner').style.display='none'" style="padding:.45rem .65rem;background:none;border:none;color:#475569;cursor:pointer;font-size:.85rem">✕</button>
+</div>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

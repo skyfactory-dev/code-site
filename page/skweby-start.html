@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Skweby — Nouvel onglet</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160deg,#0a101f 0%,#0d1424 55%,#101b38 100%);color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;padding:2rem}
+  .logo{display:flex;align-items:center;gap:.7rem;font-size:1.7rem;font-weight:900}
+  .logo .ic{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+  .sub{color:#64748b;font-size:.85rem;margin-top:.3rem}
+  form{display:flex;gap:.5rem;width:min(560px,92vw)}
+  input{flex:1;background:#0a101f;border:1px solid rgba(76,110,245,.25);border-radius:12px;color:#e2e8f0;padding:.85rem 1.1rem;font-size:.95rem;outline:none}
+  input:focus{border-color:#4c6ef5}
+  button{background:linear-gradient(135deg,#1e3a8a,#4c6ef5);border:none;border-radius:12px;color:#fff;padding:0 1.3rem;font-size:.9rem;font-weight:800;cursor:pointer}
+  .cards{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.4rem}
+  .card{background:rgba(255,255,255,.04);border:1px solid rgba(76,110,245,.18);border-radius:12px;padding:.8rem 1.1rem;font-size:.8rem;color:#a5b4fc;cursor:pointer;text-decoration:none;transition:all .15s}
+  .card:hover{background:rgba(76,110,245,.14);border-color:rgba(76,110,245,.4)}
+  .hint{color:#475569;font-size:.72rem;margin-top:.5rem}
+</style>
+</head>
+<body>
+  <div class="logo"><span class="ic">🧭</span><span>Skweby</span></div>
+  <div class="sub">Navigateur embarqué — proxy, extensions &amp; DevTools</div>
+  <form id="go">
+    <input id="q" placeholder="Rechercher ou saisir une adresse (ex. matcherino.com)…" autofocus>
+    <button type="submit">OK</button>
+  </form>
+  <div class="cards">
+    <a class="card" href="https://matcherino.com/supercell">⚔️ Matcherino /supercell</a>
+    <a class="card" href="https://example.com">🌐 example.com</a>
+    <a class="card" href="https://duckduckgo.com">🦆 DuckDuckGo</a>
+    <a class="card" href="http://localhost:3000/service.html">🏠 Services</a>
+  </div>
+  <div class="hint">Les onglets restent ouverts en arrière-plan ; la page démarre sur ce nouvel onglet.</div>
+  <script>
+    document.getElementById('go').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const q = document.getElementById('q').value.trim();
+      if (!q) return;
+      const looksUrl = /^https?:\/\//i.test(q) || /^[\w-]+\.[a-z]{2,}(\/|$)/i.test(q);
+      const target = looksUrl ? (/^https?:\/\//i.test(q) ? q : 'https://' + q) : 'https://duckduckgo.com/?q=' + encodeURIComponent(q);
+      // Navigue la fenêtre PARENTE (le navigateur Skweby) — la page de démarrage
+      // vit dans l'iframe de l'onglet, l'adresse est gérée par le parent.
+      try { window.parent.skwLoad && window.parent.skwLoad(target, true); } catch(e){ window.location.href = target; }
+    });
+  </script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

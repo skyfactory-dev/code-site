@@ -1,0 +1,591 @@
+[Server] 📁 Dossier statique : page/
+✅ TournDB chargée : 2 users, 2 demandes
+✅ DB chargée : 3 users, 2 requêtes, 521 activités
+✅ ActingDB chargée : 1 actingUsers, 2 projets
+[GitPush] ⚠️ GITHUB_USER/GITHUB_TOKEN manquants — backup désactivé
+[Migration T010] ✅ Structure utilisateurs vérifiée.
+[BotAccess] ✅ 2 accès bot restaurés depuis botaccess.json
+[Bot] ℹ️  BOT_TOKEN absent — bot Discord principal non démarré
+[SkybotManager] Auto-démarrage bot: SkyCAT (sadmin-skycat-001)
+[SkybotManager] 🚀 Démarrage bot user=sadmin-skycat-001
+[SkybotManager] User 9dce4444-dc0d-4582-b36d-f0c2ac236572: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] User 9b6d447b-ff1e-4576-b227-8d119994eb84: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] 1 bot(s) démarrés au démarrage
+◇ injected env (41) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+[TournelyBot] ✅ Cmd: /activate
+[TournelyBot] ✅ Cmd: /ticket
+(node:12612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/skycat/Downloads/evoiesky1/services/sertourn/bot/commands/activate.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\skycat\Downloads\evoiesky1\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajouterequipe
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajoutertournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annonceami
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncecheck
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncedebut
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncegagnant
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncetournoi
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /detailtournoi
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /help
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionauto
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionchef
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionjoueur
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /listetournois
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimerequipe
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimertournoi
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 📋 1 commande(s) personnalisée(s) trouvée(s)
+[SkyBot:sadmin-skycat-001] ✅ Cmd perso: /bonjour
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🔑 Connexion Discord…
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🟢 Connecté: Toursky#8501
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ 16 commande(s) déployée(s) sur guild 1370026470013014116
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ℹ️ Rôle "Annonce tournoi" déjà présent sur ACESKY_ESPORT
+[TournelyBot] 🔑 Connexion Discord…
+[TournelyBot] 🟢 Connecté: TOURNELYBOT#4622
+(node:12612) DeprecationWarning: The ready event has been renamed to clientReady to distinguish it from the gateway READY event and will only emit under that name in v15. Please use clientReady instead.
+[TournelyBot] ✅ 2 commande(s) déployée(s) (globales)
+[TournelyBot] 👥 Utilisateurs acceptés synchronisés : 2 (0 ajouté(s), 0 rôle(s) attribué(s))
+✅ Turso : base main restaurée
+✅ Turso : base acting restaurée
+✅ Turso : base tournament restaurée
+✅ Turso : base skypointy restaurée
+✅ Turso : base mail restaurée
+✅ Stockage persistant cloud actif (Turso)
+
+╔══════════════════════════════════════════════════════╗
+║        🏆  SkyBot Services — DÉMARRÉ                 ║
+╚══════════════════════════════════════════════════════╝
+
+  📡 Port        : 3000
+  📁 Static dir  : page/
+  📧 Email       : interwinogame@gmail.com
+  👥 Users       : 3  |  📋 Requêtes : 2  |  📢 Appels : 0
+
+  ┌──────────────────────────────────────────────────┐
+  │  🌐  PAGES PUBLIQUES                             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/
+  │  🌐  Services        → http://localhost:3000/service.html
+  │  🔑  Login général   → http://localhost:3000/login.html
+  ├──────────────────────────────────────────────────┤
+  │  🤖  PATIENCE BOT                                │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/patience/
+  │  🔐  Connexion       → http://localhost:3000/patience/login.html
+  │  📊  Dashboard       → http://localhost:3000/patience/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/patience/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  SKYBOT TOURNAMENT                           │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/skybot/
+  │  🔐  Connexion       → http://localhost:3000/skybot/login.html
+  │  📊  Dashboard       → http://localhost:3000/skybot/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/skybot/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  TOURNAMENT MANAGER (Matcherino)             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/sertourn/
+  │  🔐  Admin Login     → http://localhost:3000/sertourn/login.html
+  │  📊  Admin Panel     → http://localhost:3000/sertourn/dashboard.html
+  │  🧩  Extension       → cht/ (Firefox/Chrome)
+  │  🔌  API             → http://localhost:3000/api/tourn/
+  ├──────────────────────────────────────────────────┤
+  │  🏛️   TOURNADMIN (portail principal)              │
+  ├──────────────────────────────────────────────────┤
+  │  📊  Dashboard       → http://localhost:3000/dashboard.html
+  │  🛡️   Portail Admin   → http://localhost:3000/portal.html
+  │  🎮  Admin Tournoi   → http://localhost:3000/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🔗  SSO                                         │
+  ├──────────────────────────────────────────────────┤
+  │  🔑  Grant SSO       → POST http://localhost:3000/api/sso/grant
+  │  ✅  Verify SSO      → GET  http://localhost:3000/api/sso/verify
+  ├──────────────────────────────────────────────────┤
+  │  🤖  BOT DISCORD                                 │
+  ├──────────────────────────────────────────────────┤
+  │  🔗  Auto-login      → http://localhost:3000/auto-login.html
+  │  📡  /statusadmin    → POST /admin/statusadmin (localhost)
+  │  🔑  /gen-link       → POST /admin/generate-link (localhost)
+  │  🤖  Bot Discord     : ⚠️  désactivé (BOT_TOKEN manquant)
+  └──────────────────────────────────────────────────┘
+
+[11:16:21] GET /api/skypointy/surveys
+[11:16:21] GET /api/skypointy/partners
+[11:16:22] GET /api/acttd
+[11:16:22] GET /local-login?secret=d55fce635e9a57da2b7944f7e6abfa8ac720abde20af017e&userId=sadmin-skycat-001
+[LocalLogin] session locale ouverte pour SkyCAT
+[11:16:22] GET /api/skypointy/contributor
+[11:16:23] GET /api/skypointy/me
+[11:16:24] GET /api/acttd
+[11:16:25] GET /api/skypointy/me
+[11:16:25] GET /api/skypointy/surveys
+[11:16:25] GET /api/skypointy/partners
+[11:16:26] GET /api/acttd
+[11:16:28] GET /api/acttd
+[11:16:30] GET /api/acttd
+[11:16:30] GET /api/skypointy/surveys
+[11:16:30] GET /api/skypointy/partners
+[11:16:32] GET /api/acttd
+[11:16:34] GET /api/acttd
+[11:16:35] GET /api/skypointy/surveys
+[11:16:35] GET /api/skypointy/partners
+[11:16:36] GET /api/acttd
+[11:16:38] GET /api/acttd
+[11:16:40] GET /api/acttd
+[11:16:40] GET /api/skypointy/surveys
+[11:16:40] GET /api/skypointy/partners
+[11:16:42] GET /api/acttd
+[11:16:44] GET /api/acttd
+[11:16:45] GET /api/skypointy/surveys
+[11:16:45] GET /api/skypointy/partners
+[11:16:46] GET /api/acttd
+[11:16:48] GET /api/skypointy/me
+[11:16:48] GET /api/acttd
+[11:16:50] GET /api/acttd
+[11:16:50] GET /api/skypointy/me
+[11:16:50] GET /api/skypointy/surveys
+[11:16:50] GET /api/skypointy/partners
+[11:16:52] GET /api/acttd
+[11:16:54] GET /api/acttd
+[11:16:55] GET /api/skypointy/surveys
+[11:16:55] GET /api/skypointy/partners
+[11:16:56] GET /api/acttd
+[11:16:58] GET /api/acttd
+[11:17:00] GET /api/acttd
+[11:17:00] GET /api/skypointy/surveys
+[11:17:00] GET /api/skypointy/partners
+[11:17:02] GET /api/acttd
+[11:17:04] GET /api/acttd
+[11:17:05] GET /api/skypointy/surveys
+[11:17:05] GET /api/skypointy/partners
+[11:17:06] GET /api/acttd
+[11:17:08] GET /api/acttd
+[11:17:10] GET /api/acttd
+[11:17:10] GET /api/skypointy/surveys
+[11:17:10] GET /api/skypointy/partners
+[11:17:12] GET /api/acttd
+[11:17:14] GET /api/acttd
+[11:17:15] GET /api/skypointy/me
+[11:17:15] GET /api/skypointy/surveys
+[11:17:15] GET /api/skypointy/partners
+[11:17:16] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:17:18] GET /api/acttd
+[11:17:20] GET /api/acttd
+[11:17:20] GET /api/skypointy/surveys
+[11:17:20] GET /api/skypointy/partners
+[11:17:22] GET /api/acttd
+[11:17:24] GET /api/acttd
+[11:17:25] GET /api/skypointy/surveys
+[11:17:25] GET /api/skypointy/partners
+[11:17:26] GET /api/acttd
+[11:17:28] GET /api/acttd
+[11:17:30] GET /api/acttd
+[11:17:30] GET /api/skypointy/surveys
+[11:17:30] GET /api/skypointy/partners
+[11:17:32] GET /api/acttd
+[11:17:34] GET /api/acttd
+[11:17:35] GET /api/skypointy/surveys
+[11:17:35] GET /api/skypointy/partners
+[11:17:51] GET /api/acttd
+[11:17:51] GET /api/skypointy/me
+[11:17:51] GET /api/skypointy/contributor
+[11:17:51] GET /api/skypointy/dashboard
+[11:17:51] GET /api/skypointy/surveys
+[11:17:53] GET /api/acttd
+[11:17:53] GET /api/skypointy/partners
+[11:17:55] G[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+] GET /api/skypointy/partners
+[11:18:43] GET /api/acttd
+[11:18:45] GET /api/acttd
+[11:18:46] GET /api/skypointy/surveys
+[11:18:47] GET /api/skypointy/partners
+[11:18:47] GET /api/acttd
+[11:18:49] GET /api/acttd
+[11:18:51] GET /api/acttd
+[11:18:51] GET /api/skypointy/surveys
+[11:18:52] GET /api/skypointy/partners
+[11:18:53] GET /api/acttd
+[11:18:55] GET /api/acttd
+[11:18:56] GET /api/skypointy/surveys
+[11:18:57] GET /api/skypointy/partners
+[11:18:57] GET /api/acttd
+[11:18:59] GET /api/acttd
+[11:19:01] GET /api/acttd
+[11:19:01] GET /api/skypointy/surveys
+[11:19:02] GET /api/skypointy/partners
+[11:19:03] GET /api/acttd
+[11:19:05] GET /api/acttd
+[11:19:06] GET /api/skypointy/me
+[11:19:06] GET /api/skypointy/surveys
+[11:19:07] GET /api/skypointy/partners
+[11:19:07] GET /api/acttd
+[11:19:09] GET /api/acttd
+[11:19:11] GET /api/acttd
+[11:19:11] GET /api/skypointy/surveys
+[11:19:12] GET /api/skypointy/partners
+[11:19:13] GET /api/acttd
+[11:19:15] GET /api/acttd
+[11:19:16] GET /api/skypointy/surveys
+[11:19:17] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:19:17] GET /api/acttd
+[11:19:19] GET /api/acttd
+[11:19:21] GET /api/acttd
+[11:19:21] GET /api/skypointy/surveys
+[11:19:22] GET /api/skypointy/partners
+[11:19:23] GET /api/acttd
+[11:19:25] GET /api/acttd
+[11:19:26] GET /api/skypointy/surveys
+[11:19:27] GET /api/skypointy/partners
+[11:19:27] GET /api/acttd
+[11:19:29] GET /api/acttd
+[11:19:31] GET /api/acttd
+[11:19:31] GET /api/skypointy/me
+[11:19:31] GET /api/skypointy/surveys
+[11:19:32] GET /api/skypointy/partners
+[11:19:33] GET /api/acttd
+[11:19:35] GET /api/acttd
+[11:19:36] GET /api/skypointy/surveys
+[11:19:37] GET /api/skypointy/partners
+[11:19:37] GET /api/acttd
+[11:19:39] GET /api/acttd
+[11:19:41] GET /api/acttd
+[11:19:41] GET /api/skypointy/surveys
+[11:19:42] GET /api/skypointy/partners
+[11:19:43] GET /api/acttd
+[11:19:45] GET /api/acttd
+[11:19:46] GET /api/skypointy/surveys
+[11:19:47] GET /api/skypointy/partners
+[11:19:47] GET /api/acttd
+[11:19:49] GET /api/acttd
+[11:19:51] GET /api/acttd
+[11:19:51] GET /api/skypointy/surveys
+[11:19:52] GET /api/skypointy/partners
+[11:19:53] GET /api/acttd
+[11:19:55] GET /api/acttd
+[11:19:56] GET /api/skypointy/me
+[11:19:56] GET /api/skypointy/surveys
+[11:19:57] GET /api/skypointy/partners
+[11:19:57] GET /api/acttd
+[11:19:59] GET /api/acttd
+[11:20:01] GET /api/acttd
+[11:20:01] GET /api/skypointy/surveys
+[11:20:02] GET /api/skypointy/partners
+[11:20:03] GET /api/acttd
+[11:20:05] GET /api/acttd
+[11:20:06] GET /api/skypointy/surveys
+[11:20:07] GET /api/skypointy/partners
+[11:20:07] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:20:36] GET /api/acttd
+[11:20:36] GET /api/skypointy/surveys
+[11:20:36] GET /api/skypointy/me
+[11:20:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:21:35] GET /api/skypointy/surveys
+[11:21:36] GET /api/acttd
+[11:21:36] GET /api/skypointy/me
+[11:21:36] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:22:35] GET /api/skypointy/surveys
+[11:22:36] GET /api/acttd
+[11:22:36] GET /api/skypointy/me
+[11:22:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:23:35] GET /api/skypointy/surveys
+[11:23:36] GET /api/acttd
+[11:23:36] GET /api/skypointy/me
+[11:23:37] GET /api/skypointy/partners
+[11:23:45] GET /api/skypointy/surveys
+[11:23:46] GET /api/acttd
+[11:23:46] GET /api/skypointy/me
+[11:23:47] GET /api/skypointy/partners
+[11:23:47] GET /api/acttd
+[11:23:49] GET /api/acttd
+[11:23:51] GET /api/acttd
+[11:23:51] GET /api/skypointy/surveys
+[11:23:52] GET /api/skypointy/partners
+[11:23:53] GET /api/acttd
+[11:23:55] GET /api/acttd
+[11:23:56] GET /api/skypointy/surveys
+[11:23:57] GET /api/acttd
+[11:23:57] GET /api/skypointy/partners
+[11:23:59] GET /api/acttd
+[11:24:01] GET /api/acttd
+[11:24:01] GET /api/skypointy/surveys
+[11:24:02] GET /api/skypointy/partners
+[11:24:03] GET /api/acttd
+[11:24:05] GET /api/acttd
+[11:24:06] GET /api/skypointy/me
+[11:24:06] GET /api/skypointy/surveys
+[11:24:07] GET /api/acttd
+[11:24:07] GET /api/skypointy/partners
+[11:24:09] GET /api/acttd
+[11:24:11] GET /api/acttd
+[11:24:11] GET /api/skypointy/surveys
+[11:24:12] GET /api/skypointy/partners
+[11:24:13] GET /api/acttd
+[11:24:15] GET /api/acttd
+[11:24:16] GET /api/skypointy/surveys
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:24:17] GET /api/acttd
+[11:24:17] GET /api/skypointy/partners
+[11:24:19] GET /api/acttd
+[11:24:21] GET /api/acttd
+[11:24:21] GET /api/skypointy/surveys
+[11:24:22] GET /api/skypointy/partners
+[11:24:23] GET /api/acttd
+[11:24:25] GET /api/acttd
+[11:24:26] GET /api/skypointy/surveys
+[11:24:27] GET /api/acttd
+[11:24:27] GET /api/skypointy/partners
+[11:24:29] GET /api/acttd
+[11:24:31] GET /api/acttd
+[11:24:31] GET /api/skypointy/me
+[11:24:31] GET /api/skypointy/surveys
+[11:24:32] GET /api/skypointy/partners
+[11:24:33] GET /api/acttd
+[11:24:35] GET /api/acttd
+[11:24:36] GET /api/skypointy/surveys
+[11:24:37] GET /api/acttd
+[11:24:37] GET /api/skypointy/partners
+[11:24:39] GET /api/acttd
+[11:24:41] GET /api/acttd
+[11:24:41] GET /api/skypointy/surveys
+[11:24:42] GET /api/skypointy/partners
+[11:24:43] GET /api/acttd
+[11:24:45] GET /api/acttd
+[11:24:46] GET /api/skypointy/surveys
+[11:24:47] GET /api/acttd
+[11:24:47] GET /api/skypointy/partners
+[11:24:49] GET /api/acttd
+[11:24:51] GET /api/acttd
+[11:24:51] GET /api/skypointy/surveys
+[11:24:52] GET /api/skypointy/partners
+[11:24:53] GET /api/acttd
+[11:24:55] GET /api/acttd
+[11:24:56] GET /api/skypointy/me
+[11:24:56] GET /api/skypointy/surveys
+[11:24:57] GET /api/acttd
+[11:24:57] GET /api/skypointy/partners
+[11:24:59] GET /api/acttd
+[11:25:01] GET /api/acttd
+[11:25:01] GET /api/skypointy/surveys
+[11:25:02] GET /api/skypointy/partners
+[11:25:03] GET /api/acttd
+[11:25:05] GET /api/acttd
+[11:25:06] GET /api/skypointy/surveys
+[11:25:07] GET /api/acttd
+[11:25:07] GET /api/skypointy/partners
+[11:25:09] GET /api/acttd
+[11:25:11] GET /api/acttd
+[11:25:11] GET /api/skypointy/surveys
+[11:25:12] GET /api/skypointy/partners
+[11:25:13] GET /api/acttd
+[11:25:15] GET /api/acttd
+[11:25:16] GET /api/skypointy/surveys
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:25:17] GET /api/skypointy/partners
+[11:25:17] GET /api/acttd
+[11:25:19] GET /api/acttd
+[11:25:21] GET /api/acttd
+[11:25:21] GET /api/skypointy/me
+[11:25:21] GET /api/skypointy/surveys
+[11:25:22] GET /api/skypointy/partners
+[11:25:23] GET /api/acttd
+[11:25:25] GET /api/acttd
+[11:25:26] GET /api/skypointy/surveys
+[11:25:27] GET /api/acttd
+[11:25:27] GET /api/skypointy/partners
+[11:25:29] GET /api/acttd
+[11:25:31] GET /api/acttd
+[11:25:31] GET /api/skypointy/surveys
+[11:25:32] GET /api/skypointy/partners
+[11:25:33] GET /api/acttd
+[11:25:35] GET /api/acttd
+[11:25:36] GET /api/skypointy/surveys
+[11:25:37] GET /api/acttd
+[11:25:37] GET /api/skypointy/partners
+[11:25:39] GET /api/acttd
+[11:25:41] GET /api/acttd
+[11:25:41] GET /api/skypointy/surveys
+[11:25:42] GET /api/skypointy/partners
+[11:25:43] GET /api/acttd
+[11:25:45] GET /api/acttd
+[11:25:46] GET /api/skypointy/me
+[11:25:46] GET /api/skypointy/surveys
+[11:25:47] GET /api/skypointy/partners
+[11:25:47] GET /api/acttd
+[11:25:49] GET /api/acttd
+[11:25:51] GET /api/acttd
+[11:25:51] GET /api/skypointy/surveys
+[11:25:52] GET /api/skypointy/partners
+[11:25:53] GET /api/acttd
+[11:25:55] GET /api/acttd
+[11:25:56] GET /api/skypointy/surveys
+[11:25:57] GET /api/acttd
+[11:25:57] GET /api/skypointy/partners
+[11:25:59] GET /api/acttd
+[11:26:01] GET /api/acttd
+[11:26:01] GET /api/skypointy/surveys
+[11:26:02] GET /api/skypointy/partners
+[11:26:03] GET /api/acttd
+[11:26:05] GET /api/acttd
+[11:26:06] GET /api/skypointy/surveys
+[11:26:07] GET /api/acttd
+[11:26:07] GET /api/skypointy/partners
+[11:26:09] GET /api/acttd
+[11:26:11] GET /api/acttd
+[11:26:11] GET /api/skypointy/me
+[11:26:11] GET /api/skypointy/surveys
+[11:26:12] GET /api/skypointy/partners
+[11:26:13] GET /api/acttd
+[11:26:15] GET /api/acttd
+[11:26:16] GET /api/skypointy/surveys
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:26:17] GET /api/skypointy/partners
+[11:26:35] GET /api/acttd
+[11:26:35] GET /api/skypointy/surveys
+[11:26:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:27:28] GET /api/skypointy/me
+[11:27:28] GET /api/skypointy/surveys
+[11:27:28] GET /api/acttd
+[11:27:29] GET /api/acttd
+[11:27:30] GET /api/skypointy/partners
+[11:27:32] GET /api/acttd
+[11:27:32] GET /api/skypointy/surveys
+[11:27:32] GET /api/skypointy/partners
+[11:27:33] GET /api/acttd
+[11:27:35] GET /api/acttd
+[11:27:36] GET /api/skypointy/surveys
+[11:27:37] GET /api/acttd
+[11:27:37] GET /api/skypointy/partners
+[11:27:39] GET /api/acttd
+[11:27:41] GET /api/acttd
+[11:27:41] GET /api/skypointy/surveys
+[11:27:42] GET /api/skypointy/partners
+[11:27:43] GET /api/acttd
+[11:27:45] GET /api/acttd
+[11:27:46] GET /api/skypointy/surveys
+[11:27:47] GET /api/acttd
+[11:27:47] GET /api/skypointy/partners
+[11:27:49] GET /api/acttd
+[11:27:51] GET /api/acttd
+[11:27:51] GET /api/skypointy/me
+[11:27:51] GET /api/skypointy/surveys
+[11:27:52] GET /api/skypointy/partners
+[11:27:53] GET /api/acttd
+[11:27:55] GET /api/acttd
+[11:27:56] GET /api/skypointy/surveys
+[11:27:57] GET /api/acttd
+[11:27:58] GET /api/skypointy/partners
+[11:27:59] GET /api/acttd
+[11:28:01] GET /api/acttd
+[11:28:01] GET /api/skypointy/surveys
+[11:28:02] GET /api/skypointy/partners
+[11:28:03] GET /api/acttd
+[11:28:05] GET /api/acttd
+[11:28:06] GET /api/skypointy/surveys
+[11:28:07] GET /api/skypointy/partners
+[11:28:07] GET /api/acttd
+[11:28:09] GET /api/acttd
+[11:28:11] GET /api/acttd
+[11:28:11] GET /api/skypointy/surveys
+[11:28:12] GET /api/skypointy/partners
+[11:28:13] GET /api/acttd
+[11:28:15] GET /api/acttd
+[11:28:16] GET /api/skypointy/me
+[11:28:16] GET /api/skypointy/surveys
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:28:17] GET /api/acttd
+[11:28:17] GET /api/skypointy/partners
+[11:28:19] GET /api/acttd
+[11:28:21] GET /api/acttd
+[11:28:21] GET /api/skypointy/surveys
+[11:28:22] GET /api/skypointy/partners
+[11:28:23] GET /api/acttd
+[11:28:25] GET /api/acttd
+[11:28:26] GET /api/skypointy/surveys
+[11:28:27] GET /api/acttd
+[11:28:27] GET /api/skypointy/partners
+[11:28:29] GET /api/acttd
+[11:28:36] GET /api/acttd
+[11:28:36] GET /api/skypointy/surveys
+[11:28:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:29:35] GET /api/skypointy/surveys
+[11:29:36] GET /api/acttd
+[11:29:36] GET /api/skypointy/me
+[11:29:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:30:35] GET /api/skypointy/surveys
+[11:30:36] GET /api/acttd
+[11:30:36] GET /api/skypointy/me
+[11:30:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:31:35] GET /api/skypointy/surveys
+[11:31:36] GET /api/acttd
+[11:31:36] GET /api/skypointy/me
+[11:31:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:32:35] GET /api/skypointy/surveys
+[11:32:36] GET /api/acttd
+[11:32:36] GET /api/skypointy/me
+[11:32:37] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[11:33:35] GET /api/skypointy/surveys
+[11:33:36] GET /api/acttd
+[11:33:36] GET /api/skypointy/me
+[11:33:37] GET /api/skypointy/partners
+[11:33:40] GET /api/skypointy/surveys
+[11:33:40] GET /api/acttd
+[11:33:41] GET /api/acttd
+[11:33:41] GET /api/skypointy/me
+[11:33:41] GET /api/skypointy/partners
+[11:33:43] GET /api/acttd
+[11:33:45] GET /api/acttd
+[11:33:46] GET /api/skypointy/surveys
+[11:33:47] GET /api/acttd
+[11:33:48] GET /api/skypointy/partners
+[11:33:49] GET /api/acttd
+[11:33:51] GET /api/acttd
+[11:33:51] GET /api/skypointy/surveys
+[11:33:52] GET /api/skypointy/partners
+[11:33:53] GET /api/acttd
+[11:33:55] GET /api/acttd
+[11:33:56] GET /api/skypointy/surveys
+[11:33:57] GET /api/skypointy/partners
+[11:33:57] GET /api/acttd
+[11:33:59] GET /api/acttd
+[11:34:01] GET /api/acttd
+[11:34:01] GET /api/skypointy/surveys
+[11:34:02] GET /api/skypointy/partners
+[11:34:11] GET /api/acttd
+[11:34:11] GET /api/skypointy/me
+[11:34:11] GET /api/skypointy/surveys
+[11:34:15] GET /api/acttd
+[11:34:16] GET /api/skypointy/partners
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat

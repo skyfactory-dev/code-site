@@ -1,0 +1,147 @@
+◇ injected env (41) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+[Server] 📁 Dossier statique : page/
+✅ TournDB chargée : 2 users, 2 demandes
+✅ DB chargée : 16 users, 4 requêtes, 244 activités
+✅ ActingDB chargée : 1 actingUsers, 2 projets
+[GitPush] ⚠️ GITHUB_USER/GITHUB_TOKEN manquants — backup désactivé
+[Migration T010] ✅ Structure utilisateurs vérifiée.
+[BotAccess] ✅ 2 accès bot restaurés depuis botaccess.json
+[Bot] ℹ️  BOT_TOKEN absent — bot Discord principal non démarré
+[TournelyBot] 🔧 DevMode — bot Discord Tournely non démarré (session de production préservée)
+◇ injected env (1) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+
+╔══════════════════════════════════════════════════════╗
+║        🏆  SkyBot Services — DÉMARRÉ                 ║
+╚══════════════════════════════════════════════════════╝
+
+  📡 Port        : 3001
+  📁 Static dir  : page/
+  📧 Email       : interwinogame@gmail.com
+  👥 Users       : 16  |  📋 Requêtes : 4  |  📢 Appels : 0
+
+  ┌──────────────────────────────────────────────────┐
+  │  🌐  PAGES PUBLIQUES                             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3001/
+  │  🌐  Services        → http://localhost:3001/service.html
+  │  🔑  Login général   → http://localhost:3001/login.html
+  ├──────────────────────────────────────────────────┤
+  │  🤖  PATIENCE BOT                                │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3001/patience/
+  │  🔐  Connexion       → http://localhost:3001/patience/login.html
+  │  📊  Dashboard       → http://localhost:3001/patience/dashboard.html
+  │  🛡️   Admin           → http://localhost:3001/patience/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  SKYBOT TOURNAMENT                           │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3001/skybot/
+  │  🔐  Connexion       → http://localhost:3001/skybot/login.html
+  │  📊  Dashboard       → http://localhost:3001/skybot/dashboard.html
+  │  🛡️   Admin           → http://localhost:3001/skybot/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  TOURNAMENT MANAGER (Matcherino)             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3001/sertourn/
+  │  🔐  Admin Login     → http://localhost:3001/sertourn/login.html
+  │  📊  Admin Panel     → http://localhost:3001/sertourn/dashboard.html
+  │  🧩  Extension       → cht/ (Firefox/Chrome)
+  │  🔌  API             → http://localhost:3001/api/tourn/
+  ├──────────────────────────────────────────────────┤
+  │  🏛️   TOURNADMIN (portail principal)              │
+  ├──────────────────────────────────────────────────┤
+  │  📊  Dashboard       → http://localhost:3001/dashboard.html
+  │  🛡️   Portail Admin   → http://localhost:3001/portal.html
+  │  🎮  Admin Tournoi   → http://localhost:3001/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🔗  SSO                                         │
+  ├──────────────────────────────────────────────────┤
+  │  🔑  Grant SSO       → POST http://localhost:3001/api/sso/grant
+  │  ✅  Verify SSO      → GET  http://localhost:3001/api/sso/verify
+  ├──────────────────────────────────────────────────┤
+  │  🤖  BOT DISCORD                                 │
+  ├──────────────────────────────────────────────────┤
+  │  🔗  Auto-login      → http://localhost:3001/auto-login.html
+  │  📡  /statusadmin    → POST /admin/statusadmin (localhost)
+  │  🔑  /gen-link       → POST /admin/generate-link (localhost)
+  │  🤖  Bot Discord     : ⚠️  désactivé (BOT_TOKEN manquant)
+  └──────────────────────────────────────────────────┘
+
+[11:17:06] GET /devmode/panel
+[11:17:08] POST /devmode/login-as-role
+[DEVMODE] 🎭 Login-as-role: superadmin
+[11:17:08] POST /api/skypointy/admin/adjustments
+[11:17:09] GET /api/skypointy/group-goals
+[11:17:09] GET /api/acttd
+[11:17:09] GET /api/me
+[11:17:09] GET /api/skypointy/me
+[11:17:09] GET /devmode/status
+[11:17:09] GET /api/skypointy/contributor
+[11:17:09] GET /api/skypointy/dashboard
+[11:17:09] GET /api/skypointy/surveys
+[11:17:10] GET /api/skypointy/rewards
+[11:17:10] GET /api/skypointy/reward-requests
+[11:17:10] GET /api/skypointy/group-goals
+[11:17:10] GET /api/skypointy/rewards
+[11:17:10] GET /api/skypointy/reward-requests
+[11:17:10] GET /api/skypointy/group-goals
+[11:17:10] POST /api/skypointy/group-goals
+[11:17:10] GET /api/skypointy/rewards
+[11:17:10] GET /api/skypointy/reward-requests
+[11:17:10] GET /api/skypointy/group-goals
+[11:17:10] GET /api/skypointy/rewards
+[11:17:10] GET /api/skypointy/reward-requests
+[11:17:10] GET /api/skypointy/group-goals
+[11:17:11] GET /api/acttd
+[11:17:11] GET /api/skypointy/group-goals
+[11:17:11] POST /api/skypointy/group-goals/45455433-cbf7-4a33-89e5-7d2c7f8e38db/contribute
+[11:17:11] GET /api/skypointy/me
+[11:17:11] GET /api/skypointy/rewards
+[11:17:11] GET /api/skypointy/reward-requests
+[11:17:11] GET /api/skypointy/group-goals
+[11:17:11] GET /api/skypointy/rewards
+[11:17:11] GET /api/skypointy/reward-requests
+[11:17:11] GET /api/skypointy/group-goals
+[11:17:12] GET /api/skypointy/partners
+[11:17:13] GET /api/acttd
+[11:17:13] POST /api/skypointy/group-goals/45455433-cbf7-4a33-89e5-7d2c7f8e38db/cancel
+[11:17:13] GET /api/skypointy/me
+[11:17:14] GET /api/skypointy/rewards
+[11:17:14] GET /api/skypointy/reward-requests
+[11:17:14] GET /api/skypointy/group-goals
+[11:17:14] GET /api/skypointy/rewards
+[11:17:14] GET /api/skypointy/reward-requests
+[11:17:14] GET /api/skypointy/group-goals
+[11:17:14] GET /api/skypointy/surveys
+[11:17:15] GET /api/skypointy/partners
+[11:17:15] GET /api/acttd
+[11:17:15] GET /api/skypointy/rewards
+[11:17:15] GET /api/skypointy/reward-requests
+[11:17:15] GET /api/skypointy/group-goals
+[11:17:16] GET /api/skypointy/admin/stats
+[11:17:16] GET /api/skypointy/admin/rewards
+[11:17:17] POST /api/skypointy/admin/rewards
+[11:17:17] GET /api/skypointy/admin/rewards
+[11:17:17] GET /api/acttd
+[11:17:18] PUT /api/skypointy/admin/rewards/0a581706-a465-461f-9b6a-d1fd90fd0933
+[11:17:18] GET /api/skypointy/admin/rewards
+[11:17:19] GET /api/acttd
+[11:17:19] GET /api/skypointy/surveys
+[11:17:20] POST /devmode/login-as-role
+[DEVMODE] 🎭 Login-as-role: user
+[11:17:20] GET /api/skypointy/partners
+[11:17:20] GET /api/acttd
+[11:17:20] GET /api/me
+[11:17:20] GET /api/skypointy/me
+[11:17:21] GET /devmode/status
+[11:17:21] GET /api/skypointy/contributor
+[11:17:21] GET /api/skypointy/dashboard
+[11:17:21] GET /api/skypointy/surveys
+[11:17:21] GET /api/skypointy/rewards
+[11:17:21] GET /api/skypointy/reward-requests
+[11:17:21] GET /api/skypointy/group-goals
+[11:17:21] GET /api/skypointy/rewards
+[11:17:21] GET /api/skypointy/reward-requests
+[11:17:21] GET /api/skypointy/group-goals
+[11:17:21] GET /api/acttd

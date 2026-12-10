@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admin — TournAdmin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#020817;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.4rem;border-bottom:1px solid rgba(51,65,85,.6);background:rgba(2,8,23,.92);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+.tl{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:.98rem}
+.li{background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ab{padding:.22rem .6rem;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.28);border-radius:999px;font-size:.66rem;font-weight:700;letter-spacing:.05em}
+.tr{display:flex;align-items:center;gap:.7rem}
+.tu{font-size:.78rem;color:#475569}
+.bout{padding:.32rem .75rem;background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:7px;font-size:.76rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.bout:hover{background:rgba(239,68,68,.2)}
+
+.layout{display:flex;flex:1}
+
+/* Sidebar */
+.side{width:200px;flex-shrink:0;background:rgba(8,14,28,.85);border-right:1px solid rgba(51,65,85,.45);padding:.75rem 0;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto}
+.ns{padding:.45rem .9rem .2rem;font-size:.6rem;color:#334155;text-transform:uppercase;letter-spacing:.09em}
+.ni{display:flex;align-items:center;gap:.55rem;padding:.5rem .9rem;font-size:.8rem;color:#475569;cursor:pointer;border-left:2px solid transparent;transition:all .15s;user-select:none}
+.ni:hover{background:rgba(255,255,255,.025);color:#94a3b8}
+.ni.active{border-left-color:#3b82f6;color:#60a5fa;background:rgba(59,130,246,.07)}
+.ni .ic{font-size:.88rem;width:16px;text-align:center;flex-shrink:0}
+.cnt{margin-left:auto;background:#ef4444;color:#fff;font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:999px;min-width:16px;text-align:center}
+.cnt.y{background:#f59e0b}
+.cnt.b{background:#3b82f6}
+
+/* Main content */
+.content{flex:1;padding:1.4rem 1.75rem;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.pt{font-size:1.25rem;font-weight:800;margin-bottom:.2rem}
+.ps{color:#475569;font-size:.8rem;margin-bottom:1.1rem}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.65rem;margin-bottom:1.25rem}
+.stat{background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.55);border-radius:12px;padding:.9rem}
+.sl{font-size:.65rem;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.sv{font-size:1.7rem;font-weight:900}
+.sv.bl{color:#3b82f6}.sv.gr{color:#22c55e}.sv.re{color:#ef4444}.sv.ye{color:#f59e0b}.sv.pu{color:#a855f7}
+
+/* Table */
+.tbox{background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.5);border-radius:14px;overflow:hidden;margin-bottom:1rem}
+.tbh{padding:.8rem 1rem;border-bottom:1px solid rgba(51,65,85,.5);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.tbh h3{font-size:.85rem;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{padding:.55rem .9rem;text-align:left;font-size:.64rem;color:#334155;text-transform:uppercase;letter-spacing:.07em;background:rgba(2,8,23,.5);font-weight:600}
+td{padding:.7rem .9rem;font-size:.8rem;border-top:1px solid rgba(51,65,85,.28);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.012)}
+.empty td{text-align:center;color:#334155;padding:2rem;font-style:italic}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:.67rem;font-weight:600}
+.bp{background:rgba(245,158,11,.12);color:#f59e0b}
+.ba{background:rgba(34,197,94,.12);color:#22c55e}
+.br{background:rgba(239,68,68,.12);color:#ef4444}
+.bbl{background:rgba(59,130,246,.12);color:#3b82f6}
+.bu{background:rgba(100,116,139,.12);color:#64748b}
+
+/* Buttons */
+.btns{display:flex;gap:.28rem;flex-wrap:wrap}
+.btn{padding:.28rem .6rem;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .1s;white-space:nowrap}
+.btn:hover{opacity:.83;transform:translateY(-1px)}
+.btn:active{transform:none}
+.bg{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+.brd{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+.bbl2{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.3)}
+.byl{background:rgba(245,158,11,.15);color:#f59e0b;border:1px solid rgba(245,158,11,.3)}
+.bgh{background:rgba(51,65,85,.3);color:#64748b;border:1px solid rgba(51,65,85,.5)}
+.btn-sb{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:none;padding:.42rem .9rem;font-size:.78rem;border-radius:8px}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.9rem}
+.toolbar input,.toolbar select{background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.6);border-radius:8px;color:#e2e8f0;padding:.42rem .7rem;font-size:.78rem;font-family:inherit;outline:none}
+.toolbar input{max-width:200px}
+.toolbar input:focus,.toolbar select:focus{border-color:#3b82f6}
+
+/* Messages panel */
+.msg-compose{background:rgba(15,23,42,.8);border:1px solid rgba(59,130,246,.2);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.msg-compose h3{font-size:.88rem;font-weight:600;margin-bottom:.85rem}
+.field{margin-bottom:.7rem}
+.field label{display:block;font-size:.68rem;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.field input,.field select,.field textarea{width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.7);border-radius:8px;color:#e2e8f0;padding:.5rem .7rem;font-size:.83rem;font-family:inherit;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b82f6}
+.field textarea{resize:vertical;min-height:80px}
+
+.amsg{background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:12px;padding:1rem;margin-bottom:.65rem;display:flex;gap:.9rem;align-items:flex-start}
+.amsg .dot{width:8px;height:8px;border-radius:50%;background:#3b82f6;margin-top:.35rem;flex-shrink:0}
+.amsg .body{flex:1}
+.amsg .to{font-size:.68rem;color:#3b82f6;font-weight:600;margin-bottom:.3rem}
+.amsg .txt{color:#e2e8f0;font-size:.82rem;line-height:1.6}
+.amsg .meta{font-size:.65rem;color:#334155;margin-top:.3rem}
+
+/* Support tickets */
+.ticket{background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:12px;padding:1rem;margin-bottom:.65rem}
+.ticket .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.ticket .user{font-weight:600;font-size:.85rem}
+.ticket .tdate{font-size:.65rem;color:#334155}
+.ticket .tmsg{color:#94a3b8;font-size:.82rem;line-height:1.5;margin-bottom:.6rem;padding:.65rem .85rem;background:rgba(2,8,23,.5);border-radius:8px}
+.ticket .reply-box{display:flex;gap:.5rem;margin-top:.6rem}
+.ticket .reply-box input{flex:1;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.7);border-radius:8px;color:#e2e8f0;padding:.45rem .7rem;font-size:.8rem;font-family:inherit;outline:none}
+.ticket .reply-box input:focus{border-color:#3b82f6}
+.ticket .admin-reply{margin-top:.6rem;padding:.65rem .85rem;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.18);border-radius:8px;font-size:.8rem;color:#86efac;line-height:1.5}
+.ticket-closed{opacity:.6}
+
+/* Purge modal rows */
+.purge-row{display:flex;align-items:center;gap:.9rem;padding:.7rem .9rem;background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.purge-row:hover{background:rgba(15,23,42,1);border-color:rgba(99,102,241,.4)}
+.purge-row input[type=checkbox]{width:16px;height:16px;accent-color:#3b82f6;cursor:pointer;flex-shrink:0}
+.purge-row:has(input:checked){border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.05)}
+.purge-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.purge-label{font-size:.82rem;font-weight:600;color:#e2e8f0;margin-bottom:.1rem}
+.purge-sub{font-size:.7rem;color:#475569;line-height:1.4}
+
+/* Console */
+.console{background:#010b18;border:1px solid rgba(34,197,94,.18);border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:.72rem;height:calc(100vh - 200px);min-height:400px;overflow-y:auto;padding:.75rem;line-height:1.75}
+.ll{display:flex;gap:.5rem;padding:1px 0}
+.ll:hover{background:rgba(255,255,255,.018)}
+.lts{color:#1e3a5f;flex-shrink:0;font-size:.66rem;padding-top:.12rem;min-width:72px}
+.li2{color:#94a3b8}.le{color:#f87171}.lw{color:#fbbf24}
+.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.chead h3{font-size:.88rem;font-weight:600;color:#22c55e;display:flex;align-items:center;gap:.5rem}
+.cdot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:#0f172a;border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:1.6rem;width:100%;max-width:400px;box-shadow:0 25px 70px rgba(0,0,0,.7)}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:1.1rem}
+.mf{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.1rem}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+
+/* Toast */
+#toasts{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.4rem}
+.toast{padding:.6rem 1rem;border-radius:10px;font-size:.8rem;font-weight:500;animation:sin .2s;max-width:260px}
+.tok{background:rgba(34,197,94,.9);color:#fff}
+.terr{background:rgba(239,68,68,.9);color:#fff}
+@keyframes sin{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#475569}
+
+/* ── Hamburger ── */
+.hamburger{display:none;align-items:center;justify-content:center;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.6);border-radius:7px;width:34px;height:34px;cursor:pointer;font-size:1rem;color:#94a3b8;flex-shrink:0;transition:background .15s}
+.hamburger:hover{background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.3)}
+
+/* ── Sidebar overlay ── */
+.side-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:98;backdrop-filter:blur(2px)}
+.side-overlay.show{display:block}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .tbox{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tu{display:none}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
+
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .ab{display:none}
+
+  /* Sidebar off-canvas */
+  .side{position:fixed;left:-220px;top:0;height:100vh;z-index:99;transition:left .28s cubic-bezier(.4,0,.2,1);padding-top:3.2rem;width:210px;box-shadow:none}
+  .side.open{left:0;box-shadow:8px 0 32px rgba(0,0,0,.5)}
+
+  /* Layout full width */
+  .layout{display:block}
+  .content{padding:1rem .9rem}
+
+  /* Stats 2 cols */
+  .stats{grid-template-columns:1fr 1fr}
+
+  /* Topbar buttons text: show only emoji on mobile */
+  .bout-text{display:none}
+
+  /* Tables always scrollable */
+  .tbox{overflow-x:auto}
+
+  /* Modal full width */
+  .modal{max-width:calc(100vw - 1.5rem) !important}
+  .overlay{padding:.75rem}
+
+  /* Console height */
+  .console{height:55vh;min-height:300px}
+
+  /* Ticket reply col */
+  .ticket .reply-box{flex-direction:column}
+  .ticket .th{flex-wrap:wrap;gap:.4rem}
+
+  /* fg 1 col */
+  .fg{grid-template-columns:1fr}
+
+  /* topbar */
+  .topbar{padding:.65rem .9rem;gap:.4rem}
+}
+
+@media(max-width:480px){
+  .topbar{padding:.55rem .7rem}
+  .tl{font-size:.88rem}
+  .li{width:28px;height:28px;font-size:.8rem}
+  .content{padding:.85rem .65rem}
+  .pt{font-size:1rem}
+  .ps{font-size:.73rem}
+  .stat{padding:.7rem}
+  .sv{font-size:1.4rem}
+  .amsg{flex-wrap:wrap;gap:.5rem}
+  table{font-size:.72rem}
+  th,td{padding:.5rem .6rem}
+  input,textarea,select{font-size:16px}
+  .msg-compose{padding:.9rem}
+  .purge-sub{display:none}
+}
+</style>
+</head>
+<body>
+<script src="/admin-guard.js" data-guard="admin"></script>
+
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <button class="hamburger" onclick="toggleSidebar()" title="Menu">☰</button>
+    <div class="tl"><div class="li">🏆</div><span class="tname">TournAdmin</span><span class="ab">ADMIN</span></div>
+  </div>
+  <div class="tr">
+    <span class="tu" id="top-user">…</span>
+    <button class="bout" style="background:rgba(245,158,11,.1);color:#f59e0b;border-color:rgba(245,158,11,.25)" onclick="openPurge()">🧹 <span class="bout-text">Purger</span></button>
+    <button class="bout" onclick="logout()">⎋ <span class="bout-text">Déconnexion</span></button>
+  </div>
+</header>
+
+<div class="side-overlay" id="side-overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+  <aside class="side" id="sidebar">
+    <div class="ns">Principal</div>
+    <div class="ni active" onclick="show('dash')"><span class="ic">📊</span>Tableau de bord</div>
+
+    <div class="ns">Gestion</div>
+    <div class="ni" onclick="show('requests')"><span class="ic">📥</span>Demandes<span class="cnt" id="cnt-req">0</span></div>
+    <div class="ni" onclick="show('users')"><span class="ic">👥</span>Utilisateurs</div>
+    <div class="ni" onclick="show('appeals')"><span class="ic">📨</span>Appels ban<span class="cnt" id="cnt-app">0</span></div>
+
+    <div class="ns">Communication</div>
+    <div class="ni" onclick="show('messages')"><span class="ic">📣</span>Messages</div>
+    <div class="ni" onclick="show('support')"><span class="ic">💬</span>Assistance<span class="cnt b" id="cnt-sup">0</span></div>
+
+    <div class="ns">Système</div>
+    <div class="ni" onclick="show('logs')"><span class="ic">🖥️</span>Console logs</div>
+
+    <button onclick="closeSidebar()" style="display:none;position:absolute;top:.5rem;right:.5rem;background:none;border:none;color:#475569;font-size:1.1rem;cursor:pointer;padding:.3rem .5rem;border-radius:6px" id="sidebar-close">✕</button>
+  </aside>
+
+  <main class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dash">
+      <div class="pt">Tableau de bord</div>
+      <div class="ps" id="last-ref">Chargement…</div>
+      <div class="stats">
+        <div class="stat"><div class="sl">Demandes</div><div class="sv bl" id="s-tot">—</div></div>
+        <div class="stat"><div class="sl">En attente</div><div class="sv ye" id="s-pen">—</div></div>
+        <div class="stat"><div class="sl">Acceptées</div><div class="sv gr" id="s-acc">—</div></div>
+        <div class="stat"><div class="sl">Refusées</div><div class="sv re" id="s-rej">—</div></div>
+        <div class="stat"><div class="sl">Utilisateurs</div><div class="sv bl" id="s-usr">—</div></div>
+        <div class="stat"><div class="sl">Appels ban</div><div class="sv ye" id="s-app">—</div></div>
+        <div class="stat"><div class="sl">Assistance</div><div class="sv pu" id="s-sup">—</div></div>
+      </div>
+      <div class="tbox">
+        <div class="tbh"><h3>⏳ Demandes en attente</h3><button class="btn btn-sb" onclick="show('requests')">Voir tout →</button></div>
+        <table><thead><tr><th>Nom</th><th>Email</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="dash-pend"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── DEMANDES ── -->
+    <div class="page" id="page-requests">
+      <div class="pt">Demandes d'inscription</div>
+      <div class="ps">Accepter ou refuser les candidatures</div>
+      <div class="toolbar">
+        <input type="text" id="req-s" placeholder="Rechercher…" oninput="renderReq()">
+        <select id="req-f" onchange="renderReq()"><option value="all">Tous</option><option value="pending">En attente</option><option value="accepted">Acceptées</option><option value="rejected">Refusées</option></select>
+        <button class="btn brd" onclick="clearRejected()">🗑 Vider refusées</button>
+      </div>
+      <div class="tbox"><table>
+        <thead><tr><th>Nom</th><th>Email</th><th>Mot de passe</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="req-body"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ── UTILISATEURS ── -->
+    <div class="page" id="page-users">
+      <div class="pt">Utilisateurs actifs</div>
+      <div class="ps">Gérer les comptes du tournoi</div>
+      <div class="toolbar">
+        <input type="text" id="usr-s" placeholder="Rechercher…" oninput="renderUsers()">
+      </div>
+      <div class="tbox"><table>
+        <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Depuis</th><th>Actions</th></tr></thead>
+        <tbody id="usr-body"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ── APPELS BAN ── -->
+    <div class="page" id="page-appeals">
+      <div class="pt">Appels de suspension</div>
+      <div class="ps">Demandes de rétractation soumises par les utilisateurs bannis</div>
+      <div class="tbox"><table>
+        <thead><tr><th>Utilisateur</th><th>Email</th><th>Message</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="app-body"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ── MESSAGES ── -->
+    <div class="page" id="page-messages">
+      <div class="pt">Messages admin</div>
+      <div class="ps">Envoyer un message à un utilisateur ou à tous</div>
+      <div class="msg-compose">
+        <h3>✉️ Rédiger un message</h3>
+        <div class="field"><label>Destinataire</label>
+          <select id="msg-target" onchange="updateTargetName()">
+            <option value="all">📢 Tous les utilisateurs</option>
+          </select></div>
+        <div class="field"><label>Message</label>
+          <textarea id="msg-content" placeholder="Rédigez votre message…" rows="4"></textarea></div>
+        <button class="btn btn-sb" onclick="sendAdminMsg()" style="width:auto">📣 Envoyer</button>
+      </div>
+      <div id="msg-list"></div>
+    </div>
+
+    <!-- ── SUPPORT ── -->
+    <div class="page" id="page-support">
+      <div class="pt">Assistance utilisateurs</div>
+      <div class="ps">Tickets ouverts depuis le popup d'assistance</div>
+      <div id="tickets-list"></div>
+    </div>
+
+    <!-- ── LOGS ── -->
+    <div class="page" id="page-logs">
+      <div class="pt">Console serveur</div>
+      <div class="ps">Logs en temps réel du serveur Node.js</div>
+      <div class="chead">
+        <h3><span class="cdot"></span> LIVE LOGS</h3>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn bgh" onclick="logLines=[];renderLogs()">Effacer</button>
+          <button class="btn bg" onclick="fetchLogs()">↻ Actualiser</button>
+        </div>
+      </div>
+      <div class="console" id="console-box"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal refus avec timer -->
+<div class="overlay" id="modal-reject">
+  <div class="modal" style="max-width:430px">
+    <h3>❌ Refuser la demande</h3>
+    <input type="hidden" id="rej-req-id">
+    <p style="font-size:.8rem;color:#64748b;margin:.4rem 0 1rem;line-height:1.5">Choisissez si vous souhaitez imposer un délai avant que l'utilisateur puisse réessayer.</p>
+
+    <div class="field">
+      <label>Type de refus</label>
+      <div style="display:flex;flex-direction:column;gap:.45rem">
+        <label style="display:flex;align-items:center;gap:.7rem;padding:.65rem .85rem;background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:9px;cursor:pointer">
+          <input type="radio" name="rej-type" id="rej-no-delay" value="none" checked style="accent-color:#3b82f6;width:15px;height:15px" onchange="document.getElementById('delay-picker').style.display='none'">
+          <div>
+            <div style="font-size:.82rem;font-weight:600;color:#e2e8f0">Sans délai</div>
+            <div style="font-size:.7rem;color:#475569">L'utilisateur peut réessayer immédiatement</div>
+          </div>
+        </label>
+        <label style="display:flex;align-items:center;gap:.7rem;padding:.65rem .85rem;background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:9px;cursor:pointer">
+          <input type="radio" name="rej-type" id="rej-with-delay" value="delay" style="accent-color:#3b82f6;width:15px;height:15px" onchange="document.getElementById('delay-picker').style.display='block'">
+          <div>
+            <div style="font-size:.82rem;font-weight:600;color:#e2e8f0">Avec délai de réessai</div>
+            <div style="font-size:.7rem;color:#475569">Bloque connexion et demandes jusqu'à expiration</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div id="delay-picker" style="display:none;margin-top:.5rem">
+      <div class="field">
+        <label>Durée du délai</label>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input type="number" id="rej-duration" min="1" value="24" style="width:80px;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.7);border-radius:8px;color:#e2e8f0;padding:.45rem .7rem;font-size:.85rem;font-family:inherit;outline:none;text-align:center">
+          <select id="rej-unit" style="flex:1;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.7);border-radius:8px;color:#e2e8f0;padding:.45rem .7rem;font-size:.85rem;font-family:inherit;outline:none">
+            <option value="60000">Minute(s)</option>
+            <option value="3600000" selected>Heure(s)</option>
+            <option value="86400000">Jour(s)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="mf">
+      <button class="btn bgh" onclick="closeModal('modal-reject')">Annuler</button>
+      <button class="btn brd" onclick="confirmReject()" style="padding:.42rem .9rem;font-size:.78rem;border-radius:8px">❌ Confirmer le refus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal purge -->
+<div class="overlay" id="modal-purge">
+  <div class="modal" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+      <h3 style="margin:0;display:flex;align-items:center;gap:.5rem">🧹 <span>Purger les données</span></h3>
+      <button class="btn bgh" onclick="closeModal('modal-purge')" style="padding:.3rem .7rem">✕</button>
+    </div>
+    <p style="font-size:.8rem;color:#64748b;margin-bottom:1.25rem;line-height:1.6">Sélectionnez les catégories à supprimer définitivement. Cette action est <strong style="color:#f87171">irréversible</strong>.</p>
+
+    <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.5rem">
+      <label class="purge-row">
+        <input type="checkbox" id="p-requests">
+        <div class="purge-icon" style="background:rgba(59,130,246,.12);color:#60a5fa">📋</div>
+        <div>
+          <div class="purge-label">Demandes d'inscription</div>
+          <div class="purge-sub">Toutes les demandes en attente, acceptées ou refusées</div>
+        </div>
+      </label>
+      <label class="purge-row">
+        <input type="checkbox" id="p-appeals">
+        <div class="purge-icon" style="background:rgba(245,158,11,.12);color:#f59e0b">⚖️</div>
+        <div>
+          <div class="purge-label">Appels de ban</div>
+          <div class="purge-sub">Toutes les demandes de rétractation</div>
+        </div>
+      </label>
+      <label class="purge-row">
+        <input type="checkbox" id="p-messages">
+        <div class="purge-icon" style="background:rgba(168,85,247,.12);color:#a855f7">📣</div>
+        <div>
+          <div class="purge-label">Messages admin</div>
+          <div class="purge-sub">Tous les messages envoyés aux utilisateurs</div>
+        </div>
+      </label>
+      <label class="purge-row">
+        <input type="checkbox" id="p-support">
+        <div class="purge-icon" style="background:rgba(34,197,94,.12);color:#22c55e">💬</div>
+        <div>
+          <div class="purge-label">Tickets d'assistance</div>
+          <div class="purge-sub">Tous les tickets support (ouverts et fermés)</div>
+        </div>
+      </label>
+      <label class="purge-row">
+        <input type="checkbox" id="p-activity">
+        <div class="purge-icon" style="background:rgba(239,68,68,.12);color:#ef4444">📊</div>
+        <div>
+          <div class="purge-label">Historique d'activité</div>
+          <div class="purge-sub">Tous les logs d'activité de tous les utilisateurs</div>
+        </div>
+      </label>
+    </div>
+
+    <div style="display:flex;gap:.6rem;justify-content:flex-end">
+      <button class="btn bgh" onclick="closeModal('modal-purge')">Annuler</button>
+      <button class="btn brd" id="purge-confirm-btn" onclick="executePurge()" style="padding:.42rem 1rem;font-size:.8rem">🗑 Supprimer la sélection</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal historique -->
+<div class="overlay" id="modal-activity">
+  <div class="modal" style="max-width:560px;max-height:85vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-shrink:0">
+      <h3 style="margin:0">📋 Historique d'activité — <span id="act-username" style="color:#60a5fa"></span></h3>
+      <button class="btn bgh" onclick="closeModal('modal-activity')" style="padding:.3rem .7rem">✕</button>
+    </div>
+    <div id="act-timeline" style="overflow-y:auto;flex:1;padding-right:.25rem"></div>
+  </div>
+</div>
+
+<!-- Modal éditer user -->
+<div class="overlay" id="modal-edit">
+  <div class="modal">
+    <h3>✏️ Modifier l'utilisateur</h3>
+    <input type="hidden" id="edit-id">
+    <div class="fg">
+      <div class="field"><label>Nom</label><input id="edit-name"></div>
+      <div class="field"><label>Email</label><input id="edit-email"></div>
+      <div class="field"><label>Nouveau mot de passe</label><input id="edit-pass" placeholder="Laisser vide = inchangé"></div>
+      <div class="field"><label>Rôle</label>
+        <select id="edit-role">
+          <option value="user">👤 Utilisateur</option>
+          <option value="admin">🛡️ Administrateur</option>
+        </select>
+      </div>
+    </div>
+    <p style="font-size:.72rem;color:#475569;margin-top:.5rem">⚠️ Le rôle admin donne accès complet au panel.</p>
+    <div class="mf">
+      <button class="btn bgh" onclick="closeModal('modal-edit')">Annuler</button>
+      <button class="btn btn-sb" onclick="saveEdit()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ban -->
+<div class="overlay" id="modal-ban">
+  <div class="modal">
+    <h3>🚫 Bannir — suppression définitive</h3>
+    <input type="hidden" id="ban-id">
+    <div class="field"><label>Utilisateur</label><input id="ban-name" disabled style="opacity:.5"></div>
+    <div class="field"><label>Raison du ban</label><textarea id="ban-reason" placeholder="Triche, comportement toxique, inactivité…"></textarea></div>
+    <p style="font-size:.74rem;color:#f87171;margin:.2rem 0 .6rem;line-height:1.45">⚠️ Le compte est supprimé de la base (sessions, dossier et données Skypointy). Une archive sans mot de passe est conservée pour investigation : le débannissement n'est plus possible depuis le panel.</p>
+    <div class="mf">
+      <button class="btn bgh" onclick="closeModal('modal-ban')">Annuler</button>
+      <button class="btn brd" style="padding:.42rem .9rem;font-size:.78rem;border-radius:8px" onclick="confirmBan()">🚫 Bannir et supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const TOKEN = localStorage.getItem('token');
+if (!TOKEN) window.location.href = '/login.html';
+
+const H = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN });
+let requests=[], users=[], appeals=[], logLines=[];
+
+// ── Admin verify ──
+fetch('/api/me', { headers: H() }).then(r=>r.json()).then(d => {
+  // Le panel principal est ouvert aux admins ET aux super admins / builders
+  // (le niveau vient du catalogue serveur, plus d'un test == 'admin' rigide).
+  const meta = d.roleMeta || {};
+  const lvl = typeof meta.level === 'number' ? meta.level : 0;
+  if (!d.success || lvl < 4) { localStorage.clear(); window.location.href = '/login.html'; return; }
+  document.getElementById('top-user').textContent = d.user.name + ' · ' + d.user.email + ' · ' + (meta.label || d.user.role);
+}).catch(() => { localStorage.clear(); window.location.href = '/login.html'; });
+
+// ── Sidebar mobile ──
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('side-overlay');
+  const cl = document.getElementById('sidebar-close');
+  const isOpen = sb.classList.toggle('open');
+  ov.classList.toggle('show', isOpen);
+  if (cl) cl.style.display = isOpen ? 'block' : 'none';
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('side-overlay');
+  const cl = document.getElementById('sidebar-close');
+  sb.classList.remove('open');
+  ov.classList.remove('show');
+  if (cl) cl.style.display = 'none';
+}
+
+// ── Navigation ──
+function show(p) {
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.ni').forEach(e=>{ if(e.getAttribute('onclick')?.includes("'"+p+"'")) e.classList.add('active'); });
+  if(p==='requests') renderReq();
+  if(p==='users')    renderUsers();
+  if(p==='appeals')  renderAppeals();
+  if(p==='messages') { populateMsgTargets(); renderMsgs(); }
+  if(p==='support')  renderTickets();
+  if(p==='logs')     fetchLogs();
+  // Ferme le menu sur mobile après navigation
+  if(window.innerWidth <= 768) closeSidebar();
+}
+
+// ── Toast ──
+function toast(m, ok=true) {
+  const e=document.createElement('div');
+  e.className='toast '+(ok?'tok':'terr'); e.textContent=m;
+  document.getElementById('toasts').appendChild(e);
+  setTimeout(()=>e.remove(),3000);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+const api = async(method,path,body) => {
+  const r = await fetch(path,{method,headers:H(),body:body?JSON.stringify(body):undefined});
+  return r.json().catch(()=>({}));
+};
+
+// ── Fetch all ──
+async function fetchAll() {
+  [requests, users] = await Promise.all([
+    fetch('/requests',{headers:H()}).then(r=>r.json()).catch(()=>[]),
+    fetch('/users',   {headers:H()}).then(r=>r.json()).catch(()=>[])
+  ]);
+  appeals = await fetch('/api/appeals',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+  const tickets = await fetch('/api/support',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+
+  updateStats(tickets);
+  updateCounts(tickets);
+  renderDashPend();
+  document.getElementById('last-ref').textContent = 'Actualisé à ' + new Date().toLocaleTimeString('fr-FR');
+}
+
+function updateStats(tickets=[]) {
+  const pen=requests.filter(r=>r.status==='pending').length;
+  const acc=requests.filter(r=>r.status==='accepted').length;
+  const rej=requests.filter(r=>r.status==='rejected').length;
+  const app=appeals.filter(a=>a.status==='pending').length;
+  const sup=tickets.filter(t=>t.status==='open').length;
+  document.getElementById('s-tot').textContent=requests.length;
+  document.getElementById('s-pen').textContent=pen;
+  document.getElementById('s-acc').textContent=acc;
+  document.getElementById('s-rej').textContent=rej;
+  document.getElementById('s-usr').textContent=users.length;
+  document.getElementById('s-app').textContent=app;
+  document.getElementById('s-sup').textContent=sup;
+}
+function updateCounts(tickets=[]) {
+  document.getElementById('cnt-req').textContent=requests.filter(r=>r.status==='pending').length;
+  document.getElementById('cnt-app').textContent=appeals.filter(a=>a.status==='pending').length;
+  document.getElementById('cnt-sup').textContent=(tickets||[]).filter(t=>t.status==='open').length;
+}
+
+// ── Dashboard ──
+function renderDashPend() {
+  const list=requests.filter(r=>r.status==='pending').slice(0,8);
+  const tb=document.getElementById('dash-pend');
+  if(!list.length){tb.innerHTML='<tr class="empty"><td colspan="4">Aucune demande en attente</td></tr>';return;}
+  tb.innerHTML=list.map(r=>`<tr>
+    <td><strong>${esc(r.name)}</strong></td><td>${esc(r.email)}</td>
+    <td>${fmt(r.createdAt)}</td>
+    <td><div class="btns">
+      <button class="btn bg"  onclick="acceptReq('${r.id}')">✅ Accepter</button>
+      <button class="btn brd" onclick="openRejectModal('${r.id}')">❌ Refuser</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ── Requests ──
+function renderReq() {
+  const s=document.getElementById('req-s').value.toLowerCase();
+  const f=document.getElementById('req-f').value;
+  let list=requests;
+  if(f!=='all') list=list.filter(r=>r.status===f);
+  if(s) list=list.filter(r=>r.name?.toLowerCase().includes(s)||r.email?.toLowerCase().includes(s));
+  const tb=document.getElementById('req-body');
+  if(!list.length){tb.innerHTML='<tr class="empty"><td colspan="6">Aucune demande</td></tr>';return;}
+  tb.innerHTML=list.map(r=>`<tr>
+    <td><strong>${esc(r.name)}</strong></td><td>${esc(r.email)}</td>
+    <td><code>${esc(r.password)}</code></td>
+    <td>${sbadge(r.status)}</td><td>${fmt(r.createdAt)}</td>
+    <td><div class="btns">
+      ${r.status==='pending'?`<button class="btn bg" onclick="acceptReq('${r.id}')">✅</button>
+        <button class="btn brd" onclick="openRejectModal('${r.id}')">❌</button>`:''}
+      <button class="btn bgh" onclick="delReq('${r.id}')">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+async function acceptReq(id){const d=await api('POST',`/accept/${id}`);if(d.success){toast('Demande acceptée ✅');await fetchAll();renderReq();renderDashPend();}else toast(d.message||'Erreur',false);}
+
+function openRejectModal(id){
+  document.getElementById('rej-req-id').value=id;
+  document.getElementById('rej-no-delay').checked=true;
+  document.getElementById('delay-picker').style.display='none';
+  document.getElementById('rej-duration').value='24';
+  document.getElementById('rej-unit').value='3600000';
+  document.getElementById('modal-reject').classList.add('open');
+}
+
+async function confirmReject(){
+  const id=document.getElementById('rej-req-id').value;
+  const useDelay=document.getElementById('rej-with-delay').checked;
+  let cooldownMs=0;
+  if(useDelay){
+    const dur =Number(document.getElementById('rej-duration').value)||24;
+    const unit=Number(document.getElementById('rej-unit').value)||3600000;
+    cooldownMs=dur*unit;
+  }
+  const d=await api('POST',`/reject/${id}`,{cooldownMs});
+  if(d.success){
+    toast(useDelay?`Refusée — délai de ${formatDelay(cooldownMs)} imposé`:'Refusée');
+    closeModal('modal-reject');
+    await fetchAll();
+    renderReq();
+    renderDashPend();
+  }else toast(d.message||'Erreur',false);
+}
+
+function formatDelay(ms){
+  if(ms>=86400000) return Math.round(ms/86400000)+'j';
+  if(ms>=3600000)  return Math.round(ms/3600000)+'h';
+  return Math.round(ms/60000)+'min';
+}
+async function delReq(id){if(!confirm('Supprimer ?'))return;const d=await api('DELETE',`/request/${id}`);if(d.success){toast('Supprimée');await fetchAll();renderReq();}else toast('Erreur',false);}
+async function clearRejected(){if(!confirm('Supprimer toutes les refusées ?'))return;const d=await api('DELETE','/requests/rejected');if(d.success){toast(`${d.removed} supprimée(s)`);await fetchAll();renderReq();}else toast('Erreur',false);}
+
+// ── Users ──
+function renderUsers() {
+  const s=document.getElementById('usr-s').value.toLowerCase();
+  let list=users.filter(u=>!u.banned);
+  if(s) list=list.filter(u=>u.name?.toLowerCase().includes(s)||u.email?.toLowerCase().includes(s));
+  const tb=document.getElementById('usr-body');
+  if(!list.length){tb.innerHTML='<tr class="empty"><td colspan="6">Aucun utilisateur actif</td></tr>';return;}
+  tb.innerHTML=list.map(u=>`<tr>
+    <td><strong>${esc(u.name)}</strong></td><td>${esc(u.email)}</td>
+    <td>${u.role==='admin'?'<span class="badge bbl">🛡️ Admin</span>':'<span class="badge bu">👤 User</span>'}</td>
+    <td><span class="badge ba">● Actif</span></td><td>${fmt(u.createdAt)}</td>
+    <td><div class="btns">
+      <button class="btn bbl2"  onclick="openEdit('${u.id}')">✏️</button>
+      <button class="btn byl"   onclick="openBan('${u.id}')">🚫</button>
+      <button class="btn bgh"   onclick="openActivity('${u.id}','${esc(u.name)}')">📋</button>
+      <button class="btn brd"   onclick="delUser('${u.id}')">🗑</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ── Activity modal ──
+async function openActivity(userId, userName) {
+  document.getElementById('act-username').textContent = userName;
+  document.getElementById('act-timeline').innerHTML = '<div style="text-align:center;color:#334155;padding:2rem">Chargement…</div>';
+  document.getElementById('modal-activity').classList.add('open');
+
+  try {
+    const r = await fetch(`/api/activity?userId=${userId}&limit=150`, { headers: H() });
+    const list = await r.json();
+    renderTimeline(list);
+  } catch {
+    document.getElementById('act-timeline').innerHTML = '<div style="color:#f87171;padding:1rem">Erreur de chargement.</div>';
+  }
+}
+
+function renderTimeline(list) {
+  const box = document.getElementById('act-timeline');
+  if (!Array.isArray(list) || !list.length) {
+    box.innerHTML = '<div style="text-align:center;color:#334155;padding:2rem;font-style:italic">Aucune activité enregistrée.</div>';
+    return;
+  }
+
+  const colorMap = {
+    login:'#3b82f6', logout:'#64748b', banned:'#ef4444', unbanned:'#22c55e',
+    role_changed:'#a855f7', profile_edited:'#60a5fa', account_created:'#22c55e',
+    appeal_submitted:'#f59e0b', appeal_accepted:'#22c55e', appeal_rejected:'#ef4444',
+    message_received:'#3b82f6', support_sent:'#8b5cf6', support_replied:'#22c55e',
+    password_changed:'#f59e0b',
+  };
+
+  box.innerHTML = `<div style="position:relative;padding-left:1.5rem">
+    <div style="position:absolute;left:.55rem;top:0;bottom:0;width:2px;background:rgba(51,65,85,.5);border-radius:999px"></div>
+    ${list.map((e,i) => {
+      const color = colorMap[e.action] || '#475569';
+      return `<div style="position:relative;margin-bottom:1rem;padding-left:.75rem">
+        <div style="position:absolute;left:-.97rem;top:.35rem;width:10px;height:10px;border-radius:50%;background:${color};box-shadow:0 0 0 3px rgba(2,8,23,1),0 0 0 5px ${color}33;flex-shrink:0"></div>
+        <div style="background:rgba(15,23,42,.8);border:1px solid rgba(51,65,85,.4);border-radius:10px;padding:.75rem 1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem;flex-wrap:wrap;gap:.3rem">
+            <span style="font-size:.8rem;font-weight:600;color:${color}">${e.icon} ${actionLabel(e.action)}</span>
+            <span style="font-size:.65rem;color:#334155;font-family:monospace">${fmtFull(e.ts)}</span>
+          </div>
+          <div style="font-size:.8rem;color:#94a3b8;line-height:1.5">${esc(e.details)}</div>
+          ${e.performedByName && e.performedByName !== e.userId ? `<div style="font-size:.65rem;color:#475569;margin-top:.25rem">Par : ${esc(e.performedByName)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function actionLabel(a) {
+  const m = {
+    login:'Connexion', logout:'Déconnexion', banned:'Compte suspendu', unbanned:'Compte réactivé',
+    role_changed:'Rôle modifié', profile_edited:'Profil modifié', account_created:'Compte créé',
+    appeal_submitted:'Appel de ban soumis', appeal_accepted:'Appel accepté', appeal_rejected:'Appel refusé',
+    message_received:'Message reçu', support_sent:'Ticket assistance', support_replied:'Réponse assistance',
+    password_changed:'Mot de passe changé',
+  };
+  return m[a] || a;
+}
+
+function fmtFull(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+// ── Appeals ──
+function renderAppeals() {
+  const tb=document.getElementById('app-body');
+  if(!appeals.length){tb.innerHTML='<tr class="empty"><td colspan="6">Aucun appel de ban</td></tr>';return;}
+  const sorted=[...appeals].sort((a,b)=>b.createdAt-a.createdAt);
+  tb.innerHTML=sorted.map(a=>`<tr>
+    <td><strong>${esc(a.userName)}</strong></td><td>${esc(a.userEmail)}</td>
+    <td style="max-width:200px;white-space:normal;color:#94a3b8;font-size:.78rem">${esc(a.message)}</td>
+    <td>${a.status==='pending'?'<span class="badge bp">⏳ En attente</span>':a.status==='accepted'?'<span class="badge ba">✅ Accepté</span>':'<span class="badge br">❌ Refusé</span>'}</td>
+    <td>${fmt(a.createdAt)}</td>
+    <td><div class="btns">
+      ${a.status==='pending'?`
+        <button class="btn bg"  onclick="acceptAppeal('${a.id}')">✅ Débannir</button>
+        <button class="btn brd" onclick="rejectAppeal('${a.id}')">❌ Refuser</button>`
+      :'<span style="color:#334155;font-size:.72rem">Traité</span>'}
+    </div></td>
+  </tr>`).join('');
+}
+async function acceptAppeal(id){const d=await api('POST',`/api/appeal/accept/${id}`);if(d.success){toast('Utilisateur débanni ✅');await fetchAll();renderAppeals();}else toast(d.message||'Erreur',false);}
+async function rejectAppeal(id){const d=await api('POST',`/api/appeal/reject/${id}`);if(d.success){toast('Appel refusé');await fetchAll();renderAppeals();}else toast(d.message||'Erreur',false);}
+
+// ── Edit modal ──
+function openEdit(id) {
+  const u=users.find(u=>u.id===id);if(!u)return;
+  document.getElementById('edit-id').value=u.id;
+  document.getElementById('edit-name').value=u.name||'';
+  document.getElementById('edit-email').value=u.email||'';
+  document.getElementById('edit-pass').value='';
+  document.getElementById('edit-role').value=u.role||'user';
+  document.getElementById('modal-edit').classList.add('open');
+}
+async function saveEdit() {
+  const id=document.getElementById('edit-id').value;
+  const body={name:document.getElementById('edit-name').value,email:document.getElementById('edit-email').value,role:document.getElementById('edit-role').value};
+  const p=document.getElementById('edit-pass').value;if(p)body.password=p;
+  const d=await api('PUT',`/user/${id}`,body);
+  if(d.success){toast('Modifié ✅');closeModal('modal-edit');await fetchAll();renderUsers();}else toast(d.message||'Erreur',false);
+}
+
+// ── Ban modal ──
+function openBan(id) {
+  const u=users.find(u=>u.id===id);if(!u)return;
+  document.getElementById('ban-id').value=u.id;
+  document.getElementById('ban-name').value=u.name;
+  document.getElementById('ban-reason').value='';
+  document.getElementById('modal-ban').classList.add('open');
+}
+async function confirmBan() {
+  const id=document.getElementById('ban-id').value;
+  const reason=document.getElementById('ban-reason').value;
+  const d=await api('POST',`/ban/${id}`,{reason});
+  if(d.success){toast('Compte banni et supprimé de la base 🚫');closeModal('modal-ban');await fetchAll();renderUsers();}
+  else toast(d.message||'Erreur',false);
+}
+async function delUser(id){if(!confirm('Supprimer définitivement ?'))return;const d=await api('DELETE',`/user/${id}`);if(d.success){toast('Supprimé');await fetchAll();renderUsers();}else toast(d.message||'Erreur',false);}
+
+// ── Messages admin ──
+function populateMsgTargets() {
+  const sel=document.getElementById('msg-target');
+  const cur=sel.value;
+  sel.innerHTML='<option value="all">📢 Tous les utilisateurs</option>';
+  users.filter(u=>!u.banned).forEach(u=>{
+    const o=document.createElement('option');
+    o.value=u.id; o.textContent=`👤 ${u.name} (${u.email})`; sel.appendChild(o);
+  });
+  sel.value=cur||'all';
+}
+async function sendAdminMsg() {
+  const targetId=document.getElementById('msg-target').value;
+  const content=document.getElementById('msg-content').value.trim();
+  if(!content){toast('Message vide',false);return;}
+  const sel=document.getElementById('msg-target');
+  const targetName=sel.options[sel.selectedIndex].text;
+  const d=await api('POST','/api/admin/message',{targetId,content,targetName});
+  if(d.success){toast('Message envoyé 📣');document.getElementById('msg-content').value='';renderMsgs();}
+  else toast(d.message||'Erreur',false);
+}
+async function renderMsgs() {
+  const msgs=await fetch('/api/admin/messages',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+  const box=document.getElementById('msg-list');
+  if(!Array.isArray(msgs)||!msgs.length){box.innerHTML='<div style="color:#334155;font-size:.82rem;padding:1rem;text-align:center;font-style:italic">Aucun message envoyé.</div>';return;}
+  const sorted=[...msgs].sort((a,b)=>b.createdAt-a.createdAt);
+  box.innerHTML=sorted.map(m=>`
+    <div class="amsg">
+      <div class="dot"></div>
+      <div class="body">
+        <div class="to">→ ${esc(m.targetName||'Tous')}</div>
+        <div class="txt">${esc(m.content)}</div>
+        <div class="meta">Envoyé par ${esc(m.from)} · ${fmt(m.createdAt)}</div>
+      </div>
+      <button class="btn brd" onclick="delMsg('${m.id}')" style="align-self:center;flex-shrink:0">🗑</button>
+    </div>`).join('');
+}
+async function delMsg(id){const d=await api('DELETE',`/api/admin/message/${id}`);if(d.success){toast('Supprimé');renderMsgs();}else toast('Erreur',false);}
+
+// ── Support tickets ──
+async function renderTickets() {
+  const tickets=await fetch('/api/support',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+  const box=document.getElementById('tickets-list');
+  if(!Array.isArray(tickets)||!tickets.length){box.innerHTML='<div style="color:#334155;font-size:.82rem;padding:1rem;text-align:center;font-style:italic">Aucun ticket d\'assistance.</div>';return;}
+  const sorted=[...tickets].sort((a,b)=>b.createdAt-a.createdAt);
+  box.innerHTML=sorted.map(t=>`
+    <div class="ticket ${t.status==='closed'?'ticket-closed':''}">
+      <div class="th">
+        <div>
+          <span class="user">${esc(t.userName)}</span>
+          <span style="color:#475569;font-size:.75rem;margin-left:.5rem">${esc(t.userEmail)}</span>
+          ${t.status==='open'?'<span class="badge bp" style="margin-left:.5rem">● Ouvert</span>':'<span class="badge bgh" style="margin-left:.5rem">Fermé</span>'}
+        </div>
+        <div style="display:flex;gap:.4rem;align-items:center">
+          <span class="tdate">${fmt(t.createdAt)}</span>
+          <button class="btn brd" onclick="delTicket('${t.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="tmsg">${esc(t.message)}</div>
+      ${t.adminReply?`<div class="admin-reply">💬 Réponse admin : ${esc(t.adminReply)}</div>`:`
+        <div class="reply-box">
+          <input type="text" id="reply-${t.id}" placeholder="Répondre à ${esc(t.userName)}…">
+          <button class="btn bg" onclick="replyTicket('${t.id}')">Répondre →</button>
+        </div>`}
+    </div>`).join('');
+}
+async function replyTicket(id) {
+  const v=document.getElementById('reply-'+id)?.value?.trim();
+  if(!v){toast('Réponse vide',false);return;}
+  const d=await api('POST',`/api/support/reply/${id}`,{reply:v});
+  if(d.success){toast('Réponse envoyée ✅');renderTickets();}else toast(d.message||'Erreur',false);
+}
+async function delTicket(id){const d=await api('DELETE',`/api/support/${id}`);if(d.success){toast('Supprimé');renderTickets();}else toast('Erreur',false);}
+
+// ── Purge ──
+function openPurge() {
+  ['p-requests','p-appeals','p-messages','p-support','p-activity'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  document.getElementById('modal-purge').classList.add('open');
+}
+
+async function executePurge() {
+  const map = { requests:'p-requests', appeals:'p-appeals', messages:'p-messages', support:'p-support', activity:'p-activity' };
+  const targets = Object.entries(map).filter(([,id]) => document.getElementById(id).checked).map(([k]) => k);
+  if (!targets.length) { toast('Sélectionnez au moins une catégorie', false); return; }
+
+  const labels = { requests:'demandes', appeals:'appels', messages:'messages', support:'tickets', activity:'activités' };
+  const names = targets.map(t => labels[t]).join(', ');
+  if (!confirm(`Supprimer définitivement : ${names} ?\n\nCette action est irréversible.`)) return;
+
+  const btn = document.getElementById('purge-confirm-btn');
+  btn.disabled = true; btn.textContent = 'Suppression…';
+
+  const d = await api('POST', '/api/purge', { targets });
+  btn.disabled = false; btn.textContent = '🗑 Supprimer la sélection';
+
+  if (d.success) {
+    const summary = Object.entries(d.counts).map(([k,v]) => `${labels[k]} (${v})`).join(', ');
+    toast(`✅ Purgé : ${summary}`);
+    closeModal('modal-purge');
+    await fetchAll();
+    renderReq(); renderUsers();
+    renderMsgs(); renderTickets();
+  } else {
+    toast(d.message || 'Erreur lors de la purge', false);
+  }
+}
+
+// ── Console logs ──
+async function fetchLogs() {
+  const d=await fetch('/api/logs',{headers:H()}).then(r=>r.json()).catch(()=>[]);
+  if(Array.isArray(d)){logLines=d;renderLogs();}
+}
+function renderLogs() {
+  const box=document.getElementById('console-box');
+  if(!logLines.length){box.innerHTML='<span style="color:#1e3a5f">// Aucun log</span>';return;}
+  box.innerHTML=logLines.map(l=>{
+    const ts=new Date(l.ts).toLocaleTimeString('fr-FR');
+    const cls=l.level==='error'?'le':l.level==='warn'?'lw':'li2';
+    return `<div class="ll"><span class="lts">[${ts}]</span><span class="${cls}">${esc(l.msg)}</span></div>`;
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+// ── Helpers ──
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(ts){if(!ts)return'—';return new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function sbadge(s){const m={pending:['bp','⏳ En attente'],accepted:['ba','✅ Acceptée'],rejected:['br','❌ Refusée']};const[c,l]=m[s]||['','—'];return `<span class="badge ${c}">${l}</span>`;}
+
+function logout(){fetch('/api/logout',{method:'POST',headers:H()}).catch(()=>{});localStorage.clear();window.location.href='/login.html';}
+
+fetchAll();
+setInterval(fetchAll,30000);
+</script>
+<script src="/lang.js"></script>
+<script src="/skypointy/widget.js"></script>
+</body>
+</html>

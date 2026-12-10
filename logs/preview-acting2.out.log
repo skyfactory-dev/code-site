@@ -1,0 +1,128 @@
+[Server] 📁 Dossier statique : page/
+✅ TournDB chargée : 2 users, 2 demandes
+✅ DB chargée : 3 users, 2 requêtes, 645 activités
+✅ ActingDB chargée : 1 actingUsers, 2 projets
+[Migration T010] ✅ Structure utilisateurs vérifiée.
+[BotAccess] ✅ 2 accès bot restaurés depuis botaccess.json
+[Bot] ℹ️  BOT_TOKEN absent — bot Discord principal non démarré
+[SkybotManager] Auto-démarrage bot: SkyCAT (sadmin-skycat-001)
+[SkybotManager] 🚀 Démarrage bot user=sadmin-skycat-001
+[SkybotManager] User 9dce4444-dc0d-4582-b36d-f0c2ac236572: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] User 9b6d447b-ff1e-4576-b227-8d119994eb84: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] 1 bot(s) démarrés au démarrage
+◇ injected env (42) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+[TournelyBot] ✅ Cmd: /activate
+[TournelyBot] ✅ Cmd: /ticket
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajouterequipe
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajoutertournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annonceami
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncecheck
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncedebut
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncegagnant
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncetournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /detailtournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /help
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionauto
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionchef
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionjoueur
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /listetournois
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimerequipe
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimertournoi
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 📋 1 commande(s) personnalisée(s) trouvée(s)
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd perso: /bonjour
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🔑 Connexion Discord…
+[TournelyBot] 🔑 Connexion Discord…
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🟢 Connecté: Toursky#8501
+[TournelyBot] 🟢 Connecté: TOURNELYBOT#4622
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ 16 commande(s) déployée(s) sur guild 1370026470013014116
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ℹ️ Rôle "Annonce tournoi" déjà présent sur ACESKY_ESPORT
+[TournelyBot] ✅ 2 commande(s) déployée(s) (globales)
+[TournelyBot] 👥 Utilisateurs acceptés synchronisés : 2 (0 ajouté(s), 0 rôle(s) attribué(s))
+✅ Turso : base main restaurée
+✅ Turso : base acting restaurée
+✅ Turso : base tournament restaurée
+✅ Turso : base skypointy restaurée
+✅ Turso : base mail restaurée
+✅ Stockage persistant cloud actif (Turso)
+
+╔══════════════════════════════════════════════════════╗
+║        🏆  SkyBot Services — DÉMARRÉ                 ║
+╚══════════════════════════════════════════════════════╝
+
+  📡 Port        : 3000
+  📁 Static dir  : page/
+  📧 Email       : interwinogame@gmail.com
+  👥 Users       : 3  |  📋 Requêtes : 2  |  📢 Appels : 0
+
+  ┌──────────────────────────────────────────────────┐
+  │  🌐  PAGES PUBLIQUES                             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/
+  │  🌐  Services        → http://localhost:3000/service.html
+  │  🔑  Login général   → http://localhost:3000/login.html
+  ├──────────────────────────────────────────────────┤
+  │  🤖  PATIENCE BOT                                │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/patience/
+  │  🔐  Connexion       → http://localhost:3000/patience/login.html
+  │  📊  Dashboard       → http://localhost:3000/patience/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/patience/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  SKYBOT TOURNAMENT                           │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/skybot/
+  │  🔐  Connexion       → http://localhost:3000/skybot/login.html
+  │  📊  Dashboard       → http://localhost:3000/skybot/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/skybot/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  TOURNAMENT MANAGER (Matcherino)             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/sertourn/
+  │  🔐  Admin Login     → http://localhost:3000/sertourn/login.html
+  │  📊  Admin Panel     → http://localhost:3000/sertourn/dashboard.html
+  │  🧩  Extension       → cht/ (Firefox/Chrome)
+  │  🔌  API             → http://localhost:3000/api/tourn/
+  ├──────────────────────────────────────────────────┤
+  │  🏛️   TOURNADMIN (portail principal)              │
+  ├──────────────────────────────────────────────────┤
+  │  📊  Dashboard       → http://localhost:3000/dashboard.html
+  │  🛡️   Portail Admin   → http://localhost:3000/portal.html
+  │  🎮  Admin Tournoi   → http://localhost:3000/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🔗  SSO                                         │
+  ├──────────────────────────────────────────────────┤
+  │  🔑  Grant SSO       → POST http://localhost:3000/api/sso/grant
+  │  ✅  Verify SSO      → GET  http://localhost:3000/api/sso/verify
+  ├──────────────────────────────────────────────────┤
+  │  🤖  BOT DISCORD                                 │
+  ├──────────────────────────────────────────────────┤
+  │  🔗  Auto-login      → http://localhost:3000/auto-login.html
+  │  📡  /statusadmin    → POST /admin/statusadmin (localhost)
+  │  🔑  /gen-link       → POST /admin/generate-link (localhost)
+  │  🤖  Bot Discord     : ⚠️  désactivé (BOT_TOKEN manquant)
+  └──────────────────────────────────────────────────┘
+
+[18:34:49] GET /api/acttd
+[18:34:51] GET /api/acttd
+[18:34:53] GET /api/acttd
+[18:34:55] GET /api/acttd
+[18:35:17] GET /api/acttd
+[18:35:19] GET /api/acttd
+[18:35:21] GET /api/acttd
+[18:35:23] GET /api/acttd
+[18:35:25] GET /api/acttd
+[18:35:27] GET /api/acttd
+[18:35:29] GET /api/acttd
+[18:35:31] GET /api/acttd
+[18:35:33] GET /api/acttd
+[18:35:35] GET /api/acttd
+[18:35:37] GET /api/acttd
+[18:35:39] GET /api/acttd
+[18:35:41] GET /api/acttd
+[18:35:43] GET /api/acttd
+[18:35:45] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[18:35:47] GET /api/acttd
+[18:35:49] GET /api/acttd
+[18:35:51] GET /api/acttd

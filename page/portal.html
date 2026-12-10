@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portail — TournAdmin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#3b82f6;--dark:#020817;--card:rgba(13,20,40,.88)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh}
+
+/* Loader */
+#loader{position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:500}
+.spin{width:32px;height:32px;border:3px solid rgba(59,130,246,.18);border-top-color:#3b82f6;border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.75rem;background:rgba(2,8,23,.95);border-bottom:1px solid rgba(59,130,246,.13);backdrop-filter:blur(18px)}
+.brand{font-size:1rem;font-weight:800;color:#f1f5f9;display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.brand em{color:#3b82f6;font-style:normal}
+.topbar-right{display:flex;align-items:center;gap:.6rem}
+.chip{display:flex;align-items:center;gap:.45rem;padding:.32rem .78rem;background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.18);border-radius:999px;font-size:.77rem}
+.role-badge{padding:.1rem .48rem;border-radius:999px;font-size:.6rem;font-weight:700}
+.rb-user{background:rgba(100,116,139,.12);color:#94a3b8;border:1px solid rgba(100,116,139,.22)}
+.rb-modo{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.22)}
+.rb-admin{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.22)}
+.rb-super{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.22)}
+.rb-build{background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.22)}
+.rb-beta{background:rgba(6,182,212,.12);color:#67e8f9;border:1px solid rgba(6,182,212,.22)}
+.btn{padding:.44rem .95rem;border:none;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{opacity:.87;transform:translateY(-1px)}
+.btn-ghost{background:rgba(51,65,85,.32);color:#94a3b8;border:1px solid rgba(51,65,85,.5)}
+.btn-blue{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff}
+.btn-red{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+
+/* Layout */
+.main{max-width:1080px;margin:0 auto;padding:2.5rem 1.5rem}
+
+/* Section label */
+.sec-label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:#334155;margin-bottom:.9rem;margin-top:2.2rem;padding-bottom:.4rem;border-bottom:1px solid rgba(51,65,85,.3)}
+.sec-label:first-child{margin-top:0}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.85rem;margin-bottom:.5rem}
+.stat{background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.13);border-radius:12px;padding:1.1rem;display:flex;align-items:center;gap:.8rem}
+.stat .sv{font-size:1.4rem;font-weight:900;color:#60a5fa;line-height:1}
+.stat .sl{font-size:.66rem;color:#475569;margin-top:.2rem}
+
+/* Role selector tabs */
+.role-tabs{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:1.75rem}  .rt{padding:.42rem 1rem;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;color:#475569;transition:all .2s;border:1px solid transparent;background:rgba(13,20,40,.6)}
+  .ro-chip{margin-left:.45rem;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:.1rem .4rem;border-radius:999px;background:rgba(34,197,94,.14);color:#6ee7b7;border:1px solid rgba(34,197,94,.3)}
+  .ro-banner{display:flex;gap:.6rem;align-items:center;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.28);border-radius:12px;padding:.7rem .95rem;font-size:.78rem;color:#86efac;margin-bottom:1rem}
+  .sc[data-hidden="1"]{display:none !important}
+.rt:hover{border-color:rgba(59,130,246,.25);color:#94a3b8}
+.rt.active{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-color:transparent}
+
+/* Service grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-bottom:.5rem}
+.sc{background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:16px;padding:1.35rem;cursor:pointer;text-decoration:none;color:#e2e8f0;display:flex;flex-direction:column;gap:.45rem;transition:all .2s}
+.sc:hover{border-color:rgba(59,130,246,.42);transform:translateY(-3px);box-shadow:0 10px 32px rgba(37,99,235,.18)}
+.sc-icon{font-size:2rem;margin-bottom:.15rem}
+.sc-name{font-size:.9rem;font-weight:800;color:#f1f5f9}
+.sc-desc{font-size:.73rem;color:#475569;line-height:1.55;flex:1}
+.sc-tag{align-self:flex-start;padding:.1rem .48rem;border-radius:999px;font-size:.6rem;font-weight:700}
+.t-admin{background:rgba(37,99,235,.12);color:#60a5fa;border:1px solid rgba(37,99,235,.22)}
+.t-modo{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.t-super{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.t-build{background:rgba(168,85,247,.1);color:#c084fc;border:1px solid rgba(168,85,247,.2)}
+.t-user{background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.2)}
+
+/* Sections visibility */
+.role-section{display:none}
+.role-section.visible{display:block}
+
+/* ACTTD Manager */
+.acttd-table{width:100%;background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:14px;overflow:hidden;margin-bottom:1.25rem}
+.acttd-head{display:grid;grid-template-columns:1fr 2fr auto;gap:1rem;padding:.72rem 1.25rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.66rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em}
+.acttd-row{display:grid;grid-template-columns:1fr 2fr auto;gap:1rem;padding:.75rem 1.25rem;border-bottom:1px solid rgba(51,65,85,.2);align-items:center;font-size:.83rem}
+.acttd-row:last-child{border-bottom:none}
+.acttd-key{font-weight:600;color:#f1f5f9}
+.acttd-desc{color:#64748b;font-size:.76rem}
+select.acttd-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:7px;color:#e2e8f0;padding:.36rem .6rem;font-size:.78rem;font-family:inherit;outline:none;cursor:pointer;transition:border-color .2s}
+select.acttd-sel:focus{border-color:#3b82f6}
+select.acttd-sel[data-val="active"]{border-color:rgba(34,197,94,.35);color:#4ade80}
+select.acttd-sel[data-val="lock"]{border-color:rgba(239,68,68,.35);color:#f87171}
+select.acttd-sel[data-val="soon"]{border-color:rgba(59,130,246,.35);color:#60a5fa}
+select.acttd-sel[data-val="maintenance"]{border-color:rgba(245,158,11,.35);color:#fbbf24}
+
+/* User management */
+.user-table{width:100%;border-collapse:collapse;background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:14px;overflow:hidden}
+.user-table th{padding:.65rem 1.1rem;text-align:left;font-size:.65rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35)}
+.user-table td{padding:.7rem 1.1rem;font-size:.81rem;border-bottom:1px solid rgba(51,65,85,.2)}
+.user-table tr:last-child td{border-bottom:none}
+.user-table tr:hover td{background:rgba(59,130,246,.03)}
+.ubadge{display:inline-flex;padding:.1rem .45rem;border-radius:999px;font-size:.62rem;font-weight:700}
+
+select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:6px;color:#e2e8f0;padding:.28rem .55rem;font-size:.74rem;font-family:inherit;outline:none;cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem 1.2rem;font-size:.82rem;color:#f1f5f9;z-index:9999;animation:fadeIn .18s ease;box-shadow:0 8px 28px rgba(0,0,0,.45);display:none}
+.toast.ok{border-color:rgba(34,197,94,.3);color:#4ade80;display:flex}
+.toast.err{border-color:rgba(239,68,68,.3);color:#f87171;display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Notification badges */
+.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;background:#ef4444;border-radius:999px;font-size:.58rem;font-weight:800;color:#fff;margin-left:.4rem;line-height:1;animation:badgePop .2s ease}
+@keyframes badgePop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.notif-dot{display:inline-block;width:7px;height:7px;background:#ef4444;border-radius:50%;margin-left:.35rem;animation:badgePop .2s ease;flex-shrink:0}
+
+/* Logs */
+.log-list{background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:14px;overflow:hidden;max-height:360px;overflow-y:auto}
+.log-entry{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 1.1rem;border-bottom:1px solid rgba(51,65,85,.2);font-size:.78rem}
+.log-entry:last-child{border-bottom:none}
+.log-time{color:#334155;font-size:.68rem;font-family:monospace;flex-shrink:0;min-width:60px;padding-top:1px}
+.log-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.log-msg{color:#94a3b8;flex:1;line-height:1.4}
+.log-who{color:#475569;font-size:.68rem}
+
+/* ── Incident cards ── */
+.inc-card{background:rgba(13,20,40,.82);border:1px solid rgba(51,65,85,.35);border-radius:12px;padding:1rem 1.2rem;border-left:3px solid rgba(51,65,85,.5)}
+.inc-card.major{border-left-color:#ef4444}
+.inc-card.partial{border-left-color:#f59e0b}
+.inc-card.minor{border-left-color:#3b82f6}
+.inc-card.maintenance{border-left-color:#8b5cf6}
+.inc-card.resolved{opacity:.6}
+.inc-card-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem}
+.inc-card-title{font-weight:700;font-size:.86rem;color:#f1f5f9}
+.inc-chip{padding:.1rem .48rem;border-radius:999px;font-size:.6rem;font-weight:700}
+.ic-major {background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.ic-minor {background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.ic-partial{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.ic-ok{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.ic-maint{background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.2)}
+.inc-card-body{font-size:.77rem;color:#64748b;margin-bottom:.4rem}
+.inc-card-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.inc-act{padding:.25rem .65rem;border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:all .15s}
+.ia-resolve{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.ia-resolve:hover{background:rgba(34,197,94,.2)}
+.ia-update{background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.ia-update:hover{background:rgba(59,130,246,.2)}
+.ia-delete{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.18)}
+.ia-delete:hover{background:rgba(239,68,68,.18)}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .topbar{padding:.7rem 1rem;flex-wrap:wrap;gap:.5rem}
+  .topbar-right{gap:.35rem}
+  .topbar-right .btn{padding:.35rem .65rem;font-size:.72rem}
+  .chip span:first-child+span{display:none}
+  .main{padding:1.5rem 1rem}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .role-tabs{gap:.2rem}
+  .rt{padding:.35rem .75rem;font-size:.72rem}
+  .grid{grid-template-columns:1fr}
+  .user-table th,.user-table td{padding:.5rem .7rem;font-size:.76rem}
+  .acttd-head,.acttd-row{grid-template-columns:1fr auto;gap:.5rem}
+  .acttd-desc{display:none}
+  .sec-label{margin-top:1.5rem}
+}
+@media(max-width:480px){
+  .topbar-right .btn-ghost:first-child{display:none}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stat{padding:.75rem}
+  .sv{font-size:1.1rem}
+  .user-table{font-size:.74rem}
+  .role-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:.25rem}
+  .role-tabs::-webkit-scrollbar{display:none}
+}
+</style>
+</head>
+<body>
+<div id="loader"><div class="spin"></div><div style="font-size:.76rem;color:#334155">Vérification…</div></div>
+
+<header class="topbar">
+  <a class="brand" href="/service.html">🏆 <em>TournAdmin</em> · Portail</a>
+  <div class="topbar-right">
+    <div class="chip">
+      <span id="u-avatar" style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;flex-shrink:0"></span>
+      <span id="u-name" style="font-size:.78rem">—</span>
+      <span id="u-role-badge" class="role-badge"></span>
+    </div>
+    <a href="/service.html" class="btn btn-ghost" id="btn-accueil">🏠 Accueil</a>
+    <div id="global-notif-wrap" style="display:none;position:relative">
+      <div id="global-notif-dot" style="width:8px;height:8px;background:#ef4444;border-radius:50%;border:2px solid rgba(2,8,23,.95);animation:badgePop .2s ease"></div>
+    </div>
+    <button class="btn btn-red" id="btn-logout">⎋ Quitter</button>
+  </div>
+</header>
+
+<main class="main" id="main-content" style="display:none">
+
+  <!-- Stats globales -->
+  <div class="sec-label">Vue d'ensemble</div>
+  <div class="stats-row">
+    <div class="stat"><div><div class="sv" id="st-users">—</div><div class="sl">Utilisateurs</div></div></div>
+    <div class="stat"><div><div class="sv" id="st-req">—</div><div class="sl">Demandes</div></div></div>
+    <div class="stat"><div><div class="sv">3</div><div class="sl">Services actifs</div></div></div>
+    <div class="stat"><div><div class="sv">✅</div><div class="sl">Serveur en ligne</div></div></div>
+  </div>
+
+  <!-- Navigation par rôle -->
+  <div class="role-tabs" id="role-tabs"></div>
+
+  <!-- Section : UTILISATEUR -->
+  <div class="role-section" id="sec-user">
+    <div class="sec-label">Mes services</div>
+    <div class="grid">
+      <a class="sc" href="/patience/dashboard.html"><div class="sc-icon"><img src="/logo/patience%20bot.png" alt="Patience Bot" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🤖'"></div><div class="sc-name">Patience Bot</div><div class="sc-desc">Mon espace Patience Bot — points, activité, plateformes connectées.</div><span class="sc-tag t-user">Mon espace</span></a>
+      <a class="sc" href="/skybot/dashboard.html"><div class="sc-icon"><img src="/logo/skybot%20tournament.png" alt="SkyBot Tournament" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🏆'"></div><div class="sc-name">SkyBot Tournament</div><div class="sc-desc">Mon espace SkyBot — tournois en cours, équipes, classements.</div><span class="sc-tag t-user">Mon espace</span></a>
+      <a class="sc" href="/sertourn/dashboard.html"><div class="sc-icon"><img src="/logo/sertourn.png" alt="SérTourn" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🎮'"></div><div class="sc-name">SérTourn</div><div class="sc-desc">Mon espace SérTourn — tournois compétitifs, profil joueur.</div><span class="sc-tag t-user">Mon espace</span></a>
+      <a class="sc" href="/acting/dashboard.html" style="border-color:rgba(220,160,30,.25);background:rgba(220,160,30,.04)"><div class="sc-icon"><img src="/logo/acting%20studio.png" alt="Acting Studio" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🎬'"></div><div class="sc-name" style="color:#dca01e">Acting Studio</div><div class="sc-desc">Mon espace cinéma — projets, scripts, personnages, casting.</div><span class="sc-tag" style="background:rgba(220,160,30,.1);color:#dca01e;border:1px solid rgba(220,160,30,.25)">Mon espace</span></a>
+      <!-- SkyMail — carte « Mes services » : affichée comme les autres services, avec lien vers /mail/ -->
+      <a class="sc" href="/mail/" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.05)"><div class="sc-icon">📧</div><div class="sc-name" style="color:#a5b4fc">SkyMail</div><div class="sc-desc">Mon webmail — boîtes @skyfactory.mailk.us, envois, réception.</div><span class="sc-tag t-modo">Webmail</span></a>
+      <!-- SkyAds — cartes « Mes services » : visibles uniquement pour les admins et les
+           utilisateurs auxquels le service annonceur/publisher a été assigné (voir initPortal). -->
+      <a class="sc" id="sc-annonceur" href="/annonceur.html" style="display:none;border-color:rgba(244,114,182,.3);background:rgba(244,114,182,.05)"><div class="sc-icon">📢</div><div class="sc-name" style="color:#f472b6">SkyAds — Annonceur</div><div class="sc-desc">Mes campagnes publicitaires — création, budget en points, répondants.</div><span class="sc-tag" style="background:rgba(244,114,182,.1);color:#f472b6;border:1px solid rgba(244,114,182,.25)">Annonceur</span></a>
+      <a class="sc" id="sc-publisher" href="/publisher.html" style="display:none;border-color:rgba(45,212,191,.3);background:rgba(45,212,191,.05)"><div class="sc-icon">🌐</div><div class="sc-name" style="color:#2dd4bf">SkyAds — Publisher</div><div class="sc-desc">Mon réseau — liens uniques, diffusion des campagnes, gains.</div><span class="sc-tag" style="background:rgba(45,212,191,.1);color:#2dd4bf;border:1px solid rgba(45,212,191,.25)">Publisher</span></a>
+    </div>
+
+    <!-- Points section -->
+    <div class="sec-label" style="margin-top:1.75rem">💎 Mes Points</div>
+    <div style="background:rgba(220,160,30,.06);border:1px solid rgba(220,160,30,.18);border-radius:14px;padding:1.25rem;margin-bottom:.75rem">
+      <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap">
+        <div>
+          <div style="font-size:1.75rem;font-weight:900;color:#dca01e" id="portal-pts-num">—</div>
+          <div style="font-size:.7rem;color:#64748b;font-weight:600">points disponibles</div>
+        </div>
+        <div style="flex:1;min-width:180px">
+          <div style="display:flex;gap:.5rem">
+            <input type="text" id="portal-code-input" placeholder="Code promo…" style="flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none;text-transform:uppercase">
+            <button onclick="portalRedeemCode()" style="padding:.55rem 1rem;background:rgba(220,160,30,.14);border:1px solid rgba(220,160,30,.4);border-radius:9px;color:#dca01e;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">Valider</button>
+          </div>
+          <div id="portal-code-msg" style="font-size:.72rem;margin-top:.35rem;display:none"></div>
+        </div>
+        <a href="/acting/dashboard.html#points" style="display:flex;align-items:center;gap:.35rem;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.3);border-radius:9px;color:#dca01e;text-decoration:none;padding:.55rem .9rem;font-size:.78rem;font-weight:700;flex-shrink:0">🛒 Acheter</a>
+      </div>
+    </div>
+    <!-- DevMode card — visible uniquement pour beta_tester -->
+    <div id="beta-devmode-section" style="display:none">
+      <div class="sec-label" style="color:#67e8f9">🧪 Accès Beta — DevMode</div>
+      <div class="grid">
+        <a class="sc" id="beta-devmode-link" href="#" target="_blank" style="border-color:rgba(6,182,212,.35);background:rgba(6,182,212,.06)">
+          <div class="sc-icon">🧪</div>
+          <div class="sc-name" style="color:#67e8f9">Serveur DevMode</div>
+          <div class="sc-desc">Environnement sandbox isolé — testez les fonctionnalités en avant-première sans affecter la production.</div>
+          <span class="sc-tag" style="background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3)">Beta</span>
+        </a>
+        <div class="sc" style="border-color:rgba(6,182,212,.2);background:rgba(6,182,212,.04);cursor:default">
+          <div class="sc-icon">📋</div>
+          <div class="sc-name" style="color:#67e8f9">Votre rôle</div>
+          <div class="sc-desc">En tant que Beta Tester, vos retours sont précieux. Signalez tout bug ou comportement inattendu à l'équipe.</div>
+          <span class="sc-tag" style="background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3)">Tester</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section : MODÉRATION -->
+  <div class="role-section" id="sec-modo">
+    <div class="sec-label">Outils de modération</div>
+    <div class="grid">
+      <a class="sc" href="/admin.html#users"><div class="sc-icon">👥</div><div class="sc-name">Utilisateurs</div><div class="sc-desc">Consulter la liste des utilisateurs, voir les statuts et activités.</div><span class="sc-tag t-modo">Modération</span></a>
+      <a class="sc" href="/admin.html#logs"><div class="sc-icon">📋</div><div class="sc-name">Journaux d'activité</div><div class="sc-desc">Consulter les logs de modération et les actions récentes.</div><span class="sc-tag t-modo">Lecture</span></a>
+      <a class="sc" href="/admin.html#tickets"><div class="sc-icon">💬</div><div class="sc-name">Tickets support</div><div class="sc-desc">Voir et répondre aux tickets de support utilisateurs.</div><span class="sc-tag t-modo">Support</span></a>
+    </div>
+
+    <!-- Services assignés au modo -->
+    <div class="sec-label">🎯 Mes services assignés</div>
+    <div id="modo-services-assigned" style="margin-bottom:1.5rem">
+      <div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>
+    </div>
+
+    <!-- Demande d'accès à un nouveau service -->
+    <div class="sec-label">📨 Demander l'accès à un service</div>
+    <div style="background:rgba(13,20,40,.75);border:1px solid rgba(51,65,85,.4);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem">
+      <p style="font-size:.78rem;color:#475569;margin-bottom:.9rem;line-height:1.6">Si vous souhaitez modérer un service sur lequel vous n'êtes pas encore assigné, envoyez une demande. Un administrateur l'examinera.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Service demandé</label>
+          <select id="sr-service" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+            <option value="">— Choisir —</option>
+            <option value="skybot">🏆 SkyBot Tournament</option>
+            <option value="patiencenaw">🤖 Patience Bot</option>
+            <option value="sertourn">🎮 SérTourn</option>
+            <option value="skymail">📧 SkyMail</option>
+            <option value="annonceur">📢 SkyAds — Annonceur</option>
+            <option value="publisher">🌐 SkyAds — Publisher</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Message (optionnel)</label>
+          <input id="sr-message" type="text" placeholder="Pourquoi voulez-vous ce service ?" maxlength="200" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <button onclick="submitStaffRequest()" style="padding:.5rem 1.1rem;background:linear-gradient(135deg,rgba(37,99,235,.3),rgba(59,130,246,.2));border:1px solid rgba(59,130,246,.3);border-radius:9px;color:#60a5fa;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">📨 Envoyer la demande</button>
+      <span id="sr-status" style="margin-left:.75rem;font-size:.75rem;color:#475569"></span>
+    </div>
+
+    <!-- Logs dans le portail -->
+    <div class="sec-label">Activité récente</div>
+    <div class="log-list" id="modo-logs"><div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div></div>
+  </div>
+
+  <!-- Section : LOGS FICHIERS -->
+  <div class="role-section" id="sec-logs">
+    <div class="sec-label">📋 Consultation des logs par service</div>
+
+    <!-- Filtres -->
+    <div style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem;background:rgba(13,20,40,.75);border:1px solid rgba(51,65,85,.35);border-radius:14px;padding:1rem">
+      <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:120px">
+        <label style="font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em">Service</label>
+        <select id="log-svc-sel" style="background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+          <option value="all">Tous les services</option>
+          <option value="auth">🔐 Auth</option>
+          <option value="skybot">🏆 SkyBot</option>
+          <option value="patience">🤖 Patience</option>
+          <option value="sertourn">🎮 SérTourn</option>
+          <option value="acting">🎬 Acting</option>
+          <option value="system">⚙️ System</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:120px">
+        <label style="font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em">Période</label>
+        <select id="log-period-sel" style="background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+          <option value="15min">15 dernières min</option>
+          <option value="1h">Dernière heure</option>
+          <option value="today" selected>Aujourd'hui</option>
+          <option value="week">Cette semaine</option>
+          <option value="month">Ce mois</option>
+          <option value="all">Tout</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;flex:2;min-width:160px">
+        <label style="font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em">Recherche</label>
+        <input id="log-search-inp" type="text" placeholder="Mot-clé, nom d'utilisateur…" style="background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+      </div>
+      <button onclick="loadFileLogs()" style="padding:.5rem 1.1rem;background:linear-gradient(135deg,rgba(37,99,235,.3),rgba(59,130,246,.2));border:1px solid rgba(59,130,246,.3);border-radius:9px;color:#60a5fa;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;height:fit-content;align-self:flex-end">🔄 Filtrer</button>
+    </div>
+
+    <!-- Résultats -->
+    <div class="log-list" id="file-logs-list" style="max-height:520px">
+      <div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Cliquez sur "Filtrer" pour charger les logs.</div>
+    </div>
+  </div>
+
+  <!-- Section : ADMINISTRATION -->
+  <div class="role-section" id="sec-admin">
+    <!-- Demandes de staff en attente -->
+    <div id="notif-service-req-label" class="sec-label" style="display:flex;align-items:center">📨 Demandes de modération de service</div>
+    <div id="staff-requests-list" style="margin-bottom:1.5rem">
+      <div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>
+    </div>
+
+    <div class="sec-label">Accès rapide — Panels globaux</div>
+    <div class="grid">
+      <a class="sc" href="/admin.html"><div class="sc-icon">🛡️</div><div class="sc-name">Panel Principal</div><div class="sc-desc">Gestion des utilisateurs, demandes d'inscription, bans, appels et tickets.</div><span class="sc-tag t-admin">Admin</span></a>
+      <a class="sc" href="/status.html" target="_blank"><div class="sc-icon">📊</div><div class="sc-name">Page Statut</div><div class="sc-desc">Page de statut publique — état des services, incidents actifs et historique.</div><span class="sc-tag t-modo">Public</span></a>
+    </div>
+
+    <div class="sec-label">Gestion par service</div>
+    <div class="grid">
+      <div style="background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.22);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.55rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">🏆</span>
+          <div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">SkyBot Tournament</div>
+            <div style="font-size:.68rem;color:#475569">Gestion des bots, tournois, commandes</div>
+          </div>
+        </div>
+        <a href="/skybot/admin.html" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(37,99,235,.25),rgba(59,130,246,.15));border:1px solid rgba(59,130,246,.3);border-radius:8px;color:#60a5fa;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(59,130,246,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(37,99,235,.25),rgba(59,130,246,.15))'">🛡️ Ouvrir le Panel Admin →</a>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/skybot/admin.html" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🛡️ Panel Modo →</a>
+          <a href="/skybot/admin.html" class="sc-tag" style="background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.25);text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🔰 Panel Trial →</a>
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/portal/skybot/logs" class="sc-tag t-admin" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📋 Logs</a>
+          <a href="/portal/skybot/support" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💬 Support</a>
+          <a href="/portal/skybot/acceptations" class="sc-tag t-super" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📨 Acceptations</a>
+        </div>
+      </div>
+      <div style="background:rgba(13,20,40,.82);border:1px solid rgba(139,92,246,.22);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.55rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">🤖</span>
+          <div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">Patience Bot</div>
+            <div style="font-size:.68rem;color:#475569">Gestion des streams et activités</div>
+          </div>
+        </div>
+        <a href="/patience/admin.html" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(109,40,217,.25),rgba(139,92,246,.15));border:1px solid rgba(139,92,246,.3);border-radius:8px;color:#a78bfa;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(139,92,246,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(109,40,217,.25),rgba(139,92,246,.15))'">🛡️ Ouvrir le Panel Admin →</a>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/patience/admin.html" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🛡️ Panel Modo →</a>
+          <a href="/patience/admin.html" class="sc-tag" style="background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.25);text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🔰 Panel Trial →</a>
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/portal/patience/logs" class="sc-tag t-admin" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📋 Logs</a>
+          <a href="/portal/patience/support" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💬 Support</a>
+          <a href="/portal/patience/acceptations" class="sc-tag t-super" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📨 Acceptations</a>
+        </div>
+      </div>
+      <div style="background:rgba(13,20,40,.82);border:1px solid rgba(16,185,129,.22);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.55rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">🎮</span>
+          <div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">SérTourn</div>
+            <div style="font-size:.68rem;color:#475569">Gestion des tournois compétitifs</div>
+          </div>
+        </div>
+        <a href="/sertourn/admin.html" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15));border:1px solid rgba(16,185,129,.3);border-radius:8px;color:#34d399;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(16,185,129,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15))'">🛡️ Ouvrir le Panel Admin →</a>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/sertourn/admin.html" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🛡️ Panel Modo →</a>
+          <a href="/sertourn/admin.html" class="sc-tag" style="background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.25);text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🔰 Panel Trial →</a>
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a href="/portal/sertourn/logs" class="sc-tag t-admin" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📋 Logs</a>
+          <a href="/portal/sertourn/support" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💬 Support</a>
+          <a href="/portal/sertourn/acceptations" class="sc-tag t-super" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📨 Acceptations</a>
+        </div>
+      </div>
+      <!-- Acting Studio service card -->
+      <div style="background:rgba(13,20,40,.82);border:1px solid rgba(220,160,30,.22);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.55rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">🎬</span>
+          <div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">Acting Studio</div>
+            <div style="font-size:.68rem;color:#475569">Utilisateurs, paiements PayPal, casting</div>
+          </div>
+        </div>
+        <button onclick="document.getElementById('acting-admin-panel').scrollIntoView({behavior:'smooth'})" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(220,160,30,.25),rgba(251,191,36,.15));border:1px solid rgba(220,160,30,.3);border-radius:8px;color:#dca01e;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s;width:100%;cursor:pointer;font-family:inherit" onmouseover="this.style.background='rgba(220,160,30,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(220,160,30,.25),rgba(251,191,36,.15))'">🛡️ Gérer Acting Studio →</button>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <span onclick="actingAdminTab('users')" style="cursor:pointer;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.25);color:#dca01e;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">👥 Utilisateurs</span>
+          <span onclick="actingAdminTab('payments')" style="cursor:pointer;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.25);color:#dca01e;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💳 Paiements</span>
+          <span onclick="actingAdminTab('paypal')" style="cursor:pointer;background:rgba(99,40,217,.08);border:1px solid rgba(139,92,246,.3);color:#a78bfa;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">⚙️ PayPal</span>
+        </div>
+      </div>
+      <!-- SkyMail service card -->
+      <div style="background:rgba(13,20,40,.82);border:1px solid rgba(99,102,241,.22);border-radius:16px;padding:1.25rem;display:flex;flex-direction:column;gap:.55rem">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span style="font-size:1.5rem">📧</span>
+          <div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">SkyMail</div>
+            <div style="font-size:.68rem;color:#475569">Webmail de l'écosystème — boîtes, envois, réception</div>
+          </div>
+        </div>
+        <a href="/mail/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.15));border:1px solid rgba(99,102,241,.3);border-radius:8px;color:#a5b4fc;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(99,102,241,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.15))'">📧 Ouvrir SkyMail →</a>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button onclick="openSkyFactoryMailbox()" style="cursor:pointer;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:#fbbf24;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700;font-family:inherit">👑 Boîte skyfactory (code requis)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assignation du personnel aux services -->
+    <div class="sec-label">👥 Personnel par service</div>
+    <p style="font-size:.78rem;color:#475569;margin-bottom:1rem;line-height:1.6">Assignez les modérateurs et admins aux services qu'ils supervisent. Le personnel assigné peut accéder aux panels logs/support/acceptations du service correspondant.</p>
+    <div id="staff-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem">
+      <div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>
+    </div>
+
+    <!-- Gestion utilisateurs rapide -->
+    <div class="sec-label">Gestion rapide des utilisateurs</div>
+    <div style="margin-bottom:.75rem;display:flex;gap:.5rem">
+      <input id="search-users" type="text" placeholder="🔍 Rechercher un utilisateur…" style="flex:1;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .9rem;font-size:.82rem;font-family:inherit;outline:none;transition:border-color .2s">
+    </div>
+    <div style="overflow-x:auto">
+      <table class="user-table" id="users-table">
+        <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"><tr><td colspan="5" style="padding:2rem;text-align:center;color:#334155">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section : BÊTA (beta testeur / super admin) -->
+  <div class="role-section" id="sec-beta">
+    <div class="sec-label" style="color:#67e8f9">🧪 Programme bêta</div>
+    <div class="grid" style="margin-bottom:1.5rem">
+      <a class="sc" id="beta-devmode-link2" href="#" target="_blank" style="border-color:rgba(6,182,212,.35);background:rgba(6,182,212,.06)">
+        <div class="sc-icon">🧪</div>
+        <div class="sc-name" style="color:#67e8f9">Serveur DevMode</div>
+        <div class="sc-desc">Environnement sandbox isolé — testez les fonctionnalités en avant-première sans toucher à la production.</div>
+        <span class="sc-tag" style="background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3)">Beta</span>
+      </a>
+      <a class="sc" href="/status.html" target="_blank" style="border-color:rgba(6,182,212,.2);background:rgba(6,182,212,.04)">
+        <div class="sc-icon">📊</div>
+        <div class="sc-name" style="color:#67e8f9">État des services</div>
+        <div class="sc-desc">Vérifiez si un incident est déjà connu avant de signaler un bug ou un comportement inattendu.</div>
+        <span class="sc-tag" style="background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3)">Tester</span>
+      </a>
+      <div class="sc" style="border-color:rgba(6,182,212,.2);background:rgba(6,182,212,.04);cursor:default">
+        <div class="sc-icon">📋</div>
+        <div class="sc-name" style="color:#67e8f9">Votre rôle</div>
+        <div class="sc-desc">En tant que Beta Testeur, vos retours sont précieux : décrivez le bug, l'écran et le moment où il apparaît.</div>
+        <span class="sc-tag" style="background:rgba(6,182,212,.15);color:#67e8f9;border:1px solid rgba(6,182,212,.3)">Bêta</span>
+      </div>
+    </div>
+    <div class="sec-label">Vos accès</div>
+    <div id="beta-access" style="background:rgba(13,20,40,.75);border:1px solid rgba(6,182,212,.22);border-radius:14px;padding:1.1rem;font-size:.8rem;color:#94a3b8">
+      Les accès bêta (DevMode, aperçus) apparaissent ici selon votre rôle et vos suppléments.
+    </div>
+  </div>
+
+  <!-- Section : BUILDER (builder / super admin) -->
+  <div class="role-section" id="sec-builder">
+    <div class="sec-label" style="color:#c084fc">🧱 Studio Builder</div>
+    <div class="grid" style="margin-bottom:1.5rem">
+      <a class="sc" href="/builder.html" style="border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.06)">
+        <div class="sc-icon">🏗️</div>
+        <div class="sc-name" style="color:#c084fc">Éditeur de pages</div>
+        <div class="sc-desc">Éditeur visuel (contenu, couleurs, sections) avec publication immédiate et prévisualisation.</div>
+        <span class="sc-tag" style="background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.3)">Builder</span>
+      </a>
+      <div class="sc" onclick="openGlobalDbModal()" style="border-color:rgba(168,85,247,.2);background:rgba(168,85,247,.04)">
+        <div class="sc-icon">🗄️</div>
+        <div class="sc-name" style="color:#c084fc">Données globales</div>
+        <div class="sc-desc">Consulter le snapshot de la base centralisée pour vérifier les contenus et configurations.</div>
+        <span class="sc-tag" style="background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.3)">Lecture</span>
+      </div>
+    </div>
+    <div class="sec-label">Où modifier quoi</div>
+    <div style="background:rgba(13,20,40,.75);border:1px solid rgba(168,85,247,.22);border-radius:14px;padding:1.1rem;font-size:.8rem;color:#94a3b8;line-height:1.7">
+      Le rôle <b style="color:#c084fc">Builder</b> a les mêmes droits qu'un super admin sur les pages et le thème, sans les actions destructives (suppression de comptes, changement de rôles).
+    </div>
+  </div>
+
+  <!-- Section : SUPER ADMIN -->
+  <div class="role-section" id="sec-super">
+    <div class="sec-label">Outils Super Admin</div>
+    <div class="grid" style="margin-bottom:1.5rem">
+      <a class="sc" href="/builder.html"><div class="sc-icon">🏗️</div><div class="sc-name">Builder de pages</div><div class="sc-desc">Éditeur visuel de pages — modifiez le contenu, les couleurs, les sections et publiez en un clic.</div><span class="sc-tag t-build">Super Admin</span></a>
+      <div class="sc" onclick="openGlobalDbModal()"><div class="sc-icon">🗄️</div><div class="sc-name">Base de données globale</div><div class="sc-desc">Snapshot de la DB centralisée — utilisateurs, permissions, configs, logs admin, codes système.</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc" onclick="openEnvManager()"><div class="sc-icon">⚙️</div><div class="sc-name">ENV par utilisateur</div><div class="sc-desc">Gérer les fichiers de configuration ENV de chaque utilisateur pour chaque service.</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc" onclick="openCreateUserModal()"><div class="sc-icon">👤</div><div class="sc-name">Créer un utilisateur</div><div class="sc-desc">Créer un compte directement avec un lien d'invitation sécurisé (24 chars, valable 7 jours).</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc" onclick="triggerGitPush()"><div class="sc-icon">🔁</div><div class="sc-name">Git Push Manuel</div><div class="sc-desc">Déclencher un backup immédiat vers le dépôt GitHub (auto-push toutes les 5 min au démarrage).</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc">
+        <div class="sc-icon">📧</div>
+        <div class="sc-name">SkyMail — Boîte principale</div>
+        <div class="sc-desc">Ouvrir le webmail SkyMail, ou accéder à l'intérieur de la boîte skyfactory@skyfactory.mailk.us (code super admin requis).</div>
+        <div style="display:flex;flex-direction:column;gap:.4rem;width:100%;margin-top:.2rem">
+          <a href="/mail/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:.35rem;background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.3);border-radius:8px;color:#a5b4fc;text-decoration:none;padding:.42rem;font-size:.74rem;font-weight:700">📧 Ouvrir SkyMail →</a>
+          <button onclick="openSkyFactoryMailbox()" style="display:flex;align-items:center;justify-content:center;gap:.35rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;color:#fbbf24;padding:.42rem;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit">👑 Voir la boîte skyfactory (code) →</button>
+        </div>
+        <span class="sc-tag t-build">Super Admin</span>
+      </div>
+    </div>
+
+    <!-- ═══ ACTING STUDIO ADMIN PANEL ═══ -->
+    <div id="acting-admin-panel" style="margin-bottom:2.5rem">
+      <div class="sec-label">🎬 Acting Studio — Administration</div>
+
+      <!-- Onglets -->
+      <div style="display:flex;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <button id="atab-users" onclick="actingAdminTab('users')" style="padding:.45rem 1rem;border-radius:8px;font-size:.79rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(220,160,30,.5);background:rgba(220,160,30,.18);color:#dca01e;transition:all .2s">👥 Utilisateurs</button>
+        <button id="atab-payments" onclick="actingAdminTab('payments')" style="padding:.45rem 1rem;border-radius:8px;font-size:.79rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(51,65,85,.4);background:rgba(13,20,40,.6);color:#64748b;transition:all .2s">💳 Paiements en attente</button>
+        <button id="atab-paypal" onclick="actingAdminTab('paypal')" style="padding:.45rem 1rem;border-radius:8px;font-size:.79rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(51,65,85,.4);background:rgba(13,20,40,.6);color:#64748b;transition:all .2s">⚙️ Config PayPal</button>
+        <button id="atab-codes" onclick="actingAdminTab('codes')" style="padding:.45rem 1rem;border-radius:8px;font-size:.79rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(51,65,85,.4);background:rgba(13,20,40,.6);color:#64748b;transition:all .2s">🎟️ Codes d'invitation</button>
+      </div>
+
+      <!-- TAB: UTILISATEURS -->
+      <div id="atab-content-users">
+        <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center">
+          <input id="acting-user-search" type="text" placeholder="🔍 Rechercher un utilisateur acting…" oninput="filterActingUsers()" style="flex:1;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .85rem;font-size:.82rem;font-family:inherit;outline:none">
+          <button onclick="loadActingUsers()" style="padding:.5rem .9rem;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.3);border-radius:9px;color:#dca01e;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">🔄</button>
+        </div>
+        <div style="background:rgba(13,20,40,.82);border:1px solid rgba(220,160,30,.15);border-radius:14px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:1.5fr 1fr .8fr .7fr .7fr auto;gap:.5rem;padding:.6rem 1rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.62rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">
+            <span>Nom</span><span>Rôle / ID</span><span>Points</span><span>Inscrit</span><span>Statut</span><span></span>
+          </div>
+          <div id="acting-users-list"><div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div></div>
+        </div>
+      </div>
+
+      <!-- TAB: PAIEMENTS -->
+      <div id="atab-content-payments" style="display:none">
+        <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center">
+          <div style="display:flex;gap:.4rem">
+            <button onclick="loadActingPayments('pending')" id="apay-btn-pending" style="padding:.4rem .8rem;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(220,160,30,.5);background:rgba(220,160,30,.18);color:#dca01e">⏳ En attente</button>
+            <button onclick="loadActingPayments('approved')" id="apay-btn-approved" style="padding:.4rem .8rem;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(51,65,85,.4);background:rgba(13,20,40,.6);color:#64748b">✅ Approuvés</button>
+            <button onclick="loadActingPayments('rejected')" id="apay-btn-rejected" style="padding:.4rem .8rem;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid rgba(51,65,85,.4);background:rgba(13,20,40,.6);color:#64748b">❌ Rejetés</button>
+          </div>
+          <button onclick="loadActingPayments(window._actingPayFilter||'pending')" style="margin-left:auto;padding:.4rem .8rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.2);border-radius:8px;color:#dca01e;font-size:.76rem;cursor:pointer;font-family:inherit">🔄 Refresh</button>
+        </div>
+        <div style="background:rgba(13,20,40,.82);border:1px solid rgba(220,160,30,.15);border-radius:14px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:1.2fr 1fr .7fr .7fr 1fr auto;gap:.5rem;padding:.6rem 1rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.62rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">
+            <span>Utilisateur</span><span>Transaction ID</span><span>Montant</span><span>Points</span><span>Date</span><span>Actions</span>
+          </div>
+          <div id="acting-payments-list"><div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div></div>
+        </div>
+      </div>
+
+      <!-- TAB: CODES D'INVITATION ACTING -->
+      <div id="atab-content-codes" style="display:none">
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+          <div style="flex:1;min-width:160px">
+            <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Points accordés *</label>
+            <input id="act-code-pts" type="number" placeholder="100" min="1" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+          </div>
+          <div style="flex:1;min-width:160px">
+            <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Rôle accordé</label>
+            <select id="act-code-role" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+              <option value="">— Aucun rôle (juste inscription) —</option>
+              <option value="acteur">🎭 Acteur</option>
+              <option value="realisateur">🎬 Réalisateur</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:160px">
+            <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Utilisations max</label>
+            <input id="act-code-uses" type="number" placeholder="∞ illimité" min="1" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.5rem .75rem;font-size:.82rem;font-family:inherit;outline:none">
+          </div>
+          <button onclick="generateActingCode()" style="padding:.5rem 1.1rem;background:rgba(220,160,30,.14);border:1px solid rgba(220,160,30,.4);border-radius:9px;color:#dca01e;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;align-self:flex-end">🎟️ Générer un code</button>
+        </div>
+        <div id="act-code-msg" style="font-size:.75rem;color:#64748b;margin-bottom:.75rem;min-height:1.2rem"></div>
+        <div style="background:rgba(13,20,40,.82);border:1px solid rgba(220,160,30,.15);border-radius:14px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:1.6fr .8fr .7fr .7fr .7fr auto;gap:.5rem;padding:.6rem 1rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.62rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">
+            <span>Code</span><span>Points</span><span>Rôle</span><span>Utilisations</span><span>Créé le</span><span></span>
+          </div>
+          <div id="acting-codes-list"><div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div></div>
+        </div>
+      </div>
+
+      <!-- TAB: CONFIG PAYPAL -->
+      <div id="atab-content-paypal" style="display:none">
+        <div style="background:rgba(13,20,40,.82);border:1px solid rgba(139,92,246,.2);border-radius:14px;padding:1.5rem;max-width:520px">
+          <div style="font-size:.72rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.1rem">⚙️ Configuration PayPal pour les achats de points</div>
+          <div style="margin-bottom:.85rem">
+            <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Lien PayPal.me (ex: https://paypal.me/moncompte)</label>
+            <input id="paypal-me-input" type="text" placeholder="https://paypal.me/votre-compte" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+          </div>
+          <div style="margin-bottom:1.1rem">
+            <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Email PayPal (affiché aux utilisateurs)</label>
+            <input id="paypal-email-input" type="email" placeholder="votre@paypal.com" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <button onclick="savePaypalConfig()" style="padding:.55rem 1.2rem;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.4);border-radius:9px;color:#a78bfa;font-size:.83rem;font-weight:700;cursor:pointer;font-family:inherit">💾 Sauvegarder</button>
+            <button onclick="loadPaypalConfig()" style="padding:.55rem .9rem;background:rgba(51,65,85,.15);border:1px solid rgba(51,65,85,.3);border-radius:9px;color:#64748b;font-size:.8rem;cursor:pointer;font-family:inherit">🔄 Recharger</button>
+            <span id="paypal-cfg-msg" style="font-size:.74rem;color:#64748b"></span>
+          </div>
+          <div id="paypal-current-cfg" style="margin-top:1rem;font-size:.75rem;color:#475569;border-top:1px solid rgba(51,65,85,.2);padding-top:.85rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ GESTION CODES DE POINTS ═══ -->
+    <div class="sec-label">💎 Gestion des Codes de Points</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
+      <div>
+        <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Code *</label>
+        <input id="pc-code" type="text" placeholder="EX: WELCOME2024" maxlength="30" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:monospace;outline:none;text-transform:uppercase">
+      </div>
+      <div>
+        <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Points *</label>
+        <input id="pc-points" type="number" placeholder="100" min="1" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Utilisations max (vide = illimité)</label>
+        <input id="pc-maxuses" type="number" placeholder="∞" min="1" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Expiration (vide = jamais)</label>
+        <input id="pc-expires" type="datetime-local" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-bottom:1.25rem">
+      <button onclick="createPointCode()" style="padding:.55rem 1.1rem;background:rgba(220,160,30,.14);border:1px solid rgba(220,160,30,.4);border-radius:9px;color:#dca01e;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">➕ Créer le code</button>
+      <div id="pc-msg" style="font-size:.74rem;color:#64748b;align-self:center"></div>
+    </div>
+    <!-- Liste codes -->
+    <div style="background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:14px;overflow:hidden;margin-bottom:2rem">
+      <div style="display:grid;grid-template-columns:1.4fr .8fr .7fr .7fr auto;gap:.5rem;padding:.65rem 1.1rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.63rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">
+        <span>Code</span><span>Points</span><span>Utilisations</span><span>Expire</span><span></span>
+      </div>
+      <div id="point-codes-list"><div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div></div>
+    </div>
+    <!-- Attribuer des points manuellement -->
+    <div class="sec-label">💸 Attribuer des points manuellement</div>
+    <div style="display:flex;gap:.75rem;margin-bottom:2rem;flex-wrap:wrap">
+      <input id="gp-user" type="text" placeholder="ID ou email utilisateur" style="flex:2;min-width:180px;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+      <input id="gp-points" type="number" placeholder="Points" min="1" style="flex:1;min-width:80px;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:inherit;outline:none">
+      <button onclick="grantPoints()" style="padding:.55rem 1rem;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:9px;color:#4ade80;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">Attribuer</button>
+      <div id="gp-msg" style="font-size:.74rem;color:#64748b;align-self:center;flex-basis:100%"></div>
+    </div>
+
+    <div class="sec-label">🔐 Vérification à la connexion (code email)</div>
+    <p style="font-size:.78rem;color:#475569;margin-bottom:.8rem;line-height:1.6">Politique appliquée aux pages de connexion : <strong style="color:#94a3b8">Off</strong> = connexion directe, aucun code sur ce service · <strong style="color:#94a3b8">Auto</strong> = selon chaque compte (exigé par défaut pour admin / super admin / builder, facultatif pour les utilisateurs) · <strong style="color:#94a3b8">Forcé</strong> = code exigé pour tout le monde sur ce service.</p>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;background:rgba(13,20,40,.5);border:1px solid rgba(59,130,246,.14);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.75rem">
+      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Portail (connexion principale)<select id="pol-portal" style="min-width:210px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Patience<select id="pol-patience" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">SkyBot<select id="pol-skybot" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">SérTourn<select id="pol-sertourn" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
+      <button id="pol-save" onclick="saveVerifyPolicy()" style="padding:.55rem 1.1rem;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);border-radius:9px;color:#60a5fa;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">💾 Appliquer</button>
+      <span id="pol-msg" style="font-size:.74rem;color:#64748b;align-self:center"></span>
+    </div>
+
+    <div class="sec-label">Gestion des rôles utilisateurs</div>
+    <div style="margin-bottom:.75rem">
+      <input id="search-role" type="text" placeholder="🔍 Filtrer par nom ou email…" style="width:100%;max-width:360px;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .9rem;font-size:.82rem;font-family:inherit;outline:none">
+    </div>
+    <div style="overflow-x:auto">
+      <table class="user-table" id="roles-table">
+        <thead><tr><th>Nom</th><th>Email</th><th>Rôle actuel</th><th>Changer rôle</th><th>Code vérif.</th><th>Actions</th></tr></thead>
+        <tbody id="roles-tbody"><tr><td colspan="6" style="padding:2rem;text-align:center;color:#334155">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- BOT ACCESS MANAGER -->
+    <div class="sec-label" style="margin-top:2.5rem">🤖 Accès Bot Discord — Liaison comptes staff</div>
+    <p style="font-size:.78rem;color:#475569;margin-bottom:.75rem;line-height:1.6">
+      Liez un Discord ID à un membre du staff TournAdmin. Chaque liaison nécessite un <strong style="color:#93c5fd">code d'identité</strong> — la personne devra le saisir lors de la commande <code style="background:rgba(2,8,23,.6);padding:.1rem .35rem;border-radius:4px;font-size:.73rem;color:#93c5fd">/admin</code> sur Discord pour prouver son identité.
+    </p>
+
+    <!-- Indicateur sauvegarde DB -->
+    <div id="ba-backup-bar" style="display:flex;align-items:center;gap:.6rem;background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15);border-radius:9px;padding:.5rem .9rem;margin-bottom:1rem;font-size:.74rem">
+      <span id="ba-backup-icon" style="font-size:1rem">⏳</span>
+      <span id="ba-backup-text" style="color:#64748b">Vérification de la sauvegarde…</span>
+      <button onclick="forceSyncBotAccess()" title="Forcer la synchronisation" style="margin-left:auto;background:none;border:1px solid rgba(59,130,246,.2);border-radius:6px;color:#60a5fa;font-size:.68rem;padding:.18rem .5rem;cursor:pointer;font-family:inherit">🔄 Sync</button>
+    </div>
+
+    <!-- Liste des accès existants -->
+    <div style="background:rgba(13,20,40,.82);border:1px solid rgba(59,130,246,.14);border-radius:14px;overflow:hidden;margin-bottom:1rem">
+      <div style="display:grid;grid-template-columns:1.3fr 1.2fr 1.1fr .9fr auto;gap:.75rem;padding:.7rem 1.2rem;background:rgba(2,8,23,.4);border-bottom:1px solid rgba(51,65,85,.35);font-size:.65rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">
+        <span>Discord ID</span><span>Compte TournAdmin</span><span>Code Identity</span><span>Rôle</span><span></span>
+      </div>
+      <div id="bot-access-list">
+        <div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>
+      </div>
+    </div>
+
+    <!-- Formulaire ajout -->
+    <div style="background:rgba(13,20,40,.75);border:1px solid rgba(59,130,246,.16);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem">
+      <div style="font-size:.72rem;font-weight:700;color:#60a5fa;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.07em">➕ Ajouter / Modifier un accès</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:.85rem;margin-bottom:.85rem">
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Discord ID <span style="color:#f87171">*</span></label>
+          <input id="ba-discord-id" type="text" placeholder="Ex: 1340907519815450704" maxlength="20"
+            style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:monospace;outline:none;transition:border-color .2s">
+          <div style="font-size:.67rem;color:#334155;margin-top:.3rem">Clic droit sur un utilisateur Discord → Copier l'identifiant</div>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Code identity <span style="color:#f87171">*</span></label>
+          <input id="ba-identity" type="text" placeholder="Ex: skycat-2025" maxlength="64"
+            style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.83rem;font-family:monospace;outline:none;transition:border-color .2s">
+          <div style="font-size:.67rem;color:#334155;margin-top:.3rem">Code secret à saisir avec <code style="color:#93c5fd">/admin</code> sur Discord</div>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Membre du staff <span style="color:#f87171">*</span></label>
+          <select id="ba-user-select" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .75rem;font-size:.82rem;font-family:inherit;outline:none;transition:border-color .2s;cursor:pointer">
+            <option value="">— Choisir un membre —</option>
+           
+            
+
+            
+          </select>
+          <div style="font-size:.67rem;color:#334155;margin-top:.3rem">Tous les rôles admin/modo/super listés</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="btn btn-blue" onclick="addBotAccess()">🔗 Lier le compte</button>
+        <span id="ba-status" style="font-size:.78rem"></span>
+      </div>
+    </div>
+
+    <!-- ENV MANAGER ADMIN -->
+    <div class="sec-label" style="margin-top:2.5rem">🔧 Config ENV Utilisateurs</div>
+    <p style="font-size:.78rem;color:#475569;margin-bottom:1.2rem;line-height:1.6">
+      Consultez et modifiez les variables d'environnement de n'importe quel utilisateur pour n'importe quel service.
+    </p>
+    <div style="background:rgba(13,20,40,.75);border:1px solid rgba(59,130,246,.16);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:.85rem;margin-bottom:1rem;align-items:flex-end">
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Utilisateur</label>
+          <select id="envmgr-user" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .75rem;font-size:.82rem;font-family:inherit;outline:none;cursor:pointer">
+            <option value="">— Choisir un utilisateur —</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Service</label>
+          <select id="envmgr-service" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .75rem;font-size:.82rem;font-family:inherit;outline:none;cursor:pointer">
+            <option value="skybot">🤖 SkyBot</option>
+            <option value="patiencenaw">🎮 PatienceNaw</option>
+            <option value="sertourn">🏆 SertOurn</option>
+          </select>
+        </div>
+        <button class="btn btn-blue" onclick="loadAdminEnv()" style="height:36px;white-space:nowrap">📂 Charger</button>
+      </div>
+      <div id="envmgr-area" style="display:none">
+        <div style="margin-bottom:.6rem">
+          <label style="display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem">Contenu .env</label>
+          <textarea id="envmgr-raw" rows="8" spellcheck="false"
+            style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.65rem .85rem;font-size:.78rem;font-family:monospace;outline:none;resize:vertical;line-height:1.7;transition:border-color .2s"
+            placeholder="BOT_TOKEN=xxx&#10;GUILD_ID=yyy"></textarea>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <button class="btn btn-blue" onclick="saveAdminEnv()">💾 Sauvegarder</button>
+          <span id="envmgr-status" style="font-size:.78rem"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTTD Manager -->
+    <div class="sec-label" style="margin-top:2.5rem">🎛️ Gestionnaire de statuts — ACTTD</div>
+    <p style="font-size:.78rem;color:#475569;margin-bottom:1.2rem;line-height:1.6">Définissez l'état de chaque service et bouton. Les changements s'appliquent immédiatement à toutes les pages.<br>
+    <strong style="color:#64748b">active</strong> = disponible · <strong style="color:#f87171">lock</strong> = bloqué · <strong style="color:#60a5fa">soon</strong> = bientôt · <strong style="color:#fbbf24">maintenance</strong> = en maintenance</p>
+
+    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem">
+      <span style="font-size:.62rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em">Tout changer :</span>
+      <button class="btn btn-ghost" data-acttd-bulk="active" style="border-color:rgba(34,197,94,.35);color:#4ade80;padding:.32rem .7rem;font-size:.74rem;font-weight:700">✅ Tout actif</button>
+      <button class="btn btn-ghost" data-acttd-bulk="lock" style="border-color:rgba(239,68,68,.35);color:#f87171;padding:.32rem .7rem;font-size:.74rem;font-weight:700">🔒 Tout verrouiller</button>
+      <button class="btn btn-ghost" data-acttd-bulk="soon" style="border-color:rgba(59,130,246,.35);color:#60a5fa;padding:.32rem .7rem;font-size:.74rem;font-weight:700">⏳ Tout en bientôt</button>
+      <button class="btn btn-ghost" data-acttd-bulk="maintenance" style="border-color:rgba(245,158,11,.35);color:#fbbf24;padding:.32rem .7rem;font-size:.74rem;font-weight:700">🔧 Tout en maintenance</button>
+    </div>
+
+    <div class="sec-label" style="margin-top:0;font-size:.6rem">Services (pages entières)</div>
+    <div class="acttd-table" id="acttd-sites"></div>
+
+    <div class="sec-label">Boutons individuels</div>
+    <div class="acttd-table" id="acttd-buttons">
+      <div class="acttd-head"><span>Identifiant</span><span>Description</span><span>Statut</span></div>
+      <div id="acttd-btn-rows"></div>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem">
+      <button class="btn btn-blue" id="acttd-save">💾 Sauvegarder les statuts</button>
+      <button class="btn btn-ghost" id="acttd-reset">🔄 Réinitialiser tout</button>
+      <button class="btn btn-ghost" id="acttd-add-btn" style="border-color:rgba(168,85,247,.3);color:#c084fc">➕ Ajouter un bouton</button>
+    </div>
+    <div id="acttd-meta" style="font-size:.7rem;color:#334155"></div>
+
+    <!-- Incidents manager -->
+    <div class="sec-label" style="margin-top:2.5rem">🚨 Gestionnaire d'incidents</div>
+    <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-blue" id="inc-new-btn">➕ Nouvel incident</button>
+      <button class="btn btn-ghost" onclick="loadIncidents()">🔄 Actualiser</button>
+      <a href="/status.html" target="_blank" class="btn btn-ghost" style="border-color:rgba(59,130,246,.3);color:#60a5fa">🔗 Page statut publique</a>
+    </div>
+    <div id="incidents-list" style="display:flex;flex-direction:column;gap:.6rem">
+      <div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>
+    </div>
+
+    <!-- Modal nouvel incident -->
+    <div id="inc-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);z-index:2000;align-items:center;justify-content:center;padding:1.5rem">
+      <div style="background:#0f172a;border:1px solid rgba(59,130,246,.22);border-radius:18px;padding:1.75rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <strong style="color:#f1f5f9;font-size:.95rem">🚨 Nouvel incident</strong>
+          <button onclick="document.getElementById('inc-modal').style.display='none'" style="background:none;border:none;color:#64748b;font-size:1.1rem;cursor:pointer">✕</button>
+        </div>
+        <div style="margin-bottom:.75rem"><label style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.3rem">Titre</label><input id="inc-title" type="text" placeholder="Ex: Indisponibilité du bot Discord…" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.82rem;font-family:inherit;outline:none"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
+          <div><label style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.3rem">Sévérité</label>
+            <select id="inc-sev" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.48rem .65rem;font-size:.8rem;font-family:inherit;outline:none">
+              <option value="minor">Mineur</option><option value="partial">Partiel</option><option value="major">Majeur</option><option value="maintenance">Maintenance</option>
+            </select>
+          </div>
+          <div><label style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.3rem">Services concernés</label>
+            <input id="inc-services" type="text" placeholder="skybot, patience…" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.48rem .65rem;font-size:.8rem;font-family:inherit;outline:none">
+          </div>
+        </div>
+        <div style="margin-bottom:.75rem"><label style="font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.3rem">Premier message</label><textarea id="inc-msg" rows="3" placeholder="Description de l'incident…" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.82rem;font-family:inherit;outline:none;resize:vertical"></textarea></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end">
+          <button onclick="document.getElementById('inc-modal').style.display='none'" class="btn btn-ghost">Annuler</button>
+          <button onclick="createIncident()" class="btn btn-blue">📢 Publier l'incident</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Builder section -->
+    <div class="sec-label" style="margin-top:2.5rem">🏗️ Builder — Éditeur de site</div>
+    <div style="background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:1.5rem;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">🚧</div>
+      <div style="font-weight:800;color:#c084fc;margin-bottom:.4rem">Builder — Bientôt disponible</div>
+      <div style="font-size:.8rem;color:#64748b;max-width:420px;margin:0 auto">L'éditeur de site visuel permettra de modifier le contenu, les couleurs et la mise en page de chaque service directement depuis ce portail.</div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ── Utilitaires ──
+// Échappement HTML global : plusieurs sections l'utilisent alors qu'il n'était
+// défini que localement plus bas (ReferenceError : esc is not defined).
+if (typeof window.esc !== 'function') {
+  window.esc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const T = () => localStorage.getItem('token');
+const api = (url, opts={}) => fetch(url, { ...opts, headers: { 'Content-Type':'application/json', Authorization:`Bearer ${T()}`, ...(opts.headers||{}) } }).then(r=>r.json());
+
+// ── SkyMail — accès à la boîte principale (code super admin requis) ──
+window.openSkyFactoryMailbox = async function() {
+  const code = window.prompt("Code d'accès à la boîte principale (skyfactory@skyfactory.mailk.us) :");
+  if (code === null || String(code).trim() === "") return;
+  const d = await api('/api/mail/admin/superaccess', { method: 'POST', body: JSON.stringify({ code: String(code).trim() }) });
+  if (!d || !d.success) { window.alert((d && d.message) || 'Code incorrect.'); return; }
+  window.open('/mail/?token=' + encodeURIComponent(d.token), '_blank');
+};
+let level = 0;
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = 'toast', 3200);
+}
+
+// Niveaux alignés sur le catalogue serveur (services/roles.js) :
+// utilisateur < bêta < trial modo < modo < admin < super admin = builder.
+const ROLE_LEVEL = { user:0, beta_tester:1, trial_moderateur:2, moderateur:3, admin:4, superadmin:5, builder:5 };
+const ROLE_LABELS = { user:'Utilisateur', beta_tester:'Beta Testeur', trial_moderateur:'Trial Modo', moderateur:'Modo', admin:'Admin', superadmin:'Super Admin', builder:'Builder' };
+const ROLE_BADGES = { user:'rb-user', beta_tester:'rb-beta', trial_moderateur:'rb-modo', moderateur:'rb-modo', admin:'rb-admin', superadmin:'rb-super', builder:'rb-build' };
+// Renseigné par /api/me (catalogue serveur) : onglets, permissions et libellés
+// viennent du serveur, plus d'une copie locale divergente.
+let ROLE_META = null;
+
+function rl(r) { return ROLE_LABELS[r] || r; }
+function ubadge(r) { const m={user:'rgba(100,116,139,.1)',beta_tester:'rgba(6,182,212,.1)',trial_moderateur:'rgba(34,197,94,.08)',moderateur:'rgba(34,197,94,.12)',admin:'rgba(59,130,246,.12)',superadmin:'rgba(245,158,11,.12)',builder:'rgba(168,85,247,.12)'}; const c={user:'#94a3b8',beta_tester:'#67e8f9',trial_moderateur:'#6ee7b7',moderateur:'#4ade80',admin:'#60a5fa',superadmin:'#fbbf24',builder:'#c084fc'}; const b={user:'rgba(100,116,139,.2)',beta_tester:'rgba(6,182,212,.22)',trial_moderateur:'rgba(34,197,94,.2)',moderateur:'rgba(34,197,94,.25)',admin:'rgba(59,130,246,.22)',superadmin:'rgba(245,158,11,.22)',builder:'rgba(168,85,247,.22)'}; return `background:${m[r]||m.user};color:${c[r]||c.user};border:1px solid ${b[r]||b.user}`; }
+
+function initials(name) { return (name||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(); }
+
+// ── Interface adaptée au rôle ──
+// Le serveur est la source de vérité (roleMeta) : on n'affiche que ce que le rôle
+// peut réellement faire, et on signale clairement la lecture seule des trial modos.
+function applyRoleUI() {
+  const u = window.__portalUser || {};
+  const rm = window.__roleMeta || null;
+  const role = u.role || 'user';
+  const lvl = rm ? rm.level : (ROLE_LEVEL[role] || 0);
+  const can = (rm && rm.can) || {};
+  const isBeta = role === 'beta_tester' || lvl >= 5 || (Array.isArray(u.supplements) && u.supplements.includes('beta'));
+
+  // Carte DevMode dans « Mon espace » + contenu de l'onglet Bêta
+  const bds = document.getElementById('beta-devmode-section');
+  if (bds) bds.style.display = isBeta ? 'block' : 'none';
+  const access = document.getElementById('beta-access');
+  if (access) {
+    access.innerHTML = `
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+        <span class="ubadge" style="${ubadge(role)};padding:.22rem .6rem;border-radius:999px;font-size:.7rem;font-weight:800">${rm ? rm.icon + ' ' : ''}${rl(role)}</span>
+        <span style="color:#64748b">Niveau ${lvl} / 5</span>
+        ${isBeta ? '<span style="color:#67e8f9">DevMode ouvert</span>' : '<span style="color:#f87171">DevMode non ouvert à votre rôle</span>'}
+      </div>
+      <div style="margin-top:.5rem;color:#64748b">${rm ? rm.desc : ''}</div>`;
+  }
+
+  // Carte « Votre rôle » pour le staff (modo et au-dessus) : niveau, droits et
+  // panels réellement accessibles, sans avoir à deviner.
+  if (lvl >= 2 && !document.getElementById('my-role-card')) {
+    const host = document.getElementById('beta-devmode-section');
+    const sec = document.getElementById('sec-user');
+    if (sec) {
+      const tabsTxt = (rm ? rm.tabs : []).map((t) => t.label).join(' · ') || 'Aucun onglet staff';
+      const rights = [
+        ['Journaux', !!can.logs], ['Modération', !!can.moderate], ['Bannir', !!can.ban],
+        ['Rôles', !!can.manageRoles], ['ENV', !!can.manageEnv], ['Builder', !!can.builderStudio],
+      ].filter(([, v]) => v).map(([k]) => `<span class="chip" style="font-size:.62rem;padding:.1rem .45rem;border-radius:999px;background:${ubadge(role)};margin-right:.25rem">${k}</span>`).join('');
+      const card = document.createElement('div');
+      card.id = 'my-role-card';
+      card.className = 'card';
+      card.style.cssText = 'margin:1rem 0;background:rgba(13,20,40,.75);border:1px solid rgba(51,65,85,.45);border-radius:14px;padding:1rem 1.1rem';
+      card.innerHTML = `<div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+          <span class="ubadge" style="${ubadge(role)};padding:.22rem .6rem;border-radius:999px;font-size:.72rem;font-weight:800">${rm ? rm.icon + ' ' : ''}${rl(role)}</span>
+          <span style="font-size:.72rem;color:#64748b">niveau ${lvl}/5</span>
+          ${rm && rm.readonly ? '<span class="ro-chip">lecture seule</span>' : ''}
+        </div>
+        <div style="font-size:.78rem;color:#94a3b8;margin:.45rem 0 .5rem">${rm ? rm.desc : ''}</div>
+        <div style="font-size:.7rem;color:#64748b;margin-bottom:.4rem">Onglets ouverts : ${tabsTxt}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.3rem">${rights || '<span style="font-size:.7rem;color:#64748b">Consultation uniquement</span>'}</div>`;
+      if (host && host.parentNode === sec) sec.insertBefore(card, host);
+      else sec.appendChild(card);
+    }
+  }
+
+  // Trial modo : lecture seule explicitement affichée
+  if (rm && rm.readonly) {
+    document.body.classList.add('role-readonly');
+    const btn = document.getElementById('tab-btn-modo');
+    if (btn && !btn.querySelector('.ro-chip')) {
+      const chip = document.createElement('span');
+      chip.className = 'ro-chip';
+      chip.textContent = 'lecture seule';
+      btn.appendChild(chip);
+    }
+    const sec = document.getElementById('sec-modo');
+    if (sec && !sec.querySelector('.ro-banner')) {
+      const b = document.createElement('div');
+      b.className = 'ro-banner';
+      b.innerHTML = '<span>🔰</span><div><b>Mode trial — lecture seule.</b> Vous consultez les signalements et les logs, mais les actions de modération (ban, suppression, changement de rôle) restent réservées aux modos confirmés et aux admins.</div>';
+      sec.insertBefore(b, sec.firstChild);
+    }
+  }
+
+  // Liens de panels par service : chaque palier ne voit que ce qui lui est destiné.
+  document.querySelectorAll('#sec-admin a').forEach((a) => {
+    const t = (a.textContent || '').trim();
+    let need = null;
+    if (/panel trial/i.test(t)) need = 2;
+    else if (/panel modo/i.test(t)) need = 3;
+    else if (/panel admin/i.test(t)) need = 4;
+    if (need !== null) a.setAttribute('data-hidden', lvl >= need ? '0' : '1');
+    // Modo / trial : le panel de service est le panel de modération partagé
+    // (lecture + support), pas le panel d'administration du service.
+    if (need !== null && lvl < 4) a.setAttribute('href', '/portal/panel.html');
+  });
+  // Le bouton principal « Ouvrir le Panel Admin » des cartes service devient un
+  // accès adapté (lecture seule pour trial, panel modo pour modo).
+  document.querySelectorAll('#sec-admin a').forEach((a) => {
+    const t = (a.textContent || '').trim();
+    if (!/Ouvrir le Panel Admin/i.test(t)) return;
+    if (lvl < 4) {
+      a.setAttribute('href', '/portal/panel.html');
+      a.textContent = lvl >= 3 ? '🎭 Ouvrir le Panel Modo →' : '🔰 Ouvrir le Panel Trial (lecture) →';
+      a.style.background = 'linear-gradient(135deg,rgba(34,197,94,.18),rgba(34,197,94,.1))';
+      a.style.borderColor = 'rgba(34,197,94,.3)';
+      a.style.color = '#4ade80';
+    }
+  });
+  // Actions sensibles du portail : masquées si le rôle n'y a pas droit.
+  if (!can.manageRoles) document.querySelectorAll('[data-need="manageRoles"]').forEach((e) => (e.style.display = 'none'));
+  if (!can.manageEnv) document.querySelectorAll('[data-need="manageEnv"]').forEach((e) => (e.style.display = 'none'));
+}
+
+// URL du serveur DevMode pour tous les liens bêta (carte + onglet)
+function initDevModeLinks() {
+  const links = ['beta-devmode-link', 'beta-devmode-link2'].map((id) => document.getElementById(id)).filter(Boolean);
+  if (!links.length) return;
+  fetch('/api/devmode-url').then((r) => r.json()).then((d) => {
+    if (d.url) links.forEach((l) => (l.href = d.url));
+  }).catch(() => {
+    const o = window.location.origin.replace(/:3000$/, ':3001');
+    links.forEach((l) => (l.href = o + '/devmode/panel'));
+  });
+}
+
+// ── Rendu des utilisateurs ──
+let allUsers = [];
+
+function renderUsers(tbody, users, showRoleEdit) {
+  const isSuperCtx = tbody.id === 'roles-tbody';
+  const colCount = isSuperCtx ? 6 : 5;
+  if (!users.length) { tbody.innerHTML = `<tr><td colspan="${colCount}" style="padding:2rem;text-align:center;color:#334155">Aucun utilisateur.</td></tr>`; return; }
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td style="font-weight:600">${u.name||'—'}</td>
+      <td style="color:#64748b;font-size:.77rem">${u.email||'—'}</td>
+      <td><span class="ubadge" style="${ubadge(u.role)};padding:.1rem .45rem;border-radius:999px;font-size:.62rem;font-weight:700">${rl(u.role)}</span></td>
+      ${isSuperCtx ? `
+      <td>
+        <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap">
+          <select class="role-sel" data-uid="${u.id}" data-cur="${u.role||'user'}">
+            ${['user','beta_tester','trial_moderateur','moderateur','admin','superadmin','builder'].map(r=>`<option value="${r}"${(u.role||'user')===r?' selected':''}>${rl(r)}</option>`).join('')}
+          </select>
+          <button onclick="openSupplementsModal('${u.id}','${u.name||''}')" title="Gérer les suppléments de rôle" style="padding:.2rem .45rem;font-size:.72rem;border-radius:6px;border:1px solid rgba(168,85,247,.35);background:rgba(168,85,247,.1);color:#c084fc;cursor:pointer;font-family:inherit;font-weight:700">+</button>
+          ${(u.supplements||[]).map(s=>`<span style="font-size:.6rem;padding:.1rem .35rem;border-radius:999px;background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.25)">${s==='builder'?'Builder':'Beta'}</span>`).join('')}
+        </div>
+      </td>
+      <td>
+        <button onclick="toggleCodeReq('${u.id}',${!u.requireCode})" style="padding:.2rem .5rem;font-size:.68rem;border-radius:6px;border:1px solid ${u.requireCode?'rgba(59,130,246,.45)':'rgba(51,65,85,.4)'};background:${u.requireCode?'rgba(59,130,246,.12)':'rgba(51,65,85,.15)'};color:${u.requireCode?'#60a5fa':'#64748b'};cursor:pointer;font-family:inherit;font-weight:600" title="${u.requireCode?'Cliquer pour rendre le code facultatif (connexion directe)':'Cliquer pour exiger le code par email à la connexion'}">${u.requireCode?'🟢 Exigé':'— Facultatif'}</button>
+      </td>
+      <td>
+        <button onclick="openEditUserModal('${u.id}')" style="padding:.22rem .5rem;font-size:.68rem;border-radius:6px;border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.08);color:#60a5fa;cursor:pointer;font-family:inherit;font-weight:600">✏️ Éditer</button>
+      </td>` : `
+      <td><span style="font-size:.75rem;color:#4ade80">🟢 Actif</span></td>
+      <td>
+        <button onclick="toggleCodeReq('${u.id}',${!u.requireCode})" style="padding:.2rem .5rem;font-size:.68rem;border-radius:6px;border:1px solid ${u.requireCode?'rgba(59,130,246,.45)':'rgba(51,65,85,.4)'};background:${u.requireCode?'rgba(59,130,246,.12)':'rgba(51,65,85,.15)'};color:${u.requireCode?'#60a5fa':'#64748b'};cursor:pointer;font-family:inherit;font-weight:600" title="${u.requireCode?'Cliquer pour rendre le code facultatif (connexion directe)':'Cliquer pour exiger le code par email à la connexion'}">${u.requireCode?'🟢 Exigé':'— Facultatif'}</button>
+      </td>`}
+    </tr>`).join('');
+
+  if (isSuperCtx || showRoleEdit) {
+    tbody.querySelectorAll('.role-sel').forEach(sel => {
+      sel.addEventListener('change', async () => {
+        const uid = sel.dataset.uid;
+        const role = sel.value;
+        const d = await api(`/api/admin/user/${uid}/role`, { method:'PUT', body:JSON.stringify({role}) });
+        if (d.success) { toast(`✅ Rôle → ${rl(role)}`); loadRoleUsers(); } else { toast('❌ '+(d.message||'Erreur'), 'err'); sel.value = sel.dataset.cur; }
+      });
+    });
+  }
+}
+
+window.toggleCodeReq = async function(uid, enable) {
+  const d = await api(`/user/${uid}`, { method:'PUT', body: JSON.stringify({ requireCode: enable }) });
+  if (d.success) {
+    toast(`✅ Code de connexion ${enable?'exigé':'facultatif'} pour ce compte`);
+    loadRoleUsers();
+    const adminSec = document.getElementById('sec-admin');
+    if (adminSec && adminSec.classList.contains('visible') && typeof loadAdminUsers === 'function') loadAdminUsers();
+  }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+};
+
+// ── Politique de vérification par service (Super Admin) ──
+const POLICY_KEYS = ['portal','patience','skybot','sertourn'];
+const POLICY_LABELS = { off:'⚪ Off — aucun code', auto:'🟡 Auto — selon le compte', forced:'🔴 Forcé — code pour tous' };
+const POLICY_NAMES = { portal:'Portail (connexion principale)', patience:'Patience', skybot:'SkyBot', sertourn:'SérTourn' };
+
+function verifyPolicyOptions(cur) {
+  return Object.keys(POLICY_LABELS).map(v => `<option value="${v}"${v===cur?' selected':''}>${POLICY_LABELS[v]}</option>`).join('');
+}
+
+window.loadVerifyPolicy = async function() {
+  const d = await api('/api/admin/verify-policy');
+  if (!d.success) return;
+  const svcs = d.services || {};
+  POLICY_KEYS.forEach(k => {
+    const el = document.getElementById('pol-'+k);
+    if (el) el.innerHTML = verifyPolicyOptions(svcs[k] || 'auto');
+  });
+};
+
+window.saveVerifyPolicy = async function() {
+  const services = {};
+  POLICY_KEYS.forEach(k => { services[k] = document.getElementById('pol-'+k).value; });
+  const btn = document.getElementById('pol-save');
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  const d = await api('/api/admin/verify-policy', { method:'PUT', body: JSON.stringify({ services }) });
+  if (btn) { btn.disabled = false; btn.textContent = '💾 Appliquer'; }
+  const msg = document.getElementById('pol-msg');
+  if (d.success) { toast('✅ Politique de vérification appliquée'); if (msg) { msg.style.color='#4ade80'; msg.textContent='Sauvegardé ✓'; } }
+  else { toast('❌ '+(d.message||'Erreur'), 'err'); if (msg) { msg.style.color='#f87171'; msg.textContent=d.message||'Erreur'; } }
+};
+
+window.openSupplementsModal = async function(uid, uname) {
+  const d = await api('/api/admin/users');
+  const u = (d.users||[]).find(u=>u.id===uid);
+  const supps = u?.supplements || [];
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,sans-serif';
+  ov.innerHTML = `<div style="background:#0a0f1e;border:1px solid rgba(168,85,247,.25);border-radius:18px;padding:2rem;max-width:360px;width:100%">
+    <h3 style="color:#f1f5f9;font-size:.95rem;font-weight:800;margin-bottom:.5rem">✨ Suppléments — ${esc(uname)}</h3>
+    <p style="color:#64748b;font-size:.78rem;margin-bottom:1.1rem">Ces suppléments s'ajoutent au rôle principal de l'utilisateur.</p>
+    <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.25rem">
+      <label style="display:flex;align-items:center;gap:.65rem;cursor:pointer;padding:.65rem .75rem;border-radius:10px;border:1px solid rgba(168,85,247,.2);background:rgba(168,85,247,.05)">
+        <input type="checkbox" id="__sp_builder" ${supps.includes('builder')?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:#c084fc">
+        <span style="color:#c084fc;font-weight:700;font-size:.85rem">🔨 Builder</span>
+        <span style="color:#64748b;font-size:.7rem;margin-left:auto">Accès éditeur complet</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:.65rem;cursor:pointer;padding:.65rem .75rem;border-radius:10px;border:1px solid rgba(6,182,212,.2);background:rgba(6,182,212,.05)">
+        <input type="checkbox" id="__sp_beta" ${supps.includes('beta_tester')?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:#67e8f9">
+        <span style="color:#67e8f9;font-weight:700;font-size:.85rem">🧪 Beta Tester</span>
+        <span style="color:#64748b;font-size:.7rem;margin-left:auto">Accès DevMode sandbox</span>
+      </label>
+    </div>
+    <div style="display:flex;gap:.6rem">
+      <button id="__sp_cancel" style="flex:1;padding:.65rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit">Annuler</button>
+      <button id="__sp_save" style="flex:1;padding:.65rem;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);border-radius:9px;color:#c084fc;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">Sauvegarder</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('__sp_cancel').onclick = () => ov.remove();
+  document.getElementById('__sp_save').onclick = async () => {
+    const ns = [];
+    if(document.getElementById('__sp_builder').checked) ns.push('builder');
+    if(document.getElementById('__sp_beta').checked) ns.push('beta_tester');
+    const r = await api(`/api/admin/user/${uid}/supplements`,{method:'PUT',body:JSON.stringify({supplements:ns})});
+    if(r.success){toast('✅ Suppléments mis à jour');ov.remove();loadRoleUsers();}
+    else toast('❌ '+(r.message||'Erreur'),'err');
+  };
+};
+
+function filterUsers(arr, q) {
+  if (!q) return arr;
+  const s = q.toLowerCase();
+  return arr.filter(u => u.name?.toLowerCase().includes(s) || u.email?.toLowerCase().includes(s));
+}
+
+// ── ACTTD ──
+// Catalogue fourni par /api/acttd (source unique : services/acttd.js).
+// Le repli local évite un gestionnaire vide si l'API ne répond pas.
+const ACTTD_FALLBACK_SITES = [
+  { key:'main',      label:'Page principale', desc:'Accueil public et pages vitrines' },
+  { key:'patience',  label:'Patience Bot', desc:'Accueil, dashboard et panel Patience Bot' },
+  { key:'skybot',    label:'SkyBot Tournament', desc:'Accueil, dashboard et panel SkyBot' },
+  { key:'sertourn',  label:'Tournely (SérTourn)', desc:'Accueil, dashboard, paiement et panel organisateur' },
+  { key:'acting',    label:'Acting Studio', desc:'Accueil, dashboard, panel et téléchargements' },
+  { key:'skweby',    label:'Skweby', desc:'Navigateur embarqué : accueil, session live, démarrage' },
+  { key:'skypointy', label:'Skypointy', desc:'Sondages rémunérés, consentement, mise en service' },
+  { key:'skymail',   label:'SkyMail', desc:'Webmail et panel SkyMail' },
+  { key:'skyads',    label:'SkyAds (Annonceur/Publisher)', desc:'Campagnes, diffusion, gains' },
+];
+const STATE_OPTS = ['active','lock','soon','maintenance'];
+const STATE_LABELS = { active:'Actif', lock:'Verrouillé', soon:'Bientôt', maintenance:'Maintenance' };
+const STATE_COLORS = { active:'rgba(34,197,94,.35)', lock:'rgba(239,68,68,.35)', soon:'rgba(59,130,246,.35)', maintenance:'rgba(245,158,11,.35)' };
+
+let acttdStatus = null;
+let acttdCatalogue = ACTTD_FALLBACK_SITES;
+let acttdButtonCatalogue = [];
+
+function acttdApplyCatalogue(status) {
+  if (Array.isArray(status?.catalogue) && status.catalogue.length) acttdCatalogue = status.catalogue;
+  if (Array.isArray(status?.buttonCatalogue)) acttdButtonCatalogue = status.buttonCatalogue;
+  if (status?.stateLabels) Object.assign(STATE_LABELS, status.stateLabels);
+}
+
+function acttdOptions(cur) {
+  return STATE_OPTS.map(o => `<option value="${o}"${o===cur?' selected':''}>${STATE_LABELS[o]||o}</option>`).join('');
+}
+
+function buildActtdSites(status) {
+  acttdApplyCatalogue(status);
+  const wrap = document.getElementById('acttd-sites');
+  if (!wrap) return;
+  const off = acttdCatalogue.filter(s => (status.sites?.[s.key] || 'active') !== 'active').length;
+  wrap.innerHTML = `<div class="acttd-head"><span>Service (${acttdCatalogue.length})</span><span>Description</span><span>${off ? off + ' non actif(s)' : 'Tous actifs'}</span></div>`;
+  acttdCatalogue.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'acttd-row';
+    const cur = status.sites?.[s.key] || 'active';
+    row.innerHTML = `
+      <span class="acttd-key">${s.label}</span>
+      <span class="acttd-desc">${s.desc}</span>
+      <select class="acttd-sel" data-type="site" data-key="${s.key}" data-val="${cur}">
+        ${acttdOptions(cur)}
+      </select>`;
+    wrap.appendChild(row);
+    const sel = row.querySelector('.acttd-sel');
+    sel.addEventListener('change', () => { sel.dataset.val = sel.value; sel.style.borderColor = STATE_COLORS[sel.value] || ''; });
+    sel.style.borderColor = STATE_COLORS[cur] || '';
+  });
+}
+
+function buildActtdButtons(status) {
+  acttdApplyCatalogue(status);
+  const container = document.getElementById('acttd-btn-rows');
+  if (!container) return;
+  container.innerHTML = '';
+  const saved = status.buttons || {};
+  const known = new Set();
+  acttdButtonCatalogue.forEach(b => {
+    known.add(b.key);
+    addBtnRow(container, b.key, saved[b.key] || 'active', b.desc, true);
+  });
+  Object.entries(saved).forEach(([key, val]) => {
+    if (!known.has(key)) addBtnRow(container, key, val, 'Bouton personnalisé (data-acttd="' + key + '")', false);
+  });
+}
+
+function addBtnRow(container, key='', val='active', desc='', fromCatalogue=false) {
+  const row = document.createElement('div');
+  row.className = 'acttd-row';
+  row.dataset.key = key;
+  row.style.gridTemplateColumns = '1fr 2fr auto auto';
+  row.innerHTML = `
+    ${fromCatalogue
+      ? `<span class="acttd-key" style="font-family:monospace;font-size:.76rem">${key}</span>`
+      : `<input type="text" value="${key}" placeholder="identifiant_bouton" style="background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:7px;color:#e2e8f0;padding:.3rem .55rem;font-size:.78rem;font-family:inherit;outline:none;transition:border-color .2s">`}
+    <span class="acttd-desc">${desc || (fromCatalogue ? `Bouton avec data-acttd="${key}"` : 'Bouton personnalisé')}</span>
+    <select class="acttd-sel" data-type="button" data-val="${val}">
+      ${acttdOptions(val)}
+    </select>
+    <button style="background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:.28rem .55rem;font-size:.75rem;cursor:pointer;font-family:inherit" onclick="this.closest('.acttd-row').remove()">✕</button>`;
+  const sel = row.querySelector('.acttd-sel');
+  sel.addEventListener('change', () => { sel.dataset.val = sel.value; sel.style.borderColor = STATE_COLORS[sel.value]||''; });
+  sel.style.borderColor = STATE_COLORS[val]||'';
+  container.appendChild(row);
+}
+
+async function saveActtd(silent) {
+  const sites = {};
+  document.querySelectorAll('.acttd-sel[data-type="site"]').forEach(sel => { sites[sel.dataset.key] = sel.value; });
+  const buttons = {};
+  document.querySelectorAll('#acttd-btn-rows .acttd-row').forEach(row => {
+    const key = row.dataset.key || row.querySelector('input')?.value?.trim();
+    const val = row.querySelector('.acttd-sel')?.value;
+    // Les boutons actifs sont omis : le serveur remplace la map complète,
+    // ce qui permet aussi de supprimer un bouton personnalisé.
+    if (key && val && val !== 'active') buttons[key] = val;
+  });
+  const d = await api('/api/acttd', { method:'PUT', body:JSON.stringify({sites,buttons}) });
+  if (d.success) {
+    acttdStatus = d.status;
+    const off = Object.values(sites).filter(v => v !== 'active').length;
+    if (!silent) toast(off ? `✅ ${off}/${acttdCatalogue.length} service(s) non actif(s)` : '✅ Tous les services sont actifs');
+    const m = document.getElementById('acttd-meta');
+    if (m) m.textContent = `Dernière mise à jour : maintenant par vous · ${off}/${acttdCatalogue.length} service(s) non actif(s)`;
+    return true;
+  }
+  toast('❌ '+(d.message||'Erreur'), 'err');
+  return false;
+}
+
+// Change l'état de TOUS les services d'un coup puis sauvegarde.
+async function setAllActtd(state) {
+  document.querySelectorAll('.acttd-sel[data-type="site"]').forEach(sel => {
+    sel.value = state;
+    sel.dataset.val = state;
+    sel.style.borderColor = STATE_COLORS[state] || '';
+  });
+  const ok = await saveActtd(true);
+  toast(ok ? `✅ ${acttdCatalogue.length} services → ${STATE_LABELS[state] || state}` : '❌ Échec de la mise à jour', ok ? 'ok' : 'err');
+  if (ok && acttdStatus) buildActtdSites(acttdStatus);
+}
+
+// ── Services assignés au modo ──
+async function loadModoServices() {
+  const el = document.getElementById('modo-services-assigned');
+  if (!el) return;
+  const d = await api('/api/services/my-staff');
+  if (!d.success) { el.innerHTML='<div style="padding:1rem;color:#f87171;font-size:.78rem">Erreur chargement services.</div>'; return; }
+  const svcs = d.services||[];
+  const reqs  = d.requests||[];
+  const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 Patience Bot', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail', annonceur:'📢 SkyAds — Annonceur', publisher:'🌐 SkyAds — Publisher' };
+  const pending = reqs.filter(r=>r.status==='pending');
+  let html = '';
+  if (svcs.length) {
+    html += '<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.85rem">';
+    html += svcs.map(s=>`<span style="padding:.3rem .75rem;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);border-radius:999px;font-size:.78rem;color:#60a5fa;font-weight:600">${SVC_NAMES[s]||s}</span>`).join('');
+    html += '</div>';
+  } else {
+    html += '<div style="padding:.75rem;color:#475569;font-size:.78rem;background:rgba(13,20,40,.6);border:1px solid rgba(51,65,85,.3);border-radius:10px;margin-bottom:.6rem">Vous n\'êtes assigné à aucun service pour l\'instant.</div>';
+  }
+  if (pending.length) {
+    html += `<div style="font-size:.73rem;color:#fbbf24;padding:.5rem .75rem;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:8px">⏳ ${pending.length} demande(s) en attente de validation…</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ── Demande staff depuis modo ──
+window.submitStaffRequest = async function() {
+  const service = document.getElementById('sr-service')?.value;
+  const message = document.getElementById('sr-message')?.value?.trim();
+  const st = document.getElementById('sr-status');
+  if (!service) { if(st){st.style.color='#f87171';st.textContent='Sélectionnez un service.'} return; }
+  const d = await api('/api/services/staff-request', { method:'POST', body:JSON.stringify({service,message}) });
+  if (st) { st.style.color = d.success?'#4ade80':'#f87171'; st.textContent = d.success?'✅ Demande envoyée !':'❌ '+(d.message||'Erreur'); }
+  if (d.success) { loadModoServices(); setTimeout(()=>{if(st) st.textContent='';},3500); }
+};
+
+// ── Demandes de staff (admin) ──
+async function loadStaffRequests() {
+  const el = document.getElementById('staff-requests-list');
+  if (!el) return;
+  const d = await api('/api/services/staff-requests');
+  const list = (d.requests||[]).filter(r=>r.status==='pending');
+  const SVC_NAMES = { skybot:'🏆 SkyBot', patiencenaw:'🤖 Patience', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail', annonceur:'📢 Annonceur', publisher:'🌐 Publisher' };
+  if (!list.length) {
+    el.innerHTML='<div style="padding:1rem 1.25rem;background:rgba(13,20,40,.6);border:1px solid rgba(51,65,85,.3);border-radius:12px;font-size:.78rem;color:#334155">Aucune demande en attente.</div>';
+    return;
+  }
+  el.innerHTML = list.map(r=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.4);border-radius:12px;padding:.85rem 1rem;margin-bottom:.5rem">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.82rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">${r.userName} <span style="font-size:.7rem;font-weight:400;color:#64748b">(${rl(r.userRole)})</span></div>
+        <div style="font-size:.75rem;color:#475569">${SVC_NAMES[r.service]||r.service}${r.message?' — '+r.message:''}</div>
+      </div>
+      <div style="display:flex;gap:.4rem;flex-shrink:0">
+        <button onclick="approveStaffReq('${r.id}')" style="padding:.3rem .65rem;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.28);border-radius:7px;color:#4ade80;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit">✅ Approuver</button>
+        <button onclick="rejectStaffReq('${r.id}')" style="padding:.3rem .65rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:7px;color:#f87171;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit">✕ Refuser</button>
+      </div>
+    </div>`).join('');
+}
+
+window.approveStaffReq = async function(id) {
+  const d = await api(`/api/services/staff-requests/${id}/approve`, {method:'PUT'});
+  if (d.success) { toast('✅ Staff approuvé !'); loadStaffRequests(); loadStaff(); }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+};
+window.rejectStaffReq = async function(id) {
+  const d = await api(`/api/services/staff-requests/${id}/reject`, {method:'PUT'});
+  if (d.success) { toast('Demande refusée.'); loadStaffRequests(); }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+};
+
+// ── Logs fichiers ──
+async function loadFileLogs() {
+  const svc    = document.getElementById('log-svc-sel')?.value    || 'all';
+  const period = document.getElementById('log-period-sel')?.value || 'today';
+  const search = document.getElementById('log-search-inp')?.value || '';
+  const el     = document.getElementById('file-logs-list');
+  if (el) el.innerHTML = '<div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>';
+  const d = await api(`/api/admin/logs/files?service=${svc}&period=${period}&search=${encodeURIComponent(search)}`);
+  const logs = d.logs || [];
+  if (!el) return;
+  if (!logs.length) { el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Aucun log pour ces filtres.</div>'; return; }
+  const svcColors = {auth:'#4ade80',skybot:'#60a5fa',patience:'#a78bfa',sertourn:'#34d399',acting:'#fbbf24',system:'#94a3b8'};
+  el.innerHTML = logs.map(e => {
+    const ts   = new Date(e.ts||0);
+    const t    = isNaN(ts)?'—':ts.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const sc   = svcColors[e._service] || '#94a3b8';
+    const who  = esc(e.performedByName || e.userName || 'système');
+    const msg  = esc(e.details || e.action || '—');
+    return `<div class="log-entry">
+      <span class="log-time">${t}</span>
+      <span class="log-dot" style="background:${sc}"></span>
+      <div style="flex:1;min-width:0">
+        <div class="log-msg">${msg}</div>
+        <div class="log-who">${who} · <span style="color:${sc};font-weight:600">${e._service||'system'}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Logs (activité récente dans modo) ──
+async function loadLogs() {
+  const d = await api('/api/activity?limit=30');
+  const list = Array.isArray(d) ? d : [];
+  const el = document.getElementById('modo-logs');
+  if (!list.length) { el.innerHTML='<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Aucun log.</div>'; return; }
+  const emojiMap = { login:'🟢',logout:'🔴',profile_edited:'✏️',role_changed:'🛡️',ban:'🚫',unban:'✅',appeal_submitted:'📨',appeal_accepted:'✅',appeal_rejected:'❌',support_ticket:'💬',support_replied:'💬' };
+  el.innerHTML = list.map(e => {
+    const t = new Date(e.timestamp||e.createdAt||0).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    const em = emojiMap[e.action] || '•';
+    return `<div class="log-entry">
+      <span class="log-time">${t}</span>
+      <span class="log-dot" style="background:${e.action.includes('ban')?'#f87171':e.action==='login'?'#4ade80':'#60a5fa'}"></span>
+      <div><div class="log-msg">${em} ${e.details||e.action}</div><div class="log-who">${e.actorName||e.userName||'—'}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Initialisation ──
+(async () => {
+  const token = T();
+  if (!token) { window.location.replace('/service.html'); return; }
+
+  let user, status, roleMeta = null;
+  try {
+    const [me, st] = await Promise.all([
+      api('/api/me'),
+      fetch('/api/status').then(r=>r.json())
+    ]);
+    if (!me.success) { localStorage.removeItem('token'); window.location.replace('/service.html'); return; }
+    user  = me.user;
+    status = st;
+    roleMeta = me.roleMeta || null;
+  } catch { window.location.replace('/service.html'); return; }
+
+  const role  = user.role || 'user';
+  ROLE_META = roleMeta;
+  level = ROLE_META ? ROLE_META.level : (ROLE_LEVEL[role] || 0);
+  const perms = (ROLE_META && ROLE_META.can) || {};
+
+  // SkyMail — carte « Mes services » : affichée comme les autres services (lien vers /mail/),
+  // l'accès au contenu du webmail reste protégé par l'authentification SkyMail côté serveur.
+
+  // SkyAds — contrôle d'accès par rôle : admins (accès total) ou service assigné.
+  const SKYADS_ADMIN_ROLES = ['superadmin', 'builder', 'admin'];
+  const adsAllowed = (key) => SKYADS_ADMIN_ROLES.includes(role) || (user.services || []).includes(key);
+  if (adsAllowed('annonceur')) { const el = document.getElementById('sc-annonceur'); if (el) el.style.display = ''; }
+  if (adsAllowed('publisher')) { const el = document.getElementById('sc-publisher'); if (el) el.style.display = ''; }
+
+  // Topbar
+  const av = document.getElementById('u-avatar');
+  if (user.avatar) { const img=document.createElement('img'); img.src=user.avatar; img.style.cssText='width:22px;height:22px;border-radius:50%;object-fit:cover'; av.textContent=''; av.appendChild(img); }
+  else av.textContent = initials(user.name);
+  document.getElementById('u-name').textContent = user.name;
+  const rb = document.getElementById('u-role-badge');
+  rb.className = 'role-badge ' + (ROLE_BADGES[role]||'rb-user');
+  rb.textContent = ROLE_LABELS[role] || role;
+
+  // Stats
+  document.getElementById('st-users').textContent   = status.users    ?? '—';
+  document.getElementById('st-req').textContent     = status.requests ?? '—';
+
+  // Construire les onglets — chaque utilisateur ne voit QUE son rôle principal
+  const TABS = [];
+  TABS.push({ id:'user', label:'👤 Mon espace', minLevel:0 });
+  // Onglets fournis par le serveur (roleMeta.tabs) — donc identiques pour la garde
+  // des panels, le portail et les APIs. Repli local si l'API ne les renvoie pas.
+  const serverTabs = (ROLE_META && Array.isArray(ROLE_META.tabs)) ? ROLE_META.tabs : null;
+  const fallbackTabs = [];
+  if (level >= 2) fallbackTabs.push({ id:'modo', label:'🎭 Modération' });
+  if (level >= 2) fallbackTabs.push({ id:'logs', label:'📋 Logs' });
+  if (level >= 4) fallbackTabs.push({ id:'admin', label:'🛡️ Administration' });
+  if (level >= 5) fallbackTabs.push({ id:'super', label:'👑 Super Admin' });
+  (serverTabs || fallbackTabs).forEach(t => {
+    if (t.id === 'super' && level < 5) return;
+    TABS.push({ id: t.id, label: t.label || t.id, title: t.title || '', readonly: !!ROLE_META?.readonly });
+  });
+  // Bêta : le rôle beta_tester et les super admins (aperçu avant publication).
+  if (level >= 5 && !TABS.some(t => t.id === 'beta')) TABS.push({ id:'beta', label:'🧪 Bêta' });
+
+  const tabsEl = document.getElementById('role-tabs');
+  TABS.forEach((tab, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'rt' + (i===0?' active':'');
+    btn.id = 'tab-btn-' + tab.id;
+    btn.dataset.tab = tab.id;
+    // Wrapper pour permettre le badge
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = tab.label;
+    btn.appendChild(labelSpan);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rt').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.role-section').forEach(s=>s.classList.remove('visible'));
+      document.getElementById('sec-'+tab.id)?.classList.add('visible');
+
+      // Lazy-load contenus
+      if (tab.id === 'modo')  { loadLogs(); loadModoServices(); }
+      if (tab.id === 'logs')  { loadFileLogs(); }
+      if (tab.id === 'admin') { loadAdminUsers(); loadStaff(); loadStaffRequests(); }
+      if (tab.id === 'super') { loadRoleUsers(); loadBotAccess(); loadActtdManager(); loadIncidents(); loadVerifyPolicy(); }
+      if (tab.id === 'beta' || tab.id === 'builder') { applyRoleUI(); }
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  // Afficher le premier onglet
+  document.getElementById('sec-user').classList.add('visible');
+
+  // Afficher la section DevMode pour beta_tester
+  // Adaptation de l'interface au rôle (ruban, onglets, liens de panels)
+  window.__portalUser = user;
+  window.__roleMeta = roleMeta;
+  applyRoleUI();
+  initDevModeLinks();
+
+  // ── T012 : Staff par service ──
+  const SVC_META = {
+    skybot:   { icon:'🏆', label:'SkyBot Tournament', color:'rgba(59,130,246,.14)' },
+    patience: { icon:'🤖', label:'Patience Bot',      color:'rgba(139,92,246,.14)' },
+    sertourn: { icon:'🎮', label:'SérTourn',          color:'rgba(16,185,129,.14)' },
+    skymail:  { icon:'📧', label:'SkyMail',           color:'rgba(99,102,241,.18)' }
+  };
+
+  async function loadStaff() {
+    const grid = document.getElementById('staff-grid');
+    if (!grid) return;
+    const [sd, ud] = await Promise.all([ api('/api/services/staff'), api('/api/admin/users') ]);
+    const staff = sd.staff || {};
+    const users = ud.users || [];
+    const eligible = users.filter(u => ['trial_moderateur','moderateur','admin','superadmin','builder'].includes(u.role));
+
+    grid.innerHTML = Object.keys(SVC_META).map(svc => {
+      const m = SVC_META[svc];
+      const assignedIds = staff[svc] || [];
+      const assigned = assignedIds.map(id => users.find(u => u.id === id)).filter(Boolean);
+      const available = eligible.filter(u => !assignedIds.includes(u.id));
+      return `<div style="background:rgba(13,20,40,.82);border:1px solid ${m.color};border-radius:16px;padding:1.2rem">
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem">
+          <span style="font-size:1.3rem">${m.icon}</span>
+          <strong style="color:#f1f5f9;font-size:.88rem">${m.label}</strong>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.75rem;min-height:40px" id="staff-list-${svc}">
+          ${assigned.length ? assigned.map(u => `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:8px;padding:.35rem .6rem">
+              <span style="font-size:.78rem;color:#e2e8f0">${u.name}</span>
+              <button onclick="removeStaff('${svc}','${u.id}')" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:.78rem;padding:.1rem .3rem;border-radius:4px;transition:background .15s" title="Retirer">✕</button>
+            </div>`).join('') : '<div style="font-size:.75rem;color:#334155;padding:.3rem 0">Aucun personnel assigné.</div>'}
+        </div>
+        <select id="staff-sel-${svc}" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.42rem .6rem;font-size:.76rem;font-family:inherit;outline:none;margin-bottom:.5rem">
+          <option value="">— Ajouter un membre —</option>
+          ${available.map(u => `<option value="${u.id}">${u.name} (${rl(u.role)})</option>`).join('')}
+        </select>
+        <button onclick="addStaff('${svc}')" style="width:100%;padding:.42rem;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);border-radius:8px;color:#60a5fa;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s">➕ Assigner</button>
+      </div>`;
+    }).join('');
+  }
+
+  async function addStaff(svc) {
+    const sel = document.getElementById('staff-sel-'+svc);
+    if (!sel?.value) { toast('❌ Sélectionnez un utilisateur', 'err'); return; }
+    const d = await api('/api/services/staff', { method:'PUT', body:JSON.stringify({ service:svc, userId:sel.value, action:'add' }) });
+    if (d.success) { toast('✅ Personnel assigné'); loadStaff(); } else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.addStaff = addStaff;
+
+  async function removeStaff(svc, userId) {
+    const d = await api('/api/services/staff', { method:'PUT', body:JSON.stringify({ service:svc, userId, action:'remove' }) });
+    if (d.success) { toast('✅ Retiré du service'); loadStaff(); } else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.removeStaff = removeStaff;
+
+  // ── Admin users ──
+  async function loadAdminUsers() {
+    const d = await api('/api/admin/users');
+    allUsers = d.users || [];
+    renderUsers(document.getElementById('users-tbody'), allUsers, false);
+    document.getElementById('search-users').addEventListener('input', function() {
+      renderUsers(document.getElementById('users-tbody'), filterUsers(allUsers, this.value), false);
+    });
+  }
+
+  // ── Role users (superadmin) ──
+  async function loadRoleUsers() {
+    const d = await api('/api/admin/users');
+    allUsers = d.users || [];
+    const q = document.getElementById('search-role')?.value || '';
+    renderUsers(document.getElementById('roles-tbody'), filterUsers(allUsers, q), true);
+    const srEl = document.getElementById('search-role');
+    if (srEl && !srEl._bound) {
+      srEl._bound = true;
+      srEl.addEventListener('input', function() {
+        renderUsers(document.getElementById('roles-tbody'), filterUsers(allUsers, this.value), true);
+      });
+    }
+  }
+
+  // ── Bot Access Manager ──
+  const ROLE_ICONS = { user:'👤', trial_moderateur:'🔰', moderateur:'🛡️', admin:'⚡', superadmin:'👑', builder:'🏗️' };
+  const ROLE_COLORS = { user:'#94a3b8', beta_tester:'#67e8f9', trial_moderateur:'#6ee7b7', moderateur:'#4ade80', admin:'#60a5fa', superadmin:'#fbbf24', builder:'#c084fc' };
+
+  async function loadBotAccessBackupStatus() {
+    const bar  = document.getElementById('ba-backup-bar');
+    const icon = document.getElementById('ba-backup-icon');
+    const text = document.getElementById('ba-backup-text');
+    if (!bar) return;
+    try {
+      const d = await api('/api/admin/bot-access/backup-status');
+      if (d.exists && d.count > 0) {
+        bar.style.background  = 'rgba(34,197,94,.06)';
+        bar.style.borderColor = 'rgba(34,197,94,.2)';
+        icon.textContent = '✅';
+        const when = d.updatedAt ? new Date(d.updatedAt).toLocaleString('fr-FR') : '—';
+        text.innerHTML = `<strong style="color:#4ade80">Sauvegardé en base de données</strong> — <span style="color:#64748b">${d.count} accès · dernière sync : ${when}</span>`;
+      } else if (d.exists && d.count === 0) {
+        bar.style.background  = 'rgba(245,158,11,.05)';
+        bar.style.borderColor = 'rgba(245,158,11,.2)';
+        icon.textContent = '⚠️';
+        text.innerHTML = `<span style="color:#94a3b8">Fichier de backup présent — aucun accès configuré pour l'instant</span>`;
+      } else {
+        bar.style.background  = 'rgba(239,68,68,.05)';
+        bar.style.borderColor = 'rgba(239,68,68,.15)';
+        icon.textContent = '⚠️';
+        text.innerHTML = `<span style="color:#f87171">Backup non initialisé</span> <span style="color:#475569">— sera créé automatiquement à l'ajout du premier accès</span>`;
+      }
+    } catch { icon.textContent = '❓'; text.textContent = 'Statut du backup indisponible'; }
+  }
+  window.loadBotAccessBackupStatus = loadBotAccessBackupStatus;
+
+  async function forceSyncBotAccess() {
+    const icon = document.getElementById('ba-backup-icon');
+    const text = document.getElementById('ba-backup-text');
+    icon.textContent = '⏳'; text.textContent = 'Synchronisation…';
+    // Forcer en re-ajoutant le dernier accès (ou juste recharger le statut)
+    await loadBotAccessBackupStatus();
+    toast('🔄 Statut synchronisé');
+  }
+  window.forceSyncBotAccess = forceSyncBotAccess;
+
+  async function loadBotAccess() {
+    const listEl = document.getElementById('bot-access-list');
+    const selEl  = document.getElementById('ba-user-select');
+    if (!listEl) return;
+    loadBotAccessBackupStatus();
+
+    const [baData, usersData] = await Promise.all([
+      api('/api/admin/bot-access'),
+      api('/api/admin/users')
+    ]);
+
+    const entries = baData.entries || [];
+    const users   = usersData.users || [];
+
+    // Peupler le select staff (rôle ≥ trial_moderateur)
+    if (selEl) {
+      const ELIGIBLE_ROLES = ['trial_moderateur','moderateur','admin','superadmin','builder'];
+      const eligible = users.filter(u => ELIGIBLE_ROLES.includes(u.role) && !u.banned);
+      selEl.innerHTML = '<option value="">— Choisir un membre —</option>' +
+        eligible.map(u => `<option value="${u.id}">${u.name} (${rl(u.role)})</option>`).join('');
+    }
+
+    // Peupler le select ENV Manager (tous les users)
+    const envMgrSel = document.getElementById('envmgr-user');
+    if (envMgrSel) {
+      const sorted = [...users].sort((a,b) => a.name.localeCompare(b.name));
+      envMgrSel.innerHTML = '<option value="">— Choisir un utilisateur —</option>' +
+        sorted.map(u => `<option value="${u.id}">${u.name} (${rl(u.role)})</option>`).join('');
+    }
+
+    // Afficher la liste
+    if (!entries.length) {
+      listEl.innerHTML = '<div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Aucun accès bot configuré. Ajoutez un lien ci-dessous.</div>';
+      return;
+    }
+
+    listEl.innerHTML = entries.map(e => {
+      const color = ROLE_COLORS[e.role] || '#94a3b8';
+      const icon  = ROLE_ICONS[e.role] || '👤';
+      return `<div style="display:grid;grid-template-columns:1.3fr 1.2fr 1.1fr .9fr auto;gap:.75rem;padding:.75rem 1.2rem;border-bottom:1px solid rgba(51,65,85,.2);align-items:center;font-size:.82rem" class="ba-row">
+        <span style="font-family:monospace;font-size:.72rem;color:#60a5fa">${esc(e.discordId)}</span>
+        <span style="font-weight:600;color:#f1f5f9">${esc(e.name)}</span>
+        <span style="font-family:monospace;font-size:.72rem;color:#93c5fd">${esc(e.identity||'—')}</span>
+        <span style="color:${color};font-size:.73rem;font-weight:700">${icon} ${rl(e.role)}</span>
+        <button onclick="deleteBotAccess('${esc(e.discordId)}')" title="Supprimer ce lien"
+          style="background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:7px;padding:.28rem .55rem;font-size:.76rem;cursor:pointer;font-family:inherit;white-space:nowrap">
+          🗑️ Retirer
+        </button>
+      </div>`;
+    }).join('');
+    // Retirer border-bottom du dernier
+    const rows = listEl.querySelectorAll('.ba-row');
+    if (rows.length) rows[rows.length-1].style.borderBottom = 'none';
+  }
+  window.loadBotAccess = loadBotAccess;
+
+  async function addBotAccess() {
+    const discordId = document.getElementById('ba-discord-id')?.value?.trim();
+    const identity  = document.getElementById('ba-identity')?.value?.trim();
+    const userId    = document.getElementById('ba-user-select')?.value;
+    const statusEl  = document.getElementById('ba-status');
+
+    if (!discordId || !identity || !userId) {
+      if (statusEl) { statusEl.textContent = '❌ Discord ID, code identity et membre requis'; statusEl.style.color = '#f87171'; }
+      return;
+    }
+    if (!/^\d{17,20}$/.test(discordId)) {
+      if (statusEl) { statusEl.textContent = '❌ Discord ID invalide (17-20 chiffres)'; statusEl.style.color = '#f87171'; }
+      return;
+    }
+    if (identity.length < 3) {
+      if (statusEl) { statusEl.textContent = '❌ Code identity trop court (min 3 caractères)'; statusEl.style.color = '#f87171'; }
+      return;
+    }
+
+    const d = await api('/api/admin/bot-access', { method:'POST', body:JSON.stringify({ discordId, userId, identity }) });
+    if (d.success) {
+      toast(`✅ Lien créé — ${d.entry?.name} connecté`);
+      document.getElementById('ba-discord-id').value  = '';
+      document.getElementById('ba-identity').value    = '';
+      document.getElementById('ba-user-select').value = 'admin, superadmin';
+      if (statusEl) { statusEl.textContent = '✅ Lié avec succès !'; statusEl.style.color = '#4ade80'; setTimeout(()=>{ statusEl.textContent=''; }, 3000); }
+      loadBotAccess();
+    } else {
+      toast('❌ ' + (d.message||'Erreur'), 'err');
+      if (statusEl) { statusEl.textContent = '❌ ' + (d.message||'Erreur'); statusEl.style.color = '#f87171'; }
+    }
+  }
+  window.addBotAccess = addBotAccess;
+
+  async function deleteBotAccess(discordId) {
+    if (!confirm(`Supprimer l'accès bot pour Discord ID ${discordId} ?`)) return;
+    const d = await api(`/api/admin/bot-access/${encodeURIComponent(discordId)}`, { method:'DELETE' });
+    if (d.success) { toast('✅ Accès supprimé'); loadBotAccess(); }
+    else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.deleteBotAccess = deleteBotAccess;
+
+  // ── Admin ENV Manager ──
+  let _envMgrUserId = null;
+  let _envMgrService = null;
+
+  async function loadAdminEnv() {
+    const userId  = document.getElementById('envmgr-user')?.value;
+    const service = document.getElementById('envmgr-service')?.value;
+    const area    = document.getElementById('envmgr-area');
+    const statusEl = document.getElementById('envmgr-status');
+    if (!userId || !service) {
+      toast('❌ Sélectionnez un utilisateur et un service', 'err'); return;
+    }
+    _envMgrUserId  = userId;
+    _envMgrService = service;
+    if (statusEl) { statusEl.textContent = '⏳ Chargement…'; statusEl.style.color = '#475569'; }
+    const d = await api(`/api/admin/user/${userId}/env/${service}`);
+    if (!d.success) { toast('❌ ' + (d.message||'Erreur'), 'err'); return; }
+    document.getElementById('envmgr-raw').value = d.raw || '';
+    if (area) area.style.display = 'block';
+    if (statusEl) { statusEl.textContent = '✅ Chargé'; statusEl.style.color = '#4ade80'; setTimeout(()=>{ statusEl.textContent=''; }, 2000); }
+  }
+  window.loadAdminEnv = loadAdminEnv;
+
+  async function saveAdminEnv() {
+    if (!_envMgrUserId || !_envMgrService) { toast('❌ Chargez d\'abord une config', 'err'); return; }
+    const raw      = document.getElementById('envmgr-raw')?.value || '';
+    const statusEl = document.getElementById('envmgr-status');
+    if (statusEl) { statusEl.textContent = '⏳ Sauvegarde…'; statusEl.style.color = '#475569'; }
+    const d = await api(`/api/admin/user/${_envMgrUserId}/env/${_envMgrService}`, { method:'PUT', body: JSON.stringify({ raw }) });
+    if (d.success) {
+      toast('✅ ENV sauvegardé');
+      if (statusEl) { statusEl.textContent = '✅ Sauvegardé !'; statusEl.style.color = '#4ade80'; setTimeout(()=>{ statusEl.textContent=''; }, 2500); }
+    } else {
+      toast('❌ ' + (d.message||'Erreur'), 'err');
+      if (statusEl) { statusEl.textContent = '❌ Erreur'; statusEl.style.color = '#f87171'; }
+    }
+  }
+  window.saveAdminEnv = saveAdminEnv;
+
+  // ── ACTTD Manager ──
+  async function loadActtdManager() {
+    const r = await fetch('/api/acttd');
+    acttdStatus = await r.json();
+    acttdApplyCatalogue(acttdStatus);
+    buildActtdSites(acttdStatus);
+    buildActtdButtons(acttdStatus);
+    const m = document.getElementById('acttd-meta');
+    if (m && acttdStatus.updatedAt) {
+      const off = acttdCatalogue.filter(s => (acttdStatus.sites?.[s.key] || 'active') !== 'active').length;
+      m.textContent = `Dernière mise à jour : ${new Date(acttdStatus.updatedAt).toLocaleString('fr-FR')} par ${acttdStatus.updatedBy||'—'} · ${off}/${acttdCatalogue.length} service(s) non actif(s)`;
+    }
+  }
+
+  document.getElementById('acttd-save')?.addEventListener('click', () => saveActtd(false));
+  document.querySelectorAll('[data-acttd-bulk]').forEach(btn => {
+    btn.addEventListener('click', () => setAllActtd(btn.dataset.acttdBulk));
+  });
+  document.getElementById('acttd-reset')?.addEventListener('click', async () => {
+    if (!confirm('Réinitialiser tous les statuts à "active" ?')) return;
+    const d = await api('/api/acttd', { method:'DELETE' });
+    if (d.success) { toast('✅ Statuts réinitialisés'); acttdStatus=d.status; buildActtdSites(d.status); buildActtdButtons(d.status); }
+    else toast('❌ Erreur', 'err');
+  });
+  document.getElementById('acttd-add-btn')?.addEventListener('click', () => {
+    addBtnRow(document.getElementById('acttd-btn-rows'));
+  });
+
+  // ── Incidents Manager ──
+  const SEV_COLOR = { major:'major', partial:'partial', minor:'minor', maintenance:'maintenance' };
+  const SEV_LABEL = { major:'Majeur', partial:'Partiel', minor:'Mineur', maintenance:'Maintenance' };
+  const STATUS_LABEL = { investigating:'Analyse', identified:'Identifié', monitoring:'Surveillance', resolved:'Résolu' };
+  const STATUS_CLS   = { investigating:'ic-major', identified:'ic-partial', monitoring:'ic-minor', resolved:'ic-ok' };
+
+  async function loadIncidents() {
+    const list = document.getElementById('incidents-list');
+    if (!list) return;
+    let incs = [];
+    try { incs = await api('/api/incidents?limit=20'); } catch {}
+    if (!Array.isArray(incs) || !incs.length) {
+      list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem;background:rgba(13,20,40,.5);border:1px solid rgba(51,65,85,.3);border-radius:12px">✅ Aucun incident enregistré.</div>';
+      return;
+    }
+    list.innerHTML = incs.map(inc => {
+      const lastUpd = inc.updates?.[inc.updates.length-1];
+      const status  = lastUpd?.status || 'investigating';
+      const lbl     = STATUS_LABEL[status] || status;
+      const cls     = STATUS_CLS[status] || 'ic-minor';
+      const lastMsg = lastUpd?.message || '—';
+      const fmtDate = ts => new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+      return `<div class="inc-card ${SEV_COLOR[inc.severity]||'minor'}${inc.resolvedAt?' resolved':''}">
+        <div class="inc-card-top">
+          <span class="inc-card-title">${inc.title}</span>
+          <div style="display:flex;gap:.35rem">
+            <span class="inc-chip ic-${inc.severity==='major'?'major':inc.severity==='maintenance'?'maint':inc.severity==='partial'?'partial':'minor'}">${SEV_LABEL[inc.severity]||inc.severity}</span>
+            <span class="inc-chip ${cls}">${lbl}</span>
+            ${inc.resolvedAt?'<span class="inc-chip ic-ok">Résolu</span>':''}
+          </div>
+        </div>
+        <div class="inc-card-body">${lastMsg.substring(0,140)}${lastMsg.length>140?'…':''}</div>
+        <div style="font-size:.7rem;color:#334155;margin-bottom:.3rem">Services: ${(inc.services||[]).join(', ')||'Tous'} · ${fmtDate(inc.createdAt)}</div>
+        ${!inc.resolvedAt?`<div class="inc-card-actions">
+          <button class="inc-act ia-update" onclick="addIncidentUpdate('${inc.id}')">➕ Mise à jour</button>
+          <button class="inc-act ia-resolve" onclick="resolveIncident('${inc.id}')">✅ Résoudre</button>
+          <button class="inc-act ia-delete" onclick="deleteIncident('${inc.id}')">🗑️</button>
+        </div>`:`<div class="inc-card-actions"><button class="inc-act ia-delete" onclick="deleteIncident('${inc.id}')">🗑️ Supprimer</button></div>`}
+      </div>`;
+    }).join('');
+  }
+
+  async function createIncident() {
+    const title   = document.getElementById('inc-title')?.value?.trim();
+    const sev     = document.getElementById('inc-sev')?.value;
+    const svcs    = document.getElementById('inc-services')?.value?.trim().split(',').map(s=>s.trim()).filter(Boolean);
+    const message = document.getElementById('inc-msg')?.value?.trim();
+    if (!title) { toast('❌ Titre requis', 'err'); return; }
+    const d = await api('/api/incidents', { method:'POST', body:JSON.stringify({ title, severity:sev, services:svcs, message }) });
+    if (d.success) {
+      toast('✅ Incident publié');
+      document.getElementById('inc-modal').style.display='none';
+      loadIncidents();
+    } else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.createIncident = createIncident;
+
+  async function addIncidentUpdate(id) {
+    const msg = prompt('Message de mise à jour :');
+    if (!msg) return;
+    const status = prompt('Statut (investigating/identified/monitoring/resolved) :') || 'monitoring';
+    const d = await api(`/api/incidents/${id}/updates`, { method:'POST', body:JSON.stringify({ status, message:msg }) });
+    if (d.success) { toast('✅ Mise à jour ajoutée'); loadIncidents(); }
+    else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.addIncidentUpdate = addIncidentUpdate;
+
+  async function resolveIncident(id) {
+    const msg = prompt('Message de résolution :') || 'L\'incident a été résolu.';
+    const d = await api(`/api/incidents/${id}/updates`, { method:'POST', body:JSON.stringify({ status:'resolved', message:msg }) });
+    if (d.success) { toast('✅ Incident résolu'); loadIncidents(); }
+    else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.resolveIncident = resolveIncident;
+
+  async function deleteIncident(id) {
+    if (!confirm('Supprimer cet incident définitivement ?')) return;
+    const d = await api(`/api/incidents/${id}`, { method:'DELETE' });
+    if (d.success) { toast('✅ Incident supprimé'); loadIncidents(); }
+    else toast('❌ '+(d.message||'Erreur'), 'err');
+  }
+  window.deleteIncident = deleteIncident;
+
+  document.getElementById('inc-new-btn')?.addEventListener('click', () => {
+    const m = document.getElementById('inc-modal');
+    if (m) m.style.display = 'flex';
+    ['inc-title','inc-msg','inc-services'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  });
+
+  // ── T017 : Snapshot DB globale ──
+  async function openGlobalDbModal() {
+    const d = await api('/api/admin/db-snapshot');
+    if (!d.success) { toast('❌ Erreur snapshot', 'err'); return; }
+    const s = d.snapshot;
+    const html = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center" onclick="this.remove()">
+      <div style="background:#0a0f1e;border:1px solid rgba(59,130,246,.25);border-radius:18px;padding:2rem;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)" onclick="event.stopPropagation()">
+        <h3 style="color:#f1f5f9;font-size:1rem;font-weight:800;margin-bottom:1rem">🗄️ Snapshot Base de données globale</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem">
+          ${Object.entries(s).filter(([k])=>k!=='timestamp').map(([k,v])=>`
+            <div style="background:rgba(2,8,23,.6);border:1px solid rgba(51,65,85,.4);border-radius:10px;padding:.75rem">
+              <div style="font-size:1.2rem;font-weight:900;color:#60a5fa">${v}</div>
+              <div style="font-size:.65rem;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem">${k}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="font-size:.72rem;color:#334155;margin-bottom:1rem">Snapshot généré le ${new Date(s.timestamp).toLocaleString('fr-FR')}</div>
+        <button onclick="this.closest('[style*=fixed]').remove()" style="width:100%;padding:.65rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit">Fermer</button>
+      </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+  }
+  window.openGlobalDbModal = openGlobalDbModal;
+
+  // ── T015 : ENV Manager ──
+  async function openEnvManager() {
+    const usersRes = await api('/api/admin/users');
+    const users = (usersRes.users || []).slice(0, 50);
+    const html = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center" onclick="this.remove()">
+      <div style="background:#0a0f1e;border:1px solid rgba(59,130,246,.25);border-radius:18px;padding:2rem;max-width:560px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:80vh;overflow-y:auto" onclick="event.stopPropagation()">
+        <h3 style="color:#f1f5f9;font-size:1rem;font-weight:800;margin-bottom:.5rem">⚙️ Gestionnaire ENV par utilisateur</h3>
+        <p style="font-size:.78rem;color:#475569;margin-bottom:1rem;line-height:1.5">Sélectionnez un utilisateur et un service pour lire ou modifier son fichier ENV.</p>
+        <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+          <select id="env-user-sel" style="flex:1;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .7rem;font-size:.8rem;font-family:inherit;outline:none">
+            <option value="">— Utilisateur —</option>
+            ${users.map(u=>`<option value="${u.id}">${u.name} (${u.role||'user'})</option>`).join('')}
+          </select>
+          <select id="env-svc-sel" style="flex:1;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .7rem;font-size:.8rem;font-family:inherit;outline:none">
+            <option value="skybot">SkyBot</option>
+            <option value="patiencenaw">PatienceNaw</option>
+            <option value="sertourn">Sertourn</option>
+          </select>
+          <button onclick="loadEnvForUser()" style="padding:.5rem 1rem;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);border-radius:8px;color:#60a5fa;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit">Charger</button>
+        </div>
+        <textarea id="env-content" style="width:100%;height:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:10px;color:#a5b4fc;font-family:monospace;font-size:.8rem;padding:.85rem;outline:none;resize:vertical" placeholder="Sélectionnez un utilisateur et un service…" spellcheck="false"></textarea>
+        <div style="display:flex;gap:.5rem;margin-top:.75rem">
+          <button onclick="saveEnvForUser()" style="flex:1;padding:.6rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;border-radius:9px;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">💾 Sauvegarder</button>
+          <button onclick="this.closest('[style*=fixed]').remove()" style="flex:1;padding:.6rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit">Fermer</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', html);
+  }
+  window.openEnvManager = openEnvManager;
+
+  window.loadEnvForUser = async function() {
+    const userId = document.getElementById('env-user-sel')?.value;
+    const service = document.getElementById('env-svc-sel')?.value;
+    const ta = document.getElementById('env-content');
+    if (!userId || !service) { ta.value = '# Sélectionnez un utilisateur et un service'; return; }
+    ta.value = 'Chargement…';
+    const d = await api(`/api/admin/user/${userId}/env/${service}`);
+    ta.value = d.success ? (d.raw||'') : ('# Erreur : '+(d.message||'inconnue'));
+  };
+
+  window.saveEnvForUser = async function() {
+    const userId = document.getElementById('env-user-sel')?.value;
+    const service = document.getElementById('env-svc-sel')?.value;
+    const raw = document.getElementById('env-content')?.value;
+    if (!userId || !service) { toast('❌ Sélectionnez un utilisateur et un service', 'err'); return; }
+    const d = await api(`/api/admin/user/${userId}/env/${service}`, { method:'PUT', body:JSON.stringify({ raw }) });
+    if (d.success) toast('✅ Fichier ENV sauvegardé');
+    else toast('❌ '+(d.message||'Erreur'), 'err');
+  };
+
+  // ══════════════════════════════════════════════════════
+  // MODAL : Créer un utilisateur
+  // ══════════════════════════════════════════════════════
+  window.openCreateUserModal = function() {
+    const exist = document.getElementById('__modal_createuser');
+    if (exist) exist.remove();
+    const m = document.createElement('div');
+    m.id = '__modal_createuser';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,sans-serif';
+    m.innerHTML = `
+      <div style="background:#0d1428;border:1px solid rgba(59,130,246,.22);border-radius:18px;padding:2rem;max-width:480px;width:100%;max-height:90vh;overflow-y:auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+          <h3 style="color:#f1f5f9;font-size:1rem;font-weight:800;margin:0">👤 Créer un utilisateur</h3>
+          <button onclick="document.getElementById('__modal_createuser').remove()" style="background:none;border:none;color:#64748b;font-size:1.2rem;cursor:pointer">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.85rem">
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Nom / Pseudo</label>
+            <input id="cu-name" type="text" placeholder="NomUtilisateur" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Email</label>
+            <input id="cu-email" type="email" placeholder="utilisateur@email.com" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Mot de passe</label>
+            <input id="cu-pwd" type="password" placeholder="Mot de passe provisoire" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Rôle initial</label>
+            <select id="cu-role" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+              ${['user','beta_tester','trial_moderateur','moderateur','admin'].map(r=>`<option value="${r}">${rl(r)}</option>`).join('')}
+            </select>
+          </div>
+          <div id="cu-msg" style="display:none;padding:.55rem .85rem;border-radius:8px;font-size:.8rem"></div>
+          <div id="cu-invite-box" style="display:none;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:.9rem;font-size:.78rem">
+            <div style="color:#4ade80;font-weight:700;margin-bottom:.4rem">✅ Utilisateur créé !</div>
+            <div style="color:#94a3b8;margin-bottom:.6rem">Lien d'invitation (valable 7 jours) :</div>
+            <div style="display:flex;gap:.4rem;align-items:center">
+              <input id="cu-invite-link" readonly style="flex:1;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.4);border-radius:7px;color:#60a5fa;padding:.45rem .7rem;font-size:.75rem;font-family:monospace;outline:none">
+              <button onclick="navigator.clipboard.writeText(document.getElementById('cu-invite-link').value).then(()=>toast('✅ Lien copié'))" style="padding:.45rem .7rem;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);border-radius:7px;color:#60a5fa;font-size:.75rem;cursor:pointer;font-family:inherit;font-weight:600">📋</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+          <button onclick="submitCreateUser()" id="cu-btn" style="flex:1;padding:.7rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;border-radius:9px;color:#fff;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit">Créer et générer lien →</button>
+          <button onclick="document.getElementById('__modal_createuser').remove()" style="padding:.7rem 1rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.85rem;cursor:pointer;font-family:inherit">Annuler</button>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+  };
+
+  window.submitCreateUser = async function() {
+    const name = document.getElementById('cu-name').value.trim();
+    const email = document.getElementById('cu-email').value.trim();
+    const pwd   = document.getElementById('cu-pwd').value;
+    const role  = document.getElementById('cu-role').value;
+    const msgEl = document.getElementById('cu-msg');
+    const showErr = t => { msgEl.style.display='block'; msgEl.style.background='rgba(239,68,68,.1)'; msgEl.style.color='#f87171'; msgEl.style.border='1px solid rgba(239,68,68,.2)'; msgEl.textContent=t; };
+    if (!name || !email || !pwd) { showErr('Tous les champs sont requis.'); return; }
+    const btn = document.getElementById('cu-btn'); btn.disabled = true; btn.textContent = '…';
+    try {
+      const d = await api('/api/admin/create-user', { method:'POST', body: JSON.stringify({ name, email, password: pwd, role }) });
+      if (d.success) {
+        msgEl.style.display = 'none';
+        document.getElementById('cu-invite-box').style.display = 'block';
+        document.getElementById('cu-invite-link').value = d.inviteLink;
+        btn.textContent = 'Créé ✓'; btn.style.background = 'rgba(34,197,94,.2)'; btn.style.color = '#4ade80';
+        loadRoleUsers();
+      } else {
+        btn.disabled = false; btn.textContent = 'Créer et générer lien →';
+        showErr(d.message || 'Erreur inconnue');
+      }
+    } catch { btn.disabled = false; btn.textContent = 'Créer et générer lien →'; showErr('Erreur réseau'); }
+  };
+
+  // ══════════════════════════════════════════════════════
+  // MODAL : Éditer un utilisateur
+  // ══════════════════════════════════════════════════════
+  window.openEditUserModal = function(uid) {
+    const user = allUsers.find(u => u.id === uid);
+    if (!user) { toast('❌ Utilisateur introuvable', 'err'); return; }
+    const exist = document.getElementById('__modal_edituser');
+    if (exist) exist.remove();
+    const m = document.createElement('div');
+    m.id = '__modal_edituser';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,sans-serif';
+    const esc = s => (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    m.innerHTML = `
+      <div style="background:#0d1428;border:1px solid rgba(59,130,246,.22);border-radius:18px;padding:2rem;max-width:480px;width:100%;max-height:90vh;overflow-y:auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+          <h3 style="color:#f1f5f9;font-size:1rem;font-weight:800;margin:0">✏️ Éditer — ${esc(user.name)}</h3>
+          <button onclick="document.getElementById('__modal_edituser').remove()" style="background:none;border:none;color:#64748b;font-size:1.2rem;cursor:pointer">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.85rem">
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Nom / Pseudo</label>
+            <input id="eu-name" type="text" value="${esc(user.name)}" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Email</label>
+            <input id="eu-email" type="email" value="${esc(user.email)}" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Nouveau mot de passe <span style="color:#334155">(laisser vide = inchangé)</span></label>
+            <input id="eu-pwd" type="password" placeholder="Nouveau mot de passe…" style="width:100%;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.6rem .9rem;font-size:.85rem;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Avatar (image)</label>
+            <div style="display:flex;gap:.5rem;align-items:center">
+              <input id="eu-avatar-file" type="file" accept="image/*" style="flex:1;background:rgba(13,20,40,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;padding:.5rem .7rem;font-size:.78rem;font-family:inherit;outline:none">
+              <button onclick="document.getElementById('eu-avatar-data').value='remove'" style="padding:.5rem .8rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:9px;color:#f87171;font-size:.75rem;cursor:pointer;font-family:inherit;font-weight:600" title="Supprimer l'avatar">🗑</button>
+            </div>
+            <input id="eu-avatar-data" type="hidden" value="">
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;background:rgba(51,65,85,.1);border:1px solid rgba(51,65,85,.25);border-radius:9px;padding:.65rem .9rem">
+            <input type="checkbox" id="eu-reqcode" ${user.requireCode?'checked':''} style="width:15px;height:15px;cursor:pointer;accent-color:#3b82f6">
+            <label for="eu-reqcode" style="color:#e2e8f0;font-size:.82rem;cursor:pointer">Exiger le code de vérification email à la connexion pour ce compte</label>
+          </div>
+          <div id="eu-msg" style="display:none;padding:.55rem .85rem;border-radius:8px;font-size:.8rem"></div>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+          <button onclick="submitEditUser('${uid}')" id="eu-btn" style="flex:1;padding:.7rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;border-radius:9px;color:#fff;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit">Sauvegarder</button>
+          <button onclick="document.getElementById('__modal_edituser').remove()" style="padding:.7rem 1rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.85rem;cursor:pointer;font-family:inherit">Annuler</button>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    // Lire le fichier image en base64 dès la sélection
+    document.getElementById('eu-avatar-file').addEventListener('change', function() {
+      const file = this.files[0];
+      if (!file || file.size > 5000000) { toast('❌ Image trop lourde (max 5 Mo)', 'err'); this.value=''; return; }
+      const reader = new FileReader();
+      reader.onload = e => { document.getElementById('eu-avatar-data').value = e.target.result; };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  window.submitEditUser = async function(uid) {
+    const name       = document.getElementById('eu-name').value.trim();
+    const email      = document.getElementById('eu-email').value.trim();
+    const pwd        = document.getElementById('eu-pwd').value;
+    const avatarData = document.getElementById('eu-avatar-data').value;
+    const reqCode    = document.getElementById('eu-reqcode').checked;
+    const msgEl      = document.getElementById('eu-msg');
+    const showErr    = t => { msgEl.style.display='block'; msgEl.style.background='rgba(239,68,68,.1)'; msgEl.style.color='#f87171'; msgEl.style.border='1px solid rgba(239,68,68,.2)'; msgEl.textContent=t; };
+    const payload = { name, email, requireCode: reqCode };
+    if (pwd) payload.password = pwd;
+    if (avatarData) payload.avatar = avatarData;
+    const btn = document.getElementById('eu-btn'); btn.disabled = true; btn.textContent = '…';
+    try {
+      const d = await api(`/user/${uid}`, { method:'PUT', body: JSON.stringify(payload) });
+      if (d.success) {
+        toast('✅ Compte mis à jour');
+        document.getElementById('__modal_edituser').remove();
+        loadRoleUsers();
+      } else {
+        btn.disabled = false; btn.textContent = 'Sauvegarder';
+        showErr(d.message || 'Erreur inconnue');
+      }
+    } catch { btn.disabled = false; btn.textContent = 'Sauvegarder'; showErr('Erreur réseau'); }
+  };
+
+  // ── Charger les points utilisateur ──
+  try {
+    const pts = await api('/api/me/points');
+    if (pts.success) document.getElementById('portal-pts-num').textContent = pts.points ?? 0;
+  } catch {}
+
+  // ── Charger les codes de points si superadmin ──
+  if (level >= 4) loadPointCodes();
+
+  document.getElementById('loader').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+
+  // Lancement notifications (après que level soit défini)
+  pollNotifications();
+  setInterval(pollNotifications, 30000);
+})();
+
+// ── POINTS — Rachat code depuis portal ──
+window.portalRedeemCode = async function() {
+  const code = document.getElementById('portal-code-input').value.trim();
+  const msgEl = document.getElementById('portal-code-msg');
+  msgEl.style.display = 'none';
+  if (!code) { msgEl.style.display='block';msgEl.style.color='#f87171';msgEl.textContent='Entrez un code.';return; }
+  const d = await api('/api/me/redeem-code', { method:'POST', body:JSON.stringify({ code }) });
+  msgEl.style.display = 'block';
+  if (d.success) {
+    msgEl.style.color='#4ade80';
+    msgEl.textContent=`✅ +${d.gained} points ! Total : ${d.points} 💎`;
+    document.getElementById('portal-code-input').value='';
+    document.getElementById('portal-pts-num').textContent=d.points;
+    toast('✅ +'+d.gained+' points !');
+  } else { msgEl.style.color='#f87171'; msgEl.textContent='❌ '+(d.message||'Erreur'); }
+};
+
+// ── POINTS — Gestion codes (super admin) ──
+async function loadPointCodes() {
+  const d = await api('/api/admin/point-codes');
+  const el = document.getElementById('point-codes-list');
+  if (!el) return;
+  const codes = d.codes || [];
+  if (!codes.length) { el.innerHTML='<div style="padding:1.5rem;text-align:center;color:#334155;font-size:.8rem">Aucun code créé.</div>'; return; }
+  const now = Date.now();
+  el.innerHTML = codes.map(c => {
+    const expired = c.expires && now > c.expires;
+    const uses = `${(c.usedBy||[]).length}${c.maxUses ? '/'+c.maxUses : '/∞'}`;
+    const exp = c.expires ? new Date(c.expires).toLocaleDateString('fr-FR') : '∞';
+    return `<div style="display:grid;grid-template-columns:1.4fr .8fr .7fr .7fr auto;gap:.5rem;padding:.7rem 1.1rem;border-bottom:1px solid rgba(51,65,85,.2);align-items:center;font-size:.8rem${expired?';opacity:.5':''}">
+      <code style="font-family:monospace;color:${expired?'#64748b':'#dca01e'};font-weight:700">${c.code}</code>
+      <span style="color:#f1f5f9;font-weight:600">💎 ${c.points}</span>
+      <span style="color:#64748b">${uses}</span>
+      <span style="color:#64748b">${exp}</span>
+      <button onclick="deletePointCode('${c.code}')" style="padding:.2rem .5rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);border-radius:6px;color:#f87171;font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit">✕</button>
+    </div>`;
+  }).join('');
+}
+
+window.createPointCode = async function() {
+  const code = document.getElementById('pc-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+  const points = parseInt(document.getElementById('pc-points').value)||0;
+  const maxUses = document.getElementById('pc-maxuses').value ? parseInt(document.getElementById('pc-maxuses').value) : null;
+  const expiresRaw = document.getElementById('pc-expires').value;
+  const expires = expiresRaw ? expiresRaw : null;
+  const msg = document.getElementById('pc-msg');
+  if (!code || !points) { msg.style.color='#f87171';msg.textContent='Code et points requis.'; return; }
+  const d = await api('/api/admin/point-codes', { method:'POST', body:JSON.stringify({ code, points, maxUses, expires }) });
+  if (d.success) {
+    msg.style.color='#4ade80'; msg.textContent='✅ Code créé !';
+    ['pc-code','pc-points','pc-maxuses','pc-expires'].forEach(i=>document.getElementById(i).value='');
+    loadPointCodes();
+    setTimeout(()=>msg.textContent='',3000);
+  } else { msg.style.color='#f87171'; msg.textContent='❌ '+(d.message||'Erreur'); }
+};
+
+window.deletePointCode = async function(code) {
+  if (!confirm(`Supprimer le code ${code} ?`)) return;
+  const d = await api('/api/admin/point-codes/'+code, { method:'DELETE' });
+  if (d.success) { toast('✅ Code supprimé'); loadPointCodes(); }
+  else toast('❌ '+(d.message||'Erreur'), true);
+};
+
+window.grantPoints = async function() {
+  const userId = document.getElementById('gp-user').value.trim();
+  const points = parseInt(document.getElementById('gp-points').value)||0;
+  const msg = document.getElementById('gp-msg');
+  if (!userId || !points) { msg.style.color='#f87171';msg.textContent='ID utilisateur et points requis.'; return; }
+  const d = await api('/api/admin/grant-points', { method:'POST', body:JSON.stringify({ userId, points }) });
+  if (d.success) {
+    msg.style.color='#4ade80'; msg.textContent=`✅ Points attribués ! Nouveau total : ${d.points} 💎`;
+    document.getElementById('gp-user').value='';document.getElementById('gp-points').value='';
+  } else { msg.style.color='#f87171'; msg.textContent='❌ '+(d.message||'Erreur'); }
+};
+
+// Logout
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  const token = localStorage.getItem('token');
+  if (token) await fetch('/api/logout', { method:'POST', headers:{Authorization:`Bearer ${token}`} }).catch(()=>{});
+  localStorage.clear();
+  window.location.href = '/service.html';
+});
+
+// ═══════════════════════════════════════════════
+//  ACTING STUDIO — ADMIN PANEL
+// ═══════════════════════════════════════════════
+let _actingUsersAll = [];
+window._actingPayFilter = 'pending';
+
+window.actingAdminTab = function(tab) {
+  ['users','payments','paypal','codes'].forEach(t => {
+    const btn = document.getElementById('atab-'+t);
+    const content = document.getElementById('atab-content-'+t);
+    if (!btn || !content) return;
+    const active = t === tab;
+    btn.style.background = active ? 'rgba(220,160,30,.18)' : 'rgba(13,20,40,.6)';
+    btn.style.borderColor = active ? 'rgba(220,160,30,.5)' : 'rgba(51,65,85,.4)';
+    btn.style.color = active ? '#dca01e' : '#64748b';
+    content.style.display = active ? '' : 'none';
+  });
+  if (tab === 'paypal') { 
+    document.getElementById('atab-paypal').style.color = '#a78bfa';
+    document.getElementById('atab-paypal').style.borderColor = 'rgba(139,92,246,.4)';
+    document.getElementById('atab-paypal').style.background = 'rgba(99,40,217,.18)';
+    loadPaypalConfig();
+  }
+  if (tab === 'codes') {
+    document.getElementById('atab-codes').style.color = '#dca01e';
+    document.getElementById('atab-codes').style.borderColor = 'rgba(220,160,30,.5)';
+    document.getElementById('atab-codes').style.background = 'rgba(220,160,30,.12)';
+    loadActingCodes();
+  }
+  if (tab === 'users') loadActingUsers();
+  if (tab === 'payments') loadActingPayments(window._actingPayFilter || 'pending');
+  document.getElementById('acting-admin-panel').scrollIntoView({behavior:'smooth'});
+};
+
+async function loadActingUsers() {
+  const el = document.getElementById('acting-users-list');
+  el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>';
+  const d = await api('/api/acting/admin/users');
+  _actingUsersAll = d.users || [];
+  renderActingUsers(_actingUsersAll);
+}
+
+function renderActingUsers(users) {
+  const el = document.getElementById('acting-users-list');
+  if (!users.length) { el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Aucun utilisateur.</div>'; return; }
+  el.innerHTML = users.map(u => {
+    const roleLabel = u.actingRole === 'acteur' ? '🎭 Acteur' : '🎬 Réalisateur';
+    const idInfo = u.actingRole === 'acteur' ? (u.actorId || '—') : (u.email || '—');
+    const since = u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR') : '—';
+    const banned = u.banned;
+    return `<div style="display:grid;grid-template-columns:1.5fr 1fr .8fr .7fr .7fr auto;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid rgba(51,65,85,.15);align-items:center;font-size:.8rem${banned?';opacity:.55':''}">
+      <div style="display:flex;flex-direction:column;gap:.15rem">
+        <span style="font-weight:700;color:#f1f5f9">${u.name}</span>
+        <span style="font-size:.68rem;color:#475569">${u.id.slice(0,12)}…</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.15rem">
+        <span style="font-size:.72rem;color:#dca01e">${roleLabel}</span>
+        <span style="font-size:.68rem;color:#475569;font-family:monospace">${idInfo}</span>
+      </div>
+      <span style="color:#f1f5f9;font-weight:600">💎 ${u.points ?? 0}</span>
+      <span style="color:#64748b;font-size:.75rem">${since}</span>
+      <span style="font-size:.72rem;font-weight:700;color:${banned?'#f87171':'#4ade80'}">${banned?'🔒 Banni':'✅ Actif'}</span>
+      <div style="display:flex;gap:.3rem">
+        <button onclick="actingGrantPoints('${u.id}','${u.name}')" title="Attribuer points" style="padding:.25rem .5rem;background:rgba(220,160,30,.08);border:1px solid rgba(220,160,30,.25);border-radius:6px;color:#dca01e;font-size:.7rem;cursor:pointer;font-family:inherit">💎</button>
+        <button onclick="actingToggleBan('${u.id}',${banned})" style="padding:.25rem .5rem;background:${banned?'rgba(34,197,94,.08)':'rgba(239,68,68,.08)'};border:1px solid ${banned?'rgba(34,197,94,.25)':'rgba(239,68,68,.25)'};border-radius:6px;color:${banned?'#4ade80':'#f87171'};font-size:.7rem;cursor:pointer;font-family:inherit">${banned?'Débannir':'Bannir'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.filterActingUsers = function() {
+  const q = document.getElementById('acting-user-search').value.toLowerCase();
+  if (!q) { renderActingUsers(_actingUsersAll); return; }
+  renderActingUsers(_actingUsersAll.filter(u =>
+    (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q) || (u.actorId||'').toLowerCase().includes(q)
+  ));
+};
+
+window.actingToggleBan = async function(userId, isBanned) {
+  const d = await api('/api/acting/admin/users/'+userId+'/ban', { method:'PUT', body: JSON.stringify({ banned: !isBanned }) });
+  if (d.success) { toast(isBanned ? '✅ Utilisateur débanni' : '🔒 Utilisateur banni'); loadActingUsers(); }
+  else toast('❌ '+(d.message||'Erreur'), true);
+};
+
+window.actingGrantPoints = async function(userId, name) {
+  const pts = prompt(`Attribuer des points à ${name} :\nEntrez le nombre de points (négatif pour enlever)`);
+  if (!pts || isNaN(parseInt(pts))) return;
+  const d = await api('/api/acting/admin/users/'+userId+'/points', { method:'PUT', body: JSON.stringify({ points: parseInt(pts) }) });
+  if (d.success) { toast(`✅ Points mis à jour : ${d.points} 💎`); loadActingUsers(); }
+  else toast('❌ '+(d.message||'Erreur'), true);
+};
+
+// ── ACTING CODES D'INVITATION ──
+async function loadActingCodes() {
+  const el = document.getElementById('acting-codes-list');
+  if (!el) return;
+  el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>';
+  const d = await api('/api/acting/admin/codes');
+  const codes = d.codes || [];
+  if (!codes.length) { el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Aucun code d\'invitation.</div>'; return; }
+  el.innerHTML = codes.map(c => {
+    const uses = c.maxUses ? `${c.usedCount||0}/${c.maxUses}` : `${c.usedCount||0}/∞`;
+    const created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('fr-FR') : '—';
+    const roleLabel = {acteur:'🎭 Acteur', realisateur:'🎬 Réal.'}[c.role] || '—';
+    return `<div style="display:grid;grid-template-columns:1.6fr .8fr .7fr .7fr .7fr auto;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid rgba(51,65,85,.15);align-items:center;font-size:.8rem">
+      <span style="font-family:monospace;font-weight:700;color:#dca01e;letter-spacing:.05em">${esc(c.code)}</span>
+      <span style="color:#f1f5f9;font-weight:600">💎 ${c.points||0}</span>
+      <span style="font-size:.72rem;color:#94a3b8">${roleLabel}</span>
+      <span style="font-size:.72rem;color:#64748b">${uses}</span>
+      <span style="font-size:.72rem;color:#475569">${created}</span>
+      <button onclick="deleteActingCode('${c.id}')" style="padding:.3rem .6rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);border-radius:7px;color:#f87171;font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function generateActingCode() {
+  const pts   = parseInt(document.getElementById('act-code-pts')?.value) || 0;
+  const role  = document.getElementById('act-code-role')?.value || '';
+  const uses  = parseInt(document.getElementById('act-code-uses')?.value) || null;
+  const msg   = document.getElementById('act-code-msg');
+  if (!pts || pts < 1) { if(msg){msg.style.color='#f87171';msg.textContent='❌ Entrez un nombre de points valide.';} return; }
+  const body = { points: pts };
+  if (role) body.role = role;
+  if (uses) body.maxUses = uses;
+  const d = await api('/api/acting/admin/generate-code', { method:'POST', body: JSON.stringify(body) });
+  if (d.success) {
+    if(msg){msg.style.color='#4ade80';msg.textContent=`✅ Code généré : ${d.code}`;}
+    document.getElementById('act-code-pts').value = '';
+    document.getElementById('act-code-uses').value = '';
+    document.getElementById('act-code-role').value = '';
+    loadActingCodes();
+  } else {
+    if(msg){msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+  }
+}
+
+async function deleteActingCode(id) {
+  if (!confirm('Supprimer ce code d\'invitation ?')) return;
+  const d = await api(`/api/acting/admin/codes/${id}`, { method: 'DELETE' });
+  if (d.success) { toast('✅ Code supprimé'); loadActingCodes(); }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+}
+
+async function loadActingPayments(filter) {
+  window._actingPayFilter = filter;
+  ['pending','approved','rejected'].forEach(f => {
+    const btn = document.getElementById('apay-btn-'+f);
+    if (!btn) return;
+    const active = f === filter;
+    btn.style.background = active ? 'rgba(220,160,30,.18)' : 'rgba(13,20,40,.6)';
+    btn.style.borderColor = active ? 'rgba(220,160,30,.5)' : 'rgba(51,65,85,.4)';
+    btn.style.color = active ? '#dca01e' : '#64748b';
+  });
+  const el = document.getElementById('acting-payments-list');
+  el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Chargement…</div>';
+  const d = await api('/api/acting/admin/purchase-requests?status='+filter);
+  const reqs = d.requests || [];
+  if (!reqs.length) { el.innerHTML = '<div style="padding:2rem;text-align:center;color:#334155;font-size:.8rem">Aucune demande '+filter+'.</div>'; return; }
+  el.innerHTML = reqs.map(r => {
+    const date = r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : '—';
+    const statusColor = r.status === 'approved' ? '#4ade80' : r.status === 'rejected' ? '#f87171' : '#fbbf24';
+    const isPending = r.status === 'pending';
+    return `<div style="display:grid;grid-template-columns:1.2fr 1fr .7fr .7fr 1fr auto;gap:.5rem;padding:.75rem 1rem;border-bottom:1px solid rgba(51,65,85,.15);align-items:center;font-size:.79rem">
+      <div style="display:flex;flex-direction:column;gap:.1rem">
+        <span style="font-weight:700;color:#f1f5f9">${r.userName || '—'}</span>
+        <span style="font-size:.67rem;color:#475569">${(r.userId||'').slice(0,14)}…</span>
+      </div>
+      <code style="font-family:monospace;color:#93c5fd;font-size:.73rem;word-break:break-all">${r.transactionId || '—'}</code>
+      <span style="color:#dca01e;font-weight:700">${r.amount != null ? Number(r.amount).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €' : '—'}</span>
+      <span style="color:#f1f5f9;font-weight:600">💎 ${r.pointsRequested || 0}</span>
+      <span style="color:#64748b;font-size:.73rem">${date}</span>
+      <div style="display:flex;gap:.3rem">
+        ${isPending ? `
+          <button onclick="actingApprovePayment('${r.id}')" style="padding:.25rem .5rem;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:6px;color:#4ade80;font-size:.7rem;cursor:pointer;font-family:inherit">✅</button>
+          <button onclick="actingRejectPayment('${r.id}')" style="padding:.25rem .5rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:6px;color:#f87171;font-size:.7rem;cursor:pointer;font-family:inherit">❌</button>
+        ` : `<span style="font-size:.72rem;font-weight:700;color:${statusColor}">${r.status === 'approved' ? '✅ Approuvé' : '❌ Rejeté'}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.actingApprovePayment = async function(reqId) {
+  const d = await api('/api/acting/points/purchase-requests/'+reqId+'/approve', { method:'PUT' });
+  if (d.success) { toast('✅ Paiement approuvé — points attribués'); loadActingPayments('pending'); }
+  else toast('❌ '+(d.message||'Erreur'), true);
+};
+
+window.actingRejectPayment = async function(reqId) {
+  const reason = prompt('Raison du rejet (optionnel) :') || '';
+  const d = await api('/api/acting/points/purchase-requests/'+reqId+'/reject', { method:'PUT', body: JSON.stringify({ reason }) });
+  if (d.success) { toast('🚫 Paiement rejeté'); loadActingPayments('pending'); }
+  else toast('❌ '+(d.message||'Erreur'), true);
+};
+
+async function loadPaypalConfig() {
+  const d = await api('/api/acting/paypal-config');
+  const meEl = document.getElementById('paypal-me-input');
+  const emailEl = document.getElementById('paypal-email-input');
+  const curEl = document.getElementById('paypal-current-cfg');
+  if (!meEl) return;
+  if (d.config) {
+    meEl.value = d.config.paypalMe || '';
+    emailEl.value = d.config.email || '';
+    curEl.innerHTML = `<span style="color:#4ade80">✅ Configuré</span> — PayPal.me : <span style="color:#93c5fd">${d.config.paypalMe||'non défini'}</span> | Email : <span style="color:#93c5fd">${d.config.email||'non défini'}</span>`;
+  } else {
+    curEl.innerHTML = '<span style="color:#f87171">⚠️ Non configuré — les utilisateurs ne pourront pas acheter de points.</span>';
+  }
+}
+
+window.savePaypalConfig = async function() {
+  const paypalMe = document.getElementById('paypal-me-input').value.trim();
+  const email = document.getElementById('paypal-email-input').value.trim();
+  const msg = document.getElementById('paypal-cfg-msg');
+  const d = await api('/api/acting/paypal-config', { method:'PUT', body: JSON.stringify({ paypalMe, email }) });
+  if (d.success) {
+    msg.style.color = '#4ade80'; msg.textContent = '✅ Sauvegardé !';
+    loadPaypalConfig();
+    setTimeout(()=>msg.textContent='', 3000);
+  } else { msg.style.color = '#f87171'; msg.textContent = '❌ '+(d.message||'Erreur'); }
+};
+
+// ═══ GIT PUSH MANUEL ═══
+window.triggerGitPush = async function() {
+  if (!confirm('Déclencher un Git Push manuel vers GitHub ?')) return;
+  toast('🔄 Git Push en cours…');
+  try {
+    const d = await api('/api/admin/gitpush', { method:'POST' });
+    if (d.success) toast('🚀 Git Push lancé en arrière-plan !');
+    else toast('❌ '+(d.message||'Erreur gitpush'), true);
+  } catch { toast('❌ Erreur réseau', true); }
+};
+
+// ═══════════════════════════════════════════════════════
+// NOTIFICATION BADGES — polling toutes les 30s
+// ═══════════════════════════════════════════════════════
+function setBadge(elOrId, count) {
+  const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+  if (!el) return;
+  let badge = el.querySelector('.notif-badge');
+  if (count <= 0) { if (badge) badge.remove(); return; }
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'notif-badge';
+    el.appendChild(badge);
+  }
+  badge.textContent = count > 99 ? '99+' : count;
+}
+
+async function pollNotifications() {
+  if (level < 3) return;
+
+  let pendingPayments = 0;
+  let pendingServiceReqs = 0;
+
+  // Demandes de paiement acting (admin+)
+  try {
+    const dp = await api('/api/acting/admin/purchase-requests?status=pending');
+    pendingPayments = (dp.requests || []).length;
+  } catch {}
+
+  // Demandes staff service (admin+)
+  try {
+    const ds = await api('/api/service-requests');
+    pendingServiceReqs = (ds.requests || []).filter(r => r.status === 'pending').length;
+  } catch {}
+
+  // Badge sur le bouton tab "💳 Paiements en attente"
+  const payBtn = document.getElementById('atab-payments');
+  if (payBtn) setBadge(payBtn, pendingPayments);
+
+  // Badge sur le label de section "Demandes de modération"
+  const srvLabel = document.getElementById('notif-service-req-label');
+  if (srvLabel) setBadge(srvLabel, pendingServiceReqs);
+
+  // Badge sur le tab "Administration" (total)
+  const adminTab = document.getElementById('tab-btn-admin');
+  if (adminTab) setBadge(adminTab, pendingPayments + pendingServiceReqs);
+
+  // Badge sur le tab "Super Admin" (paiements acting)
+  const superTab = document.getElementById('tab-btn-super');
+  if (superTab) setBadge(superTab, pendingPayments);
+
+  // Dot rouge global dans la topbar
+  const total = pendingPayments + pendingServiceReqs;
+  const wrap = document.getElementById('global-notif-wrap');
+  if (wrap) wrap.style.display = total > 0 ? 'flex' : 'none';
+}
+
+</script>
+<script src="/profile-widget.js"></script>
+<script src="/lang.js"></script>
+<script src="/skypointy/widget.js"></script>
+</body>
+</html>

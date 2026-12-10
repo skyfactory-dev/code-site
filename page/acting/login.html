@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* Android API base override — nouvelle URL serveur */window.ACTING_API_BASE='https://3ba2f476-7936-4c0d-9417-5e423fea1028-00-2bu2npbn94zpx.picard.replit.dev:3000/';</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Acting Studio — Connexion</title>
+<style>.beta-badge{font-size:.58rem;font-weight:800;padding:.14rem .38rem;border-radius:999px;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.28);color:#dca01e;letter-spacing:.05em;vertical-align:middle;margin-left:.3rem}</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#06030a;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+
+body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");opacity:.45;pointer-events:none;z-index:0}
+
+.spot{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px)}
+.spot1{width:600px;height:600px;top:-200px;left:-150px;background:radial-gradient(circle,rgba(220,160,30,.08),transparent 70%)}
+.spot2{width:500px;height:500px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(180,50,220,.07),transparent 70%)}
+
+.film-strip{position:fixed;left:0;top:0;height:100%;width:28px;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0;z-index:1}
+.film-hole{width:14px;height:10px;background:#1a1a1a;border-radius:2px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+
+.card{position:relative;z-index:2;width:100%;max-width:420px;padding:2rem 2rem 1.75rem;background:rgba(12,8,22,.92);border:1px solid rgba(220,160,30,.2);border-radius:20px;box-shadow:0 0 60px rgba(220,160,30,.08),0 32px 64px rgba(0,0,0,.6);backdrop-filter:blur(20px)}
+.logo{display:flex;align-items:center;gap:.55rem;margin-bottom:1.5rem}
+.logo-icon{font-size:1.8rem}
+.logo-text{font-size:1rem;font-weight:900;color:#f1f5f9;letter-spacing:-.01em}
+.logo-text span{color:#dca01e}
+.logo-sub{font-size:.7rem;color:#64748b;font-weight:500}
+
+.tabs{display:flex;gap:0;background:rgba(255,255,255,.04);border-radius:10px;padding:3px;margin-bottom:1.4rem}
+.tab-btn{flex:1;padding:.52rem;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;background:none;color:#64748b}
+.tab-btn.active{background:rgba(220,160,30,.12);color:#dca01e}
+
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:.73rem;font-weight:600;color:#64748b;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.06em}
+.field input{width:100%;padding:.7rem .9rem;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.5);border-radius:10px;color:#f1f5f9;font-size:.85rem;font-family:inherit;outline:none;transition:border-color .2s}
+.field input:focus{border-color:rgba(220,160,30,.5)}
+
+.btn-main{width:100%;padding:.78rem;background:linear-gradient(135deg,rgba(220,160,30,.18),rgba(180,50,220,.14));border:1px solid rgba(220,160,30,.4);border-radius:11px;color:#dca01e;font-size:.88rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;margin-top:.4rem}
+.btn-main:hover{background:linear-gradient(135deg,rgba(220,160,30,.28),rgba(180,50,220,.2));box-shadow:0 4px 20px rgba(220,160,30,.15)}
+.btn-main:disabled{opacity:.5;cursor:not-allowed}
+
+.msg{font-size:.76rem;margin-top:.65rem;padding:.55rem .75rem;border-radius:8px;display:none}
+.msg.err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171;display:block}
+.msg.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#4ade80;display:block}
+
+.back-link{font-size:.73rem;color:#475569;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;margin-bottom:1rem;background:none;border:none;font-family:inherit}
+.back-link:hover{color:#94a3b8}
+.sub-link{font-size:.7rem;color:#475569;text-align:center;margin-top:1rem}
+
+.role-choice{display:flex;gap:.65rem;margin-bottom:1.35rem}
+.role-card{flex:1;padding:.9rem .7rem;border-radius:13px;border:1px solid rgba(51,65,85,.4);background:rgba(255,255,255,.03);text-align:center;cursor:pointer;transition:all .22s}
+.role-card:hover{border-color:rgba(220,160,30,.35);background:rgba(220,160,30,.06)}
+.role-card.sel-acteur{border-color:rgba(220,160,30,.6);background:rgba(220,160,30,.1)}
+.role-card.sel-realisateur{border-color:rgba(180,50,220,.5);background:rgba(180,50,220,.08)}
+.role-card-icon{font-size:1.6rem;margin-bottom:.3rem}
+.role-card-name{font-size:.8rem;font-weight:800;color:#94a3b8}
+.role-card.sel-acteur .role-card-name{color:#dca01e}
+.role-card.sel-realisateur .role-card-name{color:#c084fc}
+.role-card-desc{font-size:.65rem;color:#475569;margin-top:.15rem}
+
+.step-title{font-size:.78rem;color:#64748b;margin-bottom:1.1rem;line-height:1.55}
+.step-title strong{color:#e2e8f0}
+
+.hint{font-size:.68rem;color:#475569;margin-top:-.45rem;margin-bottom:.75rem;padding:.35rem .6rem;background:rgba(255,255,255,.03);border-radius:7px;border:1px solid rgba(51,65,85,.3)}
+
+/* Choix type d'inscription acteur */
+.sub-choice{display:flex;gap:.5rem;margin-bottom:1.2rem}
+.sub-choice-btn{flex:1;padding:.7rem .5rem;border-radius:11px;border:1px solid rgba(51,65,85,.4);background:rgba(255,255,255,.02);text-align:center;cursor:pointer;transition:all .2s;font-family:inherit}
+.sub-choice-btn:hover{border-color:rgba(220,160,30,.3)}
+.sub-choice-btn.active{border-color:rgba(220,160,30,.55);background:rgba(220,160,30,.09)}
+.sub-choice-btn .sci{font-size:1.3rem;margin-bottom:.2rem}
+.sub-choice-btn .scn{font-size:.78rem;font-weight:700;color:#94a3b8}
+.sub-choice-btn.active .scn{color:#dca01e}
+.sub-choice-btn .scd{font-size:.63rem;color:#475569;margin-top:.1rem}
+
+.info-box{font-size:.73rem;padding:.6rem .85rem;border-radius:9px;margin-bottom:.9rem;line-height:1.6}
+.info-box.pending{background:rgba(180,50,220,.08);border:1px solid rgba(180,50,220,.22);color:#c084fc}
+.info-box.info{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+</style>
+</head>
+<body>
+<div class="spot spot1"></div>
+<div class="spot spot2"></div>
+<div class="film-strip" id="film-strip"></div>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon"><img src="/acting/icon-192.png" alt="Acting Studio" style="width:2.4rem;height:2.4rem;object-fit:cover;border-radius:10px;display:block"></div>
+    <div>
+      <div class="logo-text"><span>Acting</span> Studio <span class="beta-badge">Bêta</span></div>
+      <div class="logo-sub">Plateforme de création cinématographique</div>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 0 : Choisir rôle + tab connexion/inscription -->
+  <div id="s-role">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-login" onclick="setTab('login')">Connexion</button>
+      <button class="tab-btn" id="tab-register" onclick="setTab('register')">S'inscrire</button>
+    </div>
+    <p class="step-title">Qui êtes-vous dans l'industrie ?</p>
+    <div class="role-choice">
+      <div class="role-card" id="rc-acteur" onclick="selectRole('acteur')">
+        <div class="role-card-icon">🎭</div>
+        <div class="role-card-name">Acteur</div>
+        <div class="role-card-desc">Je joue dans les productions</div>
+      </div>
+      <div class="role-card" id="rc-realisateur" onclick="selectRole('realisateur')">
+        <div class="role-card-icon">🎬</div>
+        <div class="role-card-name">Réalisateur</div>
+        <div class="role-card-desc">Je crée et dirige les films</div>
+      </div>
+    </div>
+    <div class="msg" id="msg-role"></div>
+    <button class="btn-main" id="btn-role-next" onclick="goToForm()">Continuer →</button>
+  </div>
+
+  <!-- ÉTAPE 1 : Formulaire selon rôle + tab -->
+  <div id="s-form" style="display:none">
+    <button class="back-link" id="btn-back-form" onclick="goBack()">← Retour</button>
+
+    <!-- Connexion Acteur -->
+    <div id="f-login-acteur" style="display:none">
+      <p class="step-title">Connexion <strong>Acteur</strong></p>
+      <div class="field"><label>Votre ID Acteur</label><input type="text" id="la-id" placeholder="ex: jean_dupont" autocomplete="username" autocapitalize="none"></div>
+      <div class="hint">L'identifiant unique que vous avez choisi à l'inscription.</div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="la-pwd" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-main" id="btn-la" onclick="loginActeur()">Entrer en scène →</button>
+      <div class="msg" id="msg-la"></div>
+      <button type="button" onclick="openForgot()" style="width:100%;margin-top:.6rem;background:none;border:none;color:#64748b;font-size:.76rem;cursor:pointer;font-family:inherit;text-decoration:underline">Mot de passe oublié ?</button>
+    </div>
+
+    <!-- Connexion Réalisateur -->
+    <div id="f-login-real" style="display:none">
+      <p class="step-title">Connexion <strong>Réalisateur</strong></p>
+      <div class="field"><label>Adresse e-mail</label><input type="email" id="lr-email" placeholder="votre@email.com" autocomplete="email"></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="lr-pwd" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-main" id="btn-lr" onclick="loginReal()">Entrer en scène →</button>
+      <div class="msg" id="msg-lr"></div>
+    </div>
+
+    <!-- Inscription Acteur : choix Nouveau / Invitation -->
+    <div id="f-reg-acteur" style="display:none">
+      <p class="step-title">Inscription <strong>Acteur</strong></p>
+
+      <!-- Choix type -->
+      <div id="s-actor-type">
+        <div class="sub-choice">
+          <button class="sub-choice-btn active" id="sc-nouveau" onclick="setActorRegType('nouveau')">
+            <div class="sci">✨</div>
+            <div class="scn">Nouveau</div>
+            <div class="scd">Créer un compte</div>
+          </button>
+          <button class="sub-choice-btn" id="sc-invitation" onclick="setActorRegType('invitation')">
+            <div class="sci">🔐</div>
+            <div class="scn">Invitation</div>
+            <div class="scd">Compte créé par un réalisateur</div>
+          </button>
+        </div>
+
+        <!-- Nouveau compte acteur -->
+        <div id="f-reg-acteur-nouveau">
+          <div class="field"><label>Nom de scène / Prénom Nom</label><input type="text" id="ra-name" placeholder="Jean Dupont" maxlength="60"></div>
+          <div class="field"><label>ID Acteur unique</label><input type="text" id="ra-id" placeholder="jean_dupont" autocapitalize="none" maxlength="30"></div>
+          <div class="hint">3+ caractères, lettres/chiffres/tirets uniquement. Cet ID sert à vous connecter.</div>
+          <div class="field"><label>Mot de passe</label><input type="password" id="ra-pwd" placeholder="••••••••" minlength="6"></div>
+          <button class="btn-main" id="btn-ra" onclick="registerActeur()">Créer mon compte →</button>
+          <div class="msg" id="msg-ra"></div>
+        </div>
+
+        <!-- Inscription par invitation -->
+        <div id="f-reg-acteur-invite" style="display:none">
+          <div class="info-box info">🔐 Un réalisateur vous a créé un profil dans son film et vous a donné un ID acteur + mot de passe temporaire. Entrez-les ci-dessous pour activer votre compte.</div>
+          <div class="field"><label>ID Acteur (donné par le réalisateur)</label><input type="text" id="ri-id" placeholder="jean_dupont" autocapitalize="none" maxlength="30"></div>
+          <div class="field"><label>Mot de passe temporaire</label><input type="password" id="ri-tmp" placeholder="••••••••"></div>
+          <div class="field"><label>Votre nom de scène</label><input type="text" id="ri-name" placeholder="Jean Dupont" maxlength="60"></div>
+          <div class="hint">Ce nom sera votre nom affiché sur la plateforme.</div>
+          <div class="field"><label>Nouveau mot de passe</label><input type="password" id="ri-pwd" placeholder="••••••••" minlength="6"></div>
+          <button class="btn-main" id="btn-ri" onclick="registerActeurInvite()">Activer mon compte →</button>
+          <div class="msg" id="msg-ri"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inscription Réalisateur -->
+    <div id="f-reg-real" style="display:none">
+      <p class="step-title">Inscription <strong>Réalisateur</strong></p>
+      <div class="info-box pending">⏳ Votre demande sera examinée par un administrateur. En attendant, vous accédez à la plateforme en tant qu'acteur et votre compte sera promu réalisateur dès validation.</div>
+      <div class="field"><label>Nom complet</label><input type="text" id="rr-name" placeholder="Jean Dupont" maxlength="60"></div>
+      <div class="field"><label>Adresse e-mail (connexion future réalisateur)</label><input type="email" id="rr-email" placeholder="votre@email.com"></div>
+      <div class="hint">Vous pourrez vous connecter avec cet email une fois devenu réalisateur.</div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="rr-pwd" placeholder="••••••••" minlength="6"></div>
+      <button class="btn-main" id="btn-rr" onclick="registerReal()">Envoyer ma candidature →</button>
+      <div class="msg" id="msg-rr"></div>
+    </div>
+  </div>
+
+  <div class="sub-link"><a href="/service.html" id="link-services" style="color:#475569;text-decoration:none">← Tous les services</a></div>
+</div>
+
+<!-- Force update modal -->
+<div id="force-update-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:rgba(14,9,28,.98);border:1px solid rgba(220,160,30,.4);border-radius:20px;padding:2rem;max-width:360px;width:100%;text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:.75rem">🔄</div>
+    <div style="font-size:1.1rem;font-weight:900;color:#f1f5f9;margin-bottom:.5rem">Mise à jour requise</div>
+    <div style="color:#64748b;font-size:.85rem;line-height:1.6;margin-bottom:1.5rem" id="fu-desc">Une nouvelle version est disponible.</div>
+    <button onclick="location.reload(true)" style="width:100%;padding:.7rem;background:linear-gradient(135deg,#dca01e,#b87d0f);color:#06030a;border:none;border-radius:10px;font-size:.9rem;font-weight:900;cursor:pointer;font-family:inherit">Mettre à jour maintenant</button>
+  </div>
+</div>
+
+<!-- Update banner (new SW available) -->
+<div id="update-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(14,9,28,.97);border-top:1px solid rgba(220,160,30,.3);padding:.75rem 1.2rem;z-index:200;align-items:center;gap:.75rem">
+  <span style="flex:1;font-size:.82rem;font-weight:600;color:#f1f5f9">🔄 Nouvelle version disponible</span>
+  <button onclick="location.reload(true)" style="padding:.4rem .9rem;background:linear-gradient(135deg,#dca01e,#b87d0f);color:#06030a;border:none;border-radius:7px;font-size:.78rem;font-weight:800;cursor:pointer;font-family:inherit">Mettre à jour</button>
+  <button onclick="this.parentElement.style.display='none'" style="padding:.4rem .6rem;background:none;border:none;color:#475569;cursor:pointer;font-size:.8rem">✕</button>
+</div>
+
+<script>
+let curTab = 'login';
+let curRole = null;
+
+const filmStrip = document.getElementById('film-strip');
+for(let i=0;i<40;i++){const d=document.createElement('div');d.className='film-hole';filmStrip.appendChild(d);}
+
+// Auto-redirect si déjà connecté
+(async()=>{
+  const tok = localStorage.getItem('acting_token');
+  if(!tok) return;
+  try{
+    const d = await fetch('/api/acting/auth/me',{headers:{Authorization:'Bearer '+tok}}).then(r=>r.json());
+    if(d.success){ window.location.href='/acting/dashboard.html'; }
+    else { localStorage.removeItem('acting_token'); localStorage.removeItem('acting_user'); }
+  }catch{}
+})();
+
+function setTab(t){
+  curTab = t;
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-register').classList.toggle('active', t==='register');
+  if(curRole) updateRoleCard(curRole);
+}
+
+function selectRole(role){
+  curRole = role;
+  updateRoleCard(role);
+  const m = document.getElementById('msg-role');
+  m.className = 'msg';
+}
+
+function updateRoleCard(role){
+  document.getElementById('rc-acteur').className = 'role-card' + (role==='acteur' ? ' sel-acteur' : '');
+  document.getElementById('rc-realisateur').className = 'role-card' + (role==='realisateur' ? ' sel-realisateur' : '');
+}
+
+function goToForm(){
+  if(!curRole){
+    const m = document.getElementById('msg-role');
+    m.textContent = 'Veuillez choisir votre rôle (Acteur ou Réalisateur).';
+    m.className = 'msg err';
+    return;
+  }
+  document.getElementById('s-role').style.display = 'none';
+  document.getElementById('s-form').style.display = '';
+  ['f-login-acteur','f-login-real','f-reg-acteur','f-reg-real'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+  const formId = (curTab==='login' ? 'f-login-' : 'f-reg-') + (curRole==='acteur' ? 'acteur' : 'real');
+  document.getElementById(formId).style.display = '';
+}
+
+function goBack(){
+  document.getElementById('s-form').style.display = 'none';
+  document.getElementById('s-role').style.display = '';
+}
+
+function setActorRegType(type){
+  const isInvite = type === 'invitation';
+  document.getElementById('f-reg-acteur-nouveau').style.display = isInvite ? 'none' : '';
+  document.getElementById('f-reg-acteur-invite').style.display = isInvite ? '' : 'none';
+  document.getElementById('sc-nouveau').classList.toggle('active', !isInvite);
+  document.getElementById('sc-invitation').classList.toggle('active', isInvite);
+}
+
+function showMsg(id, msg, type='err'){
+  const el=document.getElementById(id);
+  el.textContent=msg;
+  el.className='msg '+(type==='err'?'err':'ok');
+}
+
+function setBtn(id, loading){
+  const el=document.getElementById(id);
+  el.disabled=loading;
+  if(!loading) return;
+  el._orig=el.textContent;
+  el.textContent='…';
+}
+function resetBtn(id){
+  const el=document.getElementById(id);
+  el.disabled=false;
+  if(el._orig) el.textContent=el._orig;
+}
+
+function saveSession(data){
+  localStorage.setItem('acting_token', data.token);
+  localStorage.setItem('acting_user', JSON.stringify(data.user));
+}
+
+async function actingFetch(url, options, retries=1){
+  for(let i=0;i<=retries;i++){
+    try{
+      const r = await fetch(url, options);
+      if(!r.ok && r.status===0) throw new Error('offline');
+      return await r.json();
+    }catch(e){
+      if(i===retries){
+        // Distinguish network vs server errors
+        if(!navigator.onLine) throw new Error('Pas de connexion internet. Vérifiez votre réseau.');
+        throw new Error('Serveur inaccessible. Réessayez dans quelques instants.');
+      }
+      await new Promise(r=>setTimeout(r,800));
+    }
+  }
+}
+
+async function loginActeur(){
+  const actorId=document.getElementById('la-id').value.trim().toLowerCase();
+  const password=document.getElementById('la-pwd').value;
+  if(!actorId||!password){showMsg('msg-la','Remplissez tous les champs.');return;}
+  setBtn('btn-la',true);
+  try{
+    const d=await actingFetch('/api/acting/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actingRole:'acteur',actorId,password})});
+    if(!d.success){showMsg('msg-la',d.message||'Identifiants incorrects.');return;}
+    saveSession(d);
+    window.location.href='/acting/dashboard.html';
+  }catch(e){showMsg('msg-la',e.message||'Erreur de connexion.');}
+  finally{resetBtn('btn-la');}
+}
+
+async function loginReal(){
+  const email=document.getElementById('lr-email').value.trim();
+  const password=document.getElementById('lr-pwd').value;
+  if(!email||!password){showMsg('msg-lr','Remplissez tous les champs.');return;}
+  setBtn('btn-lr',true);
+  try{
+    const d=await actingFetch('/api/acting/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actingRole:'realisateur',email,password})});
+    if(!d.success){showMsg('msg-lr',d.message||'Identifiants incorrects.');return;}
+    saveSession(d);
+    window.location.href='/acting/dashboard.html';
+  }catch(e){showMsg('msg-lr',e.message||'Erreur de connexion.');}
+  finally{resetBtn('btn-lr');}
+}
+
+async function registerActeur(){
+  const name=document.getElementById('ra-name').value.trim();
+  const actorId=document.getElementById('ra-id').value.trim().toLowerCase();
+  const password=document.getElementById('ra-pwd').value;
+  if(!name||!actorId||!password){showMsg('msg-ra','Remplissez tous les champs.');return;}
+  if(actorId.length<3){showMsg('msg-ra','L\'ID doit faire au moins 3 caractères.');return;}
+  if(!/^[a-z0-9_-]+$/.test(actorId)){showMsg('msg-ra','ID invalide — lettres minuscules, chiffres, tirets uniquement.');return;}
+  if(password.length<6){showMsg('msg-ra','Mot de passe trop court (6 min).');return;}
+  setBtn('btn-ra',true);
+  try{
+    const d=await actingFetch('/api/acting/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actingRole:'acteur',name,actorId,password})});
+    if(!d.success){showMsg('msg-ra',d.message||'Erreur.');return;}
+    saveSession(d);
+    window.location.href='/acting/dashboard.html';
+  }catch(e){showMsg('msg-ra',e.message||'Erreur de connexion.');}
+  finally{resetBtn('btn-ra');}
+}
+
+async function registerActeurInvite(){
+  const actorId=document.getElementById('ri-id').value.trim().toLowerCase();
+  const tempPassword=document.getElementById('ri-tmp').value;
+  const name=document.getElementById('ri-name').value.trim();
+  const newPassword=document.getElementById('ri-pwd').value;
+  if(!actorId||!tempPassword||!name||!newPassword){showMsg('msg-ri','Remplissez tous les champs.');return;}
+  if(newPassword.length<6){showMsg('msg-ri','Nouveau mot de passe trop court (6 min).');return;}
+  setBtn('btn-ri',true);
+  try{
+    const d=await actingFetch('/api/acting/auth/register-invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actorId,tempPassword,name,newPassword})});
+    if(!d.success){showMsg('msg-ri',d.message||'Erreur.');return;}
+    saveSession(d);
+    window.location.href='/acting/dashboard.html';
+  }catch(e){showMsg('msg-ri',e.message||'Erreur de connexion.');}
+  finally{resetBtn('btn-ri');}
+}
+
+async function registerReal(){
+  const name=document.getElementById('rr-name').value.trim();
+  const email=document.getElementById('rr-email').value.trim();
+  const password=document.getElementById('rr-pwd').value;
+  if(!name||!email||!password){showMsg('msg-rr','Remplissez tous les champs.');return;}
+  if(password.length<6){showMsg('msg-rr','Mot de passe trop court (6 min).');return;}
+  setBtn('btn-rr',true);
+  try{
+    const d=await actingFetch('/api/acting/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actingRole:'realisateur',name,email,password})});
+    if(!d.success){showMsg('msg-rr',d.message||'Erreur.');return;}
+    saveSession(d);
+    showMsg('msg-rr','✅ Candidature envoyée ! Vous êtes connecté en tant qu\'acteur en attendant la validation.','ok');
+    setTimeout(()=>{ window.location.href='/acting/dashboard.html'; }, 2000);
+  }catch(e){showMsg('msg-rr',e.message||'Erreur de connexion.');}
+  finally{resetBtn('btn-rr');}
+}
+
+// ── SERVICE WORKER + FORCE UPDATE ──
+const LOGIN_APP_VERSION = '1.0.0';
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/acting/sw.js',{scope:'/acting/'})
+    .then(r=>{ console.log('[SW] registered'); r.addEventListener('updatefound',()=>{ const nw=r.installing; if(nw) nw.addEventListener('statechange',()=>{ if(nw.state==='installed'&&navigator.serviceWorker.controller) showUpdateBanner(); }); }); })
+    .catch(e=>console.warn('[SW]',e));
+}
+
+async function checkActingVersion(){
+  try{
+    const d=await fetch('/api/acting/app-version').then(r=>r.json());
+    const stored = localStorage.getItem('actingAppVersion')||LOGIN_APP_VERSION;
+    function cmpVer(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)<(pb[i]||0))return -1;if((pa[i]||0)>(pb[i]||0))return 1;}return 0;}
+    if(d.forceUpdate && d.minVersion && cmpVer(stored,d.minVersion)<0){
+      const modal=document.getElementById('force-update-modal');
+      if(modal){ document.getElementById('fu-desc').textContent=`Version ${d.version} est requise. Rechargez pour mettre à jour.`; modal.style.display='flex'; }
+    } else { localStorage.setItem('actingAppVersion',LOGIN_APP_VERSION); }
+  }catch(e){}
+}
+function showUpdateBanner(){ const b=document.getElementById('update-banner'); if(b)b.style.display='flex'; }
+checkActingVersion();
+
+// Raccourcis clavier (Enter)
+function openForgot(){
+  const id=document.getElementById('fg-id');
+  const la=document.getElementById('la-id');
+  if(id && la) id.value=la.value||'';
+  document.getElementById('fg-msg').textContent='';
+  document.getElementById('fg-msg').style.color='';
+  document.getElementById('modal-forgot').style.display='flex';
+}
+function closeForgot(){document.getElementById('modal-forgot').style.display='none';}
+async function forgotPassword(){
+  const actorId=document.getElementById('fg-id').value.trim();
+  const email=document.getElementById('fg-email').value.trim();
+  const msg=document.getElementById('fg-msg');
+  if(!actorId||!email){msg.style.color='#f87171';msg.textContent='ID acteur et email requis.';return;}
+  try{
+    const d=await actingFetch('/api/acting/auth/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actorId,email})});
+    if(!d.success){msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');return;}
+    msg.style.color='#4ade80';msg.innerHTML='✅ Nouveau mot de passe pour <strong>'+actorId+'</strong> :<br><span style="font-size:1rem;letter-spacing:.08em;color:#dca01e;font-weight:800">'+d.password+'</span><br><span style="color:#64748b;font-size:.7rem">Notez-le et reconnectez-vous.</span>';
+    const pwd=document.getElementById('la-pwd'); if(pwd) pwd.value=d.password;
+    const aid=document.getElementById('la-id'); if(aid) aid.value=actorId;
+  }catch(e){msg.style.color='#f87171';msg.textContent='Erreur de connexion.';}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const forms = {
+    'la-id':'btn-la','la-pwd':'btn-la',
+    'lr-email':'btn-lr','lr-pwd':'btn-lr',
+    'ra-pwd':'btn-ra','rr-pwd':'btn-rr',
+    'ri-pwd':'btn-ri',
+  };
+  const id = e.target && e.target.id;
+  if(forms[id]) document.getElementById(forms[id]).click();
+});
+</script>
+<div id="modal-forgot" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);z-index:9999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#0e091c;border:1px solid rgba(220,160,30,.3);border-radius:18px;padding:1.5rem;width:min(92vw,420px)">
+    <div style="font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:.35rem">🔑 Mot de passe oublié</div>
+    <p style="font-size:.78rem;color:#64748b;line-height:1.6;margin-bottom:1rem">Entrez votre ID acteur et l'email enregistré sur votre fiche. Vous recevrez un mot de passe temporaire à changer ensuite.</p>
+    <div style="margin-bottom:.65rem"><label style="display:block;font-size:.7rem;color:#94a3b8;margin-bottom:.3rem">ID acteur</label><input id="fg-id" placeholder="ex: jean_dupont" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f1f5f9;padding:.6rem .75rem;font-size:.84rem;font-family:inherit"></div>
+    <div style="margin-bottom:.75rem"><label style="display:block;font-size:.7rem;color:#94a3b8;margin-bottom:.3rem">Email enregistré</label><input id="fg-email" type="email" placeholder="vous@exemple.com" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f1f5f9;padding:.6rem .75rem;font-size:.84rem;font-family:inherit"></div>
+    <div id="fg-msg" style="font-size:.76rem;min-height:1.1rem;line-height:1.5"></div>
+    <div style="display:flex;gap:.55rem;justify-content:flex-end;margin-top:.75rem">
+      <button onclick="closeForgot()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;border-radius:8px;padding:.5rem .9rem;font-size:.8rem;cursor:pointer;font-family:inherit">Fermer</button>
+      <button onclick="forgotPassword()" style="background:linear-gradient(135deg,#dca01e,#b87d0f);border:none;color:#06030a;border-radius:8px;padding:.5rem .9rem;font-size:.8rem;font-weight:800;cursor:pointer;font-family:inherit">Récupérer →</button>
+    </div>
+    <p style="font-size:.68rem;color:#475569;line-height:1.5;margin-top:.75rem">Pas d'email enregistré ? Demandez à votre réalisateur ou à un admin de réinitialiser votre mot de passe.</p>
+  </div>
+</div>
+<script src="/lang.js"></script>
+</body>
+</html>

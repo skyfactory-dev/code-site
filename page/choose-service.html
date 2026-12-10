@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SkyBot Services — Choisir un service</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dark:#020817;--card:rgba(13,20,40,.9);--b:rgba(59,130,246,.14)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column}
+
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 20% 20%,rgba(59,130,246,.07) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 80%,rgba(99,102,241,.05) 0%,transparent 50%)}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(59,130,246,.022) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(59,130,246,.022) 1px,transparent 1px);
+  background-size:60px 60px}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(2,8,23,.92);border-bottom:1px solid var(--b);backdrop-filter:blur(18px);display:flex;align-items:center;padding:0 1.5rem;gap:.85rem;z-index:50}
+.brand{font-size:.92rem;font-weight:900;color:#f1f5f9;display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.brand em{color:#3b82f6;font-style:normal}
+.spacer{flex:1}
+.user-chip{display:flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:.28rem .75rem .28rem .4rem}
+.avatar{width:26px;height:26px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0}
+.user-name{font-size:.78rem;font-weight:600;color:#e2e8f0}
+.role-badge{font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:999px}
+.btn-logout{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.3rem .65rem;font-size:.72rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-logout:hover{background:rgba(239,68,68,.18)}
+
+/* Main */
+main{position:relative;z-index:1;padding:80px 1.5rem 3rem;max-width:1080px;margin:0 auto;width:100%}
+
+.greeting{margin-bottom:2.5rem;text-align:center}
+.greeting-sub{font-size:.8rem;color:#475569;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.greeting h1{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;letter-spacing:-.02em;margin-bottom:.5rem;background:linear-gradient(135deg,#f1f5f9 40%,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.greeting p{color:#64748b;font-size:.9rem}
+
+/* Portal link */
+.portal-strip{background:linear-gradient(90deg,rgba(139,92,246,.08),rgba(59,130,246,.08));border:1px solid rgba(139,92,246,.2);border-radius:12px;padding:.85rem 1.25rem;display:flex;align-items:center;gap:.85rem;margin-bottom:2rem;cursor:pointer;transition:all .2s;text-decoration:none}
+.portal-strip:hover{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.12)}
+.portal-strip-icon{font-size:1.3rem}
+.portal-strip-body{flex:1}
+.portal-strip-title{font-size:.88rem;font-weight:700;color:#a78bfa}
+.portal-strip-sub{font-size:.74rem;color:#64748b;margin-top:.08rem}
+.portal-strip-arrow{color:#a78bfa;font-size:.9rem}
+
+/* Service grid */
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.1rem}
+
+.srv-card{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:1.75rem 1.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.85rem;cursor:pointer;transition:all .22s;text-decoration:none;position:relative;overflow:hidden}
+.srv-card::before{content:'';position:absolute;inset:0;border-radius:18px;opacity:0;transition:opacity .22s}
+.srv-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+
+.srv-card.skybot{border-color:rgba(59,130,246,.2)}
+.srv-card.skybot::before{background:linear-gradient(135deg,rgba(59,130,246,.06),transparent)}
+.srv-card.skybot:hover{border-color:rgba(59,130,246,.5);box-shadow:0 16px 48px rgba(59,130,246,.15)}
+.srv-card.patience{border-color:rgba(139,92,246,.2)}
+.srv-card.patience::before{background:linear-gradient(135deg,rgba(139,92,246,.06),transparent)}
+.srv-card.patience:hover{border-color:rgba(139,92,246,.5);box-shadow:0 16px 48px rgba(139,92,246,.15)}
+.srv-card.sertourn{border-color:rgba(76,110,245,.2)}
+.srv-card.sertourn::before{background:linear-gradient(135deg,rgba(76,110,245,.06),transparent)}
+.srv-card.sertourn:hover{border-color:rgba(76,110,245,.5);box-shadow:0 16px 48px rgba(76,110,245,.15)}
+.srv-card.acting{border-color:rgba(220,160,30,.2)}
+.srv-card.acting::before{background:linear-gradient(135deg,rgba(220,160,30,.06),transparent)}
+.srv-card.acting:hover{border-color:rgba(220,160,30,.5);box-shadow:0 16px 48px rgba(220,160,30,.15)}
+.srv-card.mail{border-color:rgba(99,102,241,.22)}
+.srv-card.mail::before{background:linear-gradient(135deg,rgba(99,102,241,.06),transparent)}
+.srv-card.mail:hover{border-color:rgba(99,102,241,.55);box-shadow:0 16px 48px rgba(99,102,241,.16)}
+.srv-card.annonceur{border-color:rgba(244,114,182,.22)}
+.srv-card.annonceur::before{background:linear-gradient(135deg,rgba(244,114,182,.06),transparent)}
+.srv-card.annonceur:hover{border-color:rgba(244,114,182,.55);box-shadow:0 16px 48px rgba(244,114,182,.16)}
+.srv-card.publisher{border-color:rgba(45,212,191,.22)}
+.srv-card.publisher::before{background:linear-gradient(135deg,rgba(45,212,191,.06),transparent)}
+.srv-card.publisher:hover{border-color:rgba(45,212,191,.55);box-shadow:0 16px 48px rgba(45,212,191,.16)}
+
+.srv-card:hover::before{opacity:1}
+
+.srv-logo{width:72px;height:72px;object-fit:contain;border-radius:14px;flex-shrink:0}
+.srv-logo-fallback{width:72px;height:72px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0}
+
+.srv-name{font-size:1rem;font-weight:800;color:#f1f5f9}
+.srv-desc{font-size:.78rem;color:#64748b;line-height:1.6;flex:1}
+.srv-tags{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center}
+.tag{padding:.1rem .45rem;border-radius:999px;font-size:.62rem;font-weight:700}
+.srv-btn{width:100%;padding:.6rem;border-radius:10px;font-size:.82rem;font-weight:700;border:1px solid currentColor;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;background:transparent;margin-top:.2rem}
+
+.srv-card.skybot .srv-btn{color:#60a5fa;border-color:rgba(59,130,246,.3)}
+.srv-card.skybot .srv-btn:hover{background:rgba(59,130,246,.1)}
+.srv-card.patience .srv-btn{color:#a78bfa;border-color:rgba(139,92,246,.3)}
+.srv-card.patience .srv-btn:hover{background:rgba(139,92,246,.1)}
+.srv-card.sertourn .srv-btn{color:#748ffc;border-color:rgba(76,110,245,.3)}
+.srv-card.sertourn .srv-btn:hover{background:rgba(76,110,245,.1)}
+.srv-card.acting .srv-btn{color:#dca01e;border-color:rgba(220,160,30,.3)}
+.srv-card.acting .srv-btn:hover{background:rgba(220,160,30,.1)}
+.srv-card.mail .srv-btn{color:#a5b4fc;border-color:rgba(99,102,241,.32)}
+.srv-card.mail .srv-btn:hover{background:rgba(99,102,241,.1)}
+.srv-card.annonceur .srv-btn{color:#f472b6;border-color:rgba(244,114,182,.32)}
+.srv-card.annonceur .srv-btn:hover{background:rgba(244,114,182,.1)}
+.srv-card.publisher .srv-btn{color:#2dd4bf;border-color:rgba(45,212,191,.32)}
+.srv-card.publisher .srv-btn:hover{background:rgba(45,212,191,.1)}
+
+/* No services */
+.empty{text-align:center;padding:4rem 2rem;color:#475569}
+.empty-icon{font-size:3rem;margin-bottom:1rem}
+.empty h3{font-size:1rem;font-weight:700;color:#64748b;margin-bottom:.5rem}
+.empty p{font-size:.82rem;line-height:1.6}
+
+/* Role colors */
+.role-superadmin,.role-builder{background:rgba(192,132,252,.12);color:#c084fc;border:1px solid rgba(192,132,252,.25)}
+.role-admin{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.22)}
+.role-moderateur,.role-trial_moderateur{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.22)}
+.role-user{background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.22)}
+
+@media(max-width:600px){
+  main{padding:72px 1rem 2rem}
+  .srv-grid{grid-template-columns:1fr 1fr}
+  .greeting h1{font-size:1.4rem}
+}
+@media(max-width:420px){
+  .srv-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid-bg"></div>
+
+<div class="topbar">
+  <a class="brand" href="/service.html"><em>SkyBot</em> Services</a>
+  <div class="spacer"></div>
+  <div class="user-chip">
+    <div class="avatar" id="av">?</div>
+    <span class="user-name" id="topname">…</span>
+    <span class="role-badge" id="topbadge">—</span>
+  </div>
+  <button class="btn-logout" onclick="logout()">Déconnexion</button>
+</div>
+
+<main>
+  <div class="greeting">
+    <div class="greeting-sub">Bonjour 👋</div>
+    <h1 id="greet-name">Bienvenue</h1>
+    <p>Choisissez le service que vous souhaitez utiliser</p>
+  </div>
+
+  <div id="portal-strip" style="display:none">
+    <a class="portal-strip" href="/portal.html">
+      <span class="portal-strip-icon">🛡️</span>
+      <div class="portal-strip-body">
+        <div class="portal-strip-title">Portail d'administration</div>
+        <div class="portal-strip-sub">Gérez les utilisateurs, services, incidents et configurations globales</div>
+      </div>
+      <span class="portal-strip-arrow">→</span>
+    </a>
+  </div>
+
+  <div class="srv-grid" id="services-grid">
+    <div class="empty">
+      <div class="empty-icon">⏳</div>
+      <h3>Chargement…</h3>
+    </div>
+  </div>
+</main>
+
+<script>
+const CATALOG = {
+  skybot:{
+    id:'skybot',
+    name:'SkyBot Tournament',
+    desc:'Organisez des tournois Discord : création, équipes, inscriptions et annonces en temps réel.',
+    logo:'/logo/skybot%20tournament.png',
+    url:'/skybot/',
+    cls:'skybot',
+    tags:[{l:'Discord',c:'rgba(59,130,246,.1)',t:'#60a5fa'},{l:'Tournois',c:'rgba(59,130,246,.08)',t:'#60a5fa'}]
+  },
+  patiencenaw:{
+    id:'patiencenaw',
+    name:'Patience Bot',
+    desc:'Bot multi-plateforme de fidélisation. Points, classements, files d\'attente sur Discord, Twitch et TikTok.',
+    logo:'/logo/patience%20bot.png',
+    url:'/patience/',
+    cls:'patience',
+    tags:[{l:'Discord',c:'rgba(139,92,246,.1)',t:'#a78bfa'},{l:'Twitch',c:'rgba(139,92,246,.08)',t:'#a78bfa'}]
+  },
+  sertourn:{
+    id:'sertourn',
+    name:'Tournely',
+    desc:'Extension Matcherino & panel de gestion complet pour les tournois compétitifs Supercell.',
+    logo:'/logo/sertourn.png',
+    url:'/sertourn/',
+    cls:'sertourn',
+    tags:[{l:'Matcherino',c:'rgba(76,110,245,.1)',t:'#748ffc'},{l:'Supercell',c:'rgba(76,110,245,.08)',t:'#748ffc'}]
+  },
+  acting:{
+    id:'acting',
+    name:'Acting Studio',
+    desc:'Plateforme cinématographique. Gérez vos films, acteurs, scripts et personnages en collaboratif.',
+    logo:'/logo/acting%20studio.png',
+    url:'/acting/',
+    cls:'acting',
+    tags:[{l:'Films',c:'rgba(220,160,30,.12)',t:'#dca01e'},{l:'Studio',c:'rgba(220,160,30,.08)',t:'#dca01e'}]
+  },
+  skymail:{
+    id:'skymail',
+    name:'SkyMail',
+    desc:'Webmail de l\'écosystème : boîtes @skyfactory.mailk.us, envois, réception et pièces jointes.',
+    logo:'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'.9em\' font-size=\'90\'>📧</text></svg>',
+    url:'/mail/',
+    cls:'mail',
+    tags:[{l:'Webmail',c:'rgba(99,102,241,.1)',t:'#a5b4fc'},{l:'MailKite',c:'rgba(139,92,246,.08)',t:'#a78bfa'}]
+  },
+  annonceur:{
+    id:'annonceur',
+    name:'SkyAds — Annonceur',
+    desc:'Créez et financez vos campagnes publicitaires, suivez les répondants et le coût en points.',
+    logo:'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'.9em\' font-size=\'90\'>📢</text></svg>',
+    url:'/annonceur.html',
+    cls:'annonceur',
+    tags:[{l:'Campagnes',c:'rgba(244,114,182,.1)',t:'#f472b6',b:'rgba(244,114,182,.25)'},{l:'Annonceur',c:'rgba(244,114,182,.08)',t:'#f472b6',b:'rgba(244,114,182,.25)'}]
+  },
+  publisher:{
+    id:'publisher',
+    name:'SkyAds — Publisher',
+    desc:'Diffusez les campagnes auprès de votre audience, générez vos liens uniques et suivez vos gains.',
+    logo:'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'.9em\' font-size=\'90\'>🌐</text></svg>',
+    url:'/publisher.html',
+    cls:'publisher',
+    tags:[{l:'Diffusion',c:'rgba(45,212,191,.1)',t:'#2dd4bf',b:'rgba(45,212,191,.25)'},{l:'Gains',c:'rgba(45,212,191,.08)',t:'#2dd4bf',b:'rgba(45,212,191,.25)'}]
+  }
+};
+
+const ROLE_LABELS={superadmin:'Super Admin',builder:'Builder',admin:'Admin',moderateur:'Modérateur',trial_moderateur:'Modérateur (Essai)',user:'Utilisateur'};
+const ADMIN_ROLES=['superadmin','builder','admin'];
+// Contrôle d'accès par rôle : SkyAds est réservé aux admins (accès total) et aux
+// utilisateurs auxquels le service a été explicitement assigné (« services »).
+const GATED_SERVICES={annonceur:'annonceur',publisher:'publisher'};
+function canAccess(key,role,svcs){
+  if(!GATED_SERVICES[key]) return true;
+  if(ADMIN_ROLES.includes(role)) return true;
+  return (svcs||[]).includes(GATED_SERVICES[key]);
+}
+
+function roleLabel(r){return ROLE_LABELS[r]||r}
+function roleCls(r){
+  if(r==='superadmin'||r==='builder') return 'role-superadmin';
+  if(r==='admin') return 'role-admin';
+  if(r==='moderateur'||r==='trial_moderateur') return 'role-moderateur';
+  return 'role-user';
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href='/login.html';
+}
+
+function renderServices(services,role){
+  const grid=document.getElementById('services-grid');
+  const keys=services||[];
+
+  // Admins have access to all services
+  const base = (ADMIN_ROLES.includes(role)) ? Object.keys(CATALOG) : keys.filter(k=>CATALOG[k]);
+  const effectiveKeys = base.filter(k=>CATALOG[k] && canAccess(k,role,keys));
+
+  if(!effectiveKeys.length){
+    grid.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><h3>Aucun service disponible</h3><p>Vous n'avez accès à aucun service pour le moment. Contactez un administrateur pour obtenir un accès.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML=effectiveKeys.map(k=>{
+    const s=CATALOG[k];
+    if(!s) return '';
+    const tags=s.tags.map(t=>`<span class="tag" style="background:${t.c};color:${t.t};border:1px solid ${t.b||'transparent'}">${t.l}</span>`).join('');
+    return `
+    <div class="srv-card ${s.cls}" onclick="window.location.href='${s.url}'">
+      <img class="srv-logo" src="${s.logo}" alt="${s.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="srv-logo-fallback" style="display:none;background:rgba(255,255,255,.04)">🎮</div>
+      <div class="srv-name">${s.name}</div>
+      <div class="srv-desc">${s.desc}</div>
+      <div class="srv-tags">${tags}</div>
+      <button class="srv-btn">Accéder au service →</button>
+    </div>`;
+  }).join('');
+}
+
+async function init(){
+  const tok=localStorage.getItem('token');
+  if(!tok){window.location.href='/login.html';return;}
+
+  let user=null;
+  try{
+    const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+tok}});
+    const d=await r.json();
+    if(!d.success){localStorage.clear();window.location.href='/login.html';return;}
+    user=d.user;
+    localStorage.setItem('user',JSON.stringify(user));
+  }catch{
+    const stored=localStorage.getItem('user');
+    if(stored) user=JSON.parse(stored);
+    else{window.location.href='/login.html';return;}
+  }
+
+  const name=user.username||user.name||user.id||'Utilisateur';
+  const role=user.role||'user';
+  const initials=name.slice(0,2).toUpperCase();
+
+  document.getElementById('av').textContent=initials;
+  document.getElementById('topname').textContent=name;
+  const badge=document.getElementById('topbadge');
+  badge.textContent=roleLabel(role);
+  badge.className='role-badge '+roleCls(role);
+  document.getElementById('greet-name').textContent=name;
+
+  if(ADMIN_ROLES.includes(role)){
+    document.getElementById('portal-strip').style.display='block';
+  }
+
+  renderServices(user.services||[], role);
+}
+
+init();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

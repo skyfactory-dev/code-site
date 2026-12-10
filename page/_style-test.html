@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparatif de style — Skyfactory</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#22252a;color:#dfe3e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;padding:1.5rem}
+.intro{max-width:1240px;margin:0 auto 1.5rem}
+.intro h1{font-size:1.15rem;font-weight:600;margin-bottom:.4rem}
+.intro p{color:#a3abb5;font-size:.85rem;line-height:1.6;max-width:760px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.25rem;max-width:1240px;margin:0 auto}
+.col{border:1px solid #3a3f47;border-radius:8px;overflow:hidden;background:#2a2e34}
+.col>.tag{display:flex;align-items:baseline;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid #3a3f47}
+.col>.tag b{font-size:.85rem;font-weight:600}
+.col>.tag span{font-size:.72rem;color:#9aa2ac}
+.demo{padding:.9rem}
+
+/* ---------- Base commune du composant ---------- */
+.demo{font-size:15px;line-height:1.5}
+.demo .nav{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .85rem;border-radius:6px;margin-bottom:.9rem}
+.demo .brand{font-size:.9rem;font-weight:600;text-decoration:none}
+.demo .brand em{font-style:normal;font-weight:400}
+.demo .navlinks{display:flex;gap:.15rem;align-items:center}
+.demo .navlinks a{font-size:.78rem;text-decoration:none;padding:.3rem .55rem;border-radius:5px}
+.demo .hero h2{font-size:1.15rem;font-weight:600;margin-bottom:.3rem}
+.demo .hero p{font-size:.82rem;line-height:1.6;max-width:520px}
+.demo .row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.85rem 0}
+.demo .stat{flex:1;min-width:120px;padding:.7rem .8rem;border-radius:6px}
+.demo .stat .v{font-size:1.15rem;font-weight:600}
+.demo .stat .l{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-top:.1rem}
+.demo .btns{display:flex;gap:.4rem;flex-wrap:wrap;margin:.85rem 0}
+.demo .b{font-family:inherit;font-size:.78rem;font-weight:500;padding:.42rem .8rem;border-radius:5px;cursor:pointer}
+.demo .card{padding:.85rem .9rem;border-radius:6px;margin-bottom:.6rem}
+.demo .card h3{font-size:.86rem;font-weight:600;margin-bottom:.4rem}
+.demo .card p{font-size:.78rem;line-height:1.55}
+.demo .chips{display:flex;gap:.3rem;margin-top:.55rem;flex-wrap:wrap}
+.demo .chip{font-size:.66rem;font-weight:500;padding:.16rem .42rem;border-radius:4px}
+.demo .survey{padding:.8rem;border-radius:6px;display:flex;flex-direction:column;gap:.45rem}
+.demo .survey .part{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.demo .survey .title{font-size:.84rem;font-weight:600}
+.demo .survey .foot{display:flex;align-items:center;justify-content:space-between;margin-top:.2rem}
+.demo .survey .rew{font-size:.84rem;font-weight:600}
+.demo .field{display:flex;gap:.4rem;margin-top:.85rem}
+.demo .field input{flex:1;font-family:inherit;font-size:.79rem;padding:.45rem .65rem;border-radius:5px}
+.demo .toast{margin-top:.85rem;padding:.5rem .75rem;border-radius:5px;font-size:.78rem;font-weight:500}
+.demo .tx{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;font-size:.79rem}
+.demo .tx .amt{font-weight:600;min-width:86px}
+.demo .tx .date{font-size:.66rem;margin-left:auto}
+
+/* ================= A — sombre chaleureux ================= */
+.vA{background:#191a1e;color:#e9eaec}
+.vA .nav{background:#202227;border:1px solid #2e3138}
+.vA .brand{color:#f2f3f5}
+.vA .brand em{color:#9aa0aa}
+.vA .navlinks a{color:#9aa0aa}
+.vA .navlinks a.active{color:#fff;background:#31343b}
+.vA .hero h2{color:#f5f6f7}
+.vA .hero p{color:#a4aab3}
+.vA .stat{background:#1f2126;border:1px solid #2e3138}
+.vA .stat .l{color:#8b919a}
+.vA .stat .v.purch{color:#e0b871}
+.vA .stat .v.virt{color:#7fc48f}
+.vA .stat .v.acc{color:#93b4ee}
+.vA .b{background:#24272c;border:1px solid #34383f;color:#e9eaec}
+.vA .b.pri{background:#3b5fa8;border-color:#4a6dba;color:#fff}
+.vA .b.suc{background:#37714c;border-color:#438257;color:#f0f8f2}
+.vA .b.gho{background:transparent;border-color:#3a3e45;color:#a4aab3}
+.vA .card{background:#1f2126;border:1px solid #2e3138}
+.vA .card p{color:#a4aab3}
+.vA .chip{background:#26292e;border:1px solid #34383f;color:#a4aab3}
+.vA .chip.gr{color:#7fc48f;border-color:#2f4a38}
+.vA .chip.go{color:#e0b871;border-color:#4d4028}
+.vA .survey{background:#1f2126;border:1px solid #2e3138}
+.vA .survey .part{color:#8b919a}
+.vA .survey .title{color:#e9eaec}
+.vA .survey .rew{color:#7fc48f}
+.vA .field input{background:#24272c;border:1px solid #34383f;color:#e9eaec}
+.vA .toast{background:#1f2126;border:1px solid #2f4a38;color:#7fc48f}
+.vA .tx{border-bottom:1px solid #26292e;color:#a4aab3}
+.vA .tx .amt.pos{color:#7fc48f}
+.vA .tx .date{color:#7b818a}
+
+/* ================= B — clair ================= */
+.vB{background:#f7f8f9;color:#1d2126}
+.vB .nav{background:#fff;border:1px solid #e4e7ea}
+.vB .brand{color:#1d2126}
+.vB .brand em{color:#6c737c}
+.vB .navlinks a{color:#6c737c}
+.vB .navlinks a.active{color:#1d2126;background:#eef0f2}
+.vB .hero h2{color:#14171a}
+.vB .hero p{color:#5d646d}
+.vB .stat{background:#fff;border:1px solid #e4e7ea}
+.vB .stat .l{color:#7d848d}
+.vB .stat .v.purch{color:#9a6d17}
+.vB .stat .v.virt{color:#2b7a45}
+.vB .stat .v.acc{color:#2557ad}
+.vB .b{background:#fff;border:1px solid #d9dde1;color:#1d2126}
+.vB .b.pri{background:#2557ad;border-color:#2557ad;color:#fff}
+.vB .b.suc{background:#2b7a45;border-color:#2b7a45;color:#fff}
+.vB .b.gho{background:transparent;border-color:#d9dde1;color:#5d646d}
+.vB .card{background:#fff;border:1px solid #e4e7ea}
+.vB .card p{color:#5d646d}
+.vB .chip{background:#f2f4f6;border:1px solid #e4e7ea;color:#5d646d}
+.vB .chip.gr{color:#2b7a45;border-color:#c3ddcb;background:#eef7f1}
+.vB .chip.go{color:#8a6212;border-color:#e7d5ae;background:#fdf6e8}
+.vB .survey{background:#fff;border:1px solid #e4e7ea}
+.vB .survey .part{color:#7d848d}
+.vB .survey .title{color:#14171a}
+.vB .survey .rew{color:#2b7a45}
+.vB .field input{background:#fff;border:1px solid #d9dde1;color:#1d2126}
+.vB .toast{background:#eef7f1;border:1px solid #c3ddcb;color:#2b7a45}
+.vB .tx{border-bottom:1px solid #eef0f2;color:#5d646d}
+.vB .tx .amt.pos{color:#2b7a45}
+.vB .tx .date{color:#858c95}
+
+/* ================= C — sombre contrasté ================= */
+.vC{background:#0f1216;color:#eef1f4}
+.vC .nav{background:#161a20;border:1px solid #262c35}
+.vC .brand{color:#fff}
+.vC .brand em{color:#a8b0ba}
+.vC .navlinks a{color:#a8b0ba}
+.vC .navlinks a.active{color:#fff;background:#222831}
+.vC .hero h2{color:#fff;font-size:1.3rem}
+.vC .hero p{color:#b7bec8}
+.vC .stat{background:#171b21;border:1px solid #262c35}
+.vC .stat .v{font-size:1.3rem}
+.vC .stat .l{color:#98a0aa}
+.vC .stat .v.purch{color:#f0c469}
+.vC .stat .v.virt{color:#6fd68d}
+.vC .stat .v.acc{color:#7fb0ff}
+.vC .b{background:#1d2229;border:1px solid #2f3742;color:#eef1f4}
+.vC .b.pri{background:#2f6ae0;border-color:#4a80ec;color:#fff}
+.vC .b.suc{background:#2f8a52;border-color:#3da063;color:#fff}
+.vC .b.gho{background:transparent;border-color:#333c47;color:#b7bec8}
+.vC .card{background:#171b21;border:1px solid #262c35}
+.vC .card p{color:#b7bec8}
+.vC .chip{background:#1d2229;border:1px solid #2f3742;color:#b7bec8}
+.vC .chip.gr{color:#6fd68d;border-color:#2c4c39}
+.vC .chip.go{color:#f0c469;border-color:#54442a}
+.vC .survey{background:#171b21;border:1px solid #262c35}
+.vC .survey .part{color:#98a0aa}
+.vC .survey .title{color:#fff}
+.vC .survey .rew{color:#6fd68d;font-size:.9rem}
+.vC .field input{background:#1d2229;border:1px solid #2f3742;color:#eef1f4}
+.vC .toast{background:#17281d;border:1px solid #2c4c39;color:#6fd68d}
+.vC .tx{border-bottom:1px solid #21262d;color:#b7bec8}
+.vC .tx .amt.pos{color:#6fd68d}
+.vC .tx .date{color:#8e97a1}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Trois directions, même contenu, même sobriété</h1>
+  <p>Aucune des trois n'utilise de dégradé, de halo lumineux, d'animation ni d'emoji décoratif. La différence est uniquement la palette, le contraste et la densité : dis-moi laquelle « respire » le mieux, et je l'applique aux 52 pages.</p>
+</div>
+
+<div class="cols">
+  <div class="col"><div class="tag"><b>A — Sombre chaleureux</b><span>gris neutres, texte plus lumineux</span></div><div class="demo vA" id="A"></div></div>
+  <div class="col"><div class="tag"><b>B — Clair</b><span>fond papier, cartes blanches</span></div><div class="demo vB" id="B"></div></div>
+  <div class="col"><div class="tag"><b>C — Sombre contrasté</b><span>noir franc, accents vifs, typo plus grande</span></div><div class="demo vC" id="C"></div></div>
+</div>
+
+<script>
+const tpl = `
+  <div class="nav">
+    <a class="brand" href="#">Sky<b>factory</b> <em>· SkyAds</em></a>
+    <div class="navlinks">
+      <a class="active" href="#">Annonceur</a><a href="#">Publisher</a><a href="#">Skypointy</a>
+    </div>
+  </div>
+  <div class="hero">
+    <h2>Espace Annonceur</h2>
+    <p>Créez vos sondages : vous fournissez le lien et un code de complétion. Le budget est prélevé sur vos points achetés et versé aux répondants en points virtuels.</p>
+  </div>
+  <div class="row">
+    <div class="stat"><div class="v purch">1 250</div><div class="l">Points achetés</div></div>
+    <div class="stat"><div class="v virt">840</div><div class="l">Points virtuels</div></div>
+    <div class="stat"><div class="v acc">6</div><div class="l">Campagnes</div></div>
+  </div>
+  <div class="btns">
+    <button class="b pri">Créer une campagne</button>
+    <button class="b suc">Publier</button>
+    <button class="b gho">Copier le lien</button>
+  </div>
+  <div class="card">
+    <h3>Campagne — Étude mobilité 2026</h3>
+    <p>Réponses attendues : 200 · complétées : 137 · reste 63.</p>
+    <div class="chips"><span class="chip gr">En cours</span><span class="chip go">Code : SFR-4821</span><span class="chip">Lien externe</span></div>
+  </div>
+  <div class="survey">
+    <div class="part">Partenaire · Sondage</div>
+    <div class="title">Usage des transports en commun en ville</div>
+    <div class="foot"><span class="rew">+45 points</span><button class="b gho">Commencer</button></div>
+  </div>
+  <div class="field"><input placeholder="Rechercher une campagne…"><button class="b">Filtrer</button></div>
+  <div class="toast">Paiement crédité : +45 points virtuels</div>
+  <div class="tx"><span class="amt pos">+45</span><span>Réponse validée · sondage mobilité</span><span class="date">14/10</span></div>
+  <div class="tx"><span class="amt">−20</span><span>Retrait vers points achetés</span><span class="date">11/10</span></div>
+`;
+for (const id of ["A","B","C"]) document.getElementById(id).innerHTML = tpl;
+</script>
+</body>
+</html>

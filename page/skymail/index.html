@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyMail — Webmail</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📧</text></svg>">
+<link rel="stylesheet" href="/mail/style.css">
+</head>
+<body>
+
+<!-- ══════════ ÉCRAN DE CONNEXION ══════════ -->
+<div id="mail-login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">📧</div>
+    <h1>SkyMail</h1>
+    <p class="login-sub">Votre messagerie — connectez-vous à votre boîte.</p>
+    <div id="login-form">
+      <input class="inp" id="login-address" type="text" placeholder="adresse@domaine.fr" autocomplete="username">
+      <input class="inp" id="login-password" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <input class="inp" id="login-2fa" type="text" placeholder="Code 2FA (si activée)" style="display:none">
+      <button class="btn primary block" id="login-btn">Se connecter</button>
+      <button class="link-btn" id="forgot-btn" style="margin-top:.2rem">Mot de passe oublié ?</button>
+      <button class="link-btn" id="go-register-btn" style="margin-top:.15rem">📋 Créer un compte SkyMail</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="reg-sub">Créez votre adresse <b>@skyfactory.mailk.us</b> 🔒</div>
+      <input class="inp" id="reg-name" type="text" placeholder="Nom affiché" autocomplete="name">
+      <div class="reg-addr">
+        <input class="inp" id="reg-local" type="text" placeholder="pseudo" autocomplete="off" style="flex:1;text-align:right">
+        <span class="reg-suffix">@skyfactory.mailk.us</span>
+      </div>
+      <input class="inp" id="reg-password" type="password" placeholder="Mot de passe (8+, majuscule + chiffre)" autocomplete="new-password">
+      <input class="inp" id="reg-confirm" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password">
+      <div class="reg-captcha">
+        <div class="reg-captcha-q" id="reg-captcha-question">Chargement…</div>
+        <div style="display:flex;gap:.4rem">
+          <input class="inp" id="reg-captcha-answer" type="text" placeholder="Votre réponse" autocomplete="off" style="flex:1">
+          <button class="btn ghost small" id="reg-captcha-refresh" title="Nouvelle question" style="flex-shrink:0">🔄</button>
+        </div>
+      </div>
+      <label class="reg-terms">
+        <input type="checkbox" id="reg-terms">
+        <span>J'ai lu et j'accepte les <a href="/cgu.html" target="_blank" rel="noopener">CGU</a>, le <a href="/reglement.html" target="_blank" rel="noopener">règlement</a>, les <a href="/remboursement.html" target="_blank" rel="noopener">modalités de remboursement</a> et la <a href="/privacy.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
+      </label>
+      <button class="btn primary block" id="reg-btn">Créer mon compte</button>
+      <div id="reg-msg" class="login-msg"></div>
+      <button class="link-btn" id="back-login2-btn">← J'ai déjà un compte</button>
+    </div>
+    <div id="reset-form" style="display:none">
+      <input class="inp" id="reset-address" type="text" placeholder="adresse@domaine.fr">
+      <input class="inp" id="reset-code" type="text" placeholder="Code reçu">
+      <input class="inp" id="reset-password" type="password" placeholder="Nouveau mot de passe">
+      <button class="btn primary block" id="reset-btn">Réinitialiser</button>
+      <button class="link-btn" id="back-login-btn">← Retour à la connexion</button>
+    </div>
+    <div id="login-msg" class="login-msg"></div>
+  </div>
+</div>
+
+<!-- ══════════ APPLICATION ══════════ -->
+<div id="mail-app" style="display:none">
+  <div class="topbar">
+    <button class="btn ghost small menu-btn" id="menu-btn" title="Menu (dossiers)">☰</button>
+    <div class="brand">📧 <b>SkyMail</b></div>
+    <div class="topbar-user" id="topbar-user"></div>
+    <button class="btn ghost small" id="logout-btn">Se déconnecter</button>
+  </div>
+
+  <div id="smtp-banner" class="smtp-banner" style="display:none"></div>
+
+  <div class="layout">
+    <!-- Barre latérale -->
+    <aside class="sidebar" id="sidebar">
+      <button class="btn primary block compose" id="compose-btn">✍️ Nouveau message</button>
+      <nav class="folders" id="folders"></nav>
+      <div class="sidebar-foot">
+        <button class="side-btn" id="settings-btn">⚙️ Paramètres</button>
+        <button class="side-btn" id="admin-btn" style="display:none">🛠️ Administration</button>
+      </div>
+    </aside>
+
+    <!-- Liste -->
+    <section class="listpane" id="listpane">
+      <div class="list-head">
+        <h2 id="list-title">Boîte de réception</h2>
+        <input class="inp search" id="search-input" type="text" placeholder="Rechercher…">
+        <button class="btn ghost small" id="empty-btn" style="display:none">🗑️ Vider</button>
+      </div>
+      <div class="bulkbar" id="bulkbar" style="display:none">
+        <span id="bulk-count">0 sélectionné(s)</span>
+        <button class="btn ghost small" data-bulk="trash">🗑️ Corbeille</button>
+        <button class="btn ghost small" data-bulk="spam">🚫 Spam</button>
+        <button class="btn ghost small" data-bulk="read">✅ Lu</button>
+        <button class="btn ghost small" data-bulk="unread">⬜ Non lu</button>
+        <button class="btn ghost small" data-bulk="star">⭐ Favori</button>
+        <button class="btn ghost small danger" data-bulk="delete">🗑️ Supprimer définitivement</button>
+        <button class="btn ghost small" id="bulk-clear">✕</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <!-- Lecture -->
+    <section class="readpane" id="readpane">
+      <div class="empty-read" id="empty-read">Sélectionnez un message pour le lire</div>
+      <div id="message-view" style="display:none"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════ COMPOSEUR ══════════ -->
+<div id="compose-modal" class="modal" style="display:none">
+  <div class="modal-card compose">
+    <div class="modal-head">
+      <b>✍️ Nouveau message</b>
+      <button class="btn ghost small" id="compose-close">✕</button>
+    </div>
+    <div class="compose-fields">
+      <div class="row"><label>À</label><input class="inp" id="c-to" placeholder="destinataire@domaine.fr, autre@domaine.fr"></div>
+      <div class="row"><label>Cc</label><input class="inp" id="c-cc" placeholder="copie@domaine.fr"></div>
+      <div class="row"><label>Cci</label><input class="inp" id="c-bcc" placeholder="copie cachée@domaine.fr"></div>
+      <div class="row"><label>Objet</label><input class="inp" id="c-subject" placeholder="Objet"></div>
+    </div>
+    <textarea class="compose-body" id="c-body" placeholder="Votre message…"></textarea>
+    <div class="compose-att" id="c-att-list"></div>
+    <div class="compose-foot">
+      <label class="btn ghost small">📎 Joindre<input type="file" id="c-file" multiple style="display:none"></label>
+      <button class="btn ghost small" id="c-draft">💾 Brouillon</button>
+      <button class="btn primary small" id="c-send">📤 Envoyer</button>
+    </div>
+    <div id="c-msg" class="login-msg"></div>
+  </div>
+</div>
+
+<!-- ══════════ PARAMÈTRES ══════════ -->
+<div id="settings-modal" class="modal" style="display:none">
+  <div class="modal-card">
+    <div class="modal-head"><b>⚙️ Paramètres</b><button class="btn ghost small" id="settings-close">✕</button></div>
+    <div class="modal-body">
+      <h4>Profil</h4>
+      <label>Nom affiché</label>
+      <input class="inp" id="s-displayname">
+      <label>Signature</label>
+      <textarea class="inp" id="s-signature" rows="3" placeholder="Cordialement,…"></textarea>
+      <button class="btn primary small" id="s-save">💾 Enregistrer</button>
+
+      <h4 style="margin-top:1.2rem">🔑 Changer le mot de passe</h4>
+      <div class="row"><input class="inp" id="s-pw-current" type="password" placeholder="Mot de passe actuel" style="flex:1"><input class="inp" id="s-pw-next" type="password" placeholder="Nouveau (6+ caractères)" style="flex:1"></div>
+      <button class="btn primary small" id="s-pw-btn" style="margin-top:.4rem">Modifier le mot de passe</button>
+
+      <h4 style="margin-top:1.2rem">🔐 Sécurité — Authentification à deux facteurs</h4>
+      <div id="s-2fa"></div>
+
+      <h4 style="margin-top:1.2rem">💻 Sessions actives</h4>
+      <div id="s-sessions"></div>
+      <button class="btn ghost small" id="s-logout-all">🚪 Déconnecter toutes les autres sessions</button>
+
+      <h4 style="margin-top:1.2rem">📁 Dossiers personnalisés</h4>
+      <div class="row"><input class="inp" id="s-newfolder" placeholder="Nom du dossier"><button class="btn primary small" id="s-addfolder">➕</button></div>
+      <div id="s-folders"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN ══════════ -->
+<div id="admin-modal" class="modal" style="display:none">
+  <div class="modal-card wide">
+    <div class="modal-head"><b>🛠️ Administration SkyMail</b><button class="btn ghost small" id="admin-close">✕</button></div>
+    <div class="modal-body">
+      <div id="admin-stats" class="muted"></div>
+      <h4>Créer une boîte</h4>
+      <div class="row">
+        <input class="inp" id="a-address" placeholder="contact@domaine.fr" style="flex:1">
+        <input class="inp" id="a-name" placeholder="Nom affiché" style="flex:1">
+      </div>
+      <div class="row">
+        <input class="inp" id="a-password" type="password" placeholder="Mot de passe (vide = généré)" style="flex:1">
+        <button class="btn primary small" id="a-create">Créer</button>
+      </div>
+      <h4 style="margin-top:1rem">Boîtes existantes</h4>
+      <div id="a-boxes"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<script src="/mail/app.js"></script>
+<script src="/acttd-widget.js"></script>
+</body>
+</html>

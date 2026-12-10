@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyAds — Espace Annonceur</title>
+<meta name="description" content="SkyAds : créez vos propres sondages et offres personnalisés. Budget en points achetés, répondants payés en points virtuels.">
+<link rel="stylesheet" href="/skyads.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="/service.html">Sky<span style="color:#3b82f6">factory</span> <em>· SkyAds</em></a>
+  <div class="nav-links">
+    <a href="/annonceur.html" class="active">Annonceur</a>
+    <a href="/publisher.html">Publisher</a>
+    <a href="/skypointy">Skypointy</a>
+    <a class="nav-btn btn-ghost-sm" href="#" onclick="logout(event)">Déconnexion</a>
+ </div>
+</nav>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Espace Annonceur</h1>
+    <p>Créez vos propres sondages et offres très personnalisables : vous fournissez le lien + un code de complétion. Le budget est prélevé sur vos points achetés et versé aux répondants en points virtuels.</p>
+ </div>
+
+  <div class="bal-row">
+    <div class="bal"><div class="v green" id="bal-purch"></div><div class="l">Points achetés</div></div>
+    <div class="bal"><div class="v" id="bal-virtual"></div><div class="l">Points virtuels</div></div>
+    <div class="bal"><div class="v" id="bal-camps"></div><div class="l">Campagnes</div></div>
+ </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap">
+      <h3 style="margin:0">Nouvelle campagne</h3>
+      <button class="btn btn-blue small" onclick="toggleForm()">＋ Créer une campagne</button>
+ </div>
+    <div id="frm" style="display:none;margin-top:1rem">
+      <div class="frm">
+        <select class="search" id="ad-kind"><option value="offer">Offre</option><option value="survey">Sondage</option></select>
+        <input class="search" id="ad-icon" placeholder="Icône (optionnel)" maxlength="8">
+        <input class="search" id="ad-title" placeholder="Titre *">
+        <input class="search full" id="ad-link" placeholder="Lien de destination https://… *">
+        <textarea class="search full" id="ad-desc" rows="2" placeholder="Description…"></textarea>
+        <input class="search" id="ad-value" type="number" step="0.25" min="0.25" max="200" placeholder="Récompense / complétion ($) *">
+        <input class="search" id="ad-target" type="number" min="1" max="10000" placeholder="Nb de complétions cible *">
+        <input class="search" id="ad-code" placeholder="Code de complétion (4-40 car.) *">
+        <input class="search" id="ad-country" placeholder="Pays cible (FR, US… vide = tous)" maxlength="2">
+        <input class="search" id="ad-ends" type="date" title="Fin (optionnel)">
+ </div>
+      <div class="muted" id="ad-preview" style="margin:.6rem 0"></div>
+      <div class="btn-row"><button class="btn btn-blue" onclick="createCampaign()">Publier la campagne</button></div>
+ </div>
+ </div>
+
+  <h3 style="margin-bottom:.8rem">Mes campagnes</h3>
+  <div id="list" class="grid"><div class="empty"><div class="ic"></div>Chargement</div></div>
+</main>
+
+<div id="toasts"></div>
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div style="font-size:2.2rem"></div>
+    <h3>Connexion requise</h3>
+    <p>Connectez-vous à votre compte Skyfactory pour accéder à l'espace Annonceur.</p>
+    <button class="btn btn-blue" onclick="goLogin()">Se connecter</button>
+ </div>
+</div>
+<div class="modal-overlay" id="deny">
+  <div class="modal-box">
+    <div style="font-size:2.2rem"></div>
+    <h3>Accès Annonceur non autorisé</h3>
+    <p>Ce service n'est pas activé sur votre compte. Demandez l'activation du service Annonceur à un administrateur, puis revenez ici.</p>
+    <button class="btn btn-blue" onclick="window.location.href='/choose-service.html'">← Mes services</button>
+ </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const token = () => localStorage.getItem("token") || "";
+const fmtPts = (n) => Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+const fmtCents = (c) => { const s = Number(c || 0) < 0 ? "-" : ""; return s + "$" + (Math.abs(Number(c || 0)) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+function toast(msg, kind) { const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3000); }
+function api(url, opts) { return fetch(url, Object.assign({ headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" } }, opts || {})).then((r) => r.json().catch(() => ({ success: false }))); }
+function logout(e) { if (e) e.preventDefault(); localStorage.removeItem("token"); window.location.href = "/login.html"; }
+function goLogin() { window.location.href = "/login.html"; }
+
+const stChip = { active: ["green", "Active"], paused: ["gold", "En pause"], completed: ["gray", "Terminée"], rejected: ["red", "Supprimée"] };
+const statusLabel = { active: "Active", paused: "En pause", completed: "Terminée", rejected: "Supprimée" };
+
+async function boot() {
+  const me = await api("/api/skypointy/me").catch(() => null);
+  if (!me || !me.success) { $("modal").style.display = "flex"; return; }
+  // Contrôle d'accès par rôle : le serveur répond 403 si le service n'est pas activé.
+  const probe = await fetch("/api/skyads", { headers: { Authorization: "Bearer " + token() } }).catch(() => null);
+  if (probe && probe.status === 403) { $("deny").style.display = "flex"; return; }
+  await refresh(me);
+}
+async function refresh() {
+  const [me, r] = await Promise.all([api("/api/skypointy/me"), api("/api/skyads")]);
+  const b = me.balances || {};
+  $("bal-purch").textContent = "" + fmtPts(b.purchased);
+  $("bal-virtual").textContent = "" + fmtPts(b.virtual);
+  const list = (r && r.success ? r.campaigns : []) || [];
+  $("bal-camps").textContent = String(list.length);
+  const prog = (c) => Math.min(100, c.targetCompletions ? Math.round((c.completions / c.targetCompletions) * 100) : 0);
+  $("list").innerHTML = list.length ? list.map((c) => {
+    const [ch, lb] = stChip[c.status] || ["gray", c.status];
+    return `<div class="camp">
+      <div class="top"><div style="font-size:1rem">${esc(c.icon || "")}</div><div class="name">${esc(c.title)}</div><span class="chip ${ch}">${lb}</span></div>
+      <div class="muted" style="font-size:.76rem">Récompense ${fmtCents(c.valueCents)} → ${fmtPts(c.userRewardPts)} pts virtuels · ${fmtPts(c.completions)}/${fmtPts(c.targetCompletions)} complétions</div>
+      <div class="bar"><div style="width:${prog(c)}%"></div></div>
+      <div class="meta">Budget ${fmtPts(c.budgetPts)} pts achetés · dépensé ${fmtPts(c.spentPts)} · réserve ${fmtPts(c.remainingPts)}${c.country ? " · " + esc(c.country) : ""}</div>
+      <div class="btn-row">
+        ${c.status === "active" ? `<button class="btn btn-ghost small" onclick="act('${c.id}','pause')">Pause</button>` : (c.status === "paused" ? `<button class="btn btn-green small" onclick="act('${c.id}','resume')">Reprendre</button><button class="btn btn-red small" onclick="act('${c.id}','delete')">Supprimer</button>` : "")}
+ </div>
+ </div>`;
+  }).join("") : '<div class="empty" style="grid-column:1/-1"><div class="ic"></div>Aucune campagne — créez la première !</div>';
+}
+function toggleForm() { $("frm").style.display = $("frm").style.display === "none" ? "block" : "none"; bindPreview(); }
+function bindPreview() {
+  const up = () => {
+    const v = Number($("ad-value").value || 0) * 100;
+    const t = Number($("ad-target").value || 0);
+    $("ad-preview").innerHTML = v >= 25 && t >= 1 ? `Récompense <b>${fmtPts(Math.round((45 * v) / 100 * 100) / 100)} pts virtuels</b>/complétion · Coût <b>${fmtPts(Math.round(100 * v / 100 * 100) / 100)} pts achetés</b>/complétion · Total <b>${fmtPts(Math.round(100 * v / 100 * 100) / 100 * t)} pts</b>` : "Renseignez la récompense et le nombre de complétions.";
+  };
+  ["ad-value", "ad-target"].forEach((id) => { const i = $(id); if (i) i.addEventListener("input", up); });
+  up();
+}
+window.createCampaign = async () => {
+  const body = {
+    kind: $("ad-kind").value, icon: $("ad-icon").value, title: $("ad-title").value,
+    description: $("ad-desc").value, link: $("ad-link").value,
+    valueCents: Math.round(Number($("ad-value").value || 0) * 100),
+    targetCompletions: Math.trunc(Number($("ad-target").value || 0)),
+    completionCode: $("ad-code").value, country: $("ad-country").value, endsAt: $("ad-ends").value || null,
+  };
+  const r = await api("/api/skyads/campaigns", { method: "POST", body: JSON.stringify(body) });
+  toast(r.success ? "Campagne publiée !" : r.message || "Erreur", r.success ? "ok" : "err");
+  if (r.success) { ["ad-title", "ad-link", "ad-desc", "ad-code", "ad-value", "ad-target", "ad-icon", "ad-country", "ad-ends"].forEach((i) => { $(i).value = ""; }); $("frm").style.display = "none"; refresh(); }
+};
+window.act = async (id, action) => {
+  const ok = action === "pause" ? true : confirm(action === "resume" ? "Reprendre la campagne ?" : "Supprimer la campagne ?");
+  if (!ok) return;
+  const r = await api("/api/skyads/campaigns/" + encodeURIComponent(id), { method: "PUT", body: JSON.stringify({ action }) });
+  toast(r.success ? (action === "pause" ? "En pause — réserve remboursée" : action === "resume" ? "Relancée" : "Supprimée") : r.message || "Erreur", r.success ? "ok" : "err");
+  if (r.success) refresh();
+};
+boot();
+</script>
+<script src="/acttd-widget.js"></script>
+</body>
+</html>

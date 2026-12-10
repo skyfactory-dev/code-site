@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TournAdmin — Accès sécurisé</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#020817;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:rgba(13,20,40,.92);border:1px solid rgba(59,130,246,.22);border-radius:20px;padding:2.5rem 2rem;text-align:center;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.icon{font-size:3rem;margin-bottom:1.2rem}
+h2{font-size:1.2rem;font-weight:800;margin-bottom:.5rem}
+p{font-size:.83rem;color:#64748b;line-height:1.6;margin-bottom:1.2rem}
+.spin{width:34px;height:34px;border:3px solid rgba(59,130,246,.2);border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite;margin:.8rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg-ok{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.22);border-radius:9px;padding:.65rem 1rem;font-size:.82rem;font-weight:600;margin-top:.8rem}
+.msg-err{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.22);border-radius:9px;padding:.65rem 1rem;font-size:.82rem;font-weight:600;margin-top:.8rem}
+a{color:#3b82f6;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🔐</div>
+  <h2>Accès Admin Discord</h2>
+  <p>Validation de ton lien sécurisé en cours…</p>
+  <div class="spin" id="spin"></div>
+  <div id="msg"></div>
+</div>
+<script>
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const token  = params.get('token');
+  const invite = params.get('invite');
+  const msg    = document.getElementById('msg');
+  const spin   = document.getElementById('spin');
+
+  // ── Lien d'invitation direct (créé par superadmin) ──
+  if (invite) {
+    document.querySelector('h2').textContent = 'Activation du compte';
+    document.querySelector('p').textContent  = 'Vérification de votre lien d\'invitation…';
+    try {
+      const r = await fetch(`/api/invite/${encodeURIComponent(invite)}`);
+      const d = await r.json();
+      spin.style.display = 'none';
+      if (d.success) {
+        localStorage.setItem('token', d.token);
+        localStorage.setItem('role',  d.role);
+        localStorage.setItem('user',  JSON.stringify(d.user));
+        msg.className  = 'msg-ok';
+        msg.textContent = `✅ Bienvenue, ${d.user?.name || '—'} ! Redirection…`;
+        const redirect = ['admin','superadmin','builder'].includes(d.role) ? '/portal.html' : '/service.html';
+        setTimeout(() => window.location.href = redirect, 1400);
+      } else {
+        msg.className  = 'msg-err';
+        msg.innerHTML  = `❌ ${d.message || 'Lien invalide.'} — <a href="/service.html">← Accueil</a>`;
+      }
+    } catch {
+      spin.style.display = 'none';
+      msg.className  = 'msg-err';
+      msg.textContent = '❌ Erreur réseau. Réessayez.';
+    }
+    return;
+  }
+
+  // ── Lien de connexion Discord ──
+  if (!token) {
+    spin.style.display = 'none';
+    msg.className = 'msg-err';
+    msg.textContent = '❌ Lien invalide ou expiré.';
+    return;
+  }
+
+  try {
+    const r = await fetch(`/api/discord-login?token=${encodeURIComponent(token)}`);
+    const d = await r.json();
+    spin.style.display = 'none';
+
+    if (d.success) {
+      localStorage.setItem('token', d.token);
+      localStorage.setItem('role',  d.role);
+      msg.className = 'msg-ok';
+      msg.textContent = '✅ Connecté ! Redirection…';
+      setTimeout(() => window.location.href = '/portal.html', 1200);
+    } else {
+      msg.className = 'msg-err';
+      msg.innerHTML = `❌ ${d.message || 'Lien expiré.'} <a href="/login.html">← Connexion classique</a>`;
+    }
+  } catch {
+    spin.style.display = 'none';
+    msg.className = 'msg-err';
+    msg.innerHTML = '❌ Erreur réseau. <a href="/login.html">← Retour</a>';
+  }
+})();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes de version — Acting Studio</title>
+<link rel="icon" href="/acting/icon-192.png">
+<style>
+  :root{--bg:#06030a;--card:#0e091c;--b:rgba(255,255,255,.08);--gold:#dca01e;--txt:#f1f5f9;--muted:#64748b}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,rgba(180,50,220,.12),transparent 60%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:2rem;text-decoration:none;color:var(--txt)}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand em{font-style:normal;color:var(--gold)}
+  .badge{font-size:.6rem;font-weight:800;padding:.16rem .45rem;border-radius:999px;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.28);color:var(--gold);letter-spacing:.05em}
+  h1{font-size:1.7rem;margin:0 0 .35rem;letter-spacing:-.03em}
+  .sub{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:2rem}
+  .entry{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:1.4rem 1.4rem 1.2rem;margin-bottom:1.1rem}
+  .entry h2{font-size:1.05rem;margin:0 0 .2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .date{font-size:.72rem;color:#475569;font-weight:600;margin-bottom:.9rem}
+  ul{margin:0;padding-left:1.15rem;color:#cbd5e1;font-size:.86rem;line-height:1.95}
+  li strong{color:var(--txt)}
+  .tag{font-size:.6rem;font-weight:800;padding:.14rem .42rem;border-radius:999px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:#4ade80}
+  .tag.fix{background:rgba(220,160,30,.1);border-color:rgba(220,160,30,.28);color:var(--gold)}
+  .tag.new{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.28);color:#60a5fa}
+  .back{display:inline-flex;align-items:center;gap:.45rem;margin-top:1rem;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.3);color:var(--gold);text-decoration:none;font-size:.84rem;font-weight:700;padding:.6rem 1.1rem;border-radius:10px}
+  footer{color:#334155;font-size:.72rem;text-align:center;margin-top:2.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/acting/"><img src="/acting/icon-192.png" alt=""><span><em>Acting</em> Studio</span> <span class="badge">BÊTA · v0.65</span></a>
+  <h1>Notes de version</h1>
+  <p class="sub">Toutes les nouveautés, corrections et améliorations d'Acting Studio. La version actuelle est <strong style="color:#dca01e">v0.65</strong>.</p>
+
+  <div class="entry">
+    <h2>v0.65 <span class="tag">Actuelle</span></h2>
+    <div class="date">26 novembre 2026</div>
+    <ul>
+      <li><span class="tag fix">Correction</span> <strong>Partage d'écran réparé</strong> : capture écran/fenêtre plus fiable, audio système quand il est disponible, repli automatique en vidéo seule si le pilote Windows refuse l'audio.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Iriun Webcam</strong> apparaît comme caméra virtuelle dans le sélecteur. Un mode dédié « Iriun Webcam » permet de diffuser le téléphone sans le confondre avec un écran.</li>
+      <li><span class="tag new">Nouveau</span> Mode <strong>Écran + Iriun</strong> : l'écran partagé et la caméra Iriun sont composés ensemble, la caméra étant incrustée en bas à droite du flux enregistré et diffusé.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Diagnostic live</strong> dans le panel : permissions caméra/micro, détection Iriun, périphériques, support MediaRecorder, états des flux/SSE/WebRTC, erreurs et rapport copiable. Tests caméra et partage d'écran intégrés.</li>
+      <li><span class="tag fix">Correction</span> Messages d'erreur précis pour caméra refusée, périphérique occupé, Iriun absent, capture annulée ou navigateur non compatible.</li>
+      <li><span class="tag new">Amélioration</span> <strong>Multi-live et enregistrement automatique</strong> consolidés : le libellé « Écran + Iriun » et l'incrustation sont conservés dans les vidéos du film.</li>
+      <li><span class="tag fix">Correction</span> Nettoyage complet des pistes caméra/écran et du canvas à l'arrêt d'un live.</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <h2>v0.62</h2>
+    <div class="date">26 novembre 2026</div>
+    <ul>
+      <li><span class="tag new">Nouveau</span> <strong>Rôles de production</strong> par film : cameraman, scripteur, producteur, chef opérateur, ingénieur du son, monteur, assistant réalisateur… gérés par le réalisateur.</li>
+      <li><span class="tag new">Nouveau</span> Onglet <strong>Équipe</strong> dans le panel : ajouter/retirer un membre et lui attribuer un rôle.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Scripts assignés</strong> : le réalisateur choisit un ou plusieurs acteurs/membres et une disponibilité ; chaque personne ne voit que ses scripts.</li>
+      <li><span class="tag new">Nouveau</span> Onglet <strong>Votes</strong> dans le panel film, identique au dashboard.</li>
+      <li><span class="tag new">Nouveau</span> <strong>RDV</strong> dans le panel : participants au choix — tous, acteurs, cameramen/équipe ou personnes sélectionnées.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Live et vidéos</strong> ouverts à tous les membres du film ; chacun peut démarrer un live et publier une vidéo.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Multi-live</strong> : jusqu’à 8 caméras et partages d’écran simultanés, en Full HD ou 720p, affichés en grille.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Enregistrement automatique</strong> : chaque flux caméra/écran est sauvegardé dans les Vidéos du film à l’arrêt du live (et à la fermeture de l’onglet).</li>
+      <li><span class="tag new">Amélioration</span> Dashboard simplifié : les acteurs et personnages se gèrent désormais uniquement dans le film.</li>
+      <li><span class="tag fix">Correction</span> Les scripts affichés sont filtrés selon le compte (admin = tout).</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <h2>v0.61</h2>
+    <div class="date">26 novembre 2026</div>
+    <ul>
+      <li><span class="tag new">Nouveau</span> <strong>Ma fiche acteur</strong> : chaque acteur peut modifier lui-même son nom, âge, spécialités, bio et photo — sans passer par un réalisateur.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Email de récupération</strong> : les acteurs peuvent renseigner leur email pour récupérer leur mot de passe ; il est obligatoire pour les réalisateurs.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Mot de passe oublié</strong> : depuis la page de connexion, ID acteur + email enregistré → mot de passe temporaire.</li>
+      <li><span class="tag fix">Correction</span> <strong>Candidatures</strong> : ouvrir/fermer fonctionne réellement — un film fermé refuse les candidatures, et la liste des films affiche « 🔒 Candidatures fermées ».</li>
+      <li><span class="tag fix">Correction</span> Les boutons <strong>Postuler / Participer</strong> disparaissent quand on est déjà dans le casting.</li>
+      <li><span class="tag fix">Correction</span> Les <strong>personnages</strong> du compte sont partagés entre les deux films.</li>
+      <li><span class="tag new">Nouveau</span> Le réalisateur peut renseigner des <strong>infos optionnelles</strong> (âge, photo, spécialités, bio) quand il ajoute un acteur.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Journaux d'activité</strong> précis pour les admins : action, auteur, date, IP.</li>
+      <li><span class="tag new">Nouveau</span> <strong>Avis & idées bêta</strong> : formulaire sous la page App Android, consultable par les admins.</li>
+      <li><span class="tag fix">Correction</span> Le badge et le sélecteur de rôle affichent bien <strong>admin</strong> ; un admin ne peut plus se retirer ses droits par erreur.</li>
+      <li><span class="tag new">Nouveau</span> Popup « Nouveautés » à la connexion après une mise à jour.</li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <h2>v0.60</h2>
+    <div class="date">25 novembre 2026</div>
+    <ul>
+      <li>Rôle <strong>admin Acting</strong> : gestion complète des films, comptes et rôles.</li>
+      <li>Le réalisateur peut <strong>réinitialiser le mot de passe</strong> d'un acteur de son casting.</li>
+      <li><strong>Liaison personnage ↔ acteur</strong> dans le dashboard et le panel.</li>
+      <li>Le réalisateur peut <strong>participer à son film</strong> en tant qu'acteur (ID acteur requis).</li>
+      <li>Comptes acteurs créés avec codes de connexion, page <strong>Comptes</strong> réservée aux admins.</li>
+      <li>Base Acting migrée vers Turso et sauvegarde des castings.</li>
+    </ul>
+  </div>
+
+  <a class="back" href="/acting/dashboard.html">← Retour au dashboard</a>
+  <footer>Acting Studio — version bêta. Merci pour vos retours 💡</footer>
+</div>
+</body>
+</html>

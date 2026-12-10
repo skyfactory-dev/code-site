@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tournely — Panel organisateur</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+/* ── Thème Tournely : jaune doré chaud & crème (design élégant, lisible, non agressif) ── */
+:root{
+  --bg:#faf6ec;              /* crème ivoire */
+  --bg2:#f4eddc;             /* jaune paille très doux */
+  --card:#ffffff;            /* cartes blanches */
+  --card2:#fdf9ef;           /* cartes légèrement dorées */
+  --b:#e9dfc8;              /* bordures dorées discrètes */
+  --b2:#d8c9a3;             /* bordures actives */
+  --accent:#b7791f;          /* doré foncé — couleur principale personnalisable (Apparence) */
+  --accent2:#d4a32e;         /* doré clair (hover) */
+  --accent-soft:rgba(183,121,31,.1);
+  --accent-strong:#8a5a12;   /* variante foncée des textes accent */
+  --text:#33291a;            /* brun foncé chaud — lecture confortable */
+  --sub:#8a7a5c;            /* brun doré atténué */
+  --green:#2f9e63;
+  --gold:#b7791f;
+  --red:#d64545;
+  --shadow:0 1px 2px rgba(120,90,20,.06),0 6px 20px rgba(120,90,20,.07);
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(ellipse at 12% 8%,rgba(212,163,46,.10) 0%,transparent 55%),radial-gradient(ellipse at 88% 90%,rgba(183,121,31,.07) 0%,transparent 55%);pointer-events:none;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(255,253,247,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1.2rem;gap:.75rem;z-index:100}
+.top-logo{display:flex;align-items:center;gap:.45rem;font-weight:900;font-size:.9rem;color:var(--text);text-decoration:none}
+.top-logo img{width:22px;height:22px;object-fit:contain;border-radius:4px}
+.top-logo .brand{display:flex;flex-direction:column;line-height:1.08}
+.top-logo .brand b{font-size:.9rem;color:var(--accent-strong)}
+.top-logo .brand i{font-style:normal;font-size:.56rem;font-weight:600;color:var(--sub);letter-spacing:.05em}
+.top-pill{font-size:.68rem;font-weight:700;padding:.18rem .55rem;background:rgba(183,121,31,.1);color:var(--accent);border:1px solid rgba(183,121,31,.22);border-radius:999px}
+.spacer{flex:1}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,var(--accent2),var(--accent-strong));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;flex-shrink:0}
+.top-name{font-size:.78rem;color:var(--sub);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-chip{font-size:.64rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;background:rgba(183,121,31,.08);color:var(--accent);border:1px solid rgba(183,121,31,.2)}
+.btn-logout{background:rgba(214,69,69,.07);color:var(--red);border:1px solid rgba(214,69,69,.18);border-radius:7px;padding:.3rem .65rem;font-size:.7rem;font-family:inherit;cursor:pointer;transition:background .2s}
+.btn-logout:hover{background:rgba(214,69,69,.12)}
+.main{padding:5.6rem 1.5rem 2.2rem;max-width:1080px;margin:0 auto;position:relative;z-index:1}
+h1{font-size:1.25rem;font-weight:900;margin-bottom:.25rem}
+.lede{font-size:.8rem;color:var(--sub);margin-bottom:1.6rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.2rem 1.3rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.section-title{font-size:.72rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:1.5rem 0 .6rem}
+.item-card{background:var(--card2);border:1px solid var(--b);border-radius:11px;padding:.85rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:.85rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-sub{font-size:.72rem;color:var(--sub);margin-top:.12rem}
+.item-actions{display:flex;gap:.35rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-flex;align-items:center;padding:.14rem .5rem;border-radius:999px;font-size:.63rem;font-weight:700}
+.badge-pending{background:var(--accent-soft);color:var(--accent-strong);border:1px solid rgba(183,121,31,.22)}
+.badge-open{background:rgba(47,158,99,.09);color:var(--green);border:1px solid rgba(47,158,99,.22)}
+.badge-rejected{background:rgba(214,69,69,.08);color:var(--red);border:1px solid rgba(214,69,69,.2)}
+.btn{display:inline-block;padding:.45rem .85rem;border-radius:8px;border:none;font-size:.74rem;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.9}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 1px 3px rgba(154,106,18,.3)}
+.btn-ghost{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(183,121,31,.3)}
+.btn-danger{background:rgba(214,69,69,.07);color:var(--red);border:1px solid rgba(214,69,69,.22)}
+.btn-sm{padding:.32rem .6rem;font-size:.68rem}
+.btn-gold{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 1px 3px rgba(154,106,18,.3)}
+.quick-links{display:flex;gap:.6rem;flex-wrap:wrap}
+.quick-links a{display:inline-flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--b);border-radius:10px;padding:.6rem .9rem;font-size:.76rem;color:var(--accent);text-decoration:none}
+.quick-links a:hover{border-color:var(--b2)}
+.id-strip{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.id-chip{font-size:.66rem;font-weight:700;padding:.22rem .6rem;background:var(--card2);border:1px solid var(--b);border-radius:7px;color:var(--sub)}
+.empty{text-align:center;padding:2.2rem 1rem;color:var(--sub);font-size:.8rem}
+.empty-icon{font-size:1.8rem;margin-bottom:.4rem}
+#maint-overlay{display:none;position:fixed;inset:0;background:rgba(250,246,236,.97);z-index:9999;align-items:center;justify-content:center;text-align:center;padding:2rem}
+/* ── Barre du panel : sélecteur + ⚙ + ☰ ── */
+.panel-top{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;position:relative}
+.sel-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--card);border:1px solid var(--b);border-radius:10px;padding:.55rem .9rem;font-size:.8rem;font-weight:800;color:var(--text);cursor:pointer;font-family:inherit;max-width:100%;box-shadow:var(--shadow)}
+.sel-btn:hover{border-color:var(--b2)}
+.sel-btn .name{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--b);border-radius:10px;font-size:1rem;color:var(--accent);cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+.icon-btn:hover{border-color:var(--b2)}
+.dropdown{position:absolute;top:calc(100% + 6px);left:0;min-width:340px;max-width:min(420px,92vw);background:#fffdf7;border:1px solid var(--b2);border-radius:12px;box-shadow:0 14px 44px rgba(120,90,20,.18);z-index:200;overflow:hidden}
+.dropdown .dd-head{padding:.7rem .8rem;border-bottom:1px solid var(--b)}
+.dropdown input{width:100%;padding:.5rem .65rem;background:#fffdf7;color:var(--text);border:1px solid var(--b);border-radius:8px;font-size:.78rem;font-family:inherit;outline:none}
+.dropdown input:focus{border-color:var(--b2)}
+/* Accessibilité (règle 31) : focus visible clair sur tous les éléments interactifs */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .item-card:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--accent-strong);outline-offset:2px;border-radius:6px;
+}
+body.neon button:focus-visible, body.neon a:focus-visible, body.neon [tabindex]:focus-visible{outline-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+.dropdown .dd-list{max-height:300px;overflow-y:auto}
+.dropdown .dd-item{padding:.6rem .8rem;font-size:.78rem;cursor:pointer;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--b)}
+.dropdown .dd-item:hover{background:var(--accent-soft)}
+.dropdown .dd-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dropdown .dd-item .mt{font-size:.66rem;color:var(--sub);flex-shrink:0}
+.dropdown .dd-empty{padding:1rem;font-size:.74rem;color:var(--sub);text-align:center}
+.menu-panel{position:fixed;top:0;right:0;bottom:0;width:280px;max-width:85vw;background:#fffdf7;border-left:1px solid var(--b2);z-index:300;padding:1rem;overflow-y:auto;box-shadow:-14px 0 44px rgba(120,90,20,.16)}
+.menu-panel .mm-title{font-size:.68rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem}
+.menu-panel .mm-item{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border-radius:9px;font-size:.8rem;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;background:transparent;border:none;width:100%;text-align:left}
+.menu-panel .mm-item:hover{background:var(--accent-soft)}
+.menu-panel .mm-item.active{background:var(--accent-soft);color:var(--accent-strong)}
+.menu-backdrop{position:fixed;inset:0;background:rgba(90,70,25,.35);z-index:290}
+/* ── Dashboard : cartes de stats ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:.75rem;margin-bottom:1rem}
+.stat-card{background:linear-gradient(180deg,#fff 0%,#fdf8ec 100%);border:1px solid var(--b);border-radius:12px;padding:.95rem 1rem;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.stat-card .sv{font-size:1.45rem;font-weight:900;color:var(--accent-strong);line-height:1.2}
+.stat-card .sl{font-size:.66rem;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-top:.3rem}
+.stat-card .sl.live-on{color:var(--red)}
+.stat-card.live-card{border-color:rgba(214,69,69,.35)}
+.stat-card.live-card::before{background:linear-gradient(90deg,#e05252,#d64545)}
+.stat-card.ia-card{border-color:rgba(47,158,99,.4)}
+.stat-card.ia-card::before{background:linear-gradient(90deg,#34b36e,#2f9e63)}
+.cc-item{transition:all .15s}
+.cc-item:hover{border-color:var(--accent)!important;color:var(--accent-strong);box-shadow:0 0 10px var(--accent-soft)}
+/* ── Paramètres : sous-onglets ── */
+.subtabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+.subtab{padding:.42rem .85rem;border-radius:8px;font-size:.72rem;font-weight:700;color:var(--sub);background:var(--card);border:1px solid var(--b);cursor:pointer;font-family:inherit}
+.subtab:hover{color:var(--text);border-color:var(--b2)}
+.subtab.active{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent)}
+/* ── Onglets du panel (étape 4) ── */
+.tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+.tab{padding:.5rem .85rem;border-radius:9px;font-size:.76rem;font-weight:700;color:var(--sub);background:var(--card);border:1px solid var(--b);cursor:pointer;font-family:inherit;transition:all .15s}
+.tab:hover{color:var(--text);border-color:var(--b2)}
+.tab.active{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent)}
+.panel-head{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.panel-head h2{font-size:1.1rem;font-weight:900;color:var(--accent-strong);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-row{margin-bottom:.8rem}
+.form-row label{display:block;font-size:.72rem;font-weight:700;color:var(--sub);margin-bottom:.3rem}
+.input{width:100%;padding:.55rem .75rem;background:#fffdf7;color:var(--text);border:1px solid var(--b);border-radius:8px;font-size:.8rem;font-family:inherit;outline:none}
+.input:focus{border-color:rgba(183,121,31,.5)}
+textarea.input{resize:vertical;min-height:70px}
+select.input{appearance:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.checkbox{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--text);cursor:pointer}
+.checkbox input{width:16px;height:16px;accent-color:var(--accent)}
+.msg{font-size:.74rem;margin-top:.4rem}
+.msg-ok{color:var(--green)}
+.msg-err{color:var(--red)}
+table.meta{width:100%;border-collapse:collapse}
+table.meta td{padding:.35rem .4rem;font-size:.78rem;border-bottom:1px solid var(--b)}
+table.meta td:first-child{color:var(--sub);width:38%;font-weight:600}
+.chip{display:inline-block;padding:.14rem .5rem;border-radius:999px;font-size:.63rem;font-weight:700;background:var(--accent-soft);color:var(--accent-strong);border:1px solid var(--accent);margin:.1rem .15rem}
+.chip-row{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.chip-group{font-size:.66rem;font-weight:800;color:var(--accent-strong);text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center;gap:.25rem;margin-right:.2rem;padding:.3rem .5rem;border-radius:999px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2)}
+.chip-btn{padding:.32rem .7rem;border-radius:999px;font-size:.7rem;font-weight:700;cursor:pointer;background:var(--card2);color:var(--text);border:1px solid var(--b);transition:all .15s}
+.chip-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.chip-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 10px var(--accent-glow)}
+/* Style Néon (option T3+ achetée — 3 €) — thème sombre : TOUT le texte est clair/lisible.
+   Les couleurs d'accent suivent la couleur choisie dans Apparence (applyAppearance pose
+   --accent* en inline sur <body>) ; les valeurs ci-dessous sont le défaut cyan si aucune
+   couleur n'est choisie. */
+body.neon{background:#071321;color:#e6f1ff}
+body.neon{--text:#e6f1ff;--sub:#8fb0cf;--card:rgba(8,20,40,.85);--card2:rgba(10,26,50,.7);--green:#4ade80;--red:#f87171;--accent:#22d3ee;--accent-strong:#7de3f5;--accent2:#4dd8f0;--accent-soft:rgba(34,211,238,.2);--accent-border:rgba(34,211,238,.65);--accent-bg:rgba(34,211,238,.18);--accent-glow:rgba(34,211,238,.26);--b:var(--accent-bg);--b2:var(--accent-border)}
+/* Néon puissant : halos lumineux sur les cartes, textes, boutons et éléments actifs */
+body.neon .card,body.neon .stat-card{background:var(--card);border-color:var(--b);box-shadow:0 0 14px var(--accent-glow),0 0 44px var(--accent-glow)}
+body.neon .card:hover,body.neon .stat-card:hover{box-shadow:0 0 18px var(--accent-glow),0 0 60px var(--accent-glow)}
+body.neon .top{background:rgba(4,10,24,.94);border-bottom:1px solid var(--b2);box-shadow:0 2px 20px var(--accent-glow)}
+body.neon .menu-panel,body.neon .dropdown{background:#081527;border-color:var(--b2);box-shadow:-14px 0 44px rgba(0,0,0,.5),0 0 30px var(--accent-glow)}
+body.neon .menu-backdrop{background:rgba(2,8,20,.6)}
+body.neon .bg-glow{background:radial-gradient(ellipse at 12% 8%,var(--accent-glow) 0%,transparent 55%),radial-gradient(ellipse at 88% 90%,var(--accent-glow) 0%,transparent 55%)}
+body.neon .item-card{background:var(--card2);border-color:var(--b);box-shadow:0 0 10px var(--accent-glow)}
+body.neon .chip{background:var(--accent-bg);color:var(--accent-strong);border-color:var(--accent-border);box-shadow:0 0 10px var(--accent-glow)}
+body.neon .dd-item:hover,body.neon .mm-item:hover,body.neon .subtab:hover,body.neon .tab:hover{background:var(--accent-bg);box-shadow:inset 0 0 14px var(--accent-glow)}
+body.neon .mm-item.active,body.neon .subtab.active,body.neon .tab.active{background:var(--accent-bg);color:var(--accent-strong);border-color:var(--accent-border);box-shadow:0 0 14px var(--accent-glow),inset 0 0 12px var(--accent-glow)}
+/* Textes clairs sur fond sombre */
+body.neon .item-title,body.neon .panel-head h2,body.neon .stat-card .sv,body.neon .dd-item .nm,
+body.neon .sel-btn,body.neon .form-row label,body.neon .checkbox,body.neon table.meta td,
+body.neon .item-sub,body.neon .empty,body.neon .lede,body.neon .top-name{color:#e6f1ff}
+body.neon .item-sub,body.neon .dd-item .mt,body.neon .dropdown .dd-empty,body.neon .form-row label,body.neon .empty,body.neon .note{color:#8fb0cf}
+body.neon .section-title{color:var(--accent-strong);text-shadow:0 0 8px var(--accent-glow),0 0 22px var(--accent-glow)}
+body.neon .stat-card .sv{color:var(--accent-strong);text-shadow:0 0 10px var(--accent-glow),0 0 26px var(--accent-glow)}
+body.neon .btn-ghost{background:var(--accent-bg);color:var(--accent-strong);border-color:var(--accent-border);box-shadow:0 0 12px var(--accent-glow)}
+body.neon .btn-ghost:hover{box-shadow:0 0 18px var(--accent-glow),0 0 40px var(--accent-glow)}
+body.neon .btn-primary,body.neon .btn-gold{box-shadow:0 0 16px var(--accent-glow),0 0 36px var(--accent-glow)}
+body.neon .btn-danger{background:rgba(248,113,113,.1);color:#fca5a5;border-color:rgba(248,113,113,.35)}
+body.neon .badge-pending{background:var(--accent-bg);color:var(--accent-strong);border-color:var(--accent-border);box-shadow:0 0 10px var(--accent-glow)}
+body.neon .badge-open{background:rgba(74,222,128,.12);color:#4ade80;border-color:rgba(74,222,128,.35)}
+body.neon .badge-rejected{background:rgba(248,113,113,.12);color:#f87171;border-color:rgba(248,113,113,.35)}
+body.neon .input{background:#0a1a30;color:#e6f1ff;border-color:var(--b)}
+body.neon .input:focus{border-color:var(--accent-border);box-shadow:0 0 12px var(--accent-glow)}
+body.neon .input::placeholder{color:#5d7c9c}
+body.neon #tm-lang-select{background:#0a1a30!important;color:#e6f1ff!important;border-color:var(--accent-border)!important}
+body.neon .avatar{background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 0 12px var(--accent-glow),0 0 28px var(--accent-glow)}
+body.neon .top-logo .brand b,body.neon .top-pill,body.neon .role-chip{color:var(--accent-strong);text-shadow:0 0 8px var(--accent-glow)}
+body.neon .stat-card.live-card{border-color:rgba(248,113,113,.5);box-shadow:0 0 16px rgba(248,113,113,.3),0 0 48px rgba(248,113,113,.18)}
+body.neon .stat-card.ia-card{border-color:rgba(74,222,128,.5);box-shadow:0 0 16px rgba(74,222,128,.3),0 0 48px rgba(74,222,128,.18)}
+body.neon .stat-card.live-card::before{background:linear-gradient(90deg,#f87171,#ef4444);box-shadow:0 0 12px rgba(248,113,113,.6)}
+/* Code d'activation (badge avec style inline) — texte toujours lisible en Néon */
+body.neon .badge[style]{background:var(--accent-bg)!important;color:var(--accent-strong)!important;border-color:var(--accent-border)!important;box-shadow:0 0 10px var(--accent-glow)!important}
+.swatches{display:flex;gap:.5rem;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:9px;cursor:pointer;border:2px solid transparent;box-shadow:var(--shadow)}
+.swatch.sel{border-color:var(--accent-strong);box-shadow:0 0 0 2px var(--accent-soft)}
+/* Sélecteur de langue (widget i18n partagé) — harmonisé au thème clair du panel */
+#tm-lang-select{background:var(--card)!important;border:1px solid var(--b2)!important;color:var(--text)!important}
+@media(max-width:640px){
+  .main{padding:5.2rem .9rem 1.6rem}
+  .top{padding:0 .7rem;gap:.5rem}
+  .top-name{display:none}
+  .sel-btn .name{max-width:180px}
+  .dropdown{min-width:0;width:calc(100vw - 1.6rem);left:0}
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* ── Vue tableau du bracket (comme Matcherino) : colonnes par round ── */
+.bracket-grid{display:flex;gap:1.1rem;overflow-x:auto;padding:.4rem .2rem .9rem;align-items:flex-start}
+.bracket-col{flex:0 0 auto;display:flex;flex-direction:column;min-width:210px}
+.bracket-col + .bracket-col{margin-left:.4rem}
+.bracket-round{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:.7rem;text-align:center}
+.bracket-match{background:var(--card2);border:1px solid var(--b);border-radius:10px;padding:.5rem .7rem;margin-bottom:1rem;cursor:pointer;transition:border-color .15s, box-shadow .15s;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:.3rem}
+.bracket-match:hover{border-color:var(--accent-strong);box-shadow:0 0 0 2px var(--accent-glow)}
+.bm-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.78rem;line-height:1.25}
+.bm-row b{font-weight:800;color:var(--accent-strong);font-size:.8rem;min-width:1.2rem;text-align:right}
+.bm-row.win span{color:var(--ok);font-weight:700}
+.bm-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bracket-empty{border-style:dashed;opacity:.55;cursor:default}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div id="maint-overlay">
+  <div style="max-width:420px">
+    <div style="font-size:3rem;margin-bottom:1rem">🛠️</div>
+    <div style="font-size:1.15rem;font-weight:900;color:#9a6a12;margin-bottom:.6rem" data-i18n="maint_title">Tournely est actuellement indisponible pour maintenance.</div>
+    <div id="maint-msg" style="font-size:.85rem;color:var(--sub);line-height:1.6"></div>
+  </div>
+</div>
+
+<div class="top">
+  <a href="/sertourn/" class="top-logo"><img src="/logo/sertourn.png" alt="Tournely" onerror="this.style.display='none'"><span class="brand"><b>Tournely</b><i>Tournament Manager</i></span></a>
+  <div class="top-pill" data-i18n="panel_org">Organisateur</div>
+  <div class="spacer"></div>
+  <div class="avatar" id="user-avatar">?</div>
+  <span class="top-name" id="user-name">…</span>
+  <span class="role-chip" id="user-role-chip"></span>
+  <div id="lang-sel" style="margin-left:auto"></div>
+  <button class="btn-logout" data-i18n="logout" onclick="logout()">Déconnexion</button>
+</div>
+
+<div class="main">
+  <!-- Écran commun : aucun tournoi sélectionné -->
+  <div id="view-list">
+    <div class="panel-top">
+      <button class="sel-btn" onclick="toggleTournamentDropdown()">🏆 <span class="name" id="sel-tournament-label" data-i18n="choose_tournament">Choisir un tournoi</span> <span style="font-size:.7rem;color:var(--sub)">▼</span></button>
+      <div class="spacer"></div>      <button class="icon-btn" title="Paramètres" aria-label="Paramètres" onclick="openSettings()">⚙</button>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="openHamburger()">☰</button>
+
+
+      <div id="tournament-dropdown" class="dropdown" style="display:none"></div>
+    </div>
+    <div id="sel-body">
+      <div class="empty"><div class="empty-icon">🏆</div><span data-i18n="no_tournament_selected">Aucun tournoi sélectionné</span><br><span style="font-size:.72rem" data-i18n="choose_to_start">Choisissez un tournoi pour commencer.</span></div>
+    </div>
+  </div>
+
+  <!-- Panel d'un tournoi sélectionné -->
+  <div id="view-panel" style="display:none">
+    <div class="panel-top">
+      <button class="sel-btn" onclick="toggleTournamentDropdown()">🏆 <span class="name" id="panel-sel-name">…</span> <span style="font-size:.7rem;color:var(--sub)">▼</span></button>
+      <div class="spacer"></div>
+      <span class="badge badge-open" id="panel-tier-badge"></span>      <button class="icon-btn" title="Paramètres" aria-label="Paramètres" onclick="openSettings()">⚙</button>
+      <button class="icon-btn" title="Menu" aria-label="Menu" onclick="openHamburger()">☰</button>
+
+
+      <div id="tournament-dropdown-panel" class="dropdown" style="display:none"></div>
+    </div>
+    <div id="panel-content"></div>
+  </div>
+</div>
+
+<script src="/sertourn/i18n.js"></script>
+<script>
+const BACKEND = localStorage.getItem("tm_backend_url") || "";
+const TOURN_ROLE_LEVEL={member:0,trial_moderateur:1,moderateur:2,admin:3,superadmin:4};
+const ROLE_LABEL={member:TmI18n.t("role_member"),trial_moderateur:TmI18n.t("role_trial"),moderateur:TmI18n.t("role_mod"),admin:TmI18n.t("role_admin"),superadmin:TmI18n.t("role_superadmin")};
+TmI18n.selector(document.getElementById("lang-sel"));
+const TIERS={0:["Découverte","#8a7a5c"],1:["Starter","#2f9e63"],2:["Pro","#2b7fae"],3:["Élite","#b7791f"],4:["Ultimate","#8b5aa8"]};
+// Règle fondamentale : une fonctionnalité non disponible au tier est ABSENTE, jamais verrouillée.
+const TIER_MENU={
+  0:["dashboard","bracket","sets","teams","participants","messages","tickets","stats","discord"],
+  1:["dashboard","bracket","sets","teams","participants","messages","tickets","stats","comm","discord","staff"],
+  2:["dashboard","bracket","sets","teams","participants","messages","tickets","stats","comm","live","discord","staff"],
+  3:["dashboard","bracket","sets","teams","participants","messages","tickets","stats","comm","live","discord","auto","staff"],
+  4:["dashboard","bracket","sets","teams","participants","messages","tickets","stats","comm","live","multistream","discord","auto","staff","ia"],
+};
+const TAB_LABEL={
+  dashboard:"tab_dashboard",bracket:"tab_bracket",sets:"tab_sets",teams:"tab_teams",participants:"tab_participants",
+  messages:"tab_messages",tickets:"tab_tickets",stats:"tab_stats",comm:"tab_comm",live:"tab_live",multistream:"tab_multistream",discord:"tab_discord",auto:"tab_auto",staff:"tab_staff",ia:"tab_ia",
+};
+const TAB_ICON={
+  dashboard:"📊",bracket:"🧩",sets:"⚔️",teams:"👥",participants:"🏆",messages:"💬",tickets:"🎫",stats:"📈",comm:"📡",live:"🔴",multistream:"🎬",discord:"🤖",auto:"⚙️",staff:"🛡️",ia:"🤖",
+};
+const TIER_STATS={
+  0:[["participants","st_participants"],["etat","st_etat"]],
+  1:[["equipes","st_equipes"],["participants","st_participants"],["matchs","st_matchs"]],
+  2:[["equipes","st_equipes"],["matchs","st_matchs"],["presence","st_presence"],["live","st_live"]],
+  3:[["equipes","st_equipes"],["matchs","st_matchs"],["presence","st_presence"],["staff","st_staff"],["live","st_live"]],
+  4:[["equipes","st_equipes"],["matchs","st_matchs"],["presence","st_presence"],["staff","st_staff"],["live","st_live"],["ia","st_ia"]],
+};
+const SELECTABLE=["ready","in-progress","in progress","in_progress"];
+const NEON_PRICE=3, IA_PRICE=15;
+
+function getToken(){ return new URLSearchParams(location.search).get("token") || localStorage.getItem("tm_token") || ""; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+// Formatage commun des données manquantes (règle 29) : undefined/null/NaN → « — »,
+// jamais « undefined », « null », « NaN » ou « [object Object] » dans l'interface.
+function fmt(v, dash){
+  if(v===undefined||v===null) return dash||"—";
+  if(typeof v==="number"&&Number.isNaN(v)) return dash||"—";
+  if(typeof v==="object"){ try{ const s=JSON.stringify(v); return (s&&s.length<60)?s:(dash||"—"); }catch(e){ return dash||"—"; } }
+  const s=String(v).trim();
+  if(!s||s==="undefined"||s==="null"||s==="NaN"||s==="[object Object]") return dash||"—";
+  return s;
+}
+
+// ── Système global de feedback : toasts (succès vert / erreur rouge / info neutre) ──
+function toast(msg, kind){
+  const k=kind==="ok"?"ok":kind==="err"?"err":"info";
+  let box=document.getElementById("toast-box");
+  if(!box){
+    box=document.createElement("div");
+    box.id="toast-box";
+    box.style.cssText="position:fixed;bottom:1.1rem;right:1.1rem;z-index:100000;display:flex;flex-direction:column;gap:.5rem;max-width:min(360px,90vw)";
+    document.body.appendChild(box);
+  }
+  const el=document.createElement("div");
+  const colors={ok:"rgba(47,158,99,.12)",err:"rgba(214,69,69,.12)",info:"rgba(43,127,174,.12)"};
+  const borders={ok:"rgba(47,158,99,.4)",err:"rgba(214,69,69,.4)",info:"rgba(43,127,174,.4)"};
+  el.style.cssText=`background:${colors[k]};border:1px solid ${borders[k]};color:var(--text);border-radius:10px;padding:.7rem .95rem;font-size:.78rem;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);animation:toastIn .18s ease;display:flex;gap:.5rem;align-items:flex-start`;
+  el.innerHTML=(k==="ok"?"✅":k==="err"?"⚠️":"ℹ️")+`<span style="line-height:1.45;white-space:pre-wrap">${esc(msg)}</span>`;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; el.style.transition="opacity .3s"; setTimeout(()=>el.remove(),320); },3400);
+}
+// Modale de confirmation propre (remplace alert/confirm) — actions dangereuses
+function confirmModal(message, onYes, opts){
+  const o=opts||{};
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov){ ov.remove(); if(o.onCancel) o.onCancel(); } };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:420px;width:100%;padding:1.2rem 1.3rem;box-shadow:0 10px 50px rgba(0,0,0,.5)">
+    <div style="display:flex;align-items:flex-start;gap:.7rem">
+      <span style="font-size:1.4rem">${o.icon||"⚠️"}</span>
+      <div style="flex:1">
+        <div style="font-size:.95rem;font-weight:800;color:var(--text);margin-bottom:.35rem">${esc(o.title||TmI18n.t("confirm_title"))}</div>
+        <div style="font-size:.8rem;color:var(--sub);line-height:1.5;white-space:pre-wrap">${esc(message)}</div>
+      </div>
+      <span style="cursor:pointer;color:var(--sub);font-size:1rem" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.1rem">
+      <button class="btn btn-ghost" onclick="this.closest('[role=dialog]').parentElement.remove()">${esc(o.cancel||TmI18n.t("cancel"))}</button>
+      <button class="btn ${o.danger?"btn-danger":"btn-primary"}" onclick="this.closest('[role=dialog]').parentElement.remove();try{onYes();}catch(e){toast(String(e.message||e),'err')}">${esc(o.yes||TmI18n.t("confirm_yes"))}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+async function api(method,path,body,tok){
+  try{
+    const t=tok||getToken();
+    const res=await fetch((BACKEND||location.origin)+path,{
+      method,
+      headers:{"Content-Type":"application/json",...(t?{"x-tourn-token":t}:{})},
+      ...(body&&method!=="GET"?{body:JSON.stringify(body)}:{})
+    });
+    return await res.json();
+  }catch(e){ return {success:false,_serverDown:true}; }
+}
+
+// URL /sertourn/panel/:matcherinoId/:userId
+const pathParts=location.pathname.split("/").filter(Boolean);
+const urlMatcherinoId=decodeURIComponent(pathParts[pathParts.length-2]||"");
+const urlUserId=decodeURIComponent(pathParts[pathParts.length-1]||"");
+
+let CURRENT_USER=null;
+let CURRENT_PANEL=null; // { tournament, modules, tier, settings, discordServers }
+let CURRENT_ACCOUNT_APPEARANCE=null; // apparence sauvée au niveau du compte (défaut pour tous les tournois)
+function hasAppearance(ap){ return !!(ap && (ap.color||ap.background||ap.logo||ap.style||ap.layout)); }
+let CURRENT_BOT_INVITE=""; // lien d'ajout du bot Discord (depuis /api/tourn/me)
+let CURRENT_ENTITLEMENTS={ ia:false, iaExpiresAt:null, neon:false }; // Mode IA 15 €/mois · Style Néon 3 €
+let CURRENT_TAB="dashboard";
+let CURRENT_SETTAB="compte";
+let TOURNAMENTS_LOADED=[]; // tournois autorisés pour le sélecteur
+
+async function checkMaintenance(){
+  try{
+    const r=await fetch((BACKEND||location.origin)+"/api/tourn/status");
+    const d=await r.json();
+    if(d.success&&d.maintenance){
+      document.getElementById("maint-msg").textContent=d.message||"";
+      document.getElementById("maint-overlay").style.display="flex";
+    }
+  }catch(e){}
+}
+
+async function init(){
+  const urlTok=new URLSearchParams(location.search).get("token");
+  let token=urlTok||localStorage.getItem("tm_token")||"";
+  if(!token){ window.location.href="/sertourn/login.html"; return; }
+  let d=await api("GET","/api/tourn/me",null,token);
+  if(!d.success && urlTok && localStorage.getItem("tm_token") && localStorage.getItem("tm_token")!==urlTok){
+    token=localStorage.getItem("tm_token");
+    d=await api("GET","/api/tourn/me",null,token);
+  }
+  if(!d.success){
+    // Token temporaire de l'URL invalide/expiré → retour vers Matcherino
+    if(urlTok){ window.location.href="https://www.matcherino.com/supercell"; return; }
+    window.location.href="/sertourn/login.html"; return;
+  }
+  // Échange : si l'auth est passée par un token temporaire, /me renvoie la vraie session.
+  // On la stocke (même origine) et le token court de l'URL ne sert plus.
+  if(d.token) localStorage.setItem("tm_token", d.token);
+  else if(token) localStorage.setItem("tm_token", token);
+  const u=d.user;
+  const canonical="/sertourn/panel/"+encodeURIComponent(u.matcherinoId||"none")+"/"+u.id;
+  if(location.pathname!==canonical){ window.location.replace(canonical); return; }
+  // Nettoyer le token temporaire de l'URL (localStorage fait foi désormais)
+  if(urlTok){ try{ history.replaceState({}, "", canonical); }catch(e){} }
+  CURRENT_USER=u;
+  CURRENT_BOT_INVITE=(d.access&&d.access.botInviteUrl)?d.access.botInviteUrl:"";
+  if(d.entitlements) CURRENT_ENTITLEMENTS=d.entitlements;
+  // Apparence du compte : appliquée à TOUT le panel dès le chargement (header, liste, écran
+  // « aucun tournoi » inclus) — pas seulement quand un tournoi est ouvert.
+  if(d.appearance&&hasAppearance(d.appearance)){
+    CURRENT_ACCOUNT_APPEARANCE=d.appearance;
+    applyAppearance(d.appearance);
+  }
+  document.getElementById("user-name").textContent=u.name;
+  document.getElementById("user-avatar").textContent=u.name.charAt(0).toUpperCase();
+  document.getElementById("user-role-chip").textContent=ROLE_LABEL[u.role]||u.role;
+  const isStaff=(TOURN_ROLE_LEVEL[u.role]||0)>=1;
+  if(isStaff){
+    const tp=document.querySelector(".top-pill");
+    if(tp) tp.textContent=TmI18n.t("panel_org")+" · "+(ROLE_LABEL[u.role]||"");
+  }
+  checkMaintenance();
+  setInterval(checkMaintenance,15000);
+  loadMyTournaments(u);
+}
+function logout(){ localStorage.removeItem("tm_token"); window.location.href="/sertourn/login.html"; }
+
+// ── Écran commun : sélecteur de tournoi + états ──
+async function loadMyTournaments(u){
+  const d=await api("GET","/api/tourn/me/tournaments");
+  if(!d.success){
+    // Serveur injoignable → état propre (règle 25) au lieu d'une page cassée
+    renderListState(`<div class="empty"><div class="empty-icon">📡</div>
+      <div style="font-weight:800;color:var(--text);margin-bottom:.3rem">${TmI18n.t("srv_down_title")}</div>
+      <div style="font-size:.74rem;margin-bottom:1rem">${TmI18n.t("srv_down_desc")}</div>
+      <button class="btn btn-primary" onclick="location.reload()">${TmI18n.t("load_retry")}</button>
+    </div>`);
+    return; }
+  const authorized=(d.tournaments||[]).filter(t=>t.authStatus==="authorized");
+  TOURNAMENTS_LOADED=authorized;
+  if(authorized.length){
+    document.getElementById("sel-tournament-label").textContent=TmI18n.t("choose_tournament");
+    renderListState('<div class="empty"><div class="empty-icon">🏆</div><span data-i18n="no_tournament_selected">'+TmI18n.t("no_tournament_selected")+'</span><br><span style="font-size:.72rem">'+TmI18n.t("choose_to_start")+'</span></div>');
+  }else{
+    // Aucun tournoi validé → bouton « Demander un tournoi » (token temporaire → extension → popup)
+    document.getElementById("sel-tournament-label").textContent=TmI18n.t("no_tournament_validated");
+    renderListState(`<div class="empty"><div class="empty-icon">🏆</div>
+      <div style="font-weight:800;color:var(--text);margin-bottom:.3rem">${TmI18n.t("no_tournament_validated")}</div>
+      <div style="font-size:.74rem;margin-bottom:1.2rem">${TmI18n.t("request_tournament_desc")}</div>
+      <a class="btn btn-gold" href="https://www.matcherino.com/supercell/create?tournely_preview=1" target="_blank" rel="noopener">${TmI18n.t("request_tournament_btn")}</a>
+    </div>`);
+  }
+  // Pré-remplit le dropdown du sélecteur (2 emplacements : liste + panel)
+  fillTournamentDropdown("tournament-dropdown",false);
+  fillTournamentDropdown("tournament-dropdown-panel",true);
+}
+function renderListState(html){
+  document.getElementById("sel-body").innerHTML=html;
+  TmI18n.apply();
+}
+function fillTournamentDropdown(id,fromPanel){
+  const box=document.getElementById(id);
+  if(!box) return;
+  const q=box.getAttribute("data-q")||"";
+  const items=TOURNAMENTS_LOADED.filter(t=>!q||String(t.name||"").toLowerCase().includes(q)||String(t.matcherinoId||"").includes(q));
+  box.innerHTML=`<div class="dd-head"><input placeholder="${TmI18n.t("search_tournament")}" value="${esc(q)}" oninput="filterTournamentDropdown('${id}',this.value)"></div>
+    <div class="dd-list">${items.length?items.map(t=>`
+      <div class="dd-item" onclick="pickTournament('${esc(t.id)}','${id}')">
+        <span style="font-size:1rem">🏆</span>
+        <span class="nm">${esc(t.name)}</span>
+        <span class="mt">${esc(t.status||"")}${(t.teams||t.teamsCount)?" · "+esc(String(t.teams||t.teamsCount))+" équipes":""}</span>
+      </div>`).join(""):`<div class="dd-empty">${TmI18n.t("search_empty")}</div>`}</div>`;
+}
+function filterTournamentDropdown(id,q){
+  const box=document.getElementById(id);
+  if(box) box.setAttribute("data-q",(q||"").toLowerCase());
+  fillTournamentDropdown(id,id==="tournament-dropdown-panel");
+}
+function toggleTournamentDropdown(){
+  const listBox=document.getElementById("tournament-dropdown");
+  const panelBox=document.getElementById("tournament-dropdown-panel");
+  const listOpen=listBox.style.display==="block";
+  const panelOpen=panelBox.style.display==="block";
+  listBox.style.display=listOpen?"none":"block";
+  panelBox.style.display=panelOpen?"none":"block";
+  const open=listBox.style.display==="block"||panelBox.style.display==="block";
+  if(open) setTimeout(()=>{const i=(listBox.style.display==="block"?listBox:panelBox).querySelector("input"); if(i) i.focus();},30);
+}
+function pickTournament(eventId,fromBox){
+  document.getElementById("tournament-dropdown").style.display="none";
+  document.getElementById("tournament-dropdown-panel").style.display="none";
+  openTournamentPanel(eventId);
+}
+
+// ── Panel d'un tournoi autorisé — Dashboard par tier + menu ☰ ──
+function showListView(){
+  closeAll();
+  CURRENT_PANEL=null;
+  CURRENT_TAB="dashboard";
+  // Retour à la liste → l'apparence du compte (défaut global) s'applique à nouveau
+  if(CURRENT_ACCOUNT_APPEARANCE&&hasAppearance(CURRENT_ACCOUNT_APPEARANCE)) applyAppearance(CURRENT_ACCOUNT_APPEARANCE);
+  else applyAppearance(null);
+  document.getElementById("view-panel").style.display="none";
+  document.getElementById("view-list").style.display="";
+}
+function openTournamentPanel(eventId){
+  closeAll();
+  const d=api("GET","/api/tourn/tournament/"+encodeURIComponent(eventId));
+  d.then(res=>{
+    if(!res.success){ toast(res.message||TmI18n.t("err_generic"),"err"); return; }
+    CURRENT_PANEL=res;
+    CURRENT_ACCOUNT_APPEARANCE=res.accountAppearance||null;
+    const tier=res.tier?res.tier.tier:0;
+    const [tname,tcol]=TIERS[tier]||TIERS[0];
+    // Applique l'apparence sauvée dès l'ouverture : celle du tournoi, sinon celle du compte (défaut global)
+    applyAppearance(hasAppearance(res.settings&&res.settings.appearance)?res.settings.appearance:res.accountAppearance);
+    document.getElementById("panel-sel-name").textContent=res.tournament.name||("Tournoi #"+res.tournament.id);
+    const tb=document.getElementById("panel-tier-badge");
+    tb.textContent="TIER "+tier+" · "+tname;
+    tb.style.color=tcol;
+    tb.style.borderColor=tcol+"44";
+    document.getElementById("view-list").style.display="none";
+    document.getElementById("view-panel").style.display="";
+    CURRENT_TAB="dashboard";
+    renderPanelContent();
+    // Statut live réel (vérification Twitch serveur) + polling silencieux 60 s
+    CURRENT_LIVE_STATUS=null;
+    refreshLiveStatus();
+    clearInterval(_livePollTimer);
+    _livePollTimer=setInterval(()=>{ if(CURRENT_PANEL&&CURRENT_TAB==="dashboard") refreshLiveStatus(); },60000);
+  });
+}
+function closeAll(){
+  document.getElementById("tournament-dropdown").style.display="none";
+  document.getElementById("tournament-dropdown-panel").style.display="none";
+  const mb=document.getElementById("menu-backdrop"); if(mb) mb.remove();
+  const mp=document.getElementById("menu-panel"); if(mp) mp.remove();
+}
+function openHamburger(){
+  closeAll();
+  if(!CURRENT_PANEL){ return; }
+  const tier=CURRENT_PANEL.tier?CURRENT_PANEL.tier.tier:0;
+  const items=TIER_MENU[tier]||TIER_MENU[0];
+  const bp=document.createElement("div");
+  bp.id="menu-backdrop"; bp.className="menu-backdrop"; bp.onclick=closeAll;
+  document.body.appendChild(bp);
+  const mp=document.createElement("div");
+  mp.id="menu-panel"; mp.className="menu-panel";
+  mp.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
+      <span class="mm-title">${TmI18n.t("menu_title")}</span>
+      <span style="cursor:pointer;color:var(--sub);font-size:.9rem" onclick="closeAll()">✖</span></div>
+    ${items.map(id=>`<button class="mm-item ${CURRENT_TAB===id?"active":""}" onclick="switchTab('${id}');closeAll()">${TAB_ICON[id]||""} ${TmI18n.t(TAB_LABEL[id]||"")}</button>`).join("")}
+    <div style="border-top:1px solid rgba(183,121,31,.18);margin-top:.6rem;padding-top:.6rem">
+      <button class="mm-item" onclick="openSettings();closeAll()">⚙ ${TmI18n.t("tab_settings")}</button>
+    </div>`;
+  document.body.appendChild(mp);
+}
+function switchTab(id){
+  if(!CURRENT_PANEL) return;
+  const tier=CURRENT_PANEL.tier?CURRENT_PANEL.tier.tier:0;
+  const items=TIER_MENU[tier]||TIER_MENU[0];
+  if(!items.includes(id)) return; // absent au tier → jamais affiché
+  CURRENT_TAB=id;
+  renderPanelContent();
+  if(id==="bracket"){ mcLoadState(); mcStartAutoRefresh(); }
+  else mcStartAutoRefresh();
+}
+// Auto-refresh de l'état Matcherino (onglet Bracket) toutes les 5 s (règle : live)
+let _mcAutoTimer=null;
+function mcStartAutoRefresh(){
+  clearInterval(_mcAutoTimer);
+  _mcAutoTimer=null;
+  if(CURRENT_TAB!=="bracket"||!CURRENT_PANEL) return;
+  _mcAutoTimer=setInterval(()=>{
+    if(CURRENT_TAB!=="bracket"||!CURRENT_PANEL){ clearInterval(_mcAutoTimer); _mcAutoTimer=null; return; }
+    // Rafraîchit silencieusement l'état réel + la grille (sans écraser l'affichage si erreur)
+    api("GET","/api/tourn/matcherino/bracket/"+encodeURIComponent(CURRENT_PANEL.tournament.id))
+      .then(d=>{ if(CURRENT_TAB==="bracket"&&d&&d.success){ MC_STATE=d.bracket; renderTabBracketInto(); } })
+      .catch(()=>{});
+  },5000);
+}
+// Applique le rendu complet de l'onglet Bracket au DOM (grille + état réel)
+function renderTabBracketInto(){
+  const el=document.getElementById("panel-content");
+  if(!el) return;
+  el.innerHTML=renderTabBracket();
+}
+// Loader squelette cohérent (règle 24 — jamais un simple « Chargement… »)
+function skeletonCard(icon){
+  return `<div class="card" aria-busy="true"><div class="section-title" style="margin-top:0">${icon} ${TmI18n.t("loading")}</div>
+    ${[88,72,88,56].map(h=>`<div style="height:${h}px;border-radius:9px;background:linear-gradient(90deg,var(--card2) 25%,var(--b) 50%,var(--card2) 75%);background-size:200% 100%;animation:skel 1.1s infinite;margin-bottom:.5rem"></div>`).join("")}
+  </div>`;
+}
+function renderPanelContent(){
+  const el=document.getElementById("panel-content");
+  if(!el) return;
+  if(CURRENT_TAB==="dashboard") el.innerHTML=renderTabDashboard();
+  else if(CURRENT_TAB==="bracket") el.innerHTML=renderTabBracket();
+  else if(CURRENT_TAB==="sets") el.innerHTML=renderTabSets();
+  else if(CURRENT_TAB==="teams") el.innerHTML=renderTabTeams();
+  else if(CURRENT_TAB==="participants") el.innerHTML=renderTabParticipants();
+  else if(CURRENT_TAB==="messages") el.innerHTML=renderTabMessages();
+  else if(CURRENT_TAB==="tickets"){ el.innerHTML=skeletonCard("🎫"); loadTickets().then(()=>{ if(CURRENT_TAB==="tickets") el.innerHTML=renderTabTickets(); }); }
+  else if(CURRENT_TAB==="stats"){ el.innerHTML=skeletonCard("📈"); loadStatsData().then(()=>{ if(CURRENT_TAB==="stats") el.innerHTML=renderTabStats(); }); }
+  else if(CURRENT_TAB==="comm"){ el.innerHTML=skeletonCard("📡"); loadAnnounces().then(()=>{ if(CURRENT_TAB==="comm") el.innerHTML=renderTabComm(); }); }
+  else if(CURRENT_TAB==="live") el.innerHTML=renderTabLive();
+  else if(CURRENT_TAB==="multistream") el.innerHTML=renderTabMultiStream();
+  else if(CURRENT_TAB==="discord") el.innerHTML=renderTabDiscord();
+  else if(CURRENT_TAB==="auto") el.innerHTML=renderTabAuto();
+  else if(CURRENT_TAB==="staff") el.innerHTML=renderTabStaff();
+  else if(CURRENT_TAB==="ia") el.innerHTML=renderTabIA();
+}
+
+// Statut LIVE vérifié côté serveur (Twitch réel) — jamais déduit de la seule configuration
+let CURRENT_LIVE_STATUS=null; // { live:boolean, checkedAt }
+let _livePollTimer=null;
+async function refreshLiveStatus(){
+  if(!CURRENT_PANEL) return;
+  try{
+    const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/live");
+    if(d.success){
+      CURRENT_LIVE_STATUS={ live:!!d.live, checkedAt:d.checkedAt||Date.now() };
+      if(CURRENT_TAB==="dashboard"&&document.getElementById("panel-content")) renderTabDashboardInto();
+    }
+  }catch(e){}
+}
+function renderTabDashboardInto(){ document.getElementById("panel-content").innerHTML=renderTabDashboard(); }
+
+// ── Dashboard (cartes par tier + blocs spécifiques) ──
+function renderTabDashboard(){
+  const p=CURRENT_PANEL, t=p.tournament, s=p.settings||{}, tier=p.tier?p.tier.tier:0;
+  const st=s.staff||[];
+  const staffArr=Array.isArray(t.staff)?t.staff:[];
+  const liveNow=!!(CURRENT_LIVE_STATUS&&CURRENT_LIVE_STATUS.live);
+  const vals={
+    participants:(Number(t.participantsCount)>0)?esc(String(t.participantsCount)):(t.analytics&&t.analytics["Unique Contributors"]?esc(t.analytics["Unique Contributors"]):"—"),
+    etat:esc(t.status||"—"),
+    equipes:(typeof t.teams==="number"&&t.teams>0)?esc(String(t.teams)):"—",
+    matchs:(t.bracket&&t.bracket.status&&t.bracket.status!=="ready"?esc(String(t.bracket.actualSize||t.bracket.size||0)):"—"),
+    presence:"—",
+    staff:String(staffArr.length||st.length),
+    live:liveNow?"🔴 ON":"OFF",
+    ia:(CURRENT_ENTITLEMENTS&&CURRENT_ENTITLEMENTS.ia)?"ACTIF":"OFF",
+  };
+  const cards=(TIER_STATS[tier]||TIER_STATS[0]).map(([k,label])=>{
+    const liveOn=k==="live"&&vals[k]!=="OFF";
+    return `<div class="stat-card ${liveOn?"live-card":(k==="ia"&&vals[k]==="ACTIF"?"ia-card":"")}">
+      <div class="sv" style="color:${liveOn?"var(--red)":(k==="ia"&&vals[k]==="ACTIF"?"var(--green)":"")}">${vals[k]}</div>
+      <div class="sl ${liveOn?"live-on":""}">${TmI18n.t(label)}</div>
+    </div>`;
+  }).join("");
+  const row=(l,r)=>`<div style="display:flex;justify-content:space-between;gap:.6rem;font-size:.76rem;padding:.32rem 0;border-bottom:1px solid var(--b)"><span>${l}</span><b style="color:var(--accent-strong)">${r}</b></div>`;
+  const actRows=(s.activity&&s.activity.length? s.activity.slice(0,6).map(a=>`<div style="font-size:.74rem;padding:.3rem 0;border-bottom:1px solid var(--b)">${esc(a)}</div>`).join("")
+    :`<div style="font-size:.76rem;color:var(--sub)">${TmI18n.t("dash_empty")}</div>`);
+  let extra="";
+  if(tier===1){
+    // T1 — Activité Discord + Staff
+    extra=`<div class="grid2">
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("dash_activity_discord")}</div>
+        ${row(TmI18n.t("dash_discord_messages"),"—")}
+        ${row(TmI18n.t("dash_discord_tickets"),"—")}
+        <div style="font-size:.68rem;color:var(--sub);margin-top:.6rem">${TmI18n.t("dash_discord_note")}</div>
+      </div>
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("st_staff")}</div>
+        <div style="font-size:1.5rem;font-weight:900;color:var(--accent-strong)">${st.length} ${TmI18n.t("dash_staff_membres")}</div>
+        <div style="font-size:.68rem;color:var(--sub);margin-top:.3rem">${TmI18n.t("dash_staff_note")}</div>
+      </div>
+    </div>`;
+  } else if(tier===2){
+    // T2 — Activité du tournoi
+    extra=`<div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("dash_activity_tournament")}</div>
+      ${actRows}
+      <div style="font-size:.68rem;color:var(--sub);margin-top:.7rem">${TmI18n.t("dash_note")}</div>
+    </div>`;
+  } else if(tier===3){
+    // T3 — Automatisation + Activité Live
+    extra=`<div class="grid2">
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("dash_auto_title")}</div>
+        ${row(`● ${TmI18n.t("dash_auto_presence")}`,s.autoPresence?"✅":"—")}
+        ${row(`● ${TmI18n.t("dash_auto_matchs")}`,"—")}
+        ${row(`● ${TmI18n.t("dash_auto_notif")}`,"—")}
+      </div>
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("dash_activity_live")}</div>
+        ${row(TmI18n.t("dash_live_spectateurs"),"—")}
+        ${row(TmI18n.t("dash_live_qualite"),(s.liveQuality||"1080")+"p")}
+        ${row(TmI18n.t("dash_live_stats"),"—")}
+      </div>
+    </div>`;
+  } else if(tier>=4){
+    // T4 — Centre de contrôle
+    const items=[["matchs","⚔️"],["live","📡"],["discord","🤖"],["ia","🤖"],["auto","⚙️"],["ms","🎬"],["stats","📊"]];
+    const ccTab={matchs:"sets",live:"live",discord:"discord",ia:"ia",auto:"auto",ms:"multistream",stats:"dashboard"};
+    extra=`<div class="card"><div class="section-title" style="margin-top:0;text-align:center;font-size:.8rem">${TmI18n.t("dash_center_title")}</div>
+      <div class="grid2" style="margin:0">${items.map(([k,ic])=>`<div class="cc-item" onclick="switchTab('${ccTab[k]||"dashboard"}')" style="display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;background:var(--card2);border:1px solid var(--b);border-radius:9px;font-size:.76rem;font-weight:700;cursor:pointer">${ic} ${TmI18n.t("dash_center_"+k)}</div>`).join("")}</div>
+    </div>`;
+  } else {
+    // T0 — Activité récente
+    extra=`<div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("dash_activity")}</div>
+      ${actRows}
+      <div style="font-size:.68rem;color:var(--sub);margin-top:.7rem">${TmI18n.t("dash_note")}</div>
+    </div>`;
+  }
+  const ov=overviewChips(t);
+  // ── Compteurs réels : matchs (en cours / terminés / attente) + tickets ouverts ──
+  const brMatches=Array.isArray(t.bracket&&t.bracket.matches)?t.bracket.matches:[];
+  const mActive=brMatches.filter(m=>["in-progress","paused","ready"].includes(m.status)).length;
+  const mDone=brMatches.filter(m=>["complete","canceled"].includes(m.status)).length;
+  const mWait=brMatches.filter(m=>m.status==="waiting").length;
+  const tkOpen=(TICKETS_CACHE||[]).filter(x=>["open","in_progress","pending"].includes(x.status)).length;
+  const statusBreakdown=brMatches.length?`<div class="card" style="margin-top:.8rem">
+    <div class="section-title" style="margin-top:0">⚔️ ${TmI18n.t("st_chart_matches")} <span class="badge badge-open">${brMatches.length}</span></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <span class="chip" style="color:var(--green)">🟢 ${TmI18n.t("sets_quick_active")} : <b>${mActive}</b></span>
+      <span class="chip" style="color:var(--accent-strong)">✅ ${TmI18n.t("sets_quick_finished")} : <b>${mDone}</b></span>
+      <span class="chip">⏳ ${TmI18n.t("sets_quick_waiting")} : <b>${mWait}</b></span>
+      ${tkOpen?`<span class="chip" style="color:#d64545">🎫 ${TmI18n.t("tk_open")} : <b>${tkOpen}</b></span>`:""}
+    </div>
+  </div>`:"";
+  // ── Actions rapides (selon le tier — jamais de fonctionnalité absente au tier) ──
+  const qa=["bracket","sets","teams","tickets"];
+  if((TIER_MENU[tier]||[]).includes("comm")) qa.push("comm");
+  if((TIER_MENU[tier]||[]).includes("staff")) qa.push("staff");
+  const qaIcons={bracket:"🧩",sets:"⚔️",teams:"👥",tickets:"🎫",comm:"📡",staff:"🛡️"};
+  const quickActions=`<div class="card" style="margin-top:.8rem">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("dash_quick")}</div>
+    <div class="quick-links">${qa.map(id=>`<button class="btn btn-ghost" style="display:inline-flex;align-items:center;gap:.4rem" onclick="switchTab('${id}')">${qaIcons[id]||""} ${TmI18n.t(TAB_LABEL[id]||"")}</button>`).join("")}</div>
+  </div>`;
+  // ── Activité récente : données RÉELLES (messages panel + activités Matcherino + tickets) ──
+  const feed=[];
+  (CURRENT_PANEL.messages||[]).forEach(m=>feed.push({ts:m.ts,icon:m.kind==="bracket"?"🧩":m.kind==="discord"?"🤖":"🌐",text:m.text}));
+  (t.activities||[]).forEach(a=>feed.push({ts:a.at?new Date(a.at).getTime():0,icon:"📊",text:(a.action||"").replace("bounty:","").replace(/_/g," ")+(Number(a.amount)?" $"+Number(a.amount):"")+(a.by?" · "+a.by:"")}));
+  (TICKETS_CACHE||[]).slice(-5).forEach(tk=>feed.push({ts:tk.createdAt,icon:"🎫",text:TmI18n.t("dash_ticket_opened")+" "+(tk.subject||tk.categoryName||"")}));
+  feed.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const feedRows=feed.slice(0,6).map(f=>`<div style="font-size:.74rem;padding:.3rem 0;border-bottom:1px solid var(--b);display:flex;gap:.5rem;align-items:flex-start"><span>${f.icon}</span><span style="flex:1;min-width:0">${esc(String(f.text).slice(0,160))}</span>${f.ts?`<span style="font-size:.62rem;color:var(--sub);flex-shrink:0">${new Date(f.ts).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</span>`:""}</div>`).join("");
+  const recentAct=`<div class="card" style="margin-top:.8rem">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("dash_activity")}</div>
+    ${feedRows||`<div style="font-size:.76rem;color:var(--sub)">${TmI18n.t("dash_empty")}</div>`}
+  </div>`;
+  return `
+    <div class="panel-head">
+      <h2>${esc(t.name||"")} <span style="font-size:.64rem;color:var(--sub);font-weight:600;display:block;text-transform:uppercase;letter-spacing:.05em">${TmI18n.t("dash_current_tournament")}</span></h2>
+      ${liveNow?`<span class="badge badge-open" style="background:rgba(214,69,69,.1);color:#d64545;border-color:rgba(214,69,69,.3)">● ${TmI18n.t("dash_live_now")}</span>`:""}
+    </div>
+    <div class="stat-grid">${cards}</div>
+    ${statusBreakdown}
+    ${ov?`<div class="card" style="margin-top:.8rem"><div class="section-title" style="margin-top:0">${TmI18n.t("tn_overview")}</div><div style="display:flex;flex-wrap:wrap;gap:.4rem">${ov}</div></div>`:""}
+    ${quickActions}
+    ${extra}
+    ${recentAct}`;
+}
+// Puces overview (goal · récompenses · sponsors · stream) — données API réelles si disponibles
+function overviewChips(t){
+  const chips=[];
+  const fmtDollar=v=>`$${Number(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  if(typeof t.goal==="number"&&t.goal>0) chips.push(`<span class="chip">🎯 ${TmI18n.t("tn_goal")} : <b>${fmtDollar(t.goal)}</b></span>`);
+  if(Array.isArray(t.payouts)&&t.payouts.length){
+    const top=t.payouts.slice(0,3).map(p=>`${esc(p.title||("#"+p.placeLow))} ${((Number(p.payout)||0)/100).toFixed(0)}%`).join(" · ");
+    chips.push(`<span class="chip">🏆 ${TmI18n.t("tn_payouts")} : ${top}</span>`);
+  }
+  if(typeof t.sponsorsCount==="number"&&t.sponsorsCount>0) chips.push(`<span class="chip">🤝 ${TmI18n.t("tn_sponsors")} : <b>${t.sponsorsCount}</b></span>`);
+  if(Array.isArray(t.streams)&&t.streams.length) chips.push(`<span class="chip">📺 ${esc(t.streams[0].streamerName||t.streams[0].url||"")}</span>`);
+  else if(t.streamLink) chips.push(`<span class="chip">📺 ${esc(t.streamLink)}</span>`);
+  return chips.join("");
+}
+
+// ── Onglet Bracket : AFFICHE LE BRACKET (statut, rounds, matchs, scores, présence) — aucun réglage ici.
+// Les paramètres (délai de présence, détection auto) sont uniquement dans Paramètres → Automatisation.
+function renderTabBracket(silent){
+  const t=CURRENT_PANEL.tournament||{};
+  const br=t.bracket||{};
+  // Données réelles Matcherino (si lues) en priorité : statut, entrants nommés, matchs
+  const live=MC_STATE||null;
+  const brLive=live||br;
+  const events=(CURRENT_PANEL.messages||[]).filter(m=>m.kind==="bracket");
+  const hasData=brLive.status||br.size||(brLive.matches||[]).length||events.length;
+  const matches=Array.isArray(brLive.matches)&&brLive.matches.length?brLive.matches:(Array.isArray(br.matches)?br.matches:[]);
+  const rounds=Array.isArray(brLive.rounds)&&brLive.rounds.length?brLive.rounds.map(r=>r.roundNum):(Array.isArray(br.rounds)&&br.rounds.length?br.rounds.map(r=>r.roundNum):[]);
+  const matchState={"waiting":"badge-pending","ready":"badge-open","in-progress":"badge-live","complete":"badge-green","canceled":"badge-red"};
+  // Groupe les matchs par round
+  const byRound={};
+  matches.forEach(m=>{ (byRound[m.roundNum||1]=byRound[m.roundNum||1]||[]).push(m); });
+  // Grille type Matcherino : colonnes par round, matchs empilés et connectés
+  const entrantsMap={};
+  (Array.isArray(brLive.entrants)?brLive.entrants:[]).forEach(e=>{ entrantsMap[String(e.id)]=e.name||""; });
+  const roundOrder=Object.keys(byRound).map(Number).sort((a,b)=>a-b);
+  const matchCells=roundOrder.length?roundOrder.map((r,i)=>{
+    const ms=(byRound[r]||[]).slice().sort((a,b)=>(a.matchNum||0)-(b.matchNum||0));
+    const cells=ms.map(m=>{
+      const a=m.entrantA||{}, b=m.entrantB||{};
+      const aId=a.entrantId, bId=b.entrantId;
+      const nameOf=id=>{ if(id==null) return TmI18n.t("br_tbd"); if(String(id)==="1") return TmI18n.t("br_bye"); return entrantsMap[String(id)]||TmI18n.t("br_tbd"); };
+      const na=nameOf(aId);
+      const nb=nameOf(bId);
+      const aWin=m.winner!=null&&String(m.winner)===String(aId);
+      const bWin=m.winner!=null&&String(m.winner)===String(bId);
+      const empty=(aId==null||String(aId)==="1")&&(bId==null||String(bId)==="1");
+      const scA=(a.score!=null&&a.score!=="")?esc(String(a.score)):"";
+      const scB=(b.score!=null&&b.score!=="")?esc(String(b.score)):"";
+      return `<div class="bracket-match ${empty?"bracket-empty":""}" onclick="openSetDetail(${m.matchNum||0})" role="button" tabindex="0" aria-label="${TmI18n.t("br_match")} #${esc(String(m.matchNum||m.id||""))} — ${esc(m.status||"")}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSetDetail(${m.matchNum||0})}">
+        <div class="bm-row ${aWin?"win":""}"><span>${esc(na)}</span><b>${scA}</b></div>
+        <div class="bm-row ${bWin?"win":""}"><span>${esc(nb)}</span><b>${scB}</b></div>
+        <div style="font-size:.62rem;color:var(--sub);text-align:right;margin-top:.1rem">${TmI18n.t("br_match")} #${m.matchNum||""} · <span class="badge ${matchState[m.status]||"badge-pending"}" style="font-size:.58rem;padding:.05rem .4rem">${esc(m.status||"—")}</span></div>
+      </div>`;
+    }).join("");
+    return `<div class="bracket-col"><div class="bracket-round">${TmI18n.t("br_round")} ${r}</div>${cells}</div>`;
+  }).join(""):"";
+  // Liste détaillée (conservée sous la grille)
+  const matchRows=matches.length?matches.map(m=>{
+    const a=m.entrantA, b=m.entrantB;
+    const nameOf=id=>{ if(id==null) return TmI18n.t("br_tbd"); if(String(id)==="1") return TmI18n.t("br_bye"); return entrantsMap[String(id)]||TmI18n.t("br_tbd"); };
+    const na=nameOf(a&&a.entrantId);
+    const nb=nameOf(b&&b.entrantId);
+    const score=(a&&a.score!=null&&b&&b.score!=null)?`<b>${esc(String(a.score))}</b> — <b>${esc(String(b.score))}</b>`:`<span style="color:var(--sub)">TBD</span>`;
+    const ready=(a&&a.readyAt)?" · "+TmI18n.t("br_ready_a")+` ${new Date(a.readyAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`:"";
+    const readyB=(b&&b.readyAt)?" · "+TmI18n.t("br_ready_b")+` ${new Date(b.readyAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`:"";
+    return `<div class="item-card" style="align-items:flex-start;cursor:pointer" onclick="openSetDetail(${m.matchNum||0})" role="button" tabindex="0" aria-label="${TmI18n.t("br_match")} #${esc(String(m.matchNum||m.id||""))} — ${esc(m.status||"")}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSetDetail(${m.matchNum||0})}">
+      <div style="font-size:1.1rem">⚔️</div>
+      <div class="item-body">
+        <div class="item-title">${TmI18n.t("br_match")} #${m.matchNum||""} <span style="color:var(--sub);font-size:.72rem">· ${TmI18n.t("br_round")} ${m.roundNum||1}/${m.totalRounds||""}</span></div>
+        <div class="item-sub">${esc(na)} vs ${esc(nb)} · ${score}${ready}${readyB}${m.placement?" · "+TmI18n.t("br_place")+" "+m.placement:""}</div>
+      </div>
+      <span class="badge ${matchState[m.status]||"badge-pending"}">${esc(m.status||"—")}</span>
+      <span style="color:var(--accent-strong);font-size:.9rem">›</span>
+    </div>`;
+  }).join(""):"";
+  const roundChips=(rounds.length?rounds.map(r=>`<span class="chip">${TmI18n.t("br_round")} ${r}${byRound[r]?" · "+byRound[r].length:""}</span>`).join(""):"");
+  const rows=(events||[]).map(m=>`<div class="item-card">
+    <div style="font-size:1.1rem">🧩</div>
+    <div class="item-body"><div class="item-title">${esc(m.text)}</div>
+    <div class="item-sub">${m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}</div></div>
+    <span class="badge badge-open">${TmI18n.t("br_event")}</span></div>`).join("");
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">🎮 ${TmI18n.t("mc_title")}</div>
+      <div id="mc-state">
+        ${MC_STATE?mcStateHtml(MC_STATE):`<div class="item-card">
+          <div class="item-body">
+            <div class="item-title">${TmI18n.t("mc_state_title")}</div>
+            <div class="item-sub">${TmI18n.t("mc_hint")}</div>
+          </div>
+        </div>`}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">
+        <button class="btn btn-sm" onclick="mcAction('check-in')">📋 ${TmI18n.t("mc_btn_checkin")}</button>
+        <button class="btn btn-sm" onclick="mcAction('check-in:pause')">⏸ ${TmI18n.t("mc_btn_pause")}</button>
+        <button class="btn btn-sm" onclick="mcAction('check-in:end')">⏹ ${TmI18n.t("mc_btn_end")}</button>
+        <button class="btn btn-sm btn-ghost" onclick="mcAction('clear-check-in')">🗑 ${TmI18n.t("mc_btn_clear")}</button>
+        <button class="btn btn-sm btn-danger" onclick="mcAction('start', TmI18n.t('mc_confirm_start'))">🚀 ${TmI18n.t("mc_btn_start")}</button>
+        <button class="btn btn-sm btn-ghost" onclick="mcLoadState()">🔄 ${TmI18n.t("mc_btn_refresh")}</button>
+      </div>
+      <div style="font-size:.68rem;color:var(--sub);margin-top:.65rem;line-height:1.5">${TmI18n.t("mc_note")}</div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("br_title")}</div>
+      ${brLive.status?`<div class="item-card">
+        <div class="item-body"><div class="item-title">${TmI18n.t("br_status")}</div>
+        <div class="item-sub">${esc(brLive.kind||"")}${brLive.size?" · "+esc(String(brLive.size))+" équipes":""}${brLive.actualSize?" · "+esc(String(brLive.actualSize))+" inscrites":""}${Array.isArray(brLive.entrants)?" · "+brLive.entrants.length+" équipes inscrites":(brLive.entrants?" · "+esc(String(brLive.entrants))+" participants":"")}${brLive.phase?" · phase "+brLive.phase:""}${brLive.publishedAt?" · "+TmI18n.t("br_published")+" "+new Date(brLive.publishedAt).toLocaleDateString("fr-FR"):""}</div></div>
+        <div class="badge ${brLive.status==="ready"?"badge-pending":"badge-open"}">${esc(brLive.status||"")}</div></div>`:`${hasData?"":`<div class="empty" style="padding:1.4rem 1rem"><div class="empty-icon">🧩</div>${TmI18n.t("br_nodata")}</div>`}`}
+      ${roundChips?`<div style="margin-top:.7rem">${roundChips}</div>`:""}
+    </div>
+    ${matches.length?`<div class="card">
+      <div class="section-title">🧩 ${TmI18n.t("br_table_title")} <span class="badge badge-open">${matches.length}</span></div>
+      ${matchCells||`<div class="empty" style="padding:1rem"><div class="empty-icon">🧩</div>${TmI18n.t("br_nodata")}</div>`}
+    </div>`:""}
+    ${matches.length?`<div class="card">
+      <div class="section-title">⚔️ ${TmI18n.t("br_matches_list")} <span class="badge badge-open">${matches.length}</span></div>
+      ${matchRows}
+    </div>`:""}
+    <div class="card">
+      <div class="section-title">${TmI18n.t("br_matches")} <span class="badge badge-open">${events.length}</span></div>
+      ${rows||`<div class="empty" style="padding:1rem"><div class="empty-icon">🧩</div>${TmI18n.t("br_no_events")}</div>`}
+      <div style="font-size:.7rem;color:var(--sub);margin-top:.7rem;line-height:1.6">${TmI18n.t("br_matches_note")}</div>
+    </div>`;
+}
+
+// ── Actions Matcherino réelles (check-in, démarrage, validation) via le navigateur connecté ──
+// Dernier état réel lu depuis Matcherino (utilisé par la grille du bracket pour les noms/statuts)
+let MC_STATE=null;
+const MC_STATUS_LABEL={ "check-in":TmI18n.t("mc_st_checkin"), "check-in:paused":TmI18n.t("mc_st_paused"), "check-in:ended":TmI18n.t("mc_st_ended"), "check-in:completed":TmI18n.t("mc_st_ended"), in_progress:TmI18n.t("mc_st_inprogress"), "in-progress":TmI18n.t("mc_st_inprogress"), completed:TmI18n.t("mc_st_completed"), ready:TmI18n.t("mc_st_ready"), canceled:TmI18n.t("mc_st_canceled") };
+function mcStatusLabel(s){ return MC_STATUS_LABEL[s]||esc(s||"—"); }
+function mcStateHtml(b){
+  const ready=b.readyCount+("/"+b.entrantCount);
+  const inCheckin=String(b.status||"").includes("check-in");
+  const entrants=(b.entrants||[]).map(e=>
+    `<div class="item-row" style="display:flex;align-items:center;gap:.5rem;padding:.3rem 0">`+
+      `<span>${esc(e.name)}</span>`+
+      `<span class="badge ${e.ready?"badge-open":"badge-pending"}">${e.ready?TmI18n.t("mc_ready_yes"):TmI18n.t("mc_ready_no")}</span>`+
+      `${inCheckin&&!e.ready?`<button class="btn btn-sm" onclick="mcAction('team-ready', '', ${e.id})">✅ ${TmI18n.t("mc_btn_force")}</button>`:""}`+
+    `</div>`
+  ).join("")||"—";
+  const checkIn=b.checkIn?` · ${TmI18n.t("mc_checkin_window")} : ${new Date(b.checkIn.start).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${b.checkIn.end?" → "+new Date(b.checkIn.end).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}`:" · "+TmI18n.t("mc_no_checkin");
+  return `<div class="item-card">
+    <div class="item-body">
+      <div class="item-title">${TmI18n.t("mc_state_title")} <span class="badge ${inCheckin?"badge-open":b.status==="in_progress"||b.status==="in-progress"?"badge-live":"badge-pending"}">${mcStatusLabel(b.status)}</span></div>
+      <div class="item-sub">${TmI18n.t("mc_ready")} : ${ready}${checkIn}</div>
+      <div class="item-sub" style="margin-top:.35rem">${entrants}</div>
+    </div>
+  </div>`;
+}
+function renderMcState(b){
+  const box=document.getElementById("mc-state");
+  if(!box) return;
+  box.innerHTML=mcStateHtml(b);
+}
+async function mcLoadState(){
+  const eventId=CURRENT_PANEL.tournament.id;
+  const box=document.getElementById("mc-state");
+  if(box) box.innerHTML=`<div class="item-card"><div class="item-body"><div class="item-sub">${TmI18n.t("mc_loading")}</div></div></div>`;
+  const d=await api("GET","/api/tourn/matcherino/bracket/"+encodeURIComponent(eventId));
+  if(!d.success){
+    if(box) box.innerHTML=`<div class="item-card"><div class="item-body"><div class="item-sub" style="color:var(--danger)">⚠️ ${esc(d.message||TmI18n.t("err_generic"))}</div></div></div>`;
+    toast((d&&d.message)||TmI18n.t("err_generic"),"err");
+    return;
+  }
+  MC_STATE=d.bracket;
+  // Re-rend l'onglet pour rafraîchir la grille du bracket avec les noms réels
+  if(CURRENT_TAB==="bracket") renderTabBracketInto();
+  else renderMcState(d.bracket);
+}
+async function mcAction(action, confirmMsg, entrantId){
+  const eventId=CURRENT_PANEL.tournament.id;
+  const run=async()=>{
+    toast(TmI18n.t("mc_running"),"info");
+    const d=await api("POST","/api/tourn/matcherino/bracket/"+encodeURIComponent(eventId)+"/action",{action,entrantId:entrantId||undefined});
+    if(!d.success){ toast((d&&d.message)||TmI18n.t("err_generic"),"err"); return; }
+    MC_STATE=d.bracket||MC_STATE;
+    if(CURRENT_TAB==="bracket") renderTabBracketInto();
+    else if(d.bracket) renderMcState(d.bracket);
+    toast(d.message||TmI18n.t("mc_done"),"ok");
+  };
+  if(confirmMsg) confirmModal(confirmMsg, run, { title:TmI18n.t("confirm_title"), danger:true, yes:TmI18n.t("mc_btn_yes") });
+  else run();
+}
+
+// ── Onglet Matchs / Sets : console de suivi avec recherche + filtres (round/statut/rapides) ──
+let SETS_FILTER={q:"",round:"all",status:"all",quick:"all"};
+const SETS_STATUS_LABEL={waiting:TmI18n.t("sets_st_waiting"),ready:TmI18n.t("sets_st_ready"),"in-progress":TmI18n.t("sets_st_inprogress"),paused:TmI18n.t("sets_st_paused"),complete:TmI18n.t("sets_st_complete"),canceled:TmI18n.t("sets_st_canceled"),problem:TmI18n.t("sets_st_problem")};
+const SETS_STATUS_CLS={waiting:"badge-pending",ready:"badge-open","in-progress":"badge-open",paused:"badge-pending",complete:"badge-open",canceled:"badge-rejected",problem:"badge-rejected"};
+function renderTabSets(){
+  const t=CURRENT_PANEL.tournament||{};
+  const br=t.bracket||{};
+  const matches=Array.isArray(br.matches)?br.matches:[];
+  const rounds=[...new Set(matches.map(m=>m.roundNum||1))].sort((a,b)=>a-b);
+  const f=SETS_FILTER;
+  // Filtres rapides (règle 5) : actifs / terminés / problématiques — groupés par statut réel
+  const quickGroups={
+    active:["in-progress","paused","ready"],
+    finished:["complete"],
+    problem:["canceled","problem"],
+  };
+  const quickCounts={
+    all:matches.length,
+    active:matches.filter(m=>quickGroups.active.includes(m.status)).length,
+    finished:matches.filter(m=>quickGroups.finished.includes(m.status)).length,
+    problem:matches.filter(m=>quickGroups.problem.includes(m.status)).length,
+  };
+  const list=matches.filter(m=>{
+    if(f.round!=="all"&&String(m.roundNum||1)!==String(f.round)) return false;
+    if(f.status!=="all"&&m.status!==f.status) return false;
+    if(f.quick!=="all"&&!quickGroups[f.quick].includes(m.status)) return false;
+    if(f.q&&!String(m.matchNum+" "+(m.placement||"")).toLowerCase().includes(f.q.toLowerCase())) return false;
+    return true;
+  });
+  const counts={waiting:matches.filter(m=>m.status==="waiting").length,ready:matches.filter(m=>m.status==="ready").length,"in-progress":matches.filter(m=>m.status==="in-progress").length,complete:matches.filter(m=>m.status==="complete").length,canceled:matches.filter(m=>m.status==="canceled").length};
+  const quickChips=[
+    {k:"all",label:TmI18n.t("tk_st_all")},
+    {k:"active",label:"▶️ "+TmI18n.t("sets_quick_active")},
+    {k:"finished",label:"✅ "+TmI18n.t("sets_quick_finished")},
+    {k:"problem",label:"⚠️ "+TmI18n.t("sets_quick_problem")},
+  ].map(x=>`<button class="chip-btn ${f.quick===x.k?"active":""}" onclick="SETS_FILTER.quick='${x.k}';renderPanelContent()">${x.label} (${quickCounts[x.k]||0})</button>`).join("");
+  const filterBar=`<div class="card">
+    <div class="chip-row" style="margin-bottom:.45rem">${quickChips}</div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+      <input class="input" style="max-width:220px" placeholder="${TmI18n.t("search")}…" value="${esc(f.q)}" oninput="SETS_FILTER.q=this.value;renderPanelContent()">
+      <select class="input" style="max-width:150px" onchange="SETS_FILTER.round=this.value;renderPanelContent()">
+        <option value="all">${TmI18n.t("sets_round_all")}</option>${rounds.map(r=>`<option value="${r}" ${String(f.round)===String(r)?"selected":""}>${TmI18n.t("br_round")} ${r}</option>`).join("")}</select>
+      <select class="input" style="max-width:170px" onchange="SETS_FILTER.status=this.value;renderPanelContent()">
+        <option value="all">${TmI18n.t("tk_st_all")}</option>
+        ${Object.entries(SETS_STATUS_LABEL).map(([k,l])=>`<option value="${k}" ${f.status===k?"selected":""}>${l} (${counts[k]||0})</option>`).join("")}</select>
+    </div>
+  </div>`;
+  if(!matches.length){
+    return `<div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("sets_title")}</div>
+      <div class="empty" style="padding:1.6rem 1rem"><div class="empty-icon">⚔️</div>${TmI18n.t("sets_desc")}</div>
+    </div>`;
+  }
+  const rows=list.map(m=>{
+    const a=m.entrantA, b=m.entrantB;
+    const score=(a&&a.score!=null&&b&&b.score!=null)?`<b>${esc(String(a.score))}</b> — <b>${esc(String(b.score))}</b>`:`<span style="color:var(--sub)">—</span>`;
+    const detail=[
+      m.roundNum?`${TmI18n.t("br_round")} ${m.roundNum}`:"",
+      m.placement?`${TmI18n.t("br_place")} #${m.placement}`:"",
+      m.endAt?TmI18n.t("sets_finished")+" "+new Date(m.endAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"",
+    ].filter(Boolean).join(" · ");
+    const readyA=(a&&a.readyAt)?`<span class="chip" style="color:var(--green)">${TmI18n.t("br_ready_a")} ${new Date(a.readyAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span>`:'<span class="chip">A ?</span>';
+    const readyB=(b&&b.readyAt)?`<span class="chip" style="color:var(--green)">${TmI18n.t("br_ready_b")} ${new Date(b.readyAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span>`:'<span class="chip">B ?</span>';
+    return `<div class="item-card" style="cursor:pointer" onclick="openSetDetail(${m.matchNum||0})">
+      <div style="font-size:1.1rem">⚔️</div>
+      <div class="item-body">
+        <div class="item-title">${TmI18n.t("br_match")} #${m.matchNum||m.id||""} ${detail?`<span style="color:var(--sub);font-size:.72rem">· ${esc(detail)}</span>`:""}</div>
+        <div class="item-sub">${TmI18n.t("sets_score")} : ${score}</div>
+        <div style="margin-top:.45rem">${readyA}${readyB}</div>
+      </div>
+      <span class="badge ${SETS_STATUS_CLS[m.status]||"badge-pending"}">${SETS_STATUS_LABEL[m.status]||esc(m.status||"—")}</span>
+      <span style="color:var(--accent-strong);font-size:.9rem">›</span>
+    </div>`;
+  }).join("");
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("sets_title")} <span class="badge badge-open">${list.length}/${matches.length}</span></div>
+    ${filterBar}
+    ${rows||`<div class="empty" style="padding:1rem">${TmI18n.t("sets_no_match")}</div>`}
+    <div style="font-size:.68rem;color:var(--sub);margin-top:.7rem">${TmI18n.t("br_matches_note")}</div>
+  </div>`;
+}
+// 📋 Fiche détaillée d'un set (modale — informations réellement disponibles)
+function openSetDetail(matchNum){
+  const br=(CURRENT_PANEL.tournament||{}).bracket||{};
+  const m=(br.matches||[]).find(x=>String(x.matchNum)===String(matchNum));
+  if(!m) return;
+  const a=m.entrantA, b=m.entrantB;
+  const rows=[
+    [TmI18n.t("tn_id"),"#"+(m.matchNum||m.id||"")],
+    [TmI18n.t("br_round"),String(m.roundNum||"—")+"/"+String(m.totalRounds||"—")],
+    [TmI18n.t("tk_st_status"),SETS_STATUS_LABEL[m.status]||m.status||"—"],
+    [TmI18n.t("br_place"),m.placement?"#"+m.placement:"—"],
+    [TmI18n.t("sets_score"),(a&&a.score!=null&&b&&b.score!=null)?(a.score+" — "+b.score):"—"],
+    [TmI18n.t("br_team")+" A — "+TmI18n.t("sets_presence"),a&&a.readyAt?new Date(a.readyAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):TmI18n.t("sets_absent")],
+    [TmI18n.t("br_team")+" B — "+TmI18n.t("sets_presence"),b&&b.readyAt?new Date(b.readyAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):TmI18n.t("sets_absent")],
+    [TmI18n.t("tn_created"),m.createdAt?new Date(m.createdAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"],
+  ];
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+      <div style="font-size:1.05rem;font-weight:800">⚔️ ${TmI18n.t("br_match")} #${m.matchNum||m.id||""}</div>
+      <span style="cursor:pointer;color:var(--sub)" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span></div>
+    <table class="meta">${rows.map(([l,r])=>`<tr><td>${esc(l)}</td><td>${esc(r)}</td></tr>`).join("")}</table>
+    <div style="font-size:.72rem;color:var(--sub);margin-top:.8rem;line-height:1.6">${TmI18n.t("sets_note_actions")}</div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+// ── Onglet Équipes : consultation (jamais de création) + recherche + fiche détaillée ──
+let TEAMS_SEARCH="";
+function renderTabTeams(){
+  const t=CURRENT_PANEL.tournament||{};
+  const teams=t.teamsList||[];
+  const q=(TEAMS_SEARCH||"").toLowerCase();
+  const list=teams.filter(tm=>!q||String(tm.name||"").toLowerCase().includes(q)||(tm.members||[]).some(m=>String(m.name||"").toLowerCase().includes(q)));
+  if(!teams.length){
+    return `<div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("teams_title")}</div>
+      <div class="empty" style="padding:1.6rem 1rem"><div class="empty-icon">👥</div>${TmI18n.t("teams_desc")}</div>
+    </div>`;
+  }
+  const rows=list.map(tm=>`<div class="item-card" style="cursor:pointer" onclick="openTeamDetail('${esc(tm.id)}')">
+    <div class="item-body">
+      <div class="item-title">${esc(tm.name)} ${tm.captain?`<span class="badge badge-open">👑 ${esc(tm.captain)}</span>`:""}</div>
+      <div class="item-sub">${(tm.members||[]).length} ${TmI18n.t("teams_membres")} · ${tm.complete?TmI18n.t("teams_complet")+" ✅":TmI18n.t("teams_incomplet")}${tm.placement?" · "+TmI18n.t("teams_placement")+" #"+tm.placement:""}</div>
+    </div>
+    <span style="color:var(--accent-strong);font-size:.9rem">›</span>
+  </div>`).join("");
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("teams_title")} <span class="badge badge-open">${list.length}/${teams.length}</span></div>
+    <input class="input" style="max-width:260px;margin-bottom:.8rem" placeholder="${TmI18n.t("search")}…" value="${esc(TEAMS_SEARCH)}" oninput="TEAMS_SEARCH=this.value;renderPanelContent()">
+    ${rows||`<div class="empty" style="padding:1rem">${TmI18n.t("sets_no_match")}</div>`}
+    <div style="font-size:.68rem;color:var(--sub);margin-top:.7rem">${TmI18n.t("teams_note")}</div>
+  </div>`;
+}
+// 📋 Fiche détaillée d'une équipe (joueurs, statut, tickets liés — données réelles uniquement)
+function openTeamDetail(teamId){
+  const t=CURRENT_PANEL.tournament||{};
+  const tm=(t.teamsList||[]).find(x=>String(x.id)===String(teamId));
+  if(!tm) return;
+  const players=(tm.members||[]).map(m=>`<div class="item-card">
+    <div style="font-size:1rem">${m.captain?"👑":"👤"}</div>
+    <div class="item-body"><div class="item-title">${esc(m.name)}${m.captain?" · captain":""}</div>
+    <div class="item-sub">${m.gameUsername?"#"+esc(m.gameUsername):""}${m.character?" · "+esc(m.character):""}${m.provider?" · "+esc(m.provider):""}${m.userId?" · #"+m.userId:""}</div></div>
+  </div>`).join("")||`<div class="empty" style="padding:.6rem">${TmI18n.t("tk_no_msgs")}</div>`;
+  const linkedTickets=(TICKETS_CACHE||[]).filter(tk=>String(tk.teamName||"").toLowerCase()===String(tm.name||"").toLowerCase());
+  const ticketsRows=linkedTickets.map(tk=>`<div style="font-size:.74rem;padding:.25rem 0;border-bottom:1px solid var(--b)">🎫 ${esc(tk.subject||tk.categoryName||"")} <span class="badge ${tk.status==="open"?"badge-open":"badge-pending"}">${TmI18n.t("tk_st_"+tk.status)||tk.status}</span></div>`).join("")||`<div style="font-size:.72rem;color:var(--sub)">${TmI18n.t("teams_no_tickets")}</div>`;
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:540px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+      <div style="font-size:1.05rem;font-weight:800">👥 ${esc(tm.name)}</div>
+      <span style="cursor:pointer;color:var(--sub)" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span></div>
+    <div style="font-size:.72rem;color:var(--sub);margin-bottom:.8rem">${(tm.members||[]).length} ${TmI18n.t("teams_membres")} · ${tm.complete?TmI18n.t("teams_complet")+" ✅":TmI18n.t("teams_incomplet")}${tm.placement?" · "+TmI18n.t("teams_placement")+" #"+tm.placement:""}</div>
+    <div class="section-title" style="margin-top:.4rem">${TmI18n.t("teams_players")}</div>
+    ${players}
+    <div class="section-title">🎫 ${TmI18n.t("teams_tickets")}</div>
+    ${ticketsRows}
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+// ── Onglet Participants : recherche + filtre (données réelles bounties/participants) ──
+let PARTS_SEARCH="";
+function renderTabParticipants(){
+  const t=CURRENT_PANEL.tournament||{};
+  const parts=t.participants||[];
+  const q=(PARTS_SEARCH||"").toLowerCase();
+  const list=parts.filter(p=>!q||String(p.name||"").toLowerCase().includes(q)||String(p.gameUsername||"").toLowerCase().includes(q));
+  if(!parts.length){
+    return `<div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("participants_title")}</div>
+      <table class="meta">
+        <tr><td>${TmI18n.t("st_participants")}</td><td>${esc((Number(t.participantsCount)>0?String(t.participantsCount):"—"))}</td></tr>
+        <tr><td>${TmI18n.t("tn_status")}</td><td>${esc(t.status||"—")}</td></tr>
+        <tr><td>${TmI18n.t("tn_type")}</td><td>${esc(t.type||"—")}</td></tr>
+      </table>
+      <div style="font-size:.72rem;color:var(--sub);margin-top:.8rem;line-height:1.6">${TmI18n.t("participants_desc")}</div>
+    </div>`;
+  }
+  const rows=list.map(p=>`<div class="item-card" style="cursor:pointer" onclick="openParticipantDetail('${esc(p.userId||p.name||"")}')" role="button" tabindex="0" aria-label="${esc(p.name||"")}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openParticipantDetail('${esc(p.userId||p.name||"")}')}">
+    <div class="item-body">
+      <div class="item-title">${esc(p.name||"—")}${p.placement?` <span class="badge badge-open">#${p.placement}</span>`:""}</div>
+      <div class="item-sub">${p.gameUsername?"#"+esc(p.gameUsername)+" · ":""}${esc(p.character||p.provider||"—")}</div>
+    </div>
+    <span style="color:var(--accent-strong);font-size:.9rem">›</span>
+  </div>`).join("");
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("participants_title")} <span class="badge badge-open">${list.length}/${parts.length}</span></div>
+    <input class="input" style="max-width:260px;margin-bottom:.8rem" placeholder="${TmI18n.t("search")}…" value="${esc(PARTS_SEARCH)}" oninput="PARTS_SEARCH=this.value;renderPanelContent()">
+    ${rows||`<div class="empty" style="padding:1rem">${TmI18n.t("sets_no_match")}</div>`}
+    <div style="font-size:.68rem;color:var(--sub);margin-top:.7rem">${TmI18n.t("participants_note")}</div>
+  </div>`;
+}
+// 👤 Fiche détaillée d'un participant (informations réellement disponibles — jamais inventées)
+function openParticipantDetail(idOrName){
+  const t=CURRENT_PANEL.tournament||{};
+  const p=(t.participants||[]).find(x=>String(x.userId||x.name||"")===String(idOrName));
+  if(!p) return;
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:440px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+      <div style="font-size:1.05rem;font-weight:800">🏆 ${esc(p.name||"—")}</div>
+      <span style="cursor:pointer;color:var(--sub)" aria-label="${TmI18n.t("close")}" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span></div>
+    <table class="meta">
+      <tr><td>${TmI18n.t("participants_nick")}</td><td>${esc(fmt(p.name))}</td></tr>
+      <tr><td>${TmI18n.t("participants_tag")}</td><td>${p.gameUsername?"#"+esc(p.gameUsername):"—"}</td></tr>
+      <tr><td>${TmI18n.t("participants_char")}</td><td>${esc(fmt(p.character))}</td></tr>
+      <tr><td>${TmI18n.t("participants_provider")}</td><td>${esc(fmt(p.provider))}</td></tr>
+      <tr><td>${TmI18n.t("participants_place")}</td><td>${p.placement?"#"+p.placement:"—"}</td></tr>
+      <tr><td>${TmI18n.t("participants_id")}</td><td>${esc(fmt(p.userId))}</td></tr>
+    </table>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+// ── Onglet Live : état RÉEL (vérifié serveur — jamais déduit d'un lien configuré) + configuration ──
+function renderTabLive(){
+  const t=CURRENT_PANEL.tournament||{}, s=CURRENT_PANEL.settings||{};
+  const liveNow=!!(CURRENT_LIVE_STATUS&&CURRENT_LIVE_STATUS.live);
+  const streams=Array.isArray(t.streams)&&t.streams.length?t.streams:[];
+  const streamInfo=streams.map(st=>`<div class="item-card">
+    <div style="font-size:1.1rem">📺</div>
+    <div class="item-body"><div class="item-title">${esc(st.streamerName||st.url||"—")}</div>
+    <div class="item-sub">${esc(st.kind||"")}${st.main?" · main":""}${st.verified?" · ✓":""}${st.url?" · "+esc(st.url):""}</div></div>
+    <a class="btn btn-ghost btn-sm" href="${esc(st.url)}" target="_blank" rel="noopener">${TmI18n.t("live_open")}</a>
+  </div>`).join("")||`<div class="empty" style="padding:1rem"><div class="empty-icon">📡</div>${TmI18n.t("live_no_stream")}</div>`;
+  const checkedAt=CURRENT_LIVE_STATUS&&CURRENT_LIVE_STATUS.checkedAt?new Date(CURRENT_LIVE_STATUS.checkedAt).toLocaleString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—";
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("live_state_title")}</div>
+      <div class="item-card">
+        <div style="font-size:1.4rem">${liveNow?"🔴":"⚫"}</div>
+        <div class="item-body">
+          <div class="item-title" style="font-size:1rem;color:${liveNow?"var(--red)":"var(--text)"}">${liveNow?TmI18n.t("live_on"):TmI18n.t("live_off")}</div>
+          <div class="item-sub">${TmI18n.t("live_checked")} ${checkedAt}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="refreshLiveStatus();renderPanelContent()">${TmI18n.t("load_retry")}</button>
+      </div>
+      <div class="section-title">📺 ${TmI18n.t("live_streams")}</div>
+      ${streamInfo}
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("live_config_title")}</div>
+      <div class="form-row"><label>${TmI18n.t("live_quality")} <span style="color:var(--sub);font-weight:400">— ${TmI18n.t("live_quality_desc")}</span></label>
+        <select id="lv-quality" class="input" style="max-width:200px">
+          <option value="720" ${(s.liveQuality||"720")==="720"?"selected":""}>720p</option>
+          <option value="1080" ${s.liveQuality==="1080"?"selected":""}>1080p</option>
+        </select></div>
+      <div style="margin-top:.6rem"><button class="btn btn-primary" onclick="saveLiveQuality()">${TmI18n.t("tn_save")}</button> <span id="lv-msg" class="msg"></span></div>
+    </div>`;
+}
+
+// ── Onglet Messages : centre de communication — recherche + filtre par type + vue détaillée ──
+let MSG_SEARCH="", MSG_KIND="all";
+function renderTabMessages(){
+  const msgs=CURRENT_PANEL.messages||[];
+  const meta={
+    matcherino:{icon:"🌐",cls:"badge-pending",label:TmI18n.t("msg_matcherino")},
+    bracket:{icon:"🧩",cls:"badge-open",label:TmI18n.t("msg_bracket")},
+    discord:{icon:"🤖",cls:"badge-open",label:TmI18n.t("msg_discord")},
+  };
+  const q=(MSG_SEARCH||"").toLowerCase();
+  const list=msgs.filter(m=>{
+    if(MSG_KIND!=="all"&&m.kind!==MSG_KIND) return false;
+    if(q&&!String(m.text||"").toLowerCase().includes(q)&&!String(m.meta||"").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const kindChips=["all","matcherino","bracket","discord"].map(k=>`<button class="chip-btn ${MSG_KIND===k?"active":""}" onclick="MSG_KIND='${k}';renderPanelContent()">${k==="all"?TmI18n.t("tk_st_all"):meta[k].label}</button>`).join("");
+  const rows=list.map(m=>{
+    const mt=meta[m.kind]||meta.matcherino;
+    const ts=m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+    const preview=String(m.text||"").slice(0,140)+(String(m.text||"").length>140?"…":"");
+    return `<div class="item-card" style="cursor:pointer" onclick="openMsgDetail('${esc(m.id||"")}')">
+      <div style="font-size:1.1rem">${mt.icon}</div>
+      <div class="item-body">
+        <div class="item-title">${esc(preview)}</div>
+        <div class="item-sub">${mt.label}${m.meta?" · "+esc(m.meta):""}${ts?" · "+ts:""}</div>
+      </div>
+      <span class="badge ${mt.cls}">${mt.label}</span>
+    </div>`;
+  }).join("")||`<div class="empty" style="padding:1.6rem 1rem"><div class="empty-icon">💬</div>${TmI18n.t("msg_empty")}</div>`;
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("msg_title")} <span class="badge badge-open">${list.length}/${msgs.length}</span></div>
+    <div class="chip-row" style="margin-bottom:.6rem">${kindChips}</div>
+    <input class="input" style="max-width:280px;margin-bottom:.8rem" placeholder="${TmI18n.t("search")}…" value="${esc(MSG_SEARCH)}" oninput="MSG_SEARCH=this.value;renderPanelContent()">
+    ${rows}
+    <div style="font-size:.72rem;color:var(--sub);margin-top:.8rem;line-height:1.6">${TmI18n.t("msg_note")}</div>
+  </div>`;
+}
+// 📖 Vue détaillée d'un message (contenu complet jamais coupé)
+function openMsgDetail(id){
+  const m=(CURRENT_PANEL.messages||[]).find(x=>String(x.id||"")===String(id));
+  if(!m) return;
+  const meta={matcherino:{icon:"🌐",label:TmI18n.t("msg_matcherino")},bracket:{icon:"🧩",label:TmI18n.t("msg_bracket")},discord:{icon:"🤖",label:TmI18n.t("msg_discord")}};
+  const mt=meta[m.kind]||meta.matcherino;
+  const ts=m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+      <div style="display:flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:800">${mt.icon} ${mt.label}</div>
+      <span style="cursor:pointer;color:var(--sub)" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span></div>
+    <div style="font-size:.72rem;color:var(--sub);margin-bottom:.8rem">${m.meta?esc(m.meta)+" · ":""}${ts}</div>
+    <div style="background:var(--card2);border:1px solid var(--b);border-radius:10px;padding:.8rem 1rem;font-size:.82rem;line-height:1.6;white-space:pre-wrap;color:var(--text)">${esc(m.text||"")}</div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+// ── 🎫 Onglet Tickets — système complet (cahier des charges) ──
+// Catégories + formulaires + options viennent de Paramètres → Tickets (config par tournoi).
+let TICKET_CFG=null; // config complète { languages, categories:[{id,icon,name,fields}], ...options }
+let TICKETS_CACHE=[];
+let TICKETS_FILTER={cat:"all",lang:"all",status:"all"};
+let TICKETS_UI={expanded:{}}; // groupes de tickets repliés/dépliés (cloche)
+const TICKET_LANG_NAMES={fr:"🇫🇷 Français",en:"🇬🇧 English",es:"🇪🇸 Español",de:"🇩🇪 Deutsch",ar:"🇸🇦 العربية",zh:"🇨🇳 中文",ru:"🇷🇺 Русский",pt:"🇵🇹 Português",it:"🇮🇹 Italiano",nl:"🇳🇱 Nederlands"};
+// Groupes de sous-catégories (cahier des charges : 🏆 Compétition · 📝 Inscription · 🛠️ Technique · 👮 Staff)
+function ticketGroups(cfg){
+  const gs=(cfg&&cfg.groups&&cfg.groups.length)?cfg.groups:[];
+  const names={
+    competition:TmI18n.t("tk_group_competition"),
+    registration:TmI18n.t("tk_group_registration"),
+    technical:TmI18n.t("tk_group_technical"),
+    staff:TmI18n.t("tk_group_staff")
+  };
+  if(!gs.length) return [
+    {id:"competition",icon:"🏆",name:names.competition},
+    {id:"registration",icon:"📝",name:names.registration},
+    {id:"technical",icon:"🛠️",name:names.technical},
+    {id:"staff",icon:"👮",name:names.staff}
+  ];
+  return gs.map(g=>({
+    id:String(g.id||""),
+    icon:String(g.icon||"🎫").slice(0,4),
+    name:(names[g.id]&&names[g.id]!=="tk_group_"+g.id)?names[g.id]:String(g.name||g.id||"")
+  })).filter(g=>g.id);
+}
+function ticketGroupOf(c,groups){
+  const gid=String(c.group||"");
+  return groups.some(g=>g.id===gid)?gid:(groups[0]?groups[0].id:"");
+}
+async function loadTicketConfig(){
+  const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/ticket-config");
+  if(d&&d.success) TICKET_CFG=d.config;
+}
+async function loadTickets(){
+  if(!TICKET_CFG) await loadTicketConfig();
+  const qs=new URLSearchParams();
+  if(TICKETS_FILTER.lang!=="all") qs.set("lang",TICKETS_FILTER.lang);
+  if(TICKETS_FILTER.status!=="all") qs.set("status",TICKETS_FILTER.status);
+  if(TICKETS_FILTER.mine) qs.set("mine","1");
+  if(TICKETS_FILTER.urgent) qs.set("urgent","1");
+  const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets"+(qs.toString()?"?"+qs.toString():""));
+  // 🔍 Recherche client (sujet, auteur, équipe, catégorie) — jamais inventée
+  const q=(TICKETS_FILTER.q||"").toLowerCase();
+  if(q) TICKETS_CACHE=TICKETS_CACHE.filter(t=>String(t.subject||t.message||"").toLowerCase().includes(q)||String(t.userName||"").toLowerCase().includes(q)||String(t.teamName||"").toLowerCase().includes(q)||String(t.categoryName||t.category||"").toLowerCase().includes(q));
+  if(d&&d.success) TICKETS_CACHE=d.tickets||[];
+}
+// 🎫 Rendu d'un ticket (ligne cliquable → openTicket)
+function ticketRowHtml(t,cfg){
+  const cats=(cfg&&cfg.categories)||[];
+  const TICKET_STATUS_CLS={"open":"badge-open","in_progress":"badge-open","pending":"badge-pending","resolved":"badge-pending","closed":"badge-rejected"};
+  const cat=cats.find(c=>c.id===t.category)||{icon:t.categoryIcon||"🎫",name:t.categoryName||t.category};
+  const stCls=TICKET_STATUS_CLS[t.status]||"badge-pending";
+  const stTxt=TmI18n.t("tk_st_"+t.status)||t.status;
+  const nMsgs=(t.messages||[]).length;
+  const unreadBadge=t.unread?`<span class="badge badge-open" style="background:rgba(214,69,69,.12);color:#d64545;border-color:rgba(214,69,69,.35)">🔔 ${TmI18n.t("tk_new")}</span>`:"";
+  return `<div class="item-card" style="cursor:pointer" onclick="openTicket('${t.id}')">
+      <div style="font-size:1.1rem">${cat.icon||"🎫"}</div>
+      <div class="item-body">
+        <div class="item-title">${esc(t.subject||t.message||"—")} ${unreadBadge}</div>
+        <div class="item-sub">${esc(cat.name||t.category)} · ${TICKET_LANG_NAMES[t.lang]||t.lang} · ${TmI18n.t("tk_by")} ${esc(t.userName||"—")}${t.teamName?" · "+esc(t.teamName):""}${t.matcherinoId?" · #"+esc(t.matcherinoId):""} · ${new Date(t.createdAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:.25rem">💬 ${nMsgs} ${TmI18n.t("tk_msgs")} · ${TmI18n.t("tk_open_to_read")}${t.assignee?` · 👮 ${esc(t.assignee)}`:""}</div>
+      </div>
+      <span class="badge ${stCls}">${stTxt}</span>
+      <span style="color:var(--accent-strong);font-size:.9rem">›</span>
+    </div>`;
+}
+function renderTabTickets(){
+  const cfg=TICKET_CFG||{languages:["fr","en"],categories:[]};
+  const langs=cfg.languages||["fr","en"];
+  const cats=cfg.categories||[];
+  const langChips=[`<button class="chip-btn ${TICKETS_FILTER.lang==="all"?"active":""}" onclick="setTicketFilter('lang','all')">${TmI18n.t("tk_all")}</button>`]
+    .concat(langs.map(l=>`<button class="chip-btn ${TICKETS_FILTER.lang===l?"active":""}" onclick="setTicketFilter('lang','${l}')">${TICKET_LANG_NAMES[l]||l}</button>`)).join("");
+  const groups=ticketGroups(cfg);
+  const TICKET_STATUS_CLS={"open":"badge-open","in_progress":"badge-open","pending":"badge-pending","resolved":"badge-pending","closed":"badge-rejected"};
+  const stChips=["all","open","in_progress","pending","resolved","closed"].map(st=>`<button class="chip-btn ${TICKETS_FILTER.status===st?"active":""}" onclick="setTicketFilter('status','${st}')">${TmI18n.t("tk_st_"+st)}</button>`).join("");
+  // Filtres du cahier des charges : « mes tickets » (assignés à moi) · « urgents »
+  const extraChips=[
+    {k:"mine",label:TmI18n.t("tk_mine")},
+    {k:"urgent",label:TmI18n.t("tk_urgent")},
+  ].map(x=>`<button class="chip-btn ${TICKETS_FILTER[x.k]?"active":""}" onclick="TICKETS_FILTER.${x.k}=!TICKETS_FILTER.${x.k};loadTickets().then(()=>renderPanelContent())">${x.label}</button>`).join("");
+  const openCount=TICKETS_CACHE.filter(t=>["open","in_progress","pending"].includes(t.status)).length;
+  const unreadCount=TICKETS_CACHE.filter(t=>t.unread).length;
+  const activeCat=TICKETS_FILTER.cat;
+  // Groupe ouvert par défaut : le premier qui contient des tickets
+  const defaultOpenId=(groups.find(g=>TICKETS_CACHE.some(t=>cats.some(c=>ticketGroupOf(c,groups)===g.id&&c.id===t.category)))||{}).id||null;
+  // 🔔 Groupes repliables : chaque groupe (ex. 🏆 Compétition) a une cloche
+  // avec un point rouge = nombre de tickets ouverts liés à ce groupe.
+  const sections=groups.map(g=>{
+    const gcats=cats.filter(c=>ticketGroupOf(c,groups)===g.id);
+    if(!gcats.length) return "";
+    const gTickets=TICKETS_CACHE.filter(t=>gcats.some(c=>c.id===t.category));
+    const gOpen=gTickets.filter(t=>["open","in_progress","pending"].includes(t.status)).length;
+    const forcedOpen=activeCat!=="all"&&gcats.some(c=>c.id===activeCat);
+    const baseExpanded=TICKETS_UI.expanded[g.id]!==undefined?TICKETS_UI.expanded[g.id]:(g.id===defaultOpenId);
+    const expanded=(forcedOpen||baseExpanded)&&!(activeCat!=="all"&&!forcedOpen);
+    const visTickets=activeCat==="all"?gTickets:gTickets.filter(t=>t.category===activeCat);
+    const rows=visTickets.map(t=>ticketRowHtml(t,cfg)).join("");
+    const dot=gOpen>0?`<span style="position:absolute;top:-7px;right:-11px;min-width:17px;height:17px;border-radius:999px;background:#d64545;color:#fff;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px var(--card)">${gOpen>99?"99+":gOpen}</span>`:"";
+    return `<div class="card" style="padding:0;overflow:hidden;margin-bottom:.6rem">
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;cursor:pointer;user-select:none" onclick="toggleTicketGroup('${g.id}')">
+        <span style="font-size:1.05rem">${g.icon}</span>
+        <b style="flex:1;font-size:.9rem;color:var(--text)">${esc(g.name)}</b>
+        <span style="position:relative;display:inline-flex;font-size:.95rem;line-height:1" title="${gOpen} ${TmI18n.t("tk_open")}">🔔${dot}</span>
+        <span style="color:var(--sub);font-size:.9rem">${expanded?"▾":"▸"}</span>
+      </div>
+      ${expanded?`<div style="padding:.15rem .9rem .9rem;border-top:1px solid var(--b)">
+        <div class="chip-row" style="flex-wrap:wrap">
+          <button class="chip-btn ${activeCat==="all"?"active":""}" onclick="setTicketFilter('cat','all')">${TmI18n.t("tk_all")}</button>
+          ${gcats.map(c=>`<button class="chip-btn ${activeCat===c.id?"active":""}" onclick="setTicketFilter('cat','${c.id}')">${c.icon||"🎫"} ${esc(c.name||c.id)}</button>`).join("")}
+        </div>
+        ${rows||`<div class="empty" style="padding:.8rem"><div class="empty-icon">🎫</div>${TmI18n.t("tk_empty")}</div>`}
+      </div>`:""}
+    </div>`;
+  }).join("");
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("tk_title")} <span class="badge badge-open">${TICKETS_CACHE.length}</span>${openCount?` <span class="badge badge-open" style="background:rgba(47,158,99,.12);color:var(--green);border-color:rgba(47,158,99,.35)">🔴 ${openCount} ${TmI18n.t("tk_open")}</span>`:""}${unreadCount?` <span class="badge" style="background:rgba(214,69,69,.12);color:#d64545;border-color:rgba(214,69,69,.35)">🔔 ${unreadCount} ${TmI18n.t("tk_new_lower")}</span>`:""} <button class="btn btn-sm" style="margin-left:.5rem" onclick="clearAllTickets()">🗑️ ${TmI18n.t("tk_clear_all")}</button></div>
+      <div class="chip-row">${langChips}</div>
+      <div class="chip-row">${stChips}</div>
+      <div class="chip-row">${extraChips}</div>
+      <input class="input" style="max-width:280px;margin:.2rem 0 .8rem" placeholder="${TmI18n.t("search")}…" value="${esc(TICKETS_FILTER.q||"")}" oninput="TICKETS_FILTER.q=this.value;renderPanelContent()" aria-label="${TmI18n.t("search")}">
+      ${sections||`<div class="empty" style="padding:1rem"><div class="empty-icon">🎫</div>${TmI18n.t("tk_empty")}</div>`}
+    </div>`;
+}
+function toggleTicketGroup(id){
+  TICKETS_UI.expanded[id]=!TICKETS_UI.expanded[id];
+  renderPanelContent();
+}
+// 🗑️ Vider tous les tickets du tournoi (avec confirmation) — supprime aussi les salons Discord
+async function clearAllTickets(){
+  if(!confirm(TmI18n.t("tk_clear_all_confirm"))) return;
+  const d=await api("DELETE","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets");
+  if(d&&d.success){
+    TICKETS_CACHE=[];
+    toast(TmI18n.t("tk_clear_all_done")+(d.deleted?" ("+d.deleted+")":""),"ok");
+    renderPanelContent();
+  } else toast((d&&d.message)||"❌","err");
+}
+
+// 📖 Lecture complète d'un ticket : modal avec tout le contenu + messages + réponse
+function openTicket(id){
+  const t=TICKETS_CACHE.find(x=>x.id===id);
+  if(!t) return;
+  const langNames=TICKET_LANG_NAMES;
+  const cats=(TICKET_CFG&&TICKET_CFG.categories)||[];
+  const cat=cats.find(c=>c.id===t.category)||{icon:t.categoryIcon||"🎫",name:t.categoryName||t.category};
+  const TICKET_STATUS_CLS={"open":"badge-open","in_progress":"badge-open","pending":"badge-pending","resolved":"badge-pending","closed":"badge-rejected"};
+  const stTxt=TmI18n.t("tk_st_"+t.status)||t.status;
+  const stCls=TICKET_STATUS_CLS[t.status]||"badge-pending";
+  // Historique complet : message initial + réponses (jamais coupé, jamais remplacé par un aperçu)
+  const allMsgs=[...((t.messages&&t.messages.length)?t.messages:[])];
+  if(!allMsgs.length && t.message) allMsgs.push({by:t.userName,role:"organisateur",text:t.message,at:t.createdAt});
+  const msgs=allMsgs.map(m=>`
+    <div style="background:var(--card2);border:1px solid var(--b);border-radius:10px;padding:.7rem .85rem;margin-bottom:.55rem">
+      <div style="font-size:.68rem;color:var(--sub);margin-bottom:.3rem;display:flex;justify-content:space-between;gap:.5rem">
+        <b style="color:var(--accent-strong)">${esc(m.by||"—")} <span style="font-weight:600;color:var(--sub)">(${TmI18n.t("tk_role_"+(m.role||"organisateur"))})</span></b>
+        <span>${m.at?new Date(m.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}</span>
+      </div>
+      <div style="font-size:.8rem;color:var(--text);white-space:pre-wrap;line-height:1.55">${esc(m.text||"")}</div>
+    </div>`).join("")||`<div class="empty" style="padding:.8rem">${TmI18n.t("tk_no_msgs")}</div>`;
+  const catOpts=cats.map(c=>`<option value="${c.id}" ${c.id===t.category?"selected":""}>${c.icon||"🎫"} ${esc(c.name||c.id)}</option>`).join("");
+  // 👮 Staff du tournoi (pour l'assignation) + notes internes existantes
+  const staffNames=[(CURRENT_USER||{}).name].concat((((CURRENT_PANEL.settings||{}).staff)||[]).map(m=>m.name||"")).filter(Boolean);
+  const internalNotesHtml=Array.isArray(t.internalNotes)&&t.internalNotes.length
+    ? `<div style="margin-top:.7rem">${t.internalNotes.map(n=>`<div style="background:var(--card2);border:1px dashed var(--b);border-radius:8px;padding:.5rem .7rem;margin-bottom:.4rem">
+        <div style="font-size:.66rem;color:var(--sub);margin-bottom:.2rem">📝 ${esc(n.by||"")} · ${n.at?new Date(n.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}</div>
+        <div style="font-size:.76rem;color:var(--text);white-space:pre-wrap">${esc(n.text||"")}</div></div>`).join("")}</div>`
+    : "";
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem;box-shadow:0 10px 50px rgba(0,0,0,.5)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.7rem;margin-bottom:.9rem">
+      <div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span style="font-size:1.2rem">${cat.icon}</span>
+          <span class="badge badge-open">${esc(t.categoryName||t.category)}</span>
+          <span class="badge badge-pending">${langNames[t.lang]||esc(t.lang)}</span>
+          <span class="badge ${stCls}">${stTxt}</span>
+        </div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--text);margin-top:.5rem">${esc(t.subject||t.message||"—")}</div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:.25rem">${TmI18n.t("tk_by")} ${esc(t.userName||"—")}${t.teamName?" · "+esc(t.teamName):""}${t.matcherinoId?" · #"+esc(t.matcherinoId):""}${t.setMatch?" · "+esc(t.setMatch):""} · ${new Date(t.createdAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div>
+      </div>
+      <span style="cursor:pointer;color:var(--sub);font-size:1.1rem" onclick="this.closest('#tk-modal').remove()">✖</span>
+    </div>
+    <div style="font-size:.75rem;font-weight:700;color:var(--accent-strong);text-transform:uppercase;letter-spacing:.05em;margin:.4rem 0 .55rem">💬 ${TmI18n.t("tk_conversation")} (${allMsgs.length})</div>
+    <div id="tk-thread">${msgs}</div>
+    <div style="margin-top:.9rem">
+      <textarea id="tk-reply-text" class="input" rows="2" placeholder="${TmI18n.t("tk_reply_ph")}"></textarea>
+      <div style="display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="replyTicket('${t.id}')">↩️ ${TmI18n.t("tk_reply")}</button>
+        ${t.status==="open"||t.status==="pending"?`<button class="btn btn-gold" onclick="setTicketStatus('${t.id}','in_progress');document.getElementById('tk-modal').remove()">📥 ${TmI18n.t("tk_take")}</button>`:""}
+        ${t.status==="open"||t.status==="in_progress"?`<button class="btn btn-ghost" onclick="setTicketStatus('${t.id}','pending');document.getElementById('tk-modal').remove()">${TmI18n.t("tk_hold")}</button>`:""}
+        ${["open","in_progress","pending"].includes(t.status)?`<button class="btn" onclick="setTicketStatus('${t.id}','resolved');document.getElementById('tk-modal').remove()">✅ ${TmI18n.t("tk_resolve")}</button>`:`<button class="btn" onclick="setTicketStatus('${t.id}','open');document.getElementById('tk-modal').remove()">${TmI18n.t("tk_reopen")}</button>`}
+        ${t.status!=="closed"?`<button class="btn btn-danger" onclick="setTicketStatus('${t.id}','closed');document.getElementById('tk-modal').remove()">✕ ${TmI18n.t("tk_close")}</button>`:""}
+      </div>
+      <div class="form-row" style="margin-top:.8rem"><label>${TmI18n.t("tk_cat_change")}</label>
+        <select id="tk-modal-cat" class="input" style="max-width:220px">${catOpts}</select>
+        <button class="btn btn-sm" style="margin-left:.4rem" onclick="changeTicketCategory('${t.id}')">${TmI18n.t("tk_apply")}</button></div>
+      <div style="margin-top:1rem;border-top:1px solid var(--b);padding-top:.9rem">
+        <div style="font-size:.75rem;font-weight:700;color:var(--accent-strong);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.55rem">👮 ${TmI18n.t("tk_staff_zone")}</div>
+        <div class="grid2">
+          <div style="font-size:.72rem;color:var(--sub);margin-bottom:.45rem">👮 ${TmI18n.t("tk_responsible")} : <b style="color:var(--text)">${esc(t.assignee||TmI18n.t("tk_unassigned"))}</b></div>
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_assign")}</label>
+            <select id="tk-modal-assignee" class="input" style="max-width:100%">
+              <option value="">${TmI18n.t("tk_unassigned")}</option>
+              ${staffNames.map(n=>`<option value="${esc(n)}" ${t.assignee===n?"selected":""}>${esc(n)}</option>`).join("")}
+            </select></div>
+          <div class="form-row" style="margin:0;display:flex;align-items:flex-end"><label class="checkbox" style="margin:0"><input type="checkbox" id="tk-modal-urgent" ${t.urgent?"checked":""}> ${TmI18n.t("tk_urgent")}</label></div>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="updateTicketMeta('${t.id}')">💾 ${TmI18n.t("tn_save")}</button>
+          <button class="btn btn-sm" style="border-color:rgba(43,127,174,.45);color:var(--accent-strong)" onclick="transferTicket('${t.id}')">🔄 ${TmI18n.t("tk_transfer")}</button>
+        </div>
+        <div class="form-row" style="margin-top:.8rem"><label>📝 ${TmI18n.t("tk_internal_note")}</label>
+          <textarea id="tk-modal-note" class="input" rows="2" placeholder="${TmI18n.t("tk_internal_note_ph")}"></textarea></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:.4rem" onclick="addInternalNote('${t.id}')">➕ ${TmI18n.t("tk_internal_add")}</button>
+        ${internalNotesHtml}
+      </div>
+      <span id="tk-modal-msg" class="msg"></span>
+    </div>
+  </div>`;
+  ov.firstElementChild.id="tk-modal";
+  document.body.appendChild(ov);
+  // Marquer lu automatiquement à l'ouverture (badge 🔔 retiré)
+  if(t.unread){ api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(t.id)+"/read",{}).then(()=>{ t.unread=false; }); }
+}
+async function replyTicket(id){
+  const ta=document.getElementById("tk-reply-text");
+  const text=ta?ta.value.trim():"";
+  const msg=document.getElementById("tk-modal-msg");
+  if(!text){ if(msg){ msg.textContent=TmI18n.t("comm_fill"); msg.className="msg msg-err"; } return; }
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id)+"/reply",{message:text});
+  if(d&&d.success){
+    const t=TICKETS_CACHE.find(x=>x.id===id); if(t){ t.messages=d.ticket.messages; t.status=d.ticket.status; }
+    const th=document.getElementById("tk-thread");
+    if(th){ const last=d.ticket.messages[d.ticket.messages.length-1];
+      th.insertAdjacentHTML("beforeend",`<div style="background:var(--card2);border:1px solid var(--b);border-radius:10px;padding:.7rem .85rem;margin-bottom:.55rem">
+        <div style="font-size:.68rem;color:var(--sub);margin-bottom:.3rem;display:flex;justify-content:space-between;gap:.5rem"><b style="color:var(--accent-strong)">${esc(last.by)} <span style="font-weight:600;color:var(--sub)">(${TmI18n.t("tk_role_organisateur")})</span></b><span>${new Date(last.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span></div>
+        <div style="font-size:.8rem;color:var(--text);white-space:pre-wrap">${esc(last.text)}</div></div>`);
+      if(ta) ta.value="";
+    }
+  } else if(msg){ msg.textContent=(d&&d.message)||"❌"; msg.className="msg msg-err"; }
+}
+async function changeTicketCategory(id){
+  const sel=document.getElementById("tk-modal-cat");
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id),{status:(TICKETS_CACHE.find(x=>x.id===id)||{}).status||"open",category:sel?sel.value:"team"});
+  const msg=document.getElementById("tk-modal-msg");
+  if(d&&d.success){ const t=TICKETS_CACHE.find(x=>x.id===id); if(t){ t.category=d.ticket.category; t.status=d.ticket.status; }
+    if(msg){ msg.textContent=TmI18n.t("tk_updated"); msg.className="msg msg-ok"; } }
+  else if(msg){ msg.textContent=(d&&d.message)||"❌"; msg.className="msg msg-err"; }
+}
+function setTicketFilter(k,v){
+  TICKETS_FILTER[k]=v;
+  if(k==="cat"){ renderPanelContent(); return; } // catégorie = filtre local (groupes repliables)
+  loadTickets().then(()=>renderPanelContent());
+}
+// 👮 Assignation staff + urgent (champs réels — sauvegardés côté serveur)
+async function updateTicketMeta(id){
+  const t=TICKETS_CACHE.find(x=>x.id===id);
+  if(!t) return;
+  const assignee=(document.getElementById("tk-modal-assignee")||{}).value||"";
+  const urgent=!!(document.getElementById("tk-modal-urgent")||{}).checked;
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id),{
+    status:t.status||"open", assignee, urgent,
+  });
+  const msg=document.getElementById("tk-modal-msg");
+  if(d&&d.success){ t.assignee=assignee; t.urgent=urgent; if(msg){ msg.textContent=TmI18n.t("tn_saved"); msg.className="msg msg-ok"; } }
+  else if(msg){ msg.textContent=(d&&d.message)||"❌"; msg.className="msg msg-err"; }
+}
+// 🔄 Transférer le ticket à un autre admin du tournoi (l'ancien se retire, le nouveau gère jusqu'à résolution)
+async function transferTicket(id){
+  const sel=document.getElementById("tk-modal-assignee");
+  const name=sel?sel.value:"";
+  const msg=document.getElementById("tk-modal-msg");
+  if(!name){ if(msg){ msg.textContent=TmI18n.t("tk_pick_staff"); msg.className="msg msg-err"; } return; }
+  const urgent=!!(document.getElementById("tk-modal-urgent")||{}).checked;
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id),{
+    status:(TICKETS_CACHE.find(x=>x.id===id)||{}).status||"open", assignee:name, urgent,
+  });
+  if(d&&d.success){
+    const t=TICKETS_CACHE.find(x=>x.id===id); if(t){ t.assignee=name; t.urgent=urgent; }
+    if(msg){ msg.textContent=TmI18n.t("tk_transferred"); msg.className="msg msg-ok"; }
+    await loadTickets(); renderPanelContent();
+  } else if(msg){ msg.textContent=(d&&d.message)||"❌"; msg.className="msg msg-err"; }
+}
+// 📝 Note interne (visible uniquement par l'organisateur — jamais envoyée au créateur)
+async function addInternalNote(id){
+  const ta=document.getElementById("tk-modal-note");
+  const note=ta?ta.value.trim():"";
+  if(!note){ toast(TmI18n.t("comm_fill"),"err"); return; }
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id),{
+    status:(TICKETS_CACHE.find(x=>x.id===id)||{}).status||"open", internalNote:note,
+  });
+  if(d&&d.success){
+    const t=TICKETS_CACHE.find(x=>x.id===id); if(t) t.internalNotes=d.ticket.internalNotes;
+    if(ta) ta.value="";
+    toast(TmI18n.t("tk_note_added"),"ok");
+    // Re-ouvre proprement pour afficher la note
+    document.getElementById("tk-modal")&&document.getElementById("tk-modal").remove();
+    openTicket(id);
+  } else toast((d&&d.message)||"❌","err");
+}
+async function setTicketStatus(id,status){
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets/"+encodeURIComponent(id),{status});
+  if(d&&d.success){
+    await loadTickets();
+    // Re-rend le contenu sous la modale (si ouverte) + le panneau
+    renderPanelContent();
+    toast(TmI18n.t("tk_st_changed"),"ok");
+  } else toast((d&&d.message)||"❌","err");
+}
+
+// ── 📈 Onglet Statistiques (cahier des charges : données réelles, jamais inventées) ──
+let STATS_TICKETS_COUNT=0, STATS_TICKETS_STATUS=[];
+let STATS_ANNOUNCES_COUNT=0;
+async function loadStatsData(){
+  try{
+    const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/tickets");
+    if(d&&d.success){ STATS_TICKETS_COUNT=d.tickets.length; STATS_TICKETS_STATUS=d.tickets; }
+  }catch(e){}
+  try{
+    const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announcements");
+    if(d&&d.success) STATS_ANNOUNCES_COUNT=d.announcements.length;
+  }catch(e){}
+}
+// 📊 Graphiques simples en CSS (règle 20) — barres horizontales proportionnelles, données réelles
+function statBar(title, groups, colorMap){
+  const total=groups.reduce((s,g)=>s+g.n,0);
+  if(!total) return "";
+  const bars=groups.map(g=>{
+    const pct=Math.round((g.n/total)*100);
+    const col=colorMap[g.k]||"var(--accent)";
+    return `<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem">
+      <span style="width:110px;font-size:.72rem;color:var(--sub);flex-shrink:0">${esc(g.label)}</span>
+      <div style="flex:1;background:var(--card2);border-radius:6px;height:14px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${col};border-radius:6px"></div></div>
+      <span style="width:34px;font-size:.74rem;font-weight:800;color:var(--text);text-align:right">${g.n}</span>
+    </div>`;
+  }).join("");
+  return `<div class="card"><div class="section-title" style="margin-top:0">${title}</div>${bars}</div>`;
+}
+function renderTabStats(){
+  const t=CURRENT_PANEL.tournament||{}, an=t.analytics||{}, br=t.bracket||{};
+  const teams=(typeof t.teams==="number"&&t.teams>0)?t.teams:(t.teamsList||[]).length;
+  const players=(Number(t.participantsCount)>0)?Number(t.participantsCount):(t.participants||[]).length;
+  const msgs=(CURRENT_PANEL.messages||[]).length;
+  const staff=(CURRENT_PANEL.settings&&CURRENT_PANEL.settings.staff||[]).length;
+  const servers=(CURRENT_PANEL.discordServers||[]).length;
+  const row=(l,r,strong)=>`<tr><td style="color:var(--sub)">${l}</td><td style="text-align:right;font-weight:800;color:${strong?"var(--accent-strong)":"var(--text)"}">${r}</td></tr>`;
+  const brStatus=br.status?esc(String(br.status)):"—";
+  // Progression des matchs (bracket réel) — règle 20, jamais inventée
+  const matchGroups=["waiting","ready","in-progress","paused","complete","canceled","problem"].map(k=>({
+    k, n:(br.matches||[]).filter(m=>m.status===k).length,
+    label:SETS_STATUS_LABEL[k]||k,
+  })).filter(g=>g.n>0);
+  const matchColors={"waiting":"var(--b2)",ready:"#2b7fae","in-progress":"#2f9e63",paused:"#b7791f",complete:"#2f9e63",canceled:"#d64545",problem:"#d64545"};
+  // Tickets par statut (réels)
+  const tkGroups=["open","in_progress","pending","resolved","closed"].map(k=>({
+    k, n:(STATS_TICKETS_STATUS||[]).filter(x=>x.status===k).length,
+    label:TmI18n.t("tk_st_"+k)||k,
+  })).filter(g=>g.n>0);
+  const tkColors={"open":"#2b7fae",in_progress:"#b7791f",pending:"#b7791f",resolved:"#2f9e63",closed:"var(--b2)"};
+  const chartMatches=statBar("⚔️ "+TmI18n.t("st_chart_matches"), matchGroups, matchColors);
+  const chartTickets=statBar("🎫 "+TmI18n.t("st_chart_tickets"), tkGroups, tkColors);
+  return `
+    <div class="grid2">
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("st_tournament")}</div>
+        <table class="meta" style="width:100%">
+          ${row(TmI18n.t("st_teams_count"),teams||"—",true)}
+          ${row(TmI18n.t("st_players_count"),players||"—",true)}
+          ${row(TmI18n.t("st_matchs_count"),(br.status&&br.status!=="ready"?(br.actualSize||br.size||0):0)||"—")}
+          ${row(TmI18n.t("st_br_status"),brStatus)}
+          ${row(TmI18n.t("st_type"),esc(t.type||"—"))}
+          ${row(TmI18n.t("st_created"),t.created?esc(t.created):"—")}
+        </table>
+      </div>
+      <div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("st_activity")}</div>
+        <table class="meta" style="width:100%">
+          ${row(TmI18n.t("st_tickets_count"),STATS_TICKETS_COUNT,true)}
+          ${row(TmI18n.t("st_announces_count"),STATS_ANNOUNCES_COUNT)}
+          ${row(TmI18n.t("st_messages_count"),msgs)}
+          ${row(TmI18n.t("st_staff_count"),staff)}
+          ${row(TmI18n.t("st_servers_count"),servers)}
+          ${row(TmI18n.t("st_visits"),(Number(t.visits)>0)?t.visits:"—")}
+        </table>
+      </div>
+    </div>
+    ${chartMatches}
+    ${chartTickets}
+    <div class="card"><div class="section-title">${TmI18n.t("st_analytics")}</div>
+      ${an&&Object.keys(an).length?`<table class="meta" style="width:100%">${Object.entries(an).map(([k,v])=>row(esc(k),esc(String(v??"—")))).join("")}</table>`:`<div class="empty" style="padding:1rem"><div class="empty-icon">📊</div>${TmI18n.t("st_empty")}</div>`}
+    </div>`;
+}
+
+// ── 📡 Onglet Communication (cahier des charges : annonces → Discord / Matcherino) ──
+let ANNOUNCES_CACHE=[];
+async function loadAnnounces(){
+  const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announcements");
+  if(d&&d.success) ANNOUNCES_CACHE=d.announcements||[];
+}
+function renderTabComm(){
+  const hasServer=(CURRENT_PANEL.discordServers||[]).length>0;
+  const hasChannel=!!(CURRENT_PANEL.settings&&CURRENT_PANEL.settings.discordChannel);
+  const rows=ANNOUNCES_CACHE.map(a=>{
+    // ⏰ Badges programmation / automatique
+    const sched=a.scheduledAt?`<span class="badge badge-pending">⏰ ${new Date(a.scheduledAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span>`
+      :a.trigger==="checkin_start"?`<span class="badge badge-pending">📋 ${TmI18n.t("comm_trigger_checkin")}</span>`
+      :a.trigger==="tournament_start"?`<span class="badge badge-pending">🚀 ${TmI18n.t("comm_trigger_start")}</span>`:"";
+    const state=(a.draft?`<span class="badge badge-pending">📝 ${TmI18n.t("comm_draft")}</span>`:"")
+      +(a.firedAt?`<span class="badge badge-open" style="background:rgba(47,158,99,.12);color:var(--green);border-color:rgba(47,158,99,.35)">✅ ${TmI18n.t("comm_sent")}</span>`
+        :((a.scheduledAt||a.trigger)?`<span class="badge badge-pending">⏳ ${TmI18n.t("comm_pending")}</span>`:""));
+    const dst=a.toDiscord?" · 🤖 "+(a.sentDiscord?TmI18n.t("comm_sent"):TmI18n.t("comm_notsent")):"";
+    return `<div class="item-card">
+    <div class="item-body">
+      <div class="item-title">${esc(a.text)} ${sched} ${state}</div>
+      <div class="item-sub">${TmI18n.t("comm_by")} ${esc(a.by)} · ${new Date(a.createdAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${dst}${a.toMatcherino?" · 🌐 "+TmI18n.t("comm_matcherino_only"):""}</div>
+      ${a.discordError?`<div style="font-size:.7rem;color:var(--red);margin-top:.3rem">⚠️ ${esc(a.discordError)}</div>`:""}
+    </div>
+    <div class="item-actions" style="gap:.35rem">
+      ${a.draft?`<button class="btn btn-sm" onclick="loadAnnounceDraft('${a.id}')">✏️ ${TmI18n.t("comm_edit")}</button>`:""}
+      ${!a.draft?`<button class="btn btn-sm" onclick="resendAnnounce('${a.id}')">↩️ ${TmI18n.t("comm_resend")}</button>`:""}
+      <button class="btn btn-sm" onclick="deleteAnnounce('${a.id}')">🗑️ ${TmI18n.t("comm_delete")}</button>
+    </div>
+  </div>`;
+  }).join("")||`<div class="empty" style="padding:1rem"><div class="empty-icon">📡</div>${TmI18n.t("comm_empty")}</div>`;
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("comm_title")}</div>
+      <div class="form-row"><label>${TmI18n.t("comm_message")}</label><textarea id="comm-text" class="input" rows="4" placeholder="${TmI18n.t("comm_ph")}"></textarea></div>
+      <label class="checkbox"><input id="comm-discord" type="checkbox" ${hasServer&&hasChannel?"checked":""}> ${TmI18n.t("comm_to_discord")}</label>
+      <label class="checkbox"><input id="comm-matcherino" type="checkbox"> ${TmI18n.t("comm_to_matcherino")}</label>
+      <div id="comm-status" style="font-size:.72rem;color:var(--sub);margin-top:.5rem;line-height:1.6">${!hasServer?TmI18n.t("comm_no_server"):(!hasChannel?TmI18n.t("comm_no_channel"):TmI18n.t("comm_ready"))}</div>
+      <div style="margin-top:.9rem;display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="previewAnnounce()">👁️ ${TmI18n.t("comm_preview")}</button>
+        <button class="btn btn-primary" onclick="sendAnnounce(false)">${TmI18n.t("comm_send")}</button>
+        <button class="btn" onclick="sendAnnounce(true)">📝 ${TmI18n.t("comm_draft_save")}</button>
+        <span id="comm-msg" class="msg"></span></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0">⏰ ${TmI18n.t("comm_schedule")}</div>
+      <div class="form-row"><label>${TmI18n.t("comm_message")}</label><textarea id="comm-sched-text" class="input" rows="3" placeholder="${TmI18n.t("comm_ph")}"></textarea></div>
+      <div class="form-row"><label>${TmI18n.t("comm_sched_mode")}</label>
+        <select id="comm-sched-mode" class="input" style="max-width:320px" onchange="commSchedMode()">
+          <option value="datetime">🕐 ${TmI18n.t("comm_sched_datetime")}</option>
+          <option value="checkin">📋 ${TmI18n.t("comm_trigger_checkin")}</option>
+          <option value="start">🚀 ${TmI18n.t("comm_trigger_start")}</option>
+        </select></div>
+      <div id="comm-sched-datetime-wrap"><div class="form-row"><label>${TmI18n.t("comm_sched_when")}</label><input id="comm-sched-datetime" type="datetime-local" class="input" style="max-width:280px"></div></div>
+      <label class="checkbox"><input id="comm-sched-discord" type="checkbox" checked> 🤖 ${TmI18n.t("comm_to_discord")}</label>
+      <div style="margin-top:.8rem"><button class="btn btn-primary" onclick="scheduleAnnounce()">⏰ ${TmI18n.t("comm_schedule_btn")}</button> <span id="comm-sched-msg" class="msg"></span></div>
+    </div>
+    <div class="card"><div class="section-title">${TmI18n.t("comm_history")} <span class="badge badge-open">${ANNOUNCES_CACHE.length}</span></div>${rows}</div>`;
+}
+// ⏰ Changer le mode de programmation (date fixe vs automatique)
+function commSchedMode(){
+  const wrap=document.getElementById("comm-sched-datetime-wrap");
+  if(wrap) wrap.style.display=(document.getElementById("comm-sched-mode").value==="datetime")?"":"none";
+}
+// ⏰ Programmer une annonce (date fixe ou déclencheur automatique)
+async function scheduleAnnounce(){
+  const el=document.getElementById("comm-sched-msg");
+  const text=document.getElementById("comm-sched-text").value.trim();
+  if(!text){ el.textContent=TmI18n.t("comm_fill"); el.className="msg msg-err"; return; }
+  const mode=document.getElementById("comm-sched-mode").value;
+  let scheduledAt=null, trigger=null;
+  if(mode==="datetime"){
+    const v=document.getElementById("comm-sched-datetime").value;
+    if(!v){ el.textContent=TmI18n.t("comm_sched_err_time"); el.className="msg msg-err"; return; }
+    scheduledAt=new Date(v).getTime();
+    if(!(scheduledAt>Date.now())){ el.textContent=TmI18n.t("comm_sched_err_date"); el.className="msg msg-err"; return; }
+  } else {
+    trigger=mode==="checkin"?"checkin_start":"tournament_start";
+  }
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announce",{
+    message:text,
+    toDiscord:!!document.getElementById("comm-sched-discord").checked,
+    toMatcherino:false,
+    scheduledAt, trigger,
+  });
+  if(d&&d.success){
+    el.textContent=TmI18n.t("comm_scheduled"); el.className="msg msg-ok";
+    document.getElementById("comm-sched-text").value="";
+    await loadAnnounces(); renderPanelContent();
+  } else { el.textContent=(d&&d.message)||"❌"; el.className="msg msg-err"; }
+}
+// ↩️ Renvoyer une annonce depuis l'historique
+async function resendAnnounce(id){
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announcements/"+encodeURIComponent(id)+"/resend",{});
+  if(d&&d.success){ toast(TmI18n.t("comm_resent"),"ok"); await loadAnnounces(); renderPanelContent(); }
+  else toast((d&&d.message)||"❌","err");
+}
+// 🗑️ Supprimer une annonce de l'historique
+async function deleteAnnounce(id){
+  if(!confirm(TmI18n.t("comm_delete_confirm"))) return;
+  const d=await api("DELETE","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announcements/"+encodeURIComponent(id));
+  if(d&&d.success){ toast(TmI18n.t("comm_deleted"),"ok"); await loadAnnounces(); renderPanelContent(); }
+  else toast((d&&d.message)||"❌","err");
+}
+// 👁️ Aperçu de l'annonce avant publication (modale propre)
+function previewAnnounce(){
+  const text=document.getElementById("comm-text").value.trim();
+  if(!text){ toast(TmI18n.t("comm_fill"),"err"); return; }
+  const toDiscord=!!document.getElementById("comm-discord").checked;
+  const toMatcherino=!!document.getElementById("comm-matcherino").checked;
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+      <div style="font-size:1rem;font-weight:800">👁️ ${TmI18n.t("comm_preview")}</div>
+      <span style="cursor:pointer;color:var(--sub)" aria-label="${TmI18n.t("close")}" onclick="this.closest('[role=dialog]').parentElement.remove()">✖</span></div>
+    <div style="font-size:.72rem;color:var(--sub);margin-bottom:.7rem">📢 <b>${esc((CURRENT_PANEL.tournament||{}).name||"")}</b>${toDiscord?" · 🤖 Discord":""}${toMatcherino?" · 🌐 Matcherino":""}</div>
+    <div style="background:var(--card2);border:1px solid var(--b);border-radius:10px;padding:.8rem 1rem;font-size:.82rem;line-height:1.6;white-space:pre-wrap;color:var(--text)">${esc(text)}</div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+async function sendAnnounce(draft){
+  const el=document.getElementById("comm-msg");
+  const text=document.getElementById("comm-text").value.trim();
+  if(!text){ el.textContent=TmI18n.t("comm_fill"); el.className="msg msg-err"; return; }
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/announce",{
+    message:text,
+    toDiscord:document.getElementById("comm-discord").checked,
+    toMatcherino:document.getElementById("comm-matcherino").checked,
+    draft:!!draft,
+  });
+  if(d&&d.success){
+    el.textContent=draft?TmI18n.t("comm_draft_saved"):(TmI18n.t("comm_sent_ok")+(d.matcherinoNote?" — "+d.matcherinoNote:""));
+    el.className="msg msg-ok";
+    if(!draft) document.getElementById("comm-text").value="";
+    await loadAnnounces(); renderPanelContent();
+  } else { el.textContent=(d&&d.message)||"❌"; el.className="msg msg-err"; }
+}
+// ✏️ Recharger un brouillon dans l'éditeur pour le modifier / publier
+function loadAnnounceDraft(id){
+  const a=ANNOUNCES_CACHE.find(x=>x.id===id);
+  if(!a) return;
+  const ta=document.getElementById("comm-text");
+  if(ta) ta.value=a.text;
+  const cbD=document.getElementById("comm-discord");
+  if(cbD) cbD.checked=!!a.toDiscord;
+  const cbM=document.getElementById("comm-matcherino");
+  if(cbM) cbM.checked=!!a.toMatcherino;
+  toast(TmI18n.t("comm_draft_loaded"),"info");
+}
+
+// ── Onglet Multi-stream (T4) ──
+function renderTabMultiStream(){
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("ms_title")}</div>
+    <div class="empty" style="padding:1.6rem 1rem"><div class="empty-icon">🎬</div>${TmI18n.t("ms_desc")}</div>
+  </div>`;
+}
+
+// ── Onglet Staff (T1+) — membres classiques + comptes STAFF temporaires (cahier des charges) ──
+let STAFF_ACCOUNTS = null; // cache des comptes STAFF du tournoi (rechargé à chaque rendu d'onglet)
+let STAFF_NEW_CREDENTIALS = null; // identifiants du dernier compte créé (affichés une fois)
+function renderTabStaff(){
+  const s=CURRENT_PANEL.settings||{};
+  const staff=s.staff||[];
+  const tier=CURRENT_PANEL.tier?CURRENT_PANEL.tier.tier:0;
+  const limit=tier>=2?null:(tier>=1?5:0);
+  const rows=staff.map(m=>`<div class="item-card">
+    <div class="item-body">
+      <div class="item-title">${esc(m.name)}</div>
+      <div class="item-sub">${esc(m.role||"")}${m.matcherinoId?" · #"+esc(m.matcherinoId):""}</div>
+    </div>
+    <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="removeStaff('${esc(m.id)}')">✕</button></div>
+  </div>`).join("")||`<div class="empty" style="padding:1rem"><div class="empty-icon">👥</div>${TmI18n.t("staff_empty")}</div>`;
+  const limitNote=limit?`<div style="font-size:.68rem;color:var(--sub);margin-bottom:.6rem">${TmI18n.t("staff_limit",{lim:limit,used:staff.length})}</div>`:"";
+  const roleOpts=["arbitre","moderateur","support","observateur","responsable_match"].map(r=>`<option value="${r}">${TmI18n.t("staff_role_"+r)}</option>`).join("");
+  // Comptes STAFF : on recharge depuis le serveur à chaque affichage de l'onglet.
+  const accWrap=`<div class="card" style="margin-top:1rem">
+      <div class="section-title">${TmI18n.t("staff_acc_title")}</div>
+      <div style="font-size:.72rem;color:var(--sub);margin-bottom:.8rem;line-height:1.5">${TmI18n.t("staff_acc_desc")}</div>
+      <div id="staff-acc-list"><div class="empty" style="padding:.8rem">${TmI18n.t("loading")}…</div></div>
+      <div class="grid2" style="margin-top:1rem">
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_acc_new_name")}</label><input id="sac-name" class="input"></div>
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_acc_new_role")}</label><select id="sac-role" class="input">${roleOpts}</select></div>
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_acc_new_days")}</label><input id="sac-days" class="input" type="number" min="0" max="365" placeholder=""></div>
+        <div class="form-row" style="margin:0;display:flex;align-items:flex-end"><button class="btn btn-primary" style="width:100%" onclick="createStaffAccount()">${TmI18n.t("staff_acc_create")}</button></div>
+      </div>
+      <div id="sac-msg" class="msg"></div>
+      <div id="sac-cred" style="display:none;margin-top:.8rem;padding:.9rem;border:1px dashed var(--accent);border-radius:10px;background:var(--bg-card)"></div>
+    </div>`;
+  const html=`
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("staff_title")}</div>
+      ${limitNote}
+      ${rows}
+      <div class="grid2" style="margin-top:1rem">
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_add_name")}</label><input id="st-name" class="input"></div>
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_add_role")}</label><input id="st-role" class="input" placeholder="admin, cast, mod…"></div>
+        <div class="form-row" style="margin:0"><label>${TmI18n.t("staff_add_mid")}</label><input id="st-mid" class="input"></div>
+        <div class="form-row" style="margin:0;display:flex;align-items:flex-end"><button class="btn btn-primary" style="width:100%" onclick="addStaff()">${TmI18n.t("staff_add")}</button></div>
+      </div>
+      <div id="st-msg" class="msg"></div>
+    </div>
+    ${accWrap}`;
+  setTimeout(()=>{ loadStaffAccounts(); }, 0);
+  return html;
+}
+async function loadStaffAccounts(){
+  const wrap=document.getElementById("staff-acc-list");
+  if(!wrap) return;
+  const d=await api("GET","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/staff/accounts");
+  if(!d.success){ wrap.innerHTML=`<div class="empty" style="padding:.8rem">${TmI18n.t("err_generic")}</div>`; return; }
+  STAFF_ACCOUNTS=d.accounts||[];
+  renderStaffAccounts();
+}
+function renderStaffAccounts(){
+  const wrap=document.getElementById("staff-acc-list");
+  if(!wrap) return;
+  const list=STAFF_ACCOUNTS||[];
+  const statusBadge={
+    active:[TmI18n.t("staff_acc_status_active"),"badge badge-open"],
+    disabled:[TmI18n.t("staff_acc_status_disabled"),"badge badge-closed"],
+    expired:[TmI18n.t("staff_acc_status_expired"),"badge badge-closed"],
+  };
+  const rows=list.map(a=>{
+    const sb=statusBadge[a.status]||[a.status,"badge"];
+    const expires=a.expiresAt?new Date(a.expiresAt).toLocaleDateString("fr-FR"):TmI18n.t("staff_acc_end");
+    const last=a.lastLogin?new Date(a.lastLogin).toLocaleString("fr-FR"):TmI18n.t("staff_acc_never");
+    const perms=(a.permissions||[]).map(p=>`<span style="display:inline-block;font-size:.6rem;background:var(--bg-soft);padding:2px 7px;border-radius:999px;margin:2px 3px 0 0;color:var(--text)">${esc(p)}</span>`).join("");
+    return `<div class="item-card">
+      <div class="item-body">
+        <div class="item-title">${esc(a.staffId)} <span class="${sb[1]}">${sb[0]}</span></div>
+        <div class="item-sub">${esc(a.name)} · ${esc(a.roleLabel||a.role)}</div>
+        <div style="font-size:.65rem;color:var(--sub);margin-top:.25rem">${TmI18n.t("staff_acc_expires")} : ${esc(expires)} · ${TmI18n.t("staff_acc_last_login")} : ${esc(last)}</div>
+        <div style="margin-top:.4rem">${perms||""}</div>
+      </div>
+      <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="deleteStaffAccount('${esc(a.id)}','${esc(a.staffId)}')">✕</button></div>
+    </div>`;
+  }).join("")||`<div class="empty" style="padding:.8rem"><div class="empty-icon">👮</div>${TmI18n.t("staff_acc_empty")}</div>`;
+  wrap.innerHTML=rows;
+}
+async function createStaffAccount(){
+  const name=document.getElementById("sac-name").value.trim();
+  const role=document.getElementById("sac-role").value;
+  const days=parseInt(document.getElementById("sac-days").value||"0",10)||0;
+  const msg=document.getElementById("sac-msg");
+  if(!name){ if(msg){ msg.textContent="❌ "+TmI18n.t("staff_add_name"); msg.className="msg msg-err"; } return; }
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/staff/account",{name,role,expiresInDays:days});
+  if(d.success){
+    STAFF_NEW_CREDENTIALS=d.account;
+    const cred=document.getElementById("sac-cred");
+    if(cred){
+      cred.style.display="block";
+      cred.innerHTML=`<div style="font-weight:800;margin-bottom:.5rem">${TmI18n.t("staff_acc_credentials")}</div>
+        <div style="display:grid;grid-template-columns:auto 1fr auto;gap:.5rem;align-items:center;font-size:.78rem">
+          <span style="color:var(--sub)">${TmI18n.t("staff_acc_id")}</span><code>${esc(d.account.staffId)}</code>
+          <button class="btn btn-sm" onclick="copyStaffCred('staffId')">${TmI18n.t("staff_acc_copy")}</button>
+          <span style="color:var(--sub)">${TmI18n.t("staff_acc_password")}</span><code>${esc(d.account.password)}</code>
+          <button class="btn btn-sm" onclick="copyStaffCred('password')">${TmI18n.t("staff_acc_copy")}</button>
+        </div>
+        <div style="font-size:.65rem;color:var(--sub);margin-top:.5rem">${d.account.roleLabel}${d.account.expiresInDays?" · "+d.account.expiresInDays+" j":""}</div>`;
+    }
+    if(msg){ msg.textContent="✅ "+TmI18n.t("staff_acc_created"); msg.className="msg msg-ok"; }
+    loadStaffAccounts();
+  } else if(msg){ msg.textContent="❌ "+(d.message||TmI18n.t("err_generic")); msg.className="msg msg-err"; }
+}
+async function copyStaffCred(kind){
+  const c=STAFF_NEW_CREDENTIALS;
+  if(!c) return;
+  try{ await navigator.clipboard.writeText(c[kind]); toast(TmI18n.t("staff_acc_copied"),"ok"); }catch(e){}
+}
+async function deleteStaffAccount(accountId, staffId){
+  confirmModal(TmI18n.t("staff_acc_delete_confirm"), async ()=>{
+    const d=await api("DELETE","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/staff/account/"+encodeURIComponent(accountId));
+    if(d.success){ toast(TmI18n.t("staff_acc_deleted")+" · "+staffId,"ok"); loadStaffAccounts(); }
+    else toast((d&&d.message)||TmI18n.t("err_generic"),"err");
+  },{danger:true, icon:"🗑️"});
+}
+async function addStaff(){
+  const name=document.getElementById("st-name").value.trim();
+  const role=document.getElementById("st-role").value.trim();
+  const mid=document.getElementById("st-mid").value.trim();
+  if(!name){ return; }
+  const d=await api("POST","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/staff",{name,role,matcherinoId:mid});
+  const msg=document.getElementById("st-msg");
+  if(d.success){ CURRENT_PANEL.settings.staff=d.staff; renderPanelContent(); }
+  else if(msg){ msg.textContent=d.message||"❌"; msg.className="msg msg-err"; }
+}
+async function removeStaff(staffId){
+  const m=CURRENT_PANEL.settings.staff.find(x=>String(x.id)===String(staffId));
+  confirmModal((m?m.name:"")+"\n\n"+TmI18n.t("staff_remove_confirm"), async ()=>{
+    const d=await api("DELETE","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/staff/"+encodeURIComponent(staffId));
+    if(d.success){ CURRENT_PANEL.settings.staff=d.staff; renderPanelContent(); toast(TmI18n.t("staff_removed"),"ok"); }
+    else toast((d&&d.message)||TmI18n.t("err_generic"),"err");
+  },{danger:true, icon:"🗑️"});
+}
+
+// ── Onglet Discord (nouveau flux : code d'activation + /activate, plus de demande) ──
+function renderTabDiscord(){
+  const servers=CURRENT_PANEL.discordServers||[];
+  const srvRows=servers.map(sv=>`<div class="item-card">
+    <div class="item-body"><div class="item-title">${esc(sv.name)}</div>
+    <div class="item-sub">#${esc(sv.serverId||"—")} · activé ${new Date(sv.activatedAt||sv.approvedAt||Date.now()).toLocaleDateString("fr-FR")}</div></div>
+    <div class="badge badge-open">✅</div></div>`).join("")||`<div class="empty" style="padding:1rem"><div class="empty-icon">🔌</div>${TmI18n.t("dc_no_servers")}</div>`;
+  const code=esc((CURRENT_USER&&CURRENT_USER.activationCode)||"");
+  const invite=CURRENT_BOT_INVITE||"";
+  // Règle 16 : état clair quand aucun serveur n'est connecté
+  const statusBox=servers.length?`<div class="item-card">
+      <div style="font-size:1.2rem">🟢</div>
+      <div class="item-body"><div class="item-title">${TmI18n.t("dc_connected")}</div>
+      <div class="item-sub">${servers.length} ${TmI18n.t("dc_servers")}</div></div>
+    </div>`:`<div class="item-card">
+      <div style="font-size:1.2rem">⚫</div>
+      <div class="item-body"><div class="item-title">${TmI18n.t("dc_not_connected")}</div>
+      <div class="item-sub">${TmI18n.t("dc_not_connected_desc")}</div></div>
+    </div>`;
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("dc_title")}</div>
+      ${statusBox}
+      <div class="item-card">
+        <div class="item-body">
+          <div class="item-title">${TmI18n.t("dc_code_title")}</div>
+          <div class="item-sub">${TmI18n.t("dc_code_hint")}</div>
+        </div>
+        <div class="badge badge-open" style="font-size:1rem;letter-spacing:.1em;padding:.5rem .85rem">${code||"—"}</div>
+      </div>
+      <div class="form-row" style="margin-top:.9rem">
+        <label>${TmI18n.t("dc_invite")}</label>
+        ${invite?`<a class="btn btn-gold" style="text-align:center;display:block" href="${esc(invite)}" target="_blank" rel="noopener">${TmI18n.t("dc_invite_btn")}</a>`:`<div class="msg msg-err">${TmI18n.t("dc_invite_missing")}</div>`}
+      </div>
+      <div class="form-row" style="margin:.7rem 0"><span style="font-size:.78rem;color:var(--sub);line-height:1.6">${TmI18n.t("dc_steps")}</span></div>
+      <div class="section-title" style="margin-top:1rem">${TmI18n.t("dc_servers")}</div>
+      ${srvRows}
+    </div>`;
+}
+
+// ── Onglet Automatisation (étape 5/7) ──
+const TICKET_LANGS=[
+  {code:"fr",name:"Français"},
+  {code:"en",name:"English"},
+  {code:"es",name:"Español"},
+  {code:"de",name:"Deutsch"},
+  {code:"ar",name:"العربية"},
+  {code:"zh",name:"中文"}
+];
+function renderTabAuto(){
+  const s=CURRENT_PANEL.settings||{};
+  const delay=(typeof s.presenceDelay==="number")?s.presenceDelay:10;
+  const to=s.ticketOptions||{};
+  const langs=Array.isArray(to.languages)&&to.languages.length?to.languages:TICKET_LANGS.map(l=>l.code);
+  const def=(to.defaultLang&&langs.includes(to.defaultLang))?to.defaultLang:(langs[0]||"fr");
+  const langBoxes=TICKET_LANGS.map(l=>{
+    const checked=langs.includes(l.code)?"checked":"";
+    return `<label class="checkbox" style="display:inline-flex;margin-right:.9rem"><input type="checkbox" class="pn-ticket-lang" value="${l.code}" ${checked}> ${l.name}</label>`;
+  }).join("");
+  const langOpts=TICKET_LANGS.filter(l=>langs.includes(l.code)).map(l=>`<option value="${l.code}" ${l.code===def?"selected":""}>${l.name}</option>`).join("");
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("auto_title")}</div>
+      <div class="form-row">
+        <label>${TmI18n.t("auto_presence")}</label>
+        <input id="pn-delay" class="input" type="number" min="0" max="120" value="${delay}" style="max-width:180px">
+      </div>
+      <label class="checkbox"><input id="pn-auto-presence" type="checkbox" ${s.autoPresence?"checked":""}> ${TmI18n.t("auto_enable")}</label>
+      <div style="margin-top:1.2rem">
+        <div class="section-title" style="font-size:.95rem">🎫 ${TmI18n.t("auto_ticket_title")}</div>
+        <div class="form-row" style="align-items:flex-start">
+          <label style="padding-top:.2rem">${TmI18n.t("auto_ticket_langs")}</label>
+          <div>${langBoxes}</div>
+        </div>
+        <div class="form-row">
+          <label>${TmI18n.t("auto_ticket_default")}</label>
+          <select id="pn-ticket-default" class="input" style="max-width:200px">${langOpts}</select>
+        </div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:.5rem;line-height:1.6">${TmI18n.t("auto_ticket_note")}</div>
+      </div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary" onclick="savePanelSettings()">${TmI18n.t("auto_save")}</button>
+        <span id="pn-save-msg" class="msg"></span>
+      </div>
+    </div>`;
+}
+
+// ── Onglet IA (T4 — mode IA 15 €/mois, entitlement requis) ──
+// L'IA analyse les DONNÉES RÉELLES du tournoi (équipes, bracket, présence, messages,
+// Discord, live) et propose des actions validables : copier un brouillon, appliquer
+// un réglage, ou aller à l'onglet concerné. Aucune donnée inventée.
+let IA_LAST=null; // dernière analyse reçue { summary, analysis, draft }
+function renderTabIA(){
+  const areas=["ia_area_structure","ia_area_teams","ia_area_bracket","ia_area_matchs","ia_area_presence","ia_area_comm","ia_area_tickets","ia_area_live"];
+  const ent=CURRENT_ENTITLEMENTS||{};
+  if(!ent.ia){
+    // Mode IA non actif → achat requis (jamais de fausse promesse)
+    return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("ia_title")}</div>
+      <div class="item-card">
+        <div class="item-body">
+          <div class="item-title">🤖 ${TmI18n.t("pay_ia_title")}</div>
+          <div class="item-sub">${TmI18n.t("pay_ia_desc")}</div>
+        </div>
+        <div class="item-actions" style="flex-direction:column;align-items:flex-end;gap:.35rem">
+          <span class="badge badge-pending">${TmI18n.t("pay_ia_inactive")}</span>
+          <button class="btn btn-gold btn-sm" onclick="checkoutPlan('ia')">${TmI18n.t("pay_ia_buy")}</button>
+        </div>
+      </div>
+      <div class="section-title">${TmI18n.t("ia_areas")}</div>
+      <div class="grid2">${areas.map(a=>`<div style="font-size:.76rem;color:var(--sub);padding:.35rem 0">${TmI18n.t(a)}</div>`).join("")}</div>
+    </div>`;
+  }
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("ia_title")}</div>
+      <div style="font-size:.74rem;color:var(--sub);margin-bottom:.8rem">✅ ${TmI18n.t("pay_ia_active",{date:ent.iaExpiresAt?new Date(ent.iaExpiresAt).toLocaleDateString("fr-FR"):""})}</div>
+      <div class="form-row"><label>${TmI18n.t("ia_ph")}</label><input id="ia-prompt" class="input" placeholder="${TmI18n.t("ia_ph_opt")}"></div>
+      <button class="btn btn-gold" onclick="runIA()">${TmI18n.t("ia_analyze")}</button>
+      <span id="ia-msg" class="msg"></span>
+      <div id="ia-results"></div>
+    </div>`;
+}
+async function runIA(){
+  const msg=document.getElementById("ia-msg");
+  const prompt=(document.getElementById("ia-prompt")||{}).value||"";
+  if(msg){ msg.textContent="🤖 …"; msg.className="msg"; }
+  const d=await api("POST","/api/tourn/ia/run",{prompt,eventId:CURRENT_PANEL&&CURRENT_PANEL.tournament&&CURRENT_PANEL.tournament.id});
+  if(!d){ if(msg){ msg.textContent="❌ Réseau"; msg.className="msg msg-err"; } return; }
+  if(msg){
+    if(d.success){ msg.textContent="✅ "+d.summary; msg.className="msg msg-ok"; }
+    else if(d.iaRequired){ msg.textContent=d.message||TmI18n.t("ia_required"); msg.className="msg msg-err"; }
+    else { msg.textContent=d.message||"❌"; msg.className="msg msg-err"; }
+  }
+  if(d.success){
+    IA_LAST=d;
+    const box=document.getElementById("ia-results");
+    if(box) box.innerHTML=renderIAResults(d);
+  }
+}
+function renderIAResults(d){
+  const lvl={danger:["🔴","msg-err"],warn:["🟠","msg"],ok:["🟢","msg-ok"],info:["ℹ️","msg"]};
+  const provBadge = d.llm
+    ? `✨ <b>${esc(d.provider||"IA")}</b> — IA automatique`
+    : (d.provider==="local" ? `🤖 <b>Analyse locale</b>${d.llmError?` · ⚠️ API IA indisponible`:``}` : `🤖 <b>${esc(d.provider||"local")}</b>`);
+  return `<div style="margin-top:.9rem">
+    <div class="badge badge-open" style="margin-bottom:.6rem">${provBadge} — ${esc(d.summary||"")}</div>
+    ${(d.analysis||[]).map((a,i)=>`
+      <div class="section-title" style="margin-top:.8rem">${a.icon} ${esc(a.title)}</div>
+      ${(a.findings||[]).map(x=>{
+        const l=lvl[x.level]||lvl.info;
+        return `<div style="font-size:.76rem;line-height:1.5;padding:.22rem 0;display:flex;gap:.45rem;align-items:flex-start"><span>${l[0]}</span><span style="color:var(--text)">${esc(x.text)}</span></div>`;
+      }).join("")}
+      ${(a.actions&&a.actions.length)?`<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.45rem 0 .3rem">${a.actions.map((_,j)=>`<button class="btn btn-ghost btn-sm" onclick="iaDo(${i},${j})">${esc(a.actions[j].label)}</button>`).join("")}</div>`:""}
+    `).join("")}
+    ${d.draft?`<div class="section-title" style="margin-top:.9rem">📝 ${TmI18n.t("ia_draft_title")}</div>
+      <div class="item-card" style="padding:.7rem .8rem;margin-bottom:.5rem"><div style="white-space:pre-wrap;font-size:.76rem;color:var(--text);line-height:1.55">${esc(d.draft)}</div></div>`:""}
+  </div>`;
+}
+function iaDo(i,j){
+  const a=IA_LAST&&IA_LAST.analysis&&IA_LAST.analysis[i]&&IA_LAST.analysis[i].actions&&IA_LAST.analysis[i].actions[j];
+  if(!a) return;
+  if(a.kind==="copy"){ iaCopy(a.data); }
+  else if(a.kind==="apply"){ iaApply(a.data); }
+  else if(a.kind==="goto"){ switchTab(a.data); }
+}
+function iaCopy(text){
+  const str=String(text||"");
+  const done=()=>{ const msg=document.getElementById("ia-msg"); if(msg){ msg.textContent="📋 Copié !"; msg.className="msg msg-ok"; } };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(str).then(done).catch(()=>{ fallbackCopy(str); done(); }); }
+  else { fallbackCopy(str); done(); }
+}
+function fallbackCopy(str){
+  const ta=document.createElement("textarea");
+  ta.value=str; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta);
+}
+async function iaApply(data){
+  const msg=document.getElementById("ia-msg");
+  if(msg){ msg.textContent="💾 Application…"; msg.className="msg"; }
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/settings",data||{});
+  if(msg){
+    if(d.success){ msg.textContent="✅ "+TmI18n.t("tn_saved"); msg.className="msg msg-ok"; }
+    else { msg.textContent=d.message||"❌"; msg.className="msg msg-err"; }
+  }
+  if(d.success){ CURRENT_PANEL.settings=d.settings; runIA(); }
+}
+
+// ── Paramètres (sous-onglets : Compte, Tournoi, Apparence, Live, Discord, Automatisation) ──
+function openSettings(){
+  closeAll();
+  if(!CURRENT_PANEL){ renderStandaloneSettings(); return; }
+  CURRENT_SETTAB="compte";
+  document.getElementById("view-panel").style.display="";
+  document.getElementById("panel-content").innerHTML=renderSettings();
+  switchSettingsTab("compte");
+}
+function renderSettings(){
+  const tier=CURRENT_PANEL.tier?CURRENT_PANEL.tier.tier:0;
+  const tabs=[["compte",TmI18n.t("set_compte")],["tournoi",TmI18n.t("set_tournoi")]];
+  // Règle 33 : fonctionnalité d'un tier supérieur affichée proprement (verrouillée avec
+  // explication) au lieu d'être supprimée silencieusement — le menu principal, lui, reste
+  // conforme à la règle fondamentale (fonctions absentes, jamais verrouillées).
+  tabs.push(["apparence",TmI18n.t("set_apparence")+(tier<3?" 🔒":"")]);
+  tabs.push(["live",TmI18n.t("set_live")+(tier<1?" 🔒":"")],["discord",TmI18n.t("set_discord")+(tier<2?" 🔒":"")],["tickets",TmI18n.t("set_tickets")],["auto",TmI18n.t("set_auto")+(tier<3?" 🔒":"")]);
+  return `<div class="subtabs">${tabs.map(([id,l])=>`<button class="subtab ${CURRENT_SETTAB===id?"active":""}" onclick="switchSettingsTab('${id}')">${l}</button>`).join("")}</div>
+    <div id="settings-body"></div>
+    <div style="margin-top:1rem"><button class="btn btn-ghost btn-sm" onclick="backFromSettings()">← ${TmI18n.t("back_list")}</button></div>
+    <script id="settings-script-holder"><\/script>`;
+}
+function switchSettingsTab(id){
+  CURRENT_SETTAB=id;
+  const body=document.getElementById("settings-body");
+  if(!body) return;
+  const tier=CURRENT_PANEL?CURRENT_PANEL.tier?CURRENT_PANEL.tier.tier:0:0;
+  // Règle 33 : bloc verrouillé avec explication claire (jamais un faux « accès accordé »)
+  const lockedByTier={"apparence":3,"live":1,"discord":2,"auto":3};
+  if(lockedByTier[id]!==undefined&&tier<lockedByTier[id]){
+    body.innerHTML=`<div class="card"><div class="section-title" style="margin-top:0">${TmI18n.t("set_"+id)} 🔒</div>
+      <div class="locked-box">🔒 ${TmI18n.t("tier_locked")} ${lockedByTier[id]})</div>
+      <div style="font-size:.76rem;color:var(--sub);margin-top:.6rem">${TmI18n.t("tier_locked_desc")}</div></div>`;
+    return;
+  }
+  if(id==="compte") body.innerHTML=renderSettingsCompte();
+  else if(id==="tournoi") body.innerHTML=renderSettingsTournoi();
+  else if(id==="apparence") body.innerHTML=renderSettingsApparence();
+  else if(id==="live") body.innerHTML=renderSettingsLive();
+  else if(id==="discord") body.innerHTML=renderSettingsDiscord();
+  else if(id==="tickets"){ body.innerHTML="<div class='empty'><div class='empty-icon'>🎫</div>Chargement…</div>"; loadTicketConfig().then(()=>{ if(CURRENT_SETTAB==="tickets") body.innerHTML=renderSettingsTickets(); }); }
+  else if(id==="auto") body.innerHTML=renderSettingsAuto();
+}
+function backFromSettings(){
+  if(CURRENT_PANEL){ renderPanelContent(); }
+  else { document.getElementById("view-panel").style.display="none"; document.getElementById("view-list").style.display=""; }
+}
+// ── Achats : Mode IA (15 €/mois) & Style Néon (3 €) ──
+async function refreshEntitlements(){
+  const d=await api("GET","/api/tourn/payments");
+  if(d.success&&d.entitlements) CURRENT_ENTITLEMENTS=d.entitlements;
+  return CURRENT_ENTITLEMENTS;
+}
+async function checkoutPlan(plan){
+  const d=await api("POST","/api/tourn/payments/checkout",{plan});
+  if(d.success&&d.paymentUrl){
+    // Retour après paiement : le panel courant (url complète), jamais /sertourn/panel seul
+    const here=location.pathname+(location.search?location.search:"");
+    location.href=d.paymentUrl+"&return="+encodeURIComponent(here);
+    return;
+  }
+  toast(d.message||TmI18n.t("pay_err"),"err");
+}
+function renderSettingsCompte(){
+  const u=CURRENT_USER||{};
+  const tier=Number(u.tier)||0;
+  const [tname,tcol]=TIERS[tier]||TIERS[0];
+  const d=CURRENT_PANEL&&CURRENT_PANEL.tier?CURRENT_PANEL.tier:{};
+  const usage=d.limit===null?TmI18n.t("unlimited",{tier}):TmI18n.t("usage",{used:d.used||0,lim:d.limit||0,tier});
+  const ent=CURRENT_ENTITLEMENTS||{};
+  const iaStatus=ent.ia?`<span class="badge badge-open">${TmI18n.t("pay_ia_active",{date:ent.iaExpiresAt?new Date(ent.iaExpiresAt).toLocaleDateString("fr-FR"):""})}</span>`:`<span class="badge badge-pending">${TmI18n.t("pay_ia_inactive")}</span>`;
+  const neonStatus=ent.neon?`<span class="badge badge-open">${TmI18n.t("pay_neon_owned")}</span>`:`<span class="badge badge-pending">${TmI18n.t("pay_neon_not_owned")}</span>`;
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("set_compte")}</div>
+    <table class="meta">
+      <tr><td>Nom</td><td>${esc(u.name||"—")}</td></tr>
+      <tr><td>Email</td><td>${esc(u.email||"—")}</td></tr>
+      <tr><td>${TmI18n.t("matcherino_label")}</td><td>${esc(u.matcherinoId||"—")}</td></tr>
+      <tr><td>${TmI18n.t("role_label")}</td><td>${esc(ROLE_LABEL[u.role]||u.role||"—")}</td></tr>
+      <tr><td>${TmI18n.t("tier_label")}</td><td><span style="color:${tcol};font-weight:800">TIER ${tier} · ${tname}</span></td></tr>
+      <tr><td>${TmI18n.t("limit_label")}</td><td>${usage}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("pay_title")}</div>
+    <div class="item-card">
+      <div class="item-body">
+        <div class="item-title">${TmI18n.t("pay_ia_title")}</div>
+        <div class="item-sub">${TmI18n.t("pay_ia_desc")}</div>
+      </div>
+      <div class="item-actions" style="flex-direction:column;align-items:flex-end;gap:.35rem">
+        ${iaStatus}
+        ${ent.ia?"":`<button class="btn btn-gold btn-sm" onclick="checkoutPlan('ia')">${TmI18n.t("pay_ia_buy")}</button>`}
+      </div>
+    </div>
+    <div class="item-card">
+      <div class="item-body">
+        <div class="item-title">${TmI18n.t("pay_neon_title")}</div>
+        <div class="item-sub">${TmI18n.t("pay_neon_desc")}</div>
+      </div>
+      <div class="item-actions" style="flex-direction:column;align-items:flex-end;gap:.35rem">
+        ${neonStatus}
+        ${ent.neon?"":`<button class="btn btn-gold btn-sm" onclick="checkoutPlan('neon')">${TmI18n.t("pay_neon_buy")}</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+function renderSettingsTournoi(){
+  const t=CURRENT_PANEL.tournament, s=CURRENT_PANEL.settings||{}, a=t.analytics||{};
+  const langs=s.languages||["fr","en"];
+  const analyticsRows=Object.entries(a).filter(([k,v])=>v).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+  const selLangs=["fr","en","es","de","ar","zh"].map(c=>{
+    const names={fr:"Français",en:"English",es:"Español",de:"Deutsch",ar:"العربية",zh:"中文"};
+    return `<label class="checkbox" style="margin-right:.8rem;display:inline-flex"><input type="checkbox" value="${c}" ${(langs||[]).includes(c)?"checked":""} onchange="collectLangs()"> ${names[c]}</label>`;
+  }).join("");
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("tn_details")}</div>
+      <table class="meta">
+        <tr><td>Nom</td><td>${esc(t.name||"—")}</td></tr>
+        <tr><td>${TmI18n.t("tn_id")}</td><td>${esc(t.id||"—")}</td></tr>
+        <tr><td>Matcherino</td><td>#${esc(t.matcherinoId||"—")}</td></tr>
+        <tr><td>${TmI18n.t("tn_status")}</td><td>${esc(t.status||"—")}</td></tr>
+        <tr><td>${TmI18n.t("tn_type")}</td><td>${esc(t.type||"—")}</td></tr>
+        <tr><td>${TmI18n.t("tn_created")}</td><td>${esc(t.created||"—")}</td></tr>
+      </table>
+      ${analyticsRows?`<div class="section-title">${TmI18n.t("tn_analytics")}</div><table class="meta">${analyticsRows}</table>`:""}
+    </div>
+    ${overviewHtml(t)}
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("tn_description")}</div>
+      <textarea id="pn-desc" class="input" placeholder="…">${esc(s.description||"")}</textarea>
+      <div class="section-title">${TmI18n.t("tn_languages")}</div>
+      <div id="pn-langs">${selLangs}</div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary" onclick="savePanelSettings()">${TmI18n.t("tn_save")}</button>
+        <span id="pn-save-msg" class="msg"></span>
+      </div>
+    </div>`;
+}
+// ── Overview Matcherino (goal / payout / stream / sponsors / activités) — données API réelles ──
+function overviewHtml(t){
+  const fmtDollar=v=>`$${Number(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const goal=(typeof t.goal==="number"&&t.goal>0)?fmtDollar(t.goal):"—";
+  const entryFee=(typeof t.entryFee==="number"&&t.entryFee>0)?fmtDollar(t.entryFee):(t.entryFee===0?"Gratuit":"—");
+  const sponsors=(typeof t.sponsorsCount==="number"&&t.sponsorsCount>0)?String(t.sponsorsCount):"—";
+  const payouts=Array.isArray(t.payouts)&&t.payouts.length?t.payouts.map(p=>{
+    // L'API Matcherino renvoie les payouts en centièmes de % (6000 = 60 %)
+    const pct=((Number(p.payout)||0)/100).toFixed(0);
+    return `<span class="chip">${esc(p.title||("Place "+(p.placeLow||"")))} · ${pct}%</span>`;
+  }).join("") : "—";
+  const streams=Array.isArray(t.streams)&&t.streams.length?t.streams.map(s=>
+    `<span class="chip">${s.kind==="twitch"?"📺":"🔴"} ${esc(s.streamerName||s.url||"")}${s.main?" · main":""}${s.verified?" · ✓":""}</span>`
+  ).join("") : (t.streamLink?`<span class="chip">📺 ${esc(t.streamLink)}</span>`:"—");
+  const acts=Array.isArray(t.activities)&&t.activities.length?t.activities.slice(0,8).map(a=>{
+    const label=a.action.replace("bounty:","").replace(/_/g," ");
+    const amt=(Number(a.amount)||0)?` <b style="color:var(--green)">$${Number(a.amount).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}</b>`:"";
+    const ts=a.at?new Date(a.at).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}):"";
+    return `<div style="font-size:.74rem;padding:.28rem 0;border-bottom:1px solid var(--b)">${esc(label)}${amt} <span style="color:var(--sub)">· ${esc(a.by||"")}${ts?" · "+ts:""}</span></div>`;
+  }).join("") : "";
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("tn_overview")}</div>
+    <table class="meta">
+      <tr><td>${TmI18n.t("tn_goal")}</td><td>${goal}</td></tr>
+      <tr><td>${TmI18n.t("tn_entry_fee")}</td><td>${entryFee}</td></tr>
+      <tr><td>${TmI18n.t("tn_sponsors")}</td><td>${sponsors}</td></tr>
+      <tr><td>${TmI18n.t("tn_followers")}</td><td>${(typeof t.followers==="number"&&t.followers>0)?t.followers:"—"}</td></tr>
+      <tr><td>${TmI18n.t("tn_visits")}</td><td>${(typeof t.visits==="number"&&t.visits>0)?t.visits:"—"}</td></tr>
+      <tr><td>${TmI18n.t("tn_zone")}</td><td>${esc(t.timezone||"—")}</td></tr>
+      <tr><td>${TmI18n.t("tn_start")}</td><td>${t.startAt?new Date(t.startAt).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—"}</td></tr>
+    </table>
+    <div class="section-title">🏆 ${TmI18n.t("tn_payouts")}</div>
+    <div>${payouts}</div>
+    <div class="section-title">📡 ${TmI18n.t("tn_stream")}</div>
+    <div>${streams}</div>
+    ${acts?`<div class="section-title">📊 ${TmI18n.t("tn_activity")}</div>${acts}`:""}
+  </div>`;
+}
+function renderSettingsApparence(){
+  const s=CURRENT_PANEL.settings||{};
+  // L'apparence du tournoi prime ; sinon on affiche celle du compte (défaut global)
+  const ap=hasAppearance(s.appearance)?s.appearance:(CURRENT_ACCOUNT_APPEARANCE||{});
+  const sameAsAccount=!!CURRENT_ACCOUNT_APPEARANCE&&
+    (ap.color||"")===(CURRENT_ACCOUNT_APPEARANCE.color||"")&&
+    (ap.background||"")===(CURRENT_ACCOUNT_APPEARANCE.background||"")&&
+    (ap.logo||"")===(CURRENT_ACCOUNT_APPEARANCE.logo||"")&&
+    (ap.style||"")===(CURRENT_ACCOUNT_APPEARANCE.style||"");
+  const colors=["#b7791f","#d4a32e","#2f9e63","#d64545","#8b5aa8","#2b7fae"];
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("set_apparence")} <span class="badge badge-open" style="margin-left:.4rem">T3+</span></div>
+    <div class="form-row"><label>${TmI18n.t("app_couleur")}</label>
+      <div class="swatches">${colors.map(c=>`<div class="swatch ${ap.color===c?"sel":""}" style="background:${c}" onclick="setAppearanceColor('${c}')" title="${c}"></div>`).join("")}</div>
+    </div>
+    <div class="form-row"><label>${TmI18n.t("app_logo")}</label><input id="ap-logo" class="input" value="${esc(ap.logo||"")}" placeholder="URL du logo"></div>
+    <div class="form-row"><label>${TmI18n.t("app_fond")}</label><input id="ap-bg" class="input" value="${esc(ap.background||"")}" placeholder="#faf6ec"></div>
+    <div class="form-row"><label>${TmI18n.t("app_style")}</label><select id="ap-style" class="input">
+      <option value="classic" ${ap.style!=="neon"?"selected":""}>Classique</option>
+      ${CURRENT_ENTITLEMENTS&&CURRENT_ENTITLEMENTS.neon?`<option value="neon" ${ap.style==="neon"?"selected":""}>✨ Néon</option>`:""}
+    </select>
+    ${CURRENT_ENTITLEMENTS&&CURRENT_ENTITLEMENTS.neon?"":`<button class="btn btn-gold btn-sm" style="margin-top:.5rem" onclick="checkoutPlan('neon')">✨ ${TmI18n.t("pay_neon_buy")}</button>`}
+    </div>
+    <div class="form-row"><label>${TmI18n.t("app_mise")}</label><select id="ap-layout" class="input">
+      <option value="grid" ${ap.layout!=="list"?"selected":""}>Grille</option>
+      <option value="list" ${ap.layout==="list"?"selected":""}>Liste</option>
+    </select></div>
+    <div class="locked-box" style="margin-bottom:.8rem">✨ ${TmI18n.t("app_neon")} — ${TmI18n.t("app_neon_desc")}</div>
+    <label class="checkbox" style="margin:.2rem 0 .9rem"><input id="ap-apply-all" type="checkbox" ${sameAsAccount?"checked":""}> ${TmI18n.t("app_apply_all")}</label>
+    <div style="margin-top:.4rem">
+      <button class="btn btn-primary" onclick="saveAppearance()">${TmI18n.t("tn_save")}</button>
+      <span id="ap-msg" class="msg"></span>
+    </div>
+    <div class="section-title">👁️ ${TmI18n.t("app_preview_title")}</div>
+    <div id="app-preview-box" style="border:1px solid var(--b);border-radius:12px;overflow:hidden;margin-top:.4rem">
+      <div style="padding:.5rem .7rem;font-size:.72rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;background:var(--card2)">
+        <span>🏆 ${esc((CURRENT_PANEL.tournament||{}).name||"Tournoi")}</span>
+        <span style="color:var(--accent-strong)">⚙ ☰</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.6rem">
+        <div style="background:var(--card2);border:1px solid var(--b);border-radius:8px;padding:.5rem .6rem">
+          <div style="font-size:.62rem;color:var(--sub)">${TmI18n.t("st_teams_count")}</div>
+          <div style="font-size:1rem;font-weight:800;color:var(--accent-strong)">16</div></div>
+        <div style="background:var(--card2);border:1px solid var(--b);border-radius:8px;padding:.5rem .6rem">
+          <div style="font-size:.62rem;color:var(--sub)">${TmI18n.t("st_matchs_count")}</div>
+          <div style="font-size:1rem;font-weight:800;color:var(--accent-strong)">15</div></div>
+      </div>
+      <div style="padding:0 .6rem .6rem"><div style="height:8px;border-radius:4px;background:var(--accent);opacity:.6;width:100%"></div></div>
+    </div>
+  </div>`;
+}
+function setAppearanceColor(c){
+  const box=document.querySelector("#settings-body .swatches");
+  if(!box) return;
+  box.querySelectorAll(".swatch").forEach(s=>s.classList.toggle("sel",s.getAttribute("style")&&s.getAttribute("style").indexOf(c)>=0));
+  // Aperçu immédiat : la couleur s'applique au thème dès le clic (sans attendre « Sauvegarder »)
+  applyAppearance(Object.assign({}, CURRENT_PANEL.settings.appearance, { color: c }), true);
+}
+async function saveAppearance(){
+  const s=CURRENT_PANEL.settings||{};
+  const ap=Object.assign({}, s.appearance||{});
+  const sel=document.querySelector("#settings-body .swatches .sel");
+  const m=sel?(sel.getAttribute("style")||"").match(/#[0-9a-fA-F]{6}/):null;
+  if(m) ap.color=m[0];
+  ap.logo=document.getElementById("ap-logo").value;
+  ap.background=document.getElementById("ap-bg").value;
+  ap.style=document.getElementById("ap-style").value;
+  ap.layout=document.getElementById("ap-layout").value;
+  const applyAll=!!(document.getElementById("ap-apply-all")&&document.getElementById("ap-apply-all").checked);
+  // Sauvegarde sur le tournoi + compte (défaut pour tous les tournois) ; applyToAll copie partout
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/settings",{appearance:ap,applyToAll:applyAll});
+  const msg=document.getElementById("ap-msg");
+  if(msg){ msg.textContent=d.success?(applyAll?TmI18n.t("app_saved_all"):TmI18n.t("tn_saved")):(d.message||"❌"); msg.className="msg "+(d.success?"msg-ok":"msg-err"); }
+  if(d.success){ CURRENT_PANEL.settings.appearance=ap; CURRENT_ACCOUNT_APPEARANCE=ap; }
+  applyAppearance(ap);
+}
+function applyAppearance(ap, preview){
+  if(!ap) return;
+  const neon=ap.style==="neon";
+  const body=document.body;
+  if(neon){
+    body.classList.add("neon");
+    // En mode Néon le fond est celui du thème sombre (CSS) : on retire le fond clair inline
+    body.style.background="";
+  }else{
+    body.classList.remove("neon");
+    body.style.background=ap.background||"";
+  }
+  // Couleur d'accent → toutes les parties du thème suivent. Les variables sont posées
+  // sur <body> (inline) pour gagner sur le CSS body.neon. Variantes adaptées au mode :
+  // classique = sombres (texte sur fond clair), néon = éclaircies (texte sur fond sombre).
+  const color=ap.color||(neon?"#22d3ee":"#b7791f");
+  const st=body.style;
+  st.setProperty("--accent",color);
+  st.setProperty("--accent-strong",shadeColor(color,neon?52:-35));
+  st.setProperty("--accent2",shadeColor(color,neon?32:18));
+  st.setProperty("--accent-soft",hexToRgba(color,neon?.2:.1));
+  st.setProperty("--accent-border",hexToRgba(color,neon?.65:.3));
+  st.setProperty("--accent-bg",hexToRgba(color,neon?.18:.08));
+  st.setProperty("--accent-glow",hexToRgba(color,neon?.26:.07));
+  if(!preview){ window._savedAppearance=ap; }
+}
+function shadeColor(hex,pct){
+  const n=parseInt(hex.replace("#",""),16);
+  const r=Math.max(0,Math.min(255,(n>>16)+Math.round(255*pct/100)));
+  const g=Math.max(0,Math.min(255,((n>>8)&0xff)+Math.round(255*pct/100)));
+  const b=Math.max(0,Math.min(255,(n&0xff)+Math.round(255*pct/100)));
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function hexToRgba(hex,a){
+  const n=parseInt(hex.replace("#",""),16);
+  return "rgba("+(n>>16)+","+((n>>8)&0xff)+","+(n&0xff)+","+a+")";
+}
+function renderSettingsLive(){
+  const s=CURRENT_PANEL.settings||{};
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("set_live")}</div>
+    <div class="form-row"><label>${TmI18n.t("live_quality")}</label><select id="lv-quality" class="input">
+      <option value="720" ${(s.liveQuality||"720")==="720"?"selected":""}>720p</option>
+      <option value="1080" ${s.liveQuality==="1080"?"selected":""}>1080p</option>
+    </select></div>
+    <button class="btn btn-primary" onclick="saveLiveQuality()">${TmI18n.t("tn_save")}</button>
+    <span id="lv-msg" class="msg"></span>
+  </div>`;
+}
+async function saveLiveQuality(){
+  const q=document.getElementById("lv-quality").value;
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/settings",{liveQuality:q});
+  const msg=document.getElementById("lv-msg");
+  if(msg){ msg.textContent=d.success?TmI18n.t("tn_saved"):"❌"; msg.className="msg "+(d.success?"msg-ok":"msg-err"); }
+  if(d.success) CURRENT_PANEL.settings.liveQuality=q;
+}
+function renderSettingsDiscord(){
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">${TmI18n.t("set_discord")}</div>
+    <div class="form-row"><label>${TmI18n.t("dc_channel")}</label><input id="pn-dc-channel" class="input" value="${esc((CURRENT_PANEL.settings||{}).discordChannel||"")}"></div>
+    <button class="btn btn-primary" onclick="saveDiscordChannel()">${TmI18n.t("tn_save")}</button>
+    <span id="dc-save-msg" class="msg"></span>
+  </div>`;
+}
+async function saveDiscordChannel(){
+  const v=document.getElementById("pn-dc-channel").value;
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/settings",{discordChannel:v});
+  const msg=document.getElementById("dc-save-msg");
+  if(msg){ msg.textContent=d.success?TmI18n.t("tn_saved"):"❌"; msg.className="msg "+(d.success?"msg-ok":"msg-err"); }
+  if(d.success) CURRENT_PANEL.settings.discordChannel=v;
+}
+
+// ── ⚙️ Paramètres → Tickets : configuration complète du système de tickets ──
+// 📌 salon embeds · 🌍 langues · 📝 catégories + formulaires · 👥 rôles · 🔔 mention ·
+// 📨 message d'ouverture · 🔒 fermeture auto · 🗑️ suppression · 📋 transcript ·
+// 🔢 max/personne · 🔄 rouvrir · 👤 ajouter personne · 🎨 embeds · 🔄 reset
+let TICKET_CFG_DRAFT=null;
+function renderSettingsTickets(){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG;
+  if(!cfg) return `<div class="empty"><div class="empty-icon">🎫</div>${TmI18n.t("tk_empty")}</div>`;
+  const allLangs=["fr","en","es","de","ar","zh","ru","pt","it","nl"];
+  const langs=cfg.languages||["fr","en"];
+  const langBoxes=allLangs.map(l=>`<label class="checkbox" style="display:inline-flex;margin-right:.8rem"><input type="checkbox" class="tk-lang-cb" value="${l}" ${langs.includes(l)?"checked":""}> ${TICKET_LANG_NAMES[l]||l}</label>`).join("");
+  const allCats=cfg.categories||[];
+  const groups=ticketGroups(cfg);
+  const catRows=groups.map(g=>{
+    const items=allCats.map((c,i)=>({c,i})).filter(x=>ticketGroupOf(x.c,groups)===g.id);
+    if(!items.length) return "";
+    return `<div style="margin-top:1rem">
+      <div class="chip-group" style="margin-bottom:.45rem">${g.icon} ${esc(g.name)}</div>
+      ${items.map(({c,i})=>`<div class="item-card">
+        <div style="font-size:1rem">${c.icon||"🎫"}</div>
+        <div class="item-body">
+          <div class="item-title">${esc(c.name||c.id)} <span class="badge badge-open">${(c.fields||[]).length} ${TmI18n.t("tk_fields")}</span></div>
+          <div class="item-sub">${(c.fields||[]).map(f=>esc(f.l)).join(" · ")||TmI18n.t("tk_no_fields")}</div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-sm" onclick="editTicketCategory(${i})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="removeTicketCategory(${i})">✕</button>
+        </div>
+      </div>`).join("")}
+    </div>`;
+  }).join("");
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("set_tickets")}</div>
+      <div class="form-row"><label>🌍 ${TmI18n.t("auto_ticket_langs")}</label><div>${langBoxes}</div></div>
+      <div class="form-row"><label>${TmI18n.t("auto_ticket_default")}</label>
+        <select id="tk-cfg-def" class="input" style="max-width:200px">${langs.map(l=>`<option value="${l}" ${l===cfg.defaultLang?"selected":""}>${TICKET_LANG_NAMES[l]||l}</option>`).join("")}</select></div>
+      <div class="form-row"><label>📌 ${TmI18n.t("tk_cfg_channel")}</label><input id="tk-cfg-channel" class="input" value="${esc(cfg.channelId||"")}" placeholder="${TmI18n.t("tk_cfg_channel_ph")}"></div>
+      <div class="form-row"><label>🔔 ${TmI18n.t("tk_cfg_mention")}</label><input id="tk-cfg-mention" class="input" value="${esc(cfg.roleMention||"")}" placeholder="${TmI18n.t("tk_cfg_mention_ph")}"></div>
+      <div class="form-row"><label>📨 ${TmI18n.t("tk_cfg_opening")}</label><input id="tk-cfg-opening" class="input" value="${esc(cfg.openingMessage||"")}"></div>
+      <div class="grid2" style="margin-top:.5rem">
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-autoclose" ${cfg.autoClose?"checked":""}> 🔒 ${TmI18n.t("tk_cfg_autoclose")}</label>
+        <div class="form-row" style="margin:0"><label>⏱️ ${TmI18n.t("tk_cfg_autoclose_min")}</label><input id="tk-cfg-autoclose-min" type="number" class="input" value="${cfg.autoCloseMin||1440}" style="max-width:140px"></div>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-autodel" ${cfg.autoDelete?"checked":""}> 🗑️ ${TmI18n.t("tk_cfg_autodel")}</label>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-transcript" ${cfg.transcript?"checked":""}> 📋 ${TmI18n.t("tk_cfg_transcript")}</label>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-reopen" ${cfg.allowReopen?"checked":""}> 🔄 ${TmI18n.t("tk_cfg_reopen")}</label>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-addperson" ${cfg.allowAddPerson?"checked":""}> 👤 ${TmI18n.t("tk_cfg_addperson")}</label>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-creatorclose" ${cfg.allowCreatorClose?"checked":""}> 🚫 ${TmI18n.t("tk_cfg_creatorclose")}</label>
+        <label class="checkbox"><input type="checkbox" id="tk-cfg-staffclose" ${cfg.staffCanClose?"checked":""}> 🛡️ ${TmI18n.t("tk_cfg_staffclose")}</label>
+      </div>
+      <div class="form-row" style="margin-top:.6rem"><label>🔢 ${TmI18n.t("tk_cfg_max")}</label><input id="tk-cfg-max" type="number" min="1" max="50" class="input" value="${cfg.maxPerPerson||5}" style="max-width:140px"></div>
+      <div class="form-row"><label>🎨 ${TmI18n.t("tk_cfg_color")}</label><input id="tk-cfg-color" type="color" class="input" value="${cfg.embedColor||"#f59e0b"}" style="max-width:80px;padding:.2rem"></div>
+      <div class="form-row"><label>🖼️ ${TmI18n.t("tk_cfg_img")}</label><input id="tk-cfg-img" class="input" value="${esc(cfg.embedImage||"")}" placeholder="https://…"></div>
+      <div class="form-row"><label>✏️ ${TmI18n.t("tk_cfg_title")}</label><input id="tk-cfg-title" class="input" value="${esc(cfg.embedTitle||"")}"></div>
+      <div class="form-row"><label>${TmI18n.t("tk_cfg_desc")}</label><textarea id="tk-cfg-desc" class="input" rows="2">${esc(cfg.embedDescription||"")}</textarea></div>
+      <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="saveTicketConfig()">${TmI18n.t("tn_save")}</button>
+        <button class="btn btn-ghost" onclick="addTicketCategory()">➕ ${TmI18n.t("tk_cfg_addcat")}</button>
+        <button class="btn btn-danger" onclick="resetTicketConfig()">🔄 ${TmI18n.t("tk_cfg_reset")}</button>
+        <span id="tk-cfg-msg" class="msg"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">📝 ${TmI18n.t("tk_cfg_cats")} <span class="badge badge-open">${(cfg.categories||[]).length}</span></div>
+      ${catRows||`<div class="empty" style="padding:1rem">${TmI18n.t("tk_empty")}</div>`}
+    </div>`;
+}
+function editTicketCategory(i){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  const c=cfg.categories[i]; if(!c) return;
+  const fieldsRows=(c.fields||[]).map((f,j)=>`<div class="item-card" style="align-items:center">
+    <div class="item-body">
+      <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_field_label")}</label><input class="input tk-fld-l" data-i="${j}" value="${esc(f.l)}" style="max-width:220px"></div>
+      <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_field_type")}</label>
+        <select class="input tk-fld-t" data-i="${j}" style="max-width:160px">
+          <option value="text" ${f.type==="text"?"selected":""}>Texte</option>
+          <option value="textarea" ${f.type==="textarea"?"selected":""}>Zone texte</option>
+          <option value="number" ${f.type==="number"?"selected":""}>Nombre</option>
+          <option value="file" ${f.type==="file"?"selected":""}>Fichier / preuve</option>
+        </select></div>
+    </div>
+    <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="removeTicketField(${j})">✕</button></div>
+  </div>`).join("");
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:1.1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+      <div style="font-size:1rem;font-weight:800">✏️ ${TmI18n.t("tk_cfg_editcat")}</div>
+      <span style="cursor:pointer;color:var(--sub)" onclick="this.parentElement.parentElement.remove()">✖</span></div>
+    <div class="grid2">
+      <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_cfg_caticon")}</label><input id="tk-edit-icon" class="input" value="${esc(c.icon||"🎫")}" style="max-width:90px"></div>
+      <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_cfg_catname")}</label><input id="tk-edit-name" class="input" value="${esc(c.name||"")}"></div>
+    </div>
+    <div class="form-row" style="margin-top:.6rem"><label>${TmI18n.t("tk_cfg_group")}</label>
+      <select id="tk-edit-group" class="input" style="max-width:240px">${ticketGroups(cfg).map(g=>`<option value="${g.id}" ${ticketGroupOf(c,ticketGroups(cfg))===g.id?"selected":""}>${g.icon} ${esc(g.name)}</option>`).join("")}</select></div>
+    <div style="margin-top:.8rem">${fieldsRows}<button class="btn btn-sm" onclick="addTicketField()">➕ ${TmI18n.t("tk_cfg_addfield")}</button></div>
+    <div style="margin-top:1rem;display:flex;gap:.5rem">
+      <button class="btn btn-primary" onclick="applyTicketCategoryEdit(${i})">${TmI18n.t("tn_save")}</button>
+      <button class="btn btn-ghost" onclick="this.parentElement.parentElement.remove()">✕</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+}
+function addTicketField(){
+  const wrap=document.querySelector("#tk-edit-icon");
+  if(!wrap) return;
+  const host=wrap.closest("div[style*='560px']")||document.querySelector("#tk-edit-icon").parentElement.parentElement.parentElement;
+  const lastRow=host.querySelector("button").closest("div");
+  lastRow.insertAdjacentHTML("beforebegin",`<div class="item-card" style="align-items:center">
+    <div class="item-body"><div class="form-row" style="margin:0"><label>${TmI18n.t("tk_field_label")}</label><input class="input tk-fld-l" data-i="new" value="" style="max-width:220px"></div>
+    <div class="form-row" style="margin:0"><label>${TmI18n.t("tk_field_type")}</label><select class="input tk-fld-t" data-i="new" style="max-width:160px"><option value="text">Texte</option><option value="textarea">Zone texte</option><option value="number">Nombre</option><option value="file">Fichier</option></select></div></div>
+    <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="this.closest('.item-card').remove()">✕</button></div>
+  </div>`);
+}
+function removeTicketField(j){
+  const rows=document.querySelectorAll(".tk-fld-l");
+  const row=(rows[j]||rows[rows.length-1]);
+  if(row) row.closest(".item-card").remove();
+}
+function applyTicketCategoryEdit(i){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  const c=cfg.categories[i]; if(!c) return;
+  c.icon=document.getElementById("tk-edit-icon").value||"🎫";
+  c.name=document.getElementById("tk-edit-name").value||c.id;
+  const gsel=document.getElementById("tk-edit-group");
+  if(gsel) c.group=gsel.value;
+  const rows=document.querySelectorAll(".tk-fld-l");
+  const types=document.querySelectorAll(".tk-fld-t");
+  c.fields=Array.from(rows).map((el,idx)=>{
+    const t=types[idx]?types[idx].value:"text";
+    const label=el.value.trim();
+    return { k:(c.fields[idx]&&c.fields[idx].k)||("f"+idx), l:label||("Champ "+(idx+1)), type:t, ph:"" };
+  });
+  document.querySelector("#tk-edit-icon").closest("div[style*='560px']").remove();
+  renderSettingsTicketsInto();
+}
+function addTicketCategory(){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  // Modale propre au lieu de prompt() — champ texte pour le nom de la catégorie
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem";
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" style="background:var(--card);border:1px solid var(--b);border-radius:14px;max-width:380px;width:100%;padding:1.2rem 1.3rem;box-shadow:0 10px 50px rgba(0,0,0,.5)">
+    <div style="font-size:.95rem;font-weight:800;color:var(--text);margin-bottom:.6rem">➕ ${TmI18n.t("tk_cfg_newcat")}</div>
+    <input id="tk-newcat-name" class="input" placeholder="${TmI18n.t("tk_cfg_catname")}" autofocus>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-ghost" onclick="this.closest('[role=dialog]').parentElement.remove()">${TmI18n.t("cancel")}</button>
+      <button class="btn btn-primary" onclick="applyNewTicketCategory()">${TmI18n.t("confirm_yes")}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{ const i=document.getElementById("tk-newcat-name"); if(i) i.focus(); },30);
+}
+function applyNewTicketCategory(){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  const name=(document.getElementById("tk-newcat-name")||{}).value||"";
+  if(!name.trim()){ toast(TmI18n.t("tk_cfg_name_required"),"err"); return; }
+  cfg.categories.push({ id:"custom_"+Date.now().toString(36), group:(ticketGroups(cfg)[0]||{id:"staff"}).id, icon:"🎫", name:name.trim(), fields:[{k:"desc",l:TmI18n.t("tk_cfg_desc_default"),type:"textarea",ph:""}] });
+  const dlg=document.querySelector("[role=dialog]"); if(dlg) dlg.closest("div[style]").remove();
+  renderSettingsTicketsInto();
+  toast(TmI18n.t("tk_cfg_cat_added"),"ok");
+}
+function removeTicketCategory(i){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  const c=cfg.categories[i];
+  confirmModal((c?c.name:"")+"\n\n"+TmI18n.t("tk_cfg_delcat"), ()=>{
+    cfg.categories.splice(i,1);
+    renderSettingsTicketsInto();
+    toast(TmI18n.t("tk_cfg_cat_deleted"),"ok");
+  },{danger:true, icon:"🗑️"});
+}
+function resetTicketConfig(){
+  confirmModal(TmI18n.t("tk_cfg_reset_confirm"), ()=>{
+    const d=api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/ticket-config",{config:{}});
+    d.then(r=>{ if(r.success){ TICKET_CFG=r.config; TICKET_CFG_DRAFT=null; loadTickets().then(()=>renderPanelContent()); toast(TmI18n.t("tk_cfg_reset_done"),"ok"); } });
+  },{danger:true, icon:"🔄"});
+}
+function renderSettingsTicketsInto(){
+  const body=document.getElementById("settings-body");
+  if(body) body.innerHTML=renderSettingsTickets();
+}
+async function saveTicketConfig(){
+  const cfg=TICKET_CFG_DRAFT||TICKET_CFG; if(!cfg) return;
+  const langs=[...document.querySelectorAll(".tk-lang-cb:checked")].map(c=>c.value);
+  const body={
+    config:{
+      languages:langs,
+      defaultLang:document.getElementById("tk-cfg-def")?document.getElementById("tk-cfg-def").value:cfg.defaultLang,
+      channelId:document.getElementById("tk-cfg-channel").value.trim(),
+      roleMention:document.getElementById("tk-cfg-mention").value.trim(),
+      openingMessage:document.getElementById("tk-cfg-opening").value.trim(),
+      autoClose:document.getElementById("tk-cfg-autoclose").checked,
+      autoCloseMin:Number(document.getElementById("tk-cfg-autoclose-min").value)||1440,
+      autoDelete:document.getElementById("tk-cfg-autodel").checked,
+      transcript:document.getElementById("tk-cfg-transcript").checked,
+      allowReopen:document.getElementById("tk-cfg-reopen").checked,
+      allowAddPerson:document.getElementById("tk-cfg-addperson").checked,
+      allowCreatorClose:document.getElementById("tk-cfg-creatorclose").checked,
+      staffCanClose:document.getElementById("tk-cfg-staffclose").checked,
+      maxPerPerson:Number(document.getElementById("tk-cfg-max").value)||5,
+      embedColor:document.getElementById("tk-cfg-color").value,
+      embedImage:document.getElementById("tk-cfg-img").value.trim(),
+      embedTitle:document.getElementById("tk-cfg-title").value.trim(),
+      embedDescription:document.getElementById("tk-cfg-desc").value.trim(),
+      categories:cfg.categories,
+    }
+  };
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(CURRENT_PANEL.tournament.id)+"/ticket-config",body);
+  const msg=document.getElementById("tk-cfg-msg");
+  if(d&&d.success){ TICKET_CFG=d.config; TICKET_CFG_DRAFT=null;
+    if(msg){ msg.textContent=TmI18n.t("tn_saved"); msg.className="msg msg-ok"; } }
+  else if(msg){ msg.textContent=(d&&d.message)||"❌"; msg.className="msg msg-err"; }
+}
+function renderSettingsAuto(){
+  return renderTabAuto();
+}
+
+// ── Paramètres standalone (depuis l'écran liste, sans tournoi) ──
+function renderStandaloneSettings(){
+  document.getElementById("view-panel").style.display="";
+  document.getElementById("panel-content").innerHTML=`
+    <div class="card">
+      <div class="section-title" style="margin-top:0">${TmI18n.t("set_compte")}</div>
+      <div id="std-compte"></div>
+    </div>
+    <div style="margin-top:1rem"><button class="btn btn-ghost btn-sm" onclick="backFromSettings()">← ${TmI18n.t("back_list")}</button></div>
+    <script id="std-holder"><\/script>`;
+  const u=CURRENT_USER||{};
+  const tier=Number(u.tier)||0;
+  const [tname,tcol]=TIERS[tier]||TIERS[0];
+  document.getElementById("std-compte").innerHTML=`<table class="meta">
+    <tr><td>Nom</td><td>${esc(u.name||"—")}</td></tr>
+    <tr><td>Email</td><td>${esc(u.email||"—")}</td></tr>
+    <tr><td>${TmI18n.t("role_label")}</td><td>${esc(ROLE_LABEL[u.role]||u.role||"—")}</td></tr>
+    <tr><td>${TmI18n.t("tier_label")}</td><td><span style="color:${tcol};font-weight:800">TIER ${tier} · ${tname}</span></td></tr>
+  </table>`;
+}
+
+// ── Sauvegarde commune (bracket / auto / tournoi) ──
+function collectLangs(){}
+function currentLangs(){
+  const box=document.getElementById("pn-langs");
+  if(!box) return ["fr"];
+  return Array.from(box.querySelectorAll("input:checked")).map(i=>i.value);
+}
+async function savePanelSettings(){
+  if(!CURRENT_PANEL) return;
+  const eventId=CURRENT_PANEL.tournament.id;
+  const body={};
+  if(document.getElementById("pn-desc")) body.description=document.getElementById("pn-desc").value;
+  if(document.getElementById("pn-langs")) body.languages=currentLangs();
+  if(document.getElementById("pn-auto-presence")){
+    body.autoPresence=document.getElementById("pn-auto-presence").checked;
+    body.presenceDelay=document.getElementById("pn-delay")?Number(document.getElementById("pn-delay").value)||0:undefined;
+  }
+  if(document.querySelector(".pn-ticket-lang")){
+    body.ticketOptions={
+      languages:[...document.querySelectorAll(".pn-ticket-lang:checked")].map(c=>c.value),
+      defaultLang:document.getElementById("pn-ticket-default")?document.getElementById("pn-ticket-default").value:undefined
+    };
+  }
+  const d=await api("PUT","/api/tourn/tournament/"+encodeURIComponent(eventId)+"/settings",body);
+  const msg=document.getElementById("pn-save-msg")||document.getElementById("ap-msg")||document.getElementById("lv-msg");
+  if(msg){ msg.textContent=d.success?TmI18n.t("tn_saved"):(d.message||"❌"); msg.className="msg "+(d.success?"msg-ok":"msg-err"); }
+  if(d.success){ CURRENT_PANEL.settings=d.settings; applyAppearance(d.settings&&d.settings.appearance); }
+}
+
+init();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

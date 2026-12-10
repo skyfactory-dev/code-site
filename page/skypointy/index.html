@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skypointy — Sondages &amp; Récompenses</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%230c0e11'/><text x='50' y='68' font-size='58' font-family='system-ui' fill='%23e6e8ea' text-anchor='middle'>S</text></svg>">
+<link rel="stylesheet" href="/skypointy/style.css">
+</head>
+<body>
+<div id="app-loader"><div class="spinner"></div><div class="loader-txt">Chargement…</div></div>
+
+<header class="skp-top" id="skp-top" style="display:none">
+  <a class="skp-brand" href="/skypointy"><b>Skypointy</b><span class="skp-brand-sub">Sondages &amp; récompenses</span></a>
+  <div class="skp-balances" id="skp-balances"></div>
+  <div class="skp-user">
+    <span class="skp-avatar" id="skp-avatar"></span>
+    <span class="skp-username" id="skp-username">—</span>
+    <a class="skp-back" href="/service.html" title="Retour au site principal">Accueil</a>
+  </div>
+</header>
+
+<nav class="skp-nav" id="skp-nav" style="display:none">
+  <button class="skp-tab" data-tab="dashboard">Tableau de bord</button>
+  <button class="skp-tab" data-tab="sondages">Sondages</button>
+  <button class="skp-tab" data-tab="offres">Offres</button>
+  <button class="skp-tab" data-tab="partenaires">Partenaires</button>
+  <button class="skp-tab" data-tab="recompenses">Récompenses</button>
+  <button class="skp-tab" data-tab="historique">Historique</button>
+  <button class="skp-tab" data-tab="profil">Profil</button>
+  <button class="skp-tab" data-tab="missions">Missions</button>
+  <button class="skp-tab" data-tab="contributeur">Contributeur</button>
+  <button class="skp-tab" data-tab="admin" id="skp-tab-admin" style="display:none">Admin</button>
+</nav>
+
+<main class="skp-main" id="skp-main" style="display:none"></main>
+
+<div id="skp-toasts"></div>
+<div id="skp-confirm" class="skp-modal" style="display:none">
+  <div class="skp-modal-card">
+    <h3 id="skp-confirm-title">Confirmer</h3>
+    <p id="skp-confirm-text"></p>
+    <div class="skp-modal-actions">
+      <button class="btn ghost" id="skp-confirm-no">Annuler</button>
+      <button class="btn primary" id="skp-confirm-yes">Confirmer</button>
+    </div>
+  </div>
+</div>
+<div id="skp-reward-pop" class="skp-reward-pop" style="display:none"><div class="skp-reward-inner"><div class="skp-reward-ic"></div><div class="skp-reward-txt" id="skp-reward-txt">+500 points virtuels</div></div></div>
+
+<script src="/skypointy/app.js"></script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

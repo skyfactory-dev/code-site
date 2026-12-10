@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyAds — Espace Publisher</title>
+<meta name="description" content="SkyAds Publisher : placez les sondages et offres Skypointy sur votre site et gagnez une part des revenus grâce à vos liens uniques.">
+<link rel="stylesheet" href="/skyads.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="/service.html">Sky<span style="color:#3b82f6">factory</span> <em>· SkyAds</em></a>
+  <div class="nav-links">
+    <a href="/annonceur.html">Annonceur</a>
+    <a href="/publisher.html" class="active">Publisher</a>
+    <a href="/skypointy">Skypointy</a>
+    <a class="nav-btn btn-ghost-sm" href="#" onclick="logout(event)">Déconnexion</a>
+ </div>
+</nav>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Espace Publisher</h1>
+    <p>Placez les sondages et offres Skypointy sur votre site, votre communauté Discord ou vos propres services. Chaque utilisateur qui vient par votre lien vous rapporte votre part des revenus — comme un partenaire interne.</p>
+ </div>
+  <div id="body"><div class="card center"><p class="muted">Chargement…</p></div></div>
+</main>
+
+<div id="toasts"></div>
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div style="font-size:2.2rem"></div>
+    <h3>Connexion requise</h3>
+    <p>Connectez-vous à votre compte Skyfactory pour accéder à l'espace Publisher.</p>
+    <button class="btn btn-blue" onclick="goLogin()">Se connecter</button>
+ </div>
+</div>
+<div class="modal-overlay" id="deny">
+  <div class="modal-box">
+    <div style="font-size:2.2rem"></div>
+    <h3>Accès Publisher non autorisé</h3>
+    <p>Ce service n'est pas activé sur votre compte. Demandez l'activation du service Publisher à un administrateur, puis revenez ici.</p>
+    <button class="btn btn-blue" onclick="window.location.href='/choose-service.html'">← Mes services</button>
+ </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const token = () => localStorage.getItem("token") || "";
+const fmtPts = (n) => Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+const fmtCents = (c) => { const s = Number(c || 0) < 0 ? "-" : ""; return s + "$" + (Math.abs(Number(c || 0)) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+function toast(msg, kind) { const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg; $("toasts").appendChild(t); setTimeout(() => t.remove(), 3000); }
+function api(url, opts) { return fetch(url, Object.assign({ headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" } }, opts || {})).then((r) => r.json().catch(() => ({ success: false }))); }
+function logout(e) { if (e) e.preventDefault(); localStorage.removeItem("token"); window.location.href = "/login.html"; }
+function goLogin() { window.location.href = "/login.html"; }
+window.copyText = async (txt, btn) => {
+  try { await navigator.clipboard.writeText(txt); } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  if (btn) { const old = btn.textContent; btn.textContent = "Copié !"; setTimeout(() => { btn.textContent = old; }, 1600); }
+};
+
+async function boot() {
+  const me = await api("/api/skypointy/me").catch(() => null);
+  if (!me || !me.success) { $("modal").style.display = "flex"; return; }
+  const probe = await fetch("/api/skyads/publisher", { headers: { Authorization: "Bearer " + token() } }).catch(() => null);
+  if (probe && probe.status === 403) { $("deny").style.display = "flex"; return; }
+  const r = await api("/api/skyads/publisher");
+  if (!r || !r.success) { $("body").innerHTML = '<div class="card center"><div class="big-ic"></div><p>Programme publisher indisponible</p></div>'; return; }
+  const p = r.publisher;
+  const share = Number(r.sharePercent) || 5;
+  const head = `<div class="card"><h3>Publisher SkyAds (auto-partner)</h3><div class="muted">Votre part : <b>${share} %</b> du revenu des campagnes que vous amenez. Aucun frais, aucun engagement — les gains s'accumulent sur votre profil publisher.</div></div>`;
+  const applyForm = (note) => `<div class="card">${note || ""}
+    <label>Ton site / ta communauté <span class="muted" style="font-weight:500">(obligatoire)</span></label>
+    <input class="search" id="pub-site" placeholder="https://ton-site.fr, Discord, chaîne…" value="${esc(p ? p.site || "" : "")}">
+    <label>Comment vas-tu placer les sondages/offres ?</label>
+    <textarea class="search" id="pub-method" rows="2" placeholder="Bouton sur mon site, publication dans mon Discord…">${esc(p ? p.method || "" : "")}</textarea>
+    <div style="margin-top:.9rem"><button class="btn btn-blue" onclick="pubApply()">${p ? "Envoyer ma demande" : "Devenir publisher"}</button></div>
+ </div>`;
+  if (!p) { $("body").innerHTML = head + applyForm(""); return; }
+  if (p.status === "pending") { $("body").innerHTML = head + `<div class="card center"><div class="big-ic"></div><h3>Demande en attente</h3><p class="muted">Envoyée le ${new Date(p.requestedAt).toLocaleDateString("fr-FR")} — validation par un administrateur.</p><span class="chip gold">En attente</span></div>`; return; }
+  if (p.status === "rejected") { $("body").innerHTML = head + applyForm(`<p class="muted" style="color:#f87171">Demande refusée${p.reviewNote ? " : " + esc(p.reviewNote) : ""} — tu peux renvoyer une demande ci-dessous.</p>`); return; }
+  // Approuvé : liens uniques + gains
+  const base = location.origin;
+  const genLink = base + "/skypointy/?ref=" + esc(p.code);
+  const offresLink = base + "/skypointy/?ref=" + esc(p.code) + "#offres";
+  $("body").innerHTML = head + `
+    <div class="card">
+      <div style="display:flex;gap:.9rem;align-items:center;flex-wrap:wrap">
+        <div style="width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(135deg,#1d4ed8,#3b82f6)"></div>
+        <div style="flex:1;min-width:200px"><div style="font-weight:900">Publisher actif</div><div class="muted">${esc(p.code)} · part ${share} % du revenu · ${esc(p.site || "")}</div></div>
+        <span class="chip green">Approuvé</span>
+ </div>
+      <div class="bal-row" style="margin-top:.9rem">
+        <div class="bal"><div class="v green">${fmtPts(p.payoutPoints)}</div><div class="l">Points gagnés (${fmtCents(p.earnedCents)})</div></div>
+        <div class="bal"><div class="v">${fmtPts(0)}</div><div class="l">Réf. actives</div></div>
+ </div>
+ </div>
+    <div class="card"><h3>Tes liens uniques</h3>
+      <div><b style="font-size:.8rem">Lien général</b> (toute la plateforme)<div class="link-row"><code>${genLink}</code><button class="btn btn-ghost small" onclick="copyText('${genLink}', this)">Copier</button></div></div>
+      <div><b style="font-size:.8rem">Lien direct vers les offres</b><div class="link-row"><code>${offresLink}</code><button class="btn btn-ghost small" onclick="copyText('${offresLink}', this)">Copier</button></div></div>
+ </div>
+    <div class="card"><h3>Comment l'utiliser</h3><div class="muted">Partagez votre lien sur votre site (bouton « Gagnez des points »), dans votre communauté Discord ou vos propres services. Le code ${esc(p.code)} est rattaché automatiquement à chaque visiteur ; vous gagnerez votre part dès qu'il complète une offre ou un sondage.</div></div>`;
+}
+window.pubApply = async () => {
+  const site = $("pub-site").value.trim();
+  if (!site) { toast("Indique ton site / ta communauté", "err"); return; }
+  const r = await api("/api/skyads/publisher/apply", { method: "POST", body: JSON.stringify({ site, method: $("pub-method").value.trim() }) });
+  toast(r.success ? "Demande envoyée !" : r.message || "Erreur", r.success ? "ok" : "err");
+  if (r.success) boot();
+};
+boot();
+</script>
+<script src="/acttd-widget.js"></script>
+</body>
+</html>

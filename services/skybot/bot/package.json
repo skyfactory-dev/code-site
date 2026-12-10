@@ -1,0 +1,12 @@
+{
+  "name": "skybot-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SkyBot Tournament — instance par utilisateur",
+  "main": "index.js",
+  "dependencies": {
+    "discord.js": "^14.23.2",
+    "@discordjs/rest": "^2.6.0",
+    "discord-api-types": "^0.38.29"
+  }
+}

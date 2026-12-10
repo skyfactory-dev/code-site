@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Acting Studio — Hors ligne</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#06030a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.icon{font-size:4rem;margin-bottom:1.5rem;filter:grayscale(0.3)}
+h1{font-size:1.5rem;font-weight:900;color:#f1f5f9;margin-bottom:.75rem}
+p{color:#64748b;font-size:.9rem;line-height:1.6;max-width:320px;margin:0 auto .5rem}
+.btn{display:inline-block;margin-top:1.5rem;padding:.65rem 1.5rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.3);color:#dca01e;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;text-decoration:none;transition:all .18s}
+.btn:hover{background:rgba(220,160,30,.22)}
+</style>
+</head>
+<body>
+<div>
+  <div class="icon">📡</div>
+  <h1>Vous êtes hors ligne</h1>
+  <p>Acting Studio nécessite une connexion Internet pour fonctionner.</p>
+  <p>Vérifiez votre connexion puis réessayez.</p>
+  <a class="btn" onclick="location.reload()">🔄 Réessayer</a>
+</div>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

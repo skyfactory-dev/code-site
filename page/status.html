@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statut des services — SkyBot Services</title>
+<meta name="description" content="Consultez en temps réel la disponibilité des services SkyBot, Patience Bot, Tournament Manager et Acting Studio.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://script-project--interwineSKYDEV.replit.app/status.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="SkyBot Services">
+<meta property="og:title" content="Statut des services — SkyBot Services">
+<meta property="og:description" content="Vérifiez la disponibilité des services et plateformes SkyBot Services.">
+<meta property="og:url" content="https://script-project--interwineSKYDEV.replit.app/status.html">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dark:#020817;--card:rgba(13,20,40,.85);--b:rgba(51,65,85,.45);--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--blue:#3b82f6;--soon:#8b5cf6}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh;line-height:1.6}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:58px;background:rgba(2,8,23,.95);border-bottom:1px solid var(--b);backdrop-filter:blur(18px)}
+.nav-logo{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+.nav-links{display:flex;align-items:center;gap.5rem}
+.nav-links a{font-size:.8rem;color:#64748b;padding:.35rem .75rem;border-radius:7px;transition:color .2s}
+.nav-links a:hover{color:#e2e8f0}
+
+/* HERO */
+.hero{padding:3.5rem 2rem 2.5rem;text-align:center;max-width:700px;margin:0 auto}
+.overall-badge{display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.6rem;border-radius:99px;font-weight:700;font-size:1.05rem;margin-bottom:1.25rem}
+.badge-ok  {background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#4ade80}
+.badge-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:#fbbf24}
+.badge-bad {background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); color:#f87171}
+.hero-sub{color:#64748b;font-size:.88rem}
+.last-update{font-size:.72rem;color:#334155;margin-top:.5rem}
+
+/* MAIN */
+.main{max-width:800px;margin:0 auto;padding:0 1.5rem 4rem}
+
+/* Section */
+.section-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#334155;margin-bottom:.75rem;margin-top:2rem;padding-bottom:.4rem;border-bottom:1px solid rgba(51,65,85,.35)}
+
+/* Service cards */
+.services{display:flex;flex-direction:column;gap:1px;background:var(--b);border-radius:14px;overflow:hidden;border:1px solid var(--b)}
+.svc{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.25rem;background:var(--card);gap:1rem;flex-wrap:wrap}
+.svc:hover{background:rgba(13,20,40,.98)}
+.svc-left{display:flex;align-items:center;gap:.75rem}
+.svc-icon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0}
+.svc-name{font-weight:600;font-size:.88rem;color:#f1f5f9}
+.svc-desc{font-size:.73rem;color:#475569}
+.svc-cat{display:inline-block;margin-top:.2rem;font-size:.6rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#818cf8;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);border-radius:999px;padding:.1rem .5rem}
+.svc-right{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.uptime-mini{display:flex;gap:2px;align-items:flex-end;height:20px}
+.upbar{width:5px;border-radius:2px;background:rgba(34,197,94,.35);transition:background .3s}
+.upbar.ok{background:#22c55e}
+.upbar.warn{background:#f59e0b}
+.upbar.bad{background:#ef4444}
+.upbar.grey{background:rgba(51,65,85,.5)}
+.status-pill{padding:.2rem .65rem;border-radius:999px;font-size:.66rem;font-weight:700;white-space:nowrap}
+.pill-ok  {background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.22)}
+.pill-warn{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.22)}
+.pill-bad {background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.22)}
+.pill-soon{background:rgba(139,92,246,.12);color:#a78bfa;border:1px solid rgba(139,92,246,.22)}
+.pill-maint{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.22)}
+.pill-lock{background:rgba(100,116,139,.12);color:#94a3b8;border:1px solid rgba(100,116,139,.22)}
+
+/* Incidents */
+.incidents-wrap{display:flex;flex-direction:column;gap:.85rem}
+.incident{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1.1rem 1.25rem;border-left:3px solid var(--b)}
+.incident.severity-major{border-left-color:#ef4444}
+.incident.severity-partial{border-left-color:#f59e0b}
+.incident.severity-minor{border-left-color:#3b82f6}
+.incident.severity-maintenance{border-left-color:#8b5cf6}
+.incident.resolved{opacity:.65}
+.inc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.55rem}
+.inc-title{font-weight:700;font-size:.88rem;color:#f1f5f9}
+.inc-badges{display:flex;gap:.4rem;flex-shrink:0;flex-wrap:wrap}
+.inc-badge{padding:.15rem .55rem;border-radius:999px;font-size:.63rem;font-weight:700}
+.ib-investigating{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.ib-identified  {background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.ib-monitoring  {background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.ib-resolved    {background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.ib-maintenance {background:rgba(139,92,246,.12);color:#a78bfa;border:1px solid rgba(139,92,246,.2)}
+.inc-updates{display:flex;flex-direction:column;gap:.35rem}
+.inc-upd{display:flex;gap.75rem;font-size:.78rem;padding:.3rem 0;border-top:1px solid rgba(51,65,85,.25)}
+.inc-upd:first-child{border-top:none}
+.upd-time{color:#334155;font-size:.7rem;min-width:100px;flex-shrink:0;font-family:monospace}
+.upd-status{font-weight:700;margin-right:.4rem}
+.upd-msg{color:#94a3b8;flex:1}
+.inc-services{font-size:.72rem;color:#475569;margin-top:.3rem}
+
+/* No incidents */
+.no-incidents{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:2rem;text-align:center;color:#334155;font-size:.83rem}
+.no-incidents span{font-size:1.5rem;display:block;margin-bottom:.5rem}
+
+/* Footer */
+footer{border-top:1px solid var(--b);padding:1.5rem 2rem;text-align:center;font-size:.75rem;color:#334155;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+footer a{color:#475569;transition:color .2s}
+footer a:hover{color:#94a3b8}
+.footer-links{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center}
+
+/* Subscribe / auto-refresh */
+.refresh-chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(13,20,40,.8);border:1px solid rgba(59,130,246,.18);border-radius:999px;font-size:.7rem;color:#475569;padding:.22rem .7rem;cursor:pointer;transition:all .2s;margin-top:.35rem}
+.refresh-chip:hover{border-color:rgba(59,130,246,.4);color:#94a3b8}
+.pulse{width:7px;height:7px;border-radius:50%;background:#3b82f6;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+/* Responsive */
+@media(max-width:640px){
+  nav{padding:0 1rem}
+  .hero{padding:2.5rem 1rem 1.5rem}
+  .main{padding:0 1rem 3rem}
+  .svc{flex-direction:column;align-items:flex-start;gap:.6rem}
+  .svc-right{width:100%;justify-content:space-between}
+  .inc-top{flex-direction:column;gap:.4rem}
+  .inc-badges{flex-wrap:wrap}
+  .upd-time{min-width:80px;font-size:.65rem}
+  .footer-links{gap:.85rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/service.html">🏆 SkyBot Services</a>
+  <div class="nav-links">
+    <a href="/service.html">Accueil</a>
+    <a href="/portal.html">Portail</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div id="overall-badge" class="overall-badge badge-ok">
+    <span>✅</span> <span id="overall-text">Tous les systèmes opérationnels</span>
+  </div>
+  <p class="hero-sub">Statut en temps réel de tous les services SkyBot Services.</p>
+  <div class="last-update">
+    <span class="refresh-chip" onclick="refresh()"><span class="pulse"></span> Mise à jour automatique · <span id="countdown">30</span>s</span>
+  </div>
+</section>
+
+<main class="main">
+
+  <div class="section-title">Services</div>
+  <div class="services" id="services-list">
+    <div class="svc"><div style="color:#334155;font-size:.8rem;padding:.5rem">Chargement…</div></div>
+  </div>
+
+  <div class="section-title">Incidents actifs</div>
+  <div class="incidents-wrap" id="active-incidents">
+    <div class="no-incidents"><span>✅</span>Aucun incident actif</div>
+  </div>
+
+  <div class="section-title">Historique des incidents (30 derniers jours)</div>
+  <div class="incidents-wrap" id="past-incidents">
+    <div class="no-incidents"><span>📋</span>Aucun incident passé</div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-links">
+    <a href="/service.html">Accueil</a>
+    <a href="/status.html">Statut</a>
+    <a href="/portal.html">Portail</a>
+    <a href="mailto:support@tournAdmin.fr">Contact</a>
+  </div>
+  <div style="margin-top:.3rem">© 2025 SkyBot Services — TournAdmin</div>
+</footer>
+
+<script>
+const ACTTD_STATE = {
+  active:      { label:'Opérationnel',    cls:'pill-ok',    overall:0 },
+  lock:        { label:'Inaccessible',    cls:'pill-lock',  overall:2 },
+  soon:        { label:'En développement',cls:'pill-soon',  overall:0 },
+  maintenance: { label:'Maintenance',     cls:'pill-maint', overall:1 },
+};
+
+const SERVICES = [
+  { key:'api',      icon:'⚙️',  name:'API Principale',   cat:'Plateforme',   desc:'Authentification, sessions, SSO, profils utilisateurs' },
+  { key:'patience', icon:'🤖',  name:'Patience Bot',     cat:'Bot & Récompenses', desc:'Service Discord / Twitch / TikTok de points de fidélité' },
+  { key:'skybot',   icon:'🏆',  name:'SkyBot Tournament',cat:'E-Sport',      desc:'Gestion de tournois Discord, commandes bot' },
+  { key:'sertourn', icon:'🎮',  name:'SérTourn',         cat:'E-Sport',      desc:'Tournois compétitifs, gestion équipes et demandes' },
+  { key:'skymail',  icon:'📧',  name:'SkyMail',          cat:'Messagerie',   desc:'Webmail sécurisé (envoi/réception, dossiers, pièces jointes)' },
+  { key:'skyads',   icon:'📢',  name:'SkyAds',           cat:'Publicité',    desc:'Espaces Annonceur & Publisher — campagnes, diffusion et gains' },
+];
+
+const SEVERITIES = {
+  major:       { label:'Panne majeure',    cls:'ib-investigating' },
+  partial:     { label:'Panne partielle',  cls:'ib-identified' },
+  minor:       { label:'Incident mineur',  cls:'ib-monitoring' },
+  maintenance: { label:'Maintenance',      cls:'ib-maintenance' },
+};
+const UPDATE_STATUS = {
+  investigating: { cls:'ib-investigating', label:'Analyse' },
+  identified:    { cls:'ib-identified',    label:'Identifié' },
+  monitoring:    { cls:'ib-monitoring',    label:'Surveillance' },
+  resolved:      { cls:'ib-resolved',      label:'Résolu' },
+};
+
+function fmtDate(ts) {
+  return new Date(ts).toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+function fmtDay(ts) {
+  return new Date(ts).toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+// Génère des barres de disponibilité (90 jours fictifs = tout OK, sauf statut actuel)
+function uptimeBars(acttdState) {
+  const bars = [];
+  for (let i = 89; i >= 0; i--) {
+    let cls = 'ok';
+    if (i === 0) {
+      if (acttdState === 'maintenance') cls = 'warn';
+      else if (acttdState === 'lock') cls = 'bad';
+      else cls = 'ok';
+    }
+    const h = Math.min(20, 10 + Math.random() * 10) | 0;
+    bars.push(`<div class="upbar ${cls}" style="height:${h}px" title="Jour J-${i}"></div>`);
+  }
+  return `<div class="uptime-mini">${bars.join('')}</div>`;
+}
+
+async function loadStatus() {
+  let acttd = { sites:{}, buttons:{} };
+  try { acttd = await fetch('/api/acttd').then(r=>r.json()); } catch {}
+
+  let apiOk = false;
+  try { await fetch('/api/status'); apiOk = true; } catch {}
+
+  const list = document.getElementById('services-list');
+  let worstOverall = 0;
+
+  list.innerHTML = SERVICES.map(s => {
+    let state = 'active';
+    if (s.key === 'api') state = apiOk ? 'active' : 'lock';
+    else state = acttd.sites?.[s.key] || 'active';
+    const st = ACTTD_STATE[state] || ACTTD_STATE.active;
+    if (st.overall > worstOverall) worstOverall = st.overall;
+    return `<div class="svc">
+      <div class="svc-left">
+        <span class="svc-icon">${s.icon}</span>
+        <div><div class="svc-name">${s.name} <span class="svc-cat">${s.cat}</span></div><div class="svc-desc">${s.desc}</div></div>
+      </div>
+      <div class="svc-right">
+        ${uptimeBars(state)}
+        <span class="status-pill ${st.cls}">${st.label}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Overall badge
+  const badge = document.getElementById('overall-badge');
+  const txt   = document.getElementById('overall-text');
+  badge.className = 'overall-badge ' + (worstOverall === 2 ? 'badge-bad' : worstOverall === 1 ? 'badge-warn' : 'badge-ok');
+  txt.textContent = worstOverall === 2 ? 'Perturbation de service détectée'
+                  : worstOverall === 1 ? 'Maintenance en cours'
+                  : 'Tous les systèmes opérationnels';
+  badge.querySelector('span').textContent = worstOverall === 2 ? '🔴' : worstOverall === 1 ? '🟡' : '✅';
+}
+
+async function loadIncidents() {
+  let incidents = [];
+  try { incidents = await fetch('/api/incidents').then(r=>r.json()); } catch { return; }
+
+  const now = Date.now();
+  const cutoff30 = now - 30 * 24 * 3600 * 1000;
+
+  const active = incidents.filter(i => !i.resolvedAt);
+  const past   = incidents.filter(i => i.resolvedAt && i.createdAt >= cutoff30).slice(0, 20);
+
+  renderIncidents('active-incidents',  active, true);
+  renderIncidents('past-incidents',    past,   false);
+}
+
+function renderIncidents(containerId, list, isActive) {
+  const el = document.getElementById(containerId);
+  if (!list.length) {
+    el.innerHTML = isActive
+      ? `<div class="no-incidents"><span>✅</span>Aucun incident actif</div>`
+      : `<div class="no-incidents"><span>📋</span>Aucun incident ces 30 derniers jours</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(inc => {
+    const sev   = SEVERITIES[inc.severity]  || SEVERITIES.minor;
+    const lastUp= inc.updates?.[inc.updates.length-1];
+    const status= lastUp ? (UPDATE_STATUS[lastUp.status] || {cls:'ib-monitoring',label:lastUp.status}) : {cls:'ib-investigating',label:'Analyse'};
+    const services = (inc.services||[]).join(', ') || 'Tous les services';
+    const updates = (inc.updates||[]).slice().reverse().map(u => {
+      const s = UPDATE_STATUS[u.status] || {cls:'ib-monitoring',label:u.status};
+      return `<div class="inc-upd">
+        <span class="upd-time">${fmtDate(u.timestamp)}</span>
+        <span class="upd-status ${s.cls}" style="font-size:.68rem;padding:.12rem .4rem;border-radius:4px">${s.label}</span>
+        <span class="upd-msg">${u.message}</span>
+      </div>`;
+    }).join('');
+    return `<div class="incident severity-${inc.severity}${inc.resolvedAt?' resolved':''}">
+      <div class="inc-top">
+        <div class="inc-title">${inc.title}</div>
+        <div class="inc-badges">
+          <span class="inc-badge ${sev.cls}">${sev.label}</span>
+          <span class="inc-badge ${status.cls}">${status.label}</span>
+          ${inc.resolvedAt?`<span class="inc-badge ib-resolved">Résolu</span>`:''}
+        </div>
+      </div>
+      <div class="inc-updates">${updates || '<div class="inc-upd"><span class="upd-msg" style="color:#475569">Analyse en cours…</span></div>'}</div>
+      <div class="inc-services">Services concernés : ${services} · Signalé le ${fmtDate(inc.createdAt)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Countdown auto-refresh ──
+let counter = 30;
+function refresh() { loadStatus(); loadIncidents(); counter = 30; }
+setInterval(() => {
+  counter--;
+  document.getElementById('countdown').textContent = counter;
+  if (counter <= 0) refresh();
+}, 1000);
+
+// Charge initial
+refresh();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

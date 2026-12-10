@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skypointy — Sondages rémunérés & Récompenses</title>
+<meta name="description" content="Skypointy : gagnez des points virtuels en répondant à des sondages et échangez-les contre des récompenses. Plateforme de sondages rémunérés et de récompenses.">
+<meta name="robots" content="index, follow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b101d; --bg2:#0e1526; --card:#0f172a; --card2:#131d33;
+  --line:rgba(99,102,241,.16); --line2:rgba(148,163,184,.14);
+  --txt:#e2e8f0; --sub:#8b9bb4; --dim:#5b6b84;
+  --acc:#6366f1; --acc2:#8b5cf6; --green:#2f9e63; --green2:#4cd137;
+  --gold:#f59e0b; --red:#ef4444; --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(99,102,241,.14),transparent 60%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ── Header ── */
+.skp-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.4rem;background:rgba(11,16,29,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.skp-brand{display:flex;flex-direction:column;line-height:1.1;text-decoration:none;color:var(--txt);font-size:1.05rem;font-weight:800}
+.skp-brand-sub{font-size:.6rem;color:var(--dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.top-actions{display:flex;gap:.5rem;align-items:center}
+.link-home{font-size:.8rem;color:var(--sub);text-decoration:none;padding:.4rem .7rem;border-radius:8px;transition:all .15s}
+.link-home:hover{color:var(--txt);background:var(--card)}
+
+/* ── Boutons ── */
+.btn{font-family:inherit;font-size:.85rem;font-weight:700;border-radius:10px;padding:.6rem 1.2rem;border:1px solid transparent;cursor:pointer;transition:all .15s;color:#fff;text-decoration:none;display:inline-block}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 20px rgba(99,102,241,.35)}
+.btn.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border-color:var(--line2);color:var(--sub)}
+.btn.ghost:hover{color:var(--txt);border-color:var(--line)}
+.btn.green{background:linear-gradient(135deg,#1f8a52,#2f9e63)}
+
+/* ── Hero ── */
+.hero{text-align:center;padding:4.5rem 1.4rem 3rem;max-width:780px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;border-radius:999px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.3);font-size:.72rem;font-weight:700;color:#a5b4fc;margin-bottom:1.3rem}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:900;letter-spacing:-.02em;line-height:1.12}
+.hero h1 .grad{background:linear-gradient(135deg,#a5b4fc,#6366f1,#c084fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{margin:1.1rem auto 1.8rem;color:var(--sub);font-size:1.02rem;max-width:560px;line-height:1.65}
+.hero-btns{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+
+/* ── Stats ── */
+.stats-bar{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;padding:0 1.4rem 3.5rem;max-width:900px;margin:0 auto}
+.stat{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:1.1rem 1.6rem;text-align:center;min-width:150px}
+.stat strong{display:block;font-size:1.45rem;font-weight:900;color:#a5b4fc}
+.stat span{font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+
+/* ── Sections ── */
+.section{max-width:1040px;margin:0 auto;padding:0 1.4rem 4rem}
+.section-title{text-align:center;margin-bottom:2rem}
+.section-title h2{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
+.section-title p{color:var(--sub);margin-top:.5rem;font-size:.92rem}
+
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:1.4rem}
+.card .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.18));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.8rem}
+.card h3{font-size:1rem;font-weight:800;margin-bottom:.4rem}
+.card p{color:var(--sub);font-size:.84rem;line-height:1.55}
+
+/* ── Partenaire ── */
+.partner-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.partner-card{border:1px solid var(--line2);border-radius:var(--radius);padding:1.2rem 1.5rem;background:var(--card);display:flex;align-items:center;gap:1rem;max-width:420px;width:100%}
+.partner-logo{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#fff;flex-shrink:0}
+.partner-name{font-size:1rem;font-weight:800}
+.partner-desc{font-size:.8rem;color:var(--sub);line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.28rem .6rem;border-radius:8px;border:1px solid;margin-top:.5rem}
+.chip.green{background:rgba(76,209,55,.08);border-color:rgba(76,209,55,.3);color:#6ee7a0}
+
+/* ── CTA ── */
+.cta-box{background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(139,92,246,.08));border:1px solid rgba(99,102,241,.3);border-radius:18px;padding:2.6rem 2rem;text-align:center}
+.cta-box h3{font-size:1.45rem;font-weight:800;margin-bottom:.5rem}
+.cta-box p{color:var(--sub);margin-bottom:1.4rem;font-size:.92rem}
+
+/* ── Footer ── */
+footer{text-align:center;padding:1.6rem 1.4rem;border-top:1px solid var(--line);color:var(--dim);font-size:.76rem;line-height:1.9}
+footer a{color:var(--sub);text-decoration:none;transition:color .15s}
+footer a:hover{color:#a5b4fc}
+</style>
+</head>
+<body>
+
+<header class="skp-top">
+  <a class="skp-brand" href="/skypointy/accueil.html">🪙 Skypointy<span class="skp-brand-sub">Sondages &amp; Récompenses</span></a>
+  <div class="top-actions">
+    <a class="link-home" href="/">🏠 Retour au site</a>
+    <a class="btn ghost" href="/login.html">Connexion</a>
+  </div>
+</header>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-badge">✅ Partenaire de sondages certifié · Données protégées</div>
+  <h1>Gagnez des points<br>en donnant votre <span class="grad">avis</span></h1>
+  <p>Skypointy vous rémunère en points virtuels pour répondre à des sondages. Accumulez vos points et échangez-les contre des récompenses — simple, rapide et sécurisé.</p>
+  <div class="hero-btns">
+    <a class="btn primary" href="#" onclick="goApp(event)">🚀 Accéder à mon espace</a>
+    <a class="btn ghost" href="#comment">📖 Comment ça marche</a>
+    <a class="btn ghost" href="#" onclick="goCtr(event)">🛡️ Passer en mode contributeur</a>
+  </div>
+</section>
+
+<!-- ══════════ STATS ══════════ -->
+<div class="stats-bar">
+  <div class="stat"><strong>100+</strong><span>Sondages disponibles</span></div>
+  <div class="stat"><strong>🟢</strong><span>Points virtuels</span></div>
+  <div class="stat"><strong>🎁</strong><span>Récompenses</span></div>
+  <div class="stat"><strong>24/7</strong><span>Disponibilité</span></div>
+</div>
+
+<!-- ══════════ COMMENT ÇA MARCHE ══════════ -->
+<section class="section" id="comment">
+  <div class="section-title">
+    <h2>📖 Comment ça marche</h2>
+    <p>Trois étapes pour commencer à gagner des points dès aujourd'hui.</p>
+  </div>
+  <div class="cards3">
+    <div class="card">
+      <div class="ic">📝</div>
+      <h3>1. Répondez à des sondages</h3>
+      <p>Choisissez un sondage dans votre espace et donnez votre avis. Chaque sondage a une récompense en points indiquée à l'avance.</p>
+    </div>
+    <div class="card">
+      <div class="ic">🪙</div>
+      <h3>2. Gagnez des points</h3>
+      <p>Chaque sondage complété crédite instantanément vos points virtuels sur votre compte. Suivez vos gains en temps réel.</p>
+    </div>
+    <div class="card">
+      <div class="ic">🎁</div>
+      <h3>3. Échangez vos récompenses</h3>
+      <p>Convertissez vos points en récompenses depuis le catalogue, puis suivez votre demande jusqu'à la livraison.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PARTENAIRES ══════════ -->
+<section class="section">
+  <div class="section-title">
+    <h2>🤝 Nos partenaires</h2>
+    <p>Des fournisseurs de sondages vérifiés pour vous offrir des enquêtes de qualité.</p>
+  </div>
+  <div class="partner-row">
+    <div class="partner-card">
+      <div class="partner-logo">TR</div>
+      <div>
+        <div class="partner-name">TheoremReach</div>
+        <div class="partner-desc">Réseau international de sondages rémunérés, avec paiement vérifié et éligibilité en temps réel.</div>
+        <span class="chip green">✅ Partenaire actif</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="section">
+  <div class="cta-box">
+    <h3>Prêt à gagner des points ?</h3>
+    <p>Créez votre compte ou connectez-vous pour accéder aux sondages disponibles et à votre catalogue de récompenses.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <a class="btn primary" href="#" onclick="goApp(event)">🚀 Accéder à mon espace</a>
+      <a class="btn ghost" href="#" onclick="goCtr(event)">🛡️ Passer en mode contributeur</a>
+      <a class="btn ghost" href="/login.html">Se connecter</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 Skypointy · <a href="/skypointy/accueil.html">Accueil</a> · <a href="/privacy.html">Confidentialité</a> · <a href="/cgu.html">CGU</a> · <a href="/reglement.html">Règlement</a> · <a href="/remboursement.html">Remboursement</a> · <a href="/">Retour au site</a>
+</footer>
+
+<script>
+// Accès à l'espace : connecté → SPA Skypointy ; sinon → connexion.
+function goApp(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (localStorage.getItem('token')) { window.location.href = '/skypointy'; return; }
+  window.location.href = '/login.html';
+}
+// Mode contributeur : redirige sur /skypointy/ctr/<id> (espace contributeur).
+// Non connecté → connexion d'abord (retour sur l'espace contributeur ensuite).
+function goCtr(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (localStorage.getItem('token')) { window.location.href = '/skypointy/ctr/me'; return; }
+  window.location.href = '/login.html?next=/skypointy/ctr/me';
+}
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

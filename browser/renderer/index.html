@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Skweby</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Onglets -->
+  <div class="tabbar" id="tabbar"></div>
+
+  <!-- Barre d'adresse -->
+  <div class="addrbar">
+    <button class="nav-btn" id="btn-back" title="Précédent (Alt+←)">←</button>
+    <button class="nav-btn" id="btn-fwd" title="Suivant (Alt+→)">→</button>
+    <button class="nav-btn" id="btn-reload" title="Recharger (Ctrl+R)">↻</button>
+    <button class="nav-btn" id="btn-stop" title="Arrêter (Échap)">✕</button>
+    <button class="nav-btn" id="btn-home" title="Accueil">🏠</button>
+    <div class="addr-wrap">
+      <span class="addr-lock" id="addr-lock">🌐</span>
+      <input id="addr" placeholder="Rechercher ou saisir une adresse" spellcheck="false" autocomplete="off">
+      <select class="engine-sel" id="engine-sel" title="Moteur de recherche">
+        <option value="google">🔍 Google</option>
+        <option value="ddg">🦆 DuckDuckGo</option>
+        <option value="bing">🔵 Bing</option>
+      </select>
+    </div>
+    <button class="btn-star" id="btn-star" title="Ajouter aux favoris (Ctrl+D)">☆</button>
+    <button class="nav-btn btn-menu" id="btn-menu" title="Menu">⋮</button>
+  </div>
+
+  <!-- Recherche dans la page -->
+  <div class="findbar" id="findbar" hidden>
+    <input id="find-input" placeholder="Rechercher dans la page…">
+    <span class="cnt" id="find-count"></span>
+    <button class="nav-btn" id="find-prev" title="Précédent">↑</button>
+    <button class="nav-btn" id="find-next" title="Suivant">↓</button>
+    <button class="nav-btn" id="find-close" title="Fermer (Échap)">✕</button>
+  </div>
+
+  <!-- Menu ⋮ -->
+  <div class="menu-drop" id="menu-drop" hidden>
+    <button class="mi" data-act="newtab">➕ Nouvel onglet <span style="margin-left:auto;color:var(--dim)">Ctrl+T</span></button>
+    <button class="mi" data-act="newwin">🪟 Nouvelle fenêtre <span style="margin-left:auto;color:var(--dim)">Ctrl+N</span></button>
+    <button class="mi" data-act="private">🕶️ Nouvelle fenêtre privée</button>
+    <div class="sep"></div>
+    <button class="mi" data-act="history">🕘 Historique <span style="margin-left:auto;color:var(--dim)">Ctrl+H</span></button>
+    <button class="mi" data-act="downloads">⬇️ Téléchargements</button>
+    <button class="mi" data-act="bookmarks">⭐ Favoris <span style="margin-left:auto;color:var(--dim)">Ctrl+D</span></button>
+    <div class="sep"></div>
+    <button class="mi" data-act="find">🔍 Rechercher dans la page <span style="margin-left:auto;color:var(--dim)">Ctrl+F</span></button>
+    <button class="mi" data-act="zoom-in">🔍 Zoom avant</button>
+    <button class="mi" data-act="zoom-out">🔍 Zoom arrière</button>
+    <button class="mi" data-act="zoom-reset">100 %</button>
+    <button class="mi" data-act="fullscreen">⛶ Plein écran</button>
+    <div class="sep"></div>
+    <button class="mi" data-act="devtools">🛠️ Outils de développement</button>
+    <button class="mi" data-act="settings">⚙️ Paramètres</button>
+  </div>
+
+  <!-- Favoris -->
+  <div class="panel" id="panel-bookmarks">
+    <div class="panel-head"><h2>⭐ Favoris</h2><button class="close" data-panel="bookmarks">✕</button></div>
+    <div class="panel-body" id="bm-list"></div>
+  </div>
+
+  <!-- Historique -->
+  <div class="panel" id="panel-history">
+    <div class="panel-head">
+      <h2>🕘 Historique</h2>
+      <input class="search-in" id="hist-search" placeholder="Rechercher…">
+      <button class="btn danger" id="hist-clear">Tout effacer</button>
+      <button class="close" data-panel="history">✕</button>
+    </div>
+    <div class="panel-body" id="hist-list"></div>
+  </div>
+
+  <!-- Téléchargements -->
+  <div class="panel" id="panel-downloads">
+    <div class="panel-head">
+      <h2>⬇️ Téléchargements</h2>
+      <button class="btn" id="dl-clear">Effacer terminés</button>
+      <button class="close" data-panel="downloads">✕</button>
+    </div>
+    <div class="panel-body" id="dl-list"></div>
+  </div>
+
+  <!-- Paramètres -->
+  <div class="panel" id="panel-settings">
+    <div class="panel-head"><h2>⚙️ Paramètres</h2><button class="close" data-panel="settings">✕</button></div>
+    <div class="panel-body" id="set-body"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

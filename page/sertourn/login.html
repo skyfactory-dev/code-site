@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tournely — Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#070d1a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(76,110,245,.1) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(99,102,241,.06) 0%,transparent 60%);z-index:0}
+.grid{position:fixed;inset:0;background-image:linear-gradient(rgba(76,110,245,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(76,110,245,.025) 1px,transparent 1px);background-size:50px 50px;z-index:0}
+.card{position:relative;z-index:10;width:100%;max-width:430px;margin:1rem;background:rgba(8,16,34,.92);border:1px solid rgba(76,110,245,.2);border-radius:22px;padding:2.4rem;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(to right,transparent,rgba(116,143,252,.6),transparent)}
+.logo{text-align:center;margin-bottom:1.75rem}
+.logo-icon{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);border-radius:18px;font-size:1.7rem;margin-bottom:.75rem;box-shadow:0 8px 28px rgba(76,110,245,.4)}
+.logo h1{font-size:1.4rem;font-weight:900;color:#f1f5f9}
+.logo p{color:#475569;font-size:.8rem;margin-top:.3rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.71rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.38rem}
+input{width:100%;background:rgba(7,13,26,.75);border:1px solid rgba(76,110,245,.2);border-radius:10px;color:#e2e8f0;padding:.72rem .95rem;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;transition:border .2s,box-shadow .2s}
+input:focus{border-color:#4c6ef5;box-shadow:0 0 0 3px rgba(76,110,245,.14)}
+input.err{border-color:#ef4444 !important}
+.btn{width:100%;padding:.82rem;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);color:#fff;border:none;border-radius:10px;font-size:.92rem;font-weight:800;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(76,110,245,.35);transition:opacity .2s,transform .15s;margin-top:.3rem}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.msg{border-radius:8px;padding:.6rem .9rem;font-size:.8rem;margin-top:.75rem;display:none}
+.msg.err{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.msg.ok{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.hs{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);border-radius:10px;padding:.9rem;text-align:center;display:none;margin-top:.75rem}
+.hs-dot{display:inline-block;width:8px;height:8px;background:#ef4444;border-radius:50%;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.hint{text-align:center;margin-top:1.1rem;font-size:.75rem;color:#334155}
+.hint a{color:#4c6ef5;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+
+<div class="card">
+  <div id="lang-wrap" style="position:absolute;top:.85rem;right:.85rem"></div>
+  <div class="logo">
+    <div class="logo-icon">🏆</div>
+    <h1>Tournely</h1>
+    <p data-i18n="login_sub">Tournament Manager · Panel d'administration · Matcherino</p>
+  </div>
+
+  <div class="field">
+    <label data-i18n="login_id_label">Identifiant (nom / email)</label>
+    <input id="f-id" type="text" data-i18n-ph="login_id_ph" placeholder="Votre identifiant" autocomplete="username">
+  </div>
+  <div class="field">
+    <label data-i18n="login_pass_label">Mot de passe</label>
+    <input id="f-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+  </div>
+
+  <div class="field" id="code-block" style="display:none">
+    <label>Code de vérification (email)</label>
+    <input id="f-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 chiffres" autocomplete="one-time-code">
+  </div>
+
+  <div class="msg err" id="msg-err"></div>
+  <div class="msg ok" id="msg-ok" data-i18n="login_ok">✅ Connexion réussie — redirection…</div>
+
+  <div class="hs" id="server-hs">
+    <span class="hs-dot"></span>
+    <span style="color:#f87171;font-size:.82rem;font-weight:700;margin-left:.5rem" data-i18n="login_hs_title">Serveur HS</span>
+    <div style="font-size:.72rem;color:#64748b;margin-top:.3rem" data-i18n="login_hs_desc">Le serveur est inaccessible. Réessayez dans quelques secondes.</div>
+  </div>
+
+  <button class="btn" id="login-btn" data-i18n="login_btn" onclick="doLogin()">Se connecter →</button>
+  <button class="btn" id="verify-btn" style="display:none;background:linear-gradient(135deg,#14532d,#22c55e)" onclick="doVerify()">Valider le code ✓</button>
+
+  <div class="hint">
+    <a href="/sertourn/" data-i18n="back_home">← Retour à l'accueil</a>
+  </div>
+</div>
+
+<script src="/sertourn/i18n.js"></script>
+<script>
+const BACKEND = localStorage.getItem("tm_backend_url") || "";
+const ROLE_LEVEL={member:0,trial_moderateur:1,moderateur:2,admin:3,superadmin:4};
+let pendingUserId = null;
+TmI18n.selector(document.getElementById("lang-wrap"));
+
+document.getElementById("f-pass").addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); });
+document.getElementById("f-code").addEventListener("keydown", e => { if(e.key==="Enter") doVerify(); });
+["f-id","f-pass","f-code"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{
+  document.getElementById(id).classList.remove("err");
+  document.getElementById("msg-err").style.display="none";
+  document.getElementById("server-hs").style.display="none";
+}));
+
+(async()=>{
+  const token = localStorage.getItem("tm_token");
+  if(!token) return;
+  try{
+    const r = await fetch(BACKEND+"/api/tourn/me",{headers:{"x-tourn-token":token}});
+    const d = await r.json();
+    if(d.success){
+      // Portail membre séparé du portail admin : staff → dashboard, membre → panel organisateur
+      window.location.href = (ROLE_LEVEL[d.user.role]||0) >= 1
+        ? "/sertourn/dashboard.html"
+        : "/sertourn/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
+    }
+  }catch(e){}
+})();
+
+async function afterAuth(d){
+  localStorage.setItem("tm_token",d.token);
+  localStorage.setItem("tm_user",JSON.stringify(d.user));
+  document.getElementById("msg-ok").style.display="block";
+  const dest = (ROLE_LEVEL[d.user.role]||0) >= 1
+    ? "/sertourn/dashboard.html"
+    : "/sertourn/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
+  setTimeout(()=>window.location.href=dest,900);
+}
+
+function switchToCodeStep(userId, devCode){
+  pendingUserId = userId;
+  document.getElementById("code-block").style.display="block";
+  document.getElementById("verify-btn").style.display="block";
+  document.getElementById("f-id").disabled = true;
+  document.getElementById("f-pass").disabled = true;
+  document.getElementById("login-btn").style.display="none";
+  document.getElementById("f-code").focus();
+  const ok=document.getElementById("msg-ok");
+  ok.className="msg ok"; ok.style.display="block";
+  ok.textContent="🔐 Code de vérification envoyé par email. Saisissez-le ci-dessous (valable 10 min)."+(devCode?" [DEV] Code : "+devCode:"");
+}
+
+async function doVerify(){
+  const codeEl=document.getElementById("f-code");
+  const msgErr=document.getElementById("msg-err"), ok=document.getElementById("msg-ok");
+  ok.style.display="none"; msgErr.style.display="none";
+  if(!pendingUserId){ window.location.reload(); return; }
+  const code=(codeEl.value||"").trim();
+  if(code.length!==6){ codeEl.classList.add("err"); msgErr.textContent="Code à 6 chiffres requis."; msgErr.style.display="block"; return; }
+  const btn=document.getElementById("verify-btn");
+  btn.textContent="…"; btn.disabled=true;
+  try{
+    const r=await fetch(BACKEND+"/api/tourn/verify-code",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({userId:pendingUserId,code})
+    });
+    const d=await r.json();
+    btn.textContent="Valider le code ✓"; btn.disabled=false;
+    if(d.success){ afterAuth(d); }
+    else {
+      codeEl.classList.add("err");
+      msgErr.textContent=d.message||"Code incorrect";
+      msgErr.style.display="block";
+    }
+  }catch(e){
+    btn.textContent="Valider le code ✓"; btn.disabled=false;
+    document.getElementById("server-hs").style.display="block";
+  }
+}
+
+async function doLogin(){
+  const idEl=document.getElementById("f-id"), passEl=document.getElementById("f-pass");
+  const msgErr=document.getElementById("msg-err"), msgOk=document.getElementById("msg-ok");
+  const hs=document.getElementById("server-hs"), btn=document.getElementById("login-btn");
+
+  msgErr.style.display="none"; msgOk.style.display="none"; hs.style.display="none";
+  let hasErr=false;
+  if(!idEl.value.trim()){idEl.classList.add("err");hasErr=true;}
+  if(!passEl.value){passEl.classList.add("err");hasErr=true;}
+  if(hasErr){msgErr.textContent=TmI18n.t("login_fill");msgErr.style.display="block";return;}
+
+  btn.textContent=TmI18n.t("login_connecting"); btn.disabled=true;
+
+  try{
+    const r=await fetch(BACKEND+"/api/tourn/login",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({identifier:idEl.value.trim(),password:passEl.value})
+    });
+    const d=await r.json();
+    btn.textContent=TmI18n.t("login_btn"); btn.disabled=false;
+
+    if(d.needsCode){ switchToCodeStep(d.userId, d.devCode); return; }
+    if(d.success){
+      afterAuth(d);
+    } else if(d.message&&d.message.includes("suspendu")){
+      msgErr.textContent=TmI18n.t("login_banned")+(d.bannedReason?" : "+d.bannedReason:"");
+      msgErr.style.display="block";
+    } else {
+      msgErr.textContent=TmI18n.t("login_bad")+(d.message&&d.message!=="Identifiant ou mot de passe incorrect"?" — "+d.message:"");
+      msgErr.style.display="block";
+      idEl.classList.add("err"); passEl.classList.add("err");
+    }
+  }catch(e){
+    btn.textContent=TmI18n.t("login_btn"); btn.disabled=false;
+    hs.style.display="block";
+  }
+}
+</script>
+</body>
+</html>

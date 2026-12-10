@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tournely — Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050b18;--card:rgba(8,16,34,.9);--b:rgba(76,110,245,.15);--blue:#4c6ef5;--blue2:#748ffc;--text:#e2e8f0;--sub:#64748b;--green:#4ade80;--gold:#f59e0b;--red:#f87171}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.bg-glow{position:fixed;inset:0;background:radial-gradient(ellipse at 15% 10%,rgba(76,110,245,.06) 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(99,102,241,.04) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+/* ── TOP BAR ── */
+.top{position:fixed;top:0;left:0;right:0;height:54px;background:rgba(5,11,24,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1.2rem;gap:.75rem;z-index:100}
+.ham{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:.35rem;background:none;border:none}
+.ham span{display:block;width:20px;height:2px;background:#64748b;border-radius:2px;transition:all .2s}
+.ham.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.top-logo{display:flex;align-items:center;gap:.45rem;font-weight:900;font-size:.9rem;color:#e2e8f0;text-decoration:none}
+.top-logo img{width:22px;height:22px;object-fit:contain;border-radius:4px}
+.top-logo .brand{display:flex;flex-direction:column;line-height:1.08}
+.top-logo .brand b{font-size:.9rem}
+.top-logo .brand i{font-style:normal;font-size:.56rem;font-weight:600;color:var(--sub);letter-spacing:.05em}
+.top-pill{font-size:.68rem;font-weight:700;padding:.18rem .55rem;background:rgba(76,110,245,.1);color:var(--blue2);border:1px solid rgba(76,110,245,.2);border-radius:6px}
+.spacer{flex:1}
+.avatar{width:28px;height:28px;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0}
+.top-name{font-size:.78rem;color:var(--sub);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-chip{font-size:.64rem;font-weight:700;padding:.18rem .55rem;border-radius:999px}
+.btn-logout{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.3rem .65rem;font-size:.7rem;font-family:inherit;cursor:pointer;transition:background .2s}
+.btn-logout:hover{background:rgba(239,68,68,.16)}
+
+/* ── LAYOUT ── */
+.layout{padding-top:54px;min-height:100vh;display:flex;position:relative;z-index:1}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:48;top:54px}
+.overlay.show{display:block}
+
+/* ── SIDEBAR ── */
+.sidebar{width:205px;flex-shrink:0;padding:.9rem .6rem;position:fixed;top:54px;bottom:0;border-right:1px solid var(--b);background:rgba(5,11,24,.7);overflow-y:auto;z-index:49;transition:transform .22s}
+.nav-sec{font-size:.6rem;font-weight:700;color:#1e2a4a;text-transform:uppercase;letter-spacing:.1em;padding:.75rem .75rem .22rem}
+.nav-item{display:flex;align-items:center;gap:.55rem;padding:.5rem .75rem;border-radius:8px;font-size:.8rem;color:var(--sub);cursor:pointer;transition:background .15s,color .15s;margin-bottom:1px;border:none;background:none;font-family:inherit;width:100%;text-align:left}
+.nav-item:hover{background:rgba(76,110,245,.07);color:var(--blue2)}
+.nav-item.active{background:rgba(76,110,245,.12);color:var(--blue2);font-weight:700}
+.nav-badge{margin-left:auto;background:#fbbf24;color:#000;border-radius:999px;font-size:.58rem;font-weight:800;padding:.06rem .38rem;min-width:16px;text-align:center;display:none}
+.nav-item.active .nav-badge{display:inline-block}
+.nav-exit{color:var(--red)!important;margin-top:.5rem}
+.nav-exit:hover{background:rgba(239,68,68,.08)!important}
+
+/* ── MAIN ── */
+.main{margin-left:205px;padding:1.75rem 1.5rem;flex:1;max-width:1100px}
+.page{display:none}.page.active{display:block}
+h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-items:center;gap:.55rem}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:.8rem;margin-bottom:1.6rem}
+.stat-card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1rem 1.1rem;transition:border-color .2s}
+.stat-card:hover{border-color:rgba(76,110,245,.3)}
+.stat-label{font-size:.65rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem}
+.stat-val{font-size:1.45rem;font-weight:900;color:#f1f5f9}
+.stat-sub{font-size:.68rem;color:var(--sub);margin-top:.12rem}
+
+/* ── ITEM ROWS ── */
+.item-card{background:var(--card);border:1px solid var(--b);border-radius:11px;padding:.85rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:.85rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-sub{font-size:.72rem;color:var(--sub);margin-top:.12rem}
+.item-actions{display:flex;gap:.35rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:.14rem .5rem;border-radius:999px;font-size:.63rem;font-weight:700}
+.badge-pending{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.badge-accepted,.badge-active,.badge-open{background:rgba(74,222,128,.08);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.badge-rejected,.badge-banned,.badge-closed,.badge-cancelled{background:rgba(248,113,113,.08);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.badge-admin{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
+.badge-superadmin{background:rgba(192,132,252,.1);color:#c084fc;border:1px solid rgba(192,132,252,.2)}
+.badge-trial_moderateur{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.badge-moderateur{background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.2)}
+/* Tiers organisateur 0-4 (étape 37 — fonctionnalités extension/panel, ≠ rôle) */
+.badge-tier-0{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.2)}
+.badge-tier-1{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.badge-tier-2{background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.2)}
+.badge-tier-3{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.badge-tier-4{background:rgba(192,132,252,.1);color:#c084fc;border:1px solid rgba(192,132,252,.2)}
+.badge-member{background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.18)}
+.badge-ongoing,.badge-live{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+.badge-finished,.badge-ended{background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.18)}
+.badge-draft{background:rgba(234,179,8,.1);color:#eab308;border:1px solid rgba(234,179,8,.2)}
+
+/* ── BUTTONS ── */
+.btn{padding:.42rem .85rem;border:none;border-radius:7px;font-size:.75rem;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .18s}
+.btn:hover{opacity:.82}
+.btn-sm{padding:.28rem .62rem;font-size:.7rem;border-radius:6px}
+.btn-primary{background:#4c6ef5;color:#fff}
+.btn-success{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.22)}
+.btn-danger{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.btn-ghost{background:rgba(100,116,139,.08);color:#94a3b8;border:1px solid rgba(100,116,139,.18)}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:800}
+
+/* ── SEARCH ── */
+.search-bar{width:100%;background:rgba(8,16,34,.7);border:1px solid var(--b);border-radius:9px;color:var(--text);padding:.6rem .95rem;font-size:.83rem;font-family:inherit;outline:none;margin-bottom:.9rem;transition:border .2s}
+.search-bar:focus{border-color:var(--blue)}
+
+/* ── FORM ── */
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:.7rem;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.32rem}
+.field input,.field select,.field textarea{width:100%;background:rgba(8,16,34,.8);border:1px solid rgba(76,110,245,.2);border-radius:8px;color:var(--text);padding:.6rem .85rem;font-size:.83rem;font-family:inherit;outline:none;transition:border .2s}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.field select option{background:#0d1422}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.form-card{max-width:480px;background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.4rem}
+
+/* ── FILTER TABS ── */
+.filter-tabs{display:flex;gap:.35rem;margin-bottom:.9rem;flex-wrap:wrap}
+.filter-tab{padding:.3rem .75rem;border-radius:7px;font-size:.74rem;font-weight:600;cursor:pointer;border:1px solid var(--b);color:var(--sub);background:none;font-family:inherit;transition:all .15s}
+.filter-tab.active{background:rgba(76,110,245,.13);color:var(--blue2);border-color:rgba(76,110,245,.3)}
+
+/* ── LOGS ── */
+.log-item{display:flex;gap:.7rem;padding:.5rem .75rem;border-bottom:1px solid rgba(76,110,245,.05);align-items:flex-start;font-size:.77rem}
+.log-time{color:var(--sub);font-size:.66rem;white-space:nowrap;flex-shrink:0;padding-top:.1rem}
+.log-action{font-weight:700;color:var(--blue2)}
+
+/* ── TOURN CARD ── */
+.tourn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.85rem}
+.tourn-card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1.1rem;display:flex;flex-direction:column;gap:.6rem;transition:border-color .2s}
+.tourn-card:hover{border-color:rgba(76,110,245,.35)}
+.tourn-name{font-size:.9rem;font-weight:800;color:#f1f5f9}
+.tourn-game{font-size:.72rem;color:var(--sub)}
+.tourn-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.3rem}
+
+/* ── INFO GRID ── */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem;margin-bottom:1rem}
+.info-card{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:.85rem}
+.info-label{font-size:.63rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem}
+.info-val{font-size:.92rem;font-weight:700;color:#f1f5f9}
+
+/* ── SECTION TITLE ── */
+.section-title{font-size:.75rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.07em;margin:1.4rem 0 .6rem}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--sub);font-size:.82rem}
+.empty-icon{font-size:2rem;margin-bottom:.5rem}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.show{display:flex}
+.modal{background:#0d1422;border:1px solid rgba(76,110,245,.25);border-radius:16px;padding:1.6rem;width:440px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:.97rem;font-weight:800;margin-bottom:1.2rem}
+
+/* ── TOAST ── */
+#tm-toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast-item{background:#0d1422;border:1px solid rgba(76,110,245,.3);border-radius:9px;padding:.65rem 1rem;font-size:.8rem;color:#e2e8f0;box-shadow:0 8px 28px rgba(0,0,0,.5);animation:slideIn .22s ease}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .ham{display:flex}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:1.25rem 1rem}
+  .field-row{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .top-name{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div id="tm-toast"></div>
+
+<!-- OVERLAY MAINTENANCE (étape 32 — contrôle serveur) -->
+<div id="maint-overlay" style="display:none;position:fixed;inset:0;background:rgba(2,8,20,.97);z-index:9999;align-items:center;justify-content:center;text-align:center;padding:2rem;">
+  <div style="max-width:420px">
+    <div style="font-size:3rem;margin-bottom:1rem">🛠️</div>
+    <div style="font-size:1.15rem;font-weight:900;color:#fbbf24;margin-bottom:.6rem" data-i18n="maint_title">Tournely est actuellement indisponible pour maintenance.</div>
+    <div id="maint-msg" style="font-size:.85rem;color:#64748b;line-height:1.6;margin-bottom:1.4rem"></div>
+    <button class="btn btn-primary" data-i18n="maint_continue_admin" onclick="document.getElementById('maint-overlay').style.display='none'">Continuer en tant qu'admin</button>
+    <div style="margin-top:.9rem"><a href="/sertourn/login.html" style="color:#4c6ef5;font-size:.78rem;text-decoration:none">← Déconnexion</a></div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="top">
+  <button class="ham" id="ham" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+  <a href="/service.html" class="top-logo">
+    <img src="/logo/sertourn.png" alt="Tournely" onerror="this.style.display='none'">
+    <span class="brand"><b>Tournely</b><i>Tournament Manager</i></span>
+  </a>
+  <div class="top-pill">Admin</div>
+  <div class="spacer"></div>
+  <div class="avatar" id="user-avatar">A</div>
+  <span class="top-name" id="user-name">…</span>
+  <span class="role-chip" id="user-role-chip"></span>
+  <div id="lang-sel"></div>
+  <button class="btn-logout" data-i18n="logout" onclick="logout()">Déconnexion</button>
+</div>
+
+<div class="layout">
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="nav-sec" data-i18n="nav_board">Tableau de bord</div>
+    <button class="nav-item active" id="nav-overview" onclick="showPage('overview')"><span data-i18n="nav_overview">📊 Vue d'ensemble</span></button>
+
+    <div class="nav-sec" data-i18n="nav_comp">Compétitions</div>
+    <button class="nav-item" id="nav-mytourn" onclick="showPage('mytourn')"><span data-i18n="nav_mytourn">🏆 Mes tournois</span></button>
+    <button class="nav-item" id="nav-tournaments" onclick="showPage('tournaments')"><span data-i18n="nav_tournaments">🏆 Tournois</span></button>
+    <button class="nav-item" id="nav-requests" onclick="showPage('requests')"><span data-i18n="nav_requests">📥 Demandes</span> <span class="nav-badge" id="badge-req">0</span></button>
+    <button class="nav-item" id="nav-tournreqs" onclick="showPage('tournreqs')"><span data-i18n="nav_tournreqs">🏆 Accès tournois</span> <span class="nav-badge" id="badge-treq">0</span></button>
+    <button class="nav-item" id="nav-staffreqs" onclick="showPage('staffreqs')"><span data-i18n="nav_staffreqs">👮 Demandes STAFF</span> <span class="nav-badge" id="badge-sreq">0</span></button>
+
+    <div class="nav-sec" data-i18n="nav_comm">Communauté</div>
+    <button class="nav-item" id="nav-users" onclick="showPage('users')"><span data-i18n="nav_users">👥 Utilisateurs</span></button>
+    <button class="nav-item" id="nav-create" onclick="showPage('create')"><span data-i18n="nav_create">➕ Créer un compte</span></button>
+    <button class="nav-item" id="nav-payments" onclick="showPage('payments')"><span data-i18n="nav_payments">💳 Paiements</span></button>
+
+    <div class="nav-sec" data-i18n="nav_tools">Outils</div>
+    <button class="nav-item" id="nav-extension" onclick="showPage('extension')"><span data-i18n="nav_ext">🔧 Extension</span></button>
+    <button class="nav-item" id="nav-discord" onclick="showPage('discord')"><span data-i18n="nav_discord">🤖 Discord</span> <span class="nav-badge" id="badge-dcreq">0</span></button>
+    <button class="nav-item" id="nav-external" onclick="showPage('external')"><span data-i18n="nav_external">🔗 Liens & Services</span></button>
+
+    <div class="nav-sec" data-i18n="nav_sys">Système</div>
+    <button class="nav-item" id="nav-logs" onclick="showPage('logs')"><span data-i18n="nav_logs">📋 Journal</span></button>
+    <button class="nav-item" id="nav-settings" onclick="showPage('settings')"><span data-i18n="nav_settings">⚙️ Paramètres</span></button>
+
+    <div style="height:.75rem"></div>
+    <button class="nav-item nav-exit" onclick="logout()"><span data-i18n="dash_logout">🚪 Déconnexion</span></button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ═══ VUE D'ENSEMBLE ═══ -->
+    <div class="page active" id="page-overview">
+      <h2 data-i18n="dash_title">📊 Tableau de bord</h2>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-label" data-i18n="st_users">Utilisateurs</div><div class="stat-val" id="s-users">—</div><div class="stat-sub" data-i18n="st_users_sub">comptes actifs</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="st_banned">Suspendus</div><div class="stat-val" id="s-banned" style="color:var(--red)">—</div><div class="stat-sub" data-i18n="st_banned_sub">comptes bannis</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="st_pending">Demandes</div><div class="stat-val" id="s-pending" style="color:var(--gold)">—</div><div class="stat-sub" data-i18n="st_pending_sub">en attente</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="st_tournaments">Tournois</div><div class="stat-val" id="s-tournaments" style="color:#60a5fa">—</div><div class="stat-sub" data-i18n="st_tournaments_sub">total créés</div></div>
+      </div>
+
+      <div class="section-title" data-i18n="recent_activity">Activité récente</div>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden">
+        <div id="stats-recent-logs"><div style="padding:1.5rem;text-align:center;color:var(--sub);font-size:.8rem"><span data-i18n="loading">Chargement…</span></div></div>
+      </div>
+
+      <div class="section-title" data-i18n="pending_reqs">Demandes en attente</div>
+      <div id="overview-pending"></div>
+    </div>
+
+    <!-- ═══ MES TOURNOIS (panel organisateur — tous les comptes) ═══ -->
+    <div class="page" id="page-mytourn">
+      <h2 data-i18n="nav_mytourn">🏆 Mes tournois</h2>
+      <div id="mytourn-tier" style="margin-bottom:1rem"></div>
+      <div id="mytourn-list"><div class="empty"><div class="empty-icon">🏆</div><span data-i18n="loading">Chargement…</span></div></div>
+    </div>
+
+    <!-- ═══ TOURNOIS ═══ -->
+    <div class="page" id="page-tournaments">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem">
+        <h2 style="margin-bottom:0" data-i18n="tourn_title">🏆 Tournois</h2>
+        <button class="btn btn-primary" data-i18n="create_tourn" onclick="openTournModal()">+ Créer un tournoi</button>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="tfilt-all" data-i18n="filt_all" onclick="setTournFilter('all',this)">Tous</button>
+        <button class="filter-tab" id="tfilt-open" data-i18n="filt_open" onclick="setTournFilter('open',this)">📢 Inscriptions</button>
+        <button class="filter-tab" id="tfilt-ongoing" data-i18n="filt_ongoing" onclick="setTournFilter('ongoing',this)">🎮 En cours</button>
+        <button class="filter-tab" id="tfilt-finished" data-i18n="filt_finished" onclick="setTournFilter('finished',this)">✅ Terminés</button>
+        <button class="filter-tab" id="tfilt-draft" data-i18n="filt_draft" onclick="setTournFilter('draft',this)">📋 Brouillons</button>
+      </div>
+      <div id="tournaments-list"></div>
+    </div>
+
+    <!-- ═══ DEMANDES D'ACCÈS ═══ -->
+    <div class="page" id="page-requests">
+      <h2 data-i18n="reqs_title">📥 Demandes d'accès</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="ftab-all" data-i18n="ftab_all" onclick="setReqFilter('all',this)">Toutes</button>
+        <button class="filter-tab" id="ftab-pending" data-i18n="ftab_pending" onclick="setReqFilter('pending',this)">⏳ En attente</button>
+        <button class="filter-tab" id="ftab-accepted" data-i18n="ftab_accepted" onclick="setReqFilter('accepted',this)">✅ Acceptées</button>
+        <button class="filter-tab" id="ftab-rejected" data-i18n="ftab_rejected" onclick="setReqFilter('rejected',this)">❌ Refusées</button>
+      </div>
+      <div id="requests-list"></div>
+    </div>
+
+    <!-- ═══ UTILISATEURS ═══ -->
+    <div class="page" id="page-users">
+      <h2 data-i18n="users_title">👥 Utilisateurs</h2>
+      <input class="search-bar" id="user-search" data-i18n-ph="user_search" placeholder="🔍 Rechercher par nom ou email…" oninput="searchUsers()">
+      <div id="users-list"></div>
+    </div>
+
+    <!-- ═══ PAIEMENTS (ADMIN) ═══ -->
+    <div class="page" id="page-payments">
+      <h2 data-i18n="payments_title">💳 Paiements & achats</h2>
+      <div id="payments-list"><div style="padding:1.5rem;text-align:center;color:var(--sub);font-size:.8rem"><span data-i18n="loading">Chargement…</span></div></div>
+    </div>
+
+    <!-- ═══ CRÉER UN COMPTE ═══ -->
+    <div class="page" id="page-create">
+      <h2 data-i18n="create_title">➕ Créer un compte</h2>
+      <div class="form-card">
+        <div class="field"><label data-i18n="create_name">Nom *</label><input type="text" id="c-name" data-i18n-ph="create_name_ph" placeholder="Nom complet"></div>
+        <div class="field"><label data-i18n="create_email">Email *</label><input type="email" id="c-email" placeholder="email@domaine.com"></div>
+        <div class="field"><label data-i18n="create_pass">Mot de passe *</label><input type="password" id="c-pass" data-i18n-ph="create_pass_ph" placeholder="Minimum 6 caractères"></div>
+        <div class="field"><label data-i18n="create_discord">Discord</label><input type="text" id="c-discord" placeholder="username#0000"></div>
+        <div class="field"><label data-i18n="create_role">Rôle</label>
+          <select id="c-role">
+            <option value="member">Membre</option>
+            <option value="trial_moderateur">Trial Mod</option>
+            <option value="moderateur">Mod</option>
+            <option value="admin">Admin</option>
+            <option value="superadmin">Super Admin</option>
+          </select>
+        </div>
+        <div class="field"><label>Tier organisateur (fonctionnalités extension)</label>
+          <select id="c-tier">
+            <option value="0">T0 · Découverte</option>
+            <option value="1">T1 · Starter</option>
+            <option value="2">T2 · Pro</option>
+            <option value="3">T3 · Élite</option>
+            <option value="4">T4 · Ultimate</option>
+          </select>
+        </div>
+        <div id="create-msg" style="font-size:.78rem;min-height:1rem;margin-bottom:.55rem"></div>
+        <button class="btn btn-primary" data-i18n="create_btn" onclick="createUser()" style="width:100%;padding:.7rem;font-size:.88rem">Créer le compte →</button>
+      </div>
+    </div>
+
+    <!-- ═══ EXTENSION ═══ -->
+    <div class="page" id="page-extension">
+      <h2 data-i18n="ext_title">🔧 Extension Tournely</h2>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap">
+        <div style="font-size:3rem">🔧</div>
+        <div style="flex:1">
+          <div style="font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Tournely — Extension</div>
+          <div style="font-size:.8rem;color:var(--sub);line-height:1.6">Extension de navigateur pour gérer les tournois Supercell depuis n'importe quelle page. Intégration directe avec Matcherino et les outils Tournely.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <a href="/sertourn/extension.html" class="btn btn-gold" style="text-decoration:none;display:block;text-align:center">📥 Page de téléchargement</a>
+          <button class="btn btn-primary" onclick="previewExtension()" style="cursor:pointer">▶️ Preview extension</button>
+          <button class="btn btn-ghost" onclick="openMatcherinoSupercell()" style="cursor:pointer">🌐 Tester sur matcherino.com</button>
+          <div style="font-size:.68rem;color:var(--sub)">« Preview » charge les scripts de l'extension et ouvre le popup directement dans ce portail. « Tester sur matcherino.com » ouvre le vrai site (extension installée requise).</div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">Version</div><div class="info-val">v1.0.0</div></div>
+        <div class="info-card"><div class="info-label">Compatibilité</div><div class="info-val">Chrome / Edge</div></div>
+        <div class="info-card"><div class="info-label">Taille</div><div class="info-val">~200 KB</div></div>
+        <div class="info-card"><div class="info-label">Licence</div><div class="info-val">Privé · Tournely</div></div>
+      </div>
+      <div style="background:var(--card);border:1px solid rgba(76,110,245,.2);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <div style="font-size:.82rem;font-weight:800;color:#e2e8f0;margin-bottom:.15rem">🧪 Preview dans le portail</div>
+          <div style="font-size:.72rem;color:var(--sub);line-height:1.5"><strong style="color:#e2e8f0">Preview extension</strong> charge <code style="color:#748ffc">backendManager.js</code> + <code style="color:#748ffc">popup.js</code> dans cette page et ouvre le popup Tournely en overlay — le code s'exécute depuis le portail (aucune extension installée requise).</div>
+        </div>
+      </div>
+      <div class="section-title">Fonctionnalités</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem">
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">🏆 Création automatique des brackets</div>
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">📊 Import/export CSV participants</div>
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">🔔 Notifications Discord intégrées</div>
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">🎮 Compatibilité Clash Royale & Brawl Stars</div>
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">📅 Planification des rounds automatique</div>
+        <div style="background:var(--card);border:1px solid var(--b);border-radius:9px;padding:.8rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem">🔗 Lien Matcherino en un clic</div>
+      </div>
+    </div>
+
+    <!-- ═══ LIENS & SERVICES ═══ -->
+    <div class="page" id="page-external">
+      <h2 data-i18n="external_title">🔗 Liens & Services externes</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.85rem">
+
+        <div style="background:var(--card);border:1px solid rgba(255,165,0,.15);border-radius:14px;padding:1.25rem">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">💰</div>
+          <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Matcherino</div>
+          <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Plateforme de prize pool communautaire. Créez des cagnottes pour vos tournois.</div>
+          <a href="https://matcherino.com" target="_blank" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">Ouvrir Matcherino ↗</a>
+        </div>
+
+        <div style="background:var(--card);border:1px solid rgba(76,110,245,.2);border-radius:14px;padding:1.25rem">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">🏅</div>
+          <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Supercell ID</div>
+          <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Plateforme de vérification des comptes Clash Royale, Brawl Stars, etc.</div>
+          <a href="https://supercell.com/en/supercell-id/" target="_blank" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">Supercell ID ↗</a>
+        </div>
+
+        <div style="background:var(--card);border:1px solid rgba(88,101,242,.25);border-radius:14px;padding:1.25rem">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">💬</div>
+          <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Discord Tournely</div>
+          <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Serveur officiel pour les annonces de tournois et support communautaire.</div>
+          <a href="https://discord.gg/sertourn" target="_blank" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">Rejoindre ↗</a>
+        </div>
+
+        <div style="background:var(--card);border:1px solid rgba(76,110,245,.15);border-radius:14px;padding:1.25rem">
+          <div style="font-size:1.5rem;margin-bottom:.5rem">🔙</div>
+          <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Accueil TournAdmin</div>
+          <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Retourner au panneau principal TournAdmin — tous les services disponibles.</div>
+          <a href="/service.html" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">← Panel principal</a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ ACCÈS TOURNOIS (étapes 3.4 / 36) ═══ -->
+    <div class="page" id="page-tournreqs">
+      <h2 data-i18n="nav_tournreqs">🏆 Demandes d'accès aux tournois</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="trab-all" onclick="setTreFilter('all',this)">Toutes</button>
+        <button class="filter-tab" id="trab-pending" onclick="setTreFilter('pending',this)">⏳ En attente</button>
+        <button class="filter-tab" id="trab-accepted" onclick="setTreFilter('accepted',this)">✅ Acceptées</button>
+        <button class="filter-tab" id="trab-rejected" onclick="setTreFilter('rejected',this)">❌ Refusées</button>
+      </div>
+      <div id="tournreqs-list"></div>
+    </div>
+
+    <!-- ═══ DEMANDES STAFF (cahier des charges staff/organisateur) ═══ -->
+    <div class="page" id="page-staffreqs">
+      <h2 data-i18n="nav_staffreqs">👮 Demandes STAFF</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="srk-apply" onclick="setStaffKind('apply',this)">📝 Postulations (devenir staff)</button>
+        <button class="filter-tab" id="srk-promote" onclick="setStaffKind('promote',this)">🏆 Passages (staff → orga)</button>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="srab-all" onclick="setSreFilter('all',this)">Toutes</button>
+        <button class="filter-tab" id="srab-pending" onclick="setSreFilter('pending',this)">⏳ En attente</button>
+        <button class="filter-tab" id="srab-accepted" onclick="setSreFilter('accepted',this)">✅ Acceptées</button>
+        <button class="filter-tab" id="srab-rejected" onclick="setSreFilter('rejected',this)">❌ Refusées</button>
+      </div>
+      <div id="staffreqs-list"><div class="empty"><div class="empty-icon">👮</div><span data-i18n="loading">Chargement…</span></div></div>
+    </div>
+
+    <!-- ═══ DISCORD (étapes 6 / 10) ═══ -->
+    <div class="page" id="page-discord">
+      <h2 data-i18n="nav_discord">🤖 Discord — bot & serveurs</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="dcf-requests" onclick="setDiscordTab('requests',this)">📥 <span data-i18n="dc_tab_requests">Demandes</span></button>
+        <button class="filter-tab" id="dcf-servers" onclick="setDiscordTab('servers',this)">🔌 <span data-i18n="dc_tab_servers">Serveurs connectés</span></button>
+      </div>
+      <div id="discord-root"><div class="empty"><div class="empty-icon">🤖</div><span data-i18n="loading">Chargement…</span></div></div>
+    </div>
+
+    <!-- ═══ PARAMÈTRES (maintenance — étape 32) ═══ -->
+    <div class="page" id="page-settings">
+      <h2 data-i18n="settings_title">⚙️ Paramètres Tournely</h2>
+      <div id="settings-root"></div>
+    </div>
+
+    <!-- ═══ JOURNAL ═══ -->
+    <div class="page" id="page-logs">
+      <h2 data-i18n="logs_title">📋 Journal des actions</h2>
+      <div style="background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden">
+        <div id="logs-list"><div style="padding:1.5rem;text-align:center;color:var(--sub);font-size:.8rem"><span data-i18n="loading">Chargement…</span></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL : REFUS -->
+<div class="modal-bg" id="modal-reject">
+  <div class="modal">
+    <div class="modal-title">❌ Refuser la demande</div>
+    <div class="field"><label>Message (optionnel)</label><textarea id="reject-msg-input" rows="3" placeholder="Motif du refus…"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-reject')">Annuler</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Confirmer le refus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : BAN -->
+<div class="modal-bg" id="modal-ban">
+  <div class="modal">
+    <div class="modal-title">🚫 Suspendre l'utilisateur</div>
+    <div class="field"><label>Raison</label><textarea id="ban-reason-input" rows="3" placeholder="Raison de la suspension…"></textarea></div>
+    <div class="field"><label>Durée</label>
+      <select id="ban-duration">
+        <option value="1h">1 heure</option>
+        <option value="1d">1 jour</option>
+        <option value="7d">7 jours</option>
+        <option value="30d">30 jours</option>
+        <option value="custom">Durée personnalisée…</option>
+        <option value="forever" selected>Permanent</option>
+      </select>
+    </div>
+    <div class="field" id="ban-custom-field" style="display:none"><label>Nombre de jours</label><input type="number" id="ban-custom-days" min="1" placeholder="Ex : 14"></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ban')">Annuler</button>
+      <button class="btn btn-danger" onclick="confirmBan()">Suspendre</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : TIER (étape 37 — fonctionnalités extension/panel organisateur) -->
+<div class="modal-bg" id="modal-tier">
+  <div class="modal">
+    <div class="modal-title">🎖️ Changer le tier organisateur</div>
+    <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Plus le tier est élevé, plus l'organisateur débloque de fonctionnalités dans l'<strong style="color:#e2e8f0">extension</strong> et le <strong style="color:#e2e8f0">panel organisateur</strong> (indépendant des rôles mod/admin).</div>
+    <div class="field"><label>Nouveau tier</label>
+      <select id="tier-select">
+        <option value="0">T0 · Découverte — mini-panel, demandes d'accès</option>
+        <option value="1">T1 · Starter — panel de 1 tournoi, sync Matcherino</option>
+        <option value="2">T2 · Pro — panels illimités, staff, auto. basique</option>
+        <option value="3">T3 · Élite — auto. complète, tickets Discord, multi-comptes</option>
+        <option value="4">T4 · Ultimate — toutes les fonctionnalités</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-tier')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmTier()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : RÔLE -->
+<div class="modal-bg" id="modal-role">
+  <div class="modal">
+    <div class="modal-title">🎖️ Changer le rôle</div>
+    <div class="field"><label>Nouveau rôle</label>
+      <select id="role-select"><option value="member">Membre</option><option value="trial_moderateur">Trial Mod</option><option value="moderateur">Mod</option><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-role')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmRole()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : RESET PASS -->
+<div class="modal-bg" id="modal-resetpass">
+  <div class="modal">
+    <div class="modal-title">🔑 Réinitialiser le mot de passe</div>
+    <div class="field"><label>Nouveau mot de passe</label><input type="text" id="newpass-input" placeholder="Nouveau mot de passe"></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-resetpass')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmResetPass()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : TOURNOI -->
+<div class="modal-bg" id="modal-tourn">
+  <div class="modal">
+    <div class="modal-title" id="tourn-modal-title">🏆 Nouveau tournoi</div>
+    <div class="field"><label>Nom *</label><input type="text" id="t-name" placeholder="Nom du tournoi"></div>
+    <div class="field-row">
+      <div class="field"><label>Jeu</label><select id="t-game"><option value="clash-royale">Clash Royale</option><option value="brawl-stars">Brawl Stars</option><option value="clash-of-clans">Clash of Clans</option><option value="other">Autre</option></select></div>
+      <div class="field"><label>Format</label><select id="t-format"><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option><option value="team">Équipes</option></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Statut</label>
+        <select id="t-status">
+          <option value="draft">📋 Brouillon</option>
+          <option value="open">📢 Inscriptions ouvertes</option>
+          <option value="ongoing">🎮 En cours</option>
+          <option value="finished">✅ Terminé</option>
+          <option value="cancelled">❌ Annulé</option>
+        </select>
+      </div>
+      <div class="field"><label>Max participants</label><input type="number" id="t-max" placeholder="32" min="2"></div>
+    </div>
+    <div class="field"><label>Date de début</label><input type="datetime-local" id="t-date"></div>
+    <div class="field"><label>Prize pool (optionnel)</label><input type="text" id="t-prize" placeholder="Ex: 50€ ou Matcherino #1234"></div>
+    <div class="field"><label>Description</label><textarea id="t-desc" rows="3" placeholder="Règles, informations…"></textarea></div>
+    <div id="tourn-modal-msg" style="font-size:.78rem;min-height:1rem;margin-bottom:.5rem"></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-tourn')">Annuler</button>
+      <button class="btn btn-primary" id="tourn-modal-save" onclick="saveTournament()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<script src="/sertourn/i18n.js"></script>
+<script>
+const BACKEND = "";
+// Hiérarchie des rôles Tournely (étape 3.6 / 9-10) : Trial Mod → Mod → Admin → Super Admin
+const TOURN_ROLE_LEVEL={member:0,trial_moderateur:1,moderateur:2,admin:3,superadmin:4};
+const TOURN_ROLE_LABEL={member:TmI18n.t("role_member"),trial_moderateur:TmI18n.t("role_trial"),moderateur:TmI18n.t("role_mod"),admin:TmI18n.t("role_admin"),superadmin:TmI18n.t("role_superadmin")};
+TmI18n.selector(document.getElementById("lang-sel"));
+let _currentUser = null;
+let _reqFilter = "all";
+let _tournFilter = "all";
+let _pendingRejectId = null;
+let _pendingBanId = null;
+let _pendingRoleId = null;
+let _pendingTierId = null;
+let _pendingResetId = null;
+let _editTournId = null;
+let _allUsers = [];
+let _allTournaments = [];
+
+// Session id : le token de l'URL prime (accès direct depuis l'extension — origine différente,
+// le localStorage local peut contenir un token périmé) ; sinon localStorage (même origine).
+function getToken(){ return new URLSearchParams(location.search).get("token") || localStorage.getItem("tm_token") || ""; }
+async function api(method, path, body, tok){
+  try{
+    const t = tok || getToken();
+    const r = await fetch(BACKEND + path, {
+      method,
+      headers:{"Content-Type":"application/json","x-tourn-token":t},
+      ...(body&&method!=="GET"?{body:JSON.stringify(body)}:{})
+    });
+    return r.json();
+  } catch(e){ return {success:false,_down:true,message:"Serveur inaccessible"}; }
+}
+function toast(msg, err=false){
+  const el=document.createElement("div");
+  el.className="toast-item";
+  el.style.borderColor=err?"rgba(248,113,113,.4)":"rgba(74,222,128,.35)";
+  el.style.color=err?"var(--red)":"var(--green)";
+  el.textContent=msg;
+  document.getElementById("tm-toast").appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toggleSidebar(){
+  const sb=document.getElementById("sidebar"), ov=document.getElementById("overlay"), h=document.getElementById("ham");
+  const o=sb.classList.toggle("open"); ov.classList.toggle("show",o); h.classList.toggle("open",o);
+}
+
+async function init(){
+  // Session id : le token de l'URL prime (accès direct depuis l'extension), sinon localStorage.
+  // Si le token de l'URL est périmé (nouveau login), on réessaie avec le token localStorage.
+  const urlTok=new URLSearchParams(location.search).get("token");
+  let token=urlTok||getToken()||"";
+  if(!token){ window.location.href="/sertourn/login.html"; return; }
+  let d=await api("GET","/api/tourn/me",null,token);
+  if(!d.success && urlTok && localStorage.getItem("tm_token") && localStorage.getItem("tm_token")!==urlTok){
+    token=localStorage.getItem("tm_token");
+    d=await api("GET","/api/tourn/me",null,token);
+  }
+  if(!d.success){ window.location.href="/sertourn/login.html"; return; }
+  // Persiste la session sur CETTE origine → plus de demande de connexion au rechargement.
+  if(token) localStorage.setItem("tm_token",token);
+  // Portail membre séparé du portail admin : le dashboard est réservé au staff (rôle ≥ 1).
+  // Les membres/T0 accèdent au panel organisateur /sertourn/panel/:matcherinoId/:userId.
+  if((TOURN_ROLE_LEVEL[d.user.role]||0) < 1){
+    window.location.replace("/sertourn/panel/"+encodeURIComponent(d.user.matcherinoId||"none")+"/"+d.user.id);
+    return;
+  }
+  _currentUser=d.user;
+  document.getElementById("user-name").textContent=d.user.name;
+  document.getElementById("user-avatar").textContent=d.user.name.charAt(0).toUpperCase();
+  const rc=document.getElementById("user-role-chip");
+  const RC_STYLE={
+    superadmin:["Super Admin","background:rgba(192,132,252,.1);color:#c084fc;border:1px solid rgba(192,132,252,.25)"],
+    admin:["Admin","background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.25)"],
+    moderateur:["Mod","background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.25)"],
+    trial_moderateur:["Trial Mod","background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.25)"]
+  };
+  const rcs=RC_STYLE[d.user.role]||[TmI18n.t("role_member"),"background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.25)"];
+  rc.textContent=rcs[0]; rc.style.cssText=rcs[1];
+  const pill=document.querySelector(".top-pill");
+  if(pill) pill.textContent=TmI18n.t("portail_prefix")+" · "+rcs[0];
+  applyRoleNav(d.user.role);
+  checkMaintenance();
+  // Étape 32 : détection rapide du passage en maintenance sur les sessions ouvertes
+  setInterval(checkMaintenance, 15000);
+  showPage("overview");
+}
+// Nav masquée selon le rôle (étape 9-10) : les membres voient « Mes tournois » + Extension,
+// les mods voient en plus demandes/accès tournois, les admins voient tout
+function applyRoleNav(role){
+  const lvl=TOURN_ROLE_LEVEL[role]||0;
+  const adminOnly=["nav-tournaments","nav-users","nav-create","nav-payments","nav-logs","nav-settings"];
+  adminOnly.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(lvl>=3)?"":"none"; });
+  if(lvl < 1){
+    // Membre : masque les sections de modération/administration, garde Mes tournois + Extension + Liens
+    ["nav-requests","nav-tournreqs","nav-staffreqs","nav-tournaments","nav-users","nav-create","nav-payments","nav-logs","nav-settings","nav-discord"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display="none"; });
+  }
+}
+function logout(){ localStorage.removeItem("tm_token"); window.location.href="/sertourn/login.html"; }
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const pg=document.getElementById("page-"+name), nv=document.getElementById("nav-"+name);
+  if(pg)pg.classList.add("active");
+  if(nv)nv.classList.add("active");
+  if(window.innerWidth<769){ const sb=document.getElementById("sidebar"); sb.classList.remove("open"); document.getElementById("overlay").classList.remove("show"); document.getElementById("ham").classList.remove("open"); }
+  if(name==="overview")loadOverview();
+  if(name==="mytourn")loadMyTournaments();
+  if(name==="tournaments")loadTournaments();
+  if(name==="requests")loadRequests();
+  if(name==="users")loadUsers();
+  if(name==="payments")loadPayments();
+  if(name==="logs")loadLogs();
+  if(name==="tournreqs")loadTournReqs();
+  if(name==="staffreqs")loadStaffReqs();
+  if(name==="discord")loadDiscordAdmin();
+  if(name==="settings")loadSettings();
+}
+
+// ── OVERVIEW ──
+async function loadOverview(){
+  const isAdmin=(TOURN_ROLE_LEVEL[_currentUser.role]||0)>=3;
+  const [stats, logs, reqs] = await Promise.all([
+    isAdmin?api("GET","/api/tourn/admin/stats"):Promise.resolve({success:false}),
+    isAdmin?api("GET","/api/tourn/admin/logs"):Promise.resolve({success:false}),
+    api("GET","/api/tourn/admin/requests")
+  ]);
+  if(stats.success && stats.stats){
+    const s=stats.stats;
+    document.getElementById("s-users").textContent=s.totalUsers||0;
+    document.getElementById("s-banned").textContent=s.bannedUsers||0;
+    document.getElementById("s-pending").textContent=s.pendingRequests||0;
+    document.getElementById("s-tournaments").textContent=s.totalTournaments||0;
+  }
+  const lb=document.getElementById("badge-req");
+  const pending=(reqs.requests||[]).filter(r=>r.status==="pending").length;
+  if(pending>0){lb.style.display="inline-block";lb.textContent=pending;}else{lb.style.display="none";}
+
+  const logsEl=document.getElementById("stats-recent-logs");
+  if(!logs.success){ logsEl.innerHTML='<div class="empty"><div class="empty-icon">🔒</div>'+TmI18n.t("logs_admin_only")+'</div>'; }
+  else {
+    const entries=(logs.logs||[]).slice(0,8);
+    logsEl.innerHTML=entries.length
+      ? entries.map(l=>`<div class="log-item"><div class="log-time">${fmtDate(l.at)}</div><div><span class="log-action">${esc(l.action||l.type||'action')}</span> — ${esc(l.target||l.detail||l.message||'—')}</div></div>`).join('')
+      : '<div class="empty"><div class="empty-icon">📋</div>Aucune activité récente.</div>';
+  }
+
+  const pendReqs=(reqs.requests||[]).filter(r=>r.status==="pending").slice(0,3);
+  const opEl=document.getElementById("overview-pending");
+  if(!pendReqs.length){opEl.innerHTML='<div class="empty"><div class="empty-icon">✅</div>'+TmI18n.t("no_pending_reqs")+'</div>';return;}
+  opEl.innerHTML=pendReqs.map(r=>`<div class="item-card"><div class="item-body"><div class="item-title">${esc(r.name||r.username||'—')}</div><div class="item-sub">${esc(r.email||'—')} · ${fmtDate(r.createdAt||r.at)}</div></div><div class="item-actions"><button class="btn btn-success btn-sm" onclick="quickAccept('${r.id}')">✅ Accepter</button><button class="btn btn-ghost btn-sm" onclick="showPage('requests')">Voir tout</button></div></div>`).join('');
+}
+async function quickAccept(id){
+  const d=await api("PUT",`/api/tourn/admin/requests/${id}/accept`);
+  if(d.success){toast("✅ Demande acceptée");loadOverview();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+// ── MAINTENANCE (étape 32) ──
+async function checkMaintenance(){
+  try{
+    const r=await fetch(BACKEND+"/api/tourn/status");
+    const d=await r.json();
+    if(d.success && d.maintenance){
+      document.getElementById("maint-msg").textContent=d.message||"";
+      document.getElementById("maint-overlay").style.display="flex";
+    }
+  }catch(e){}
+}
+
+// ── ACCÈS TOURNOIS (admin) ──
+let _treFilter="all";
+// ── MES TOURNOIS (panel organisateur — tous les comptes, T0 inclus) ──
+const MYT_SELECTABLE=["created","in progress","in_progress","ready","live"];
+async function loadMyTournaments(){
+  const tierEl=document.getElementById("mytourn-tier");
+  const listEl=document.getElementById("mytourn-list");
+  const d=await api("GET","/api/tourn/me/tournaments");
+  if(!d.success){ listEl.innerHTML='<div class="empty"><div class="empty-icon">📡</div>'+TmI18n.t("load_fail")+'</div>'; return; }
+  // Carte tier (fonctionnalités extension/panel organisateur — étape 37)
+  const T={0:["Découverte","#94a3b8"],1:["Starter","#4ade80"],2:["Pro","#38bdf8"],3:["Élite","#fbbf24"],4:["Ultimate","#c084fc"]};
+  const tier=d.tier?d.tier.tier:0, lim=d.tier?d.tier.limit:null, used=d.tier?d.tier.used:0;
+  const [tname,tcol]=T[tier]||T[0];
+  const usage = lim===null ? TmI18n.t("unlimited",{tier}) : TmI18n.t("usage",{used,lim,tier})+(used>=lim?TmI18n.t("limit_up"):"");
+  tierEl.innerHTML=`<div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:var(--card);border:1px solid ${tcol}33;border-radius:12px;padding:.9rem 1.1rem">
+    <span style="font-size:1.4rem">🎖️</span>
+    <div style="flex:1;min-width:180px">
+      <div style="font-size:.85rem;font-weight:800;color:#f1f5f9">TIER ${tier} · ${tname}</div>
+      <div style="font-size:.72rem;color:var(--sub)">${usage}</div>
+    </div>
+  </div>`;
+  const tournaments=d.tournaments||[];
+  if(!tournaments.length){ listEl.innerHTML='<div class="empty"><div class="empty-icon">🏆</div>'+TmI18n.t("no_tournaments")+'</div>'; return; }
+  listEl.innerHTML=tournaments.map(t=>{
+    const st=String(t.status||"").toLowerCase();
+    if(t.authStatus==="authorized"){
+      const an=(tier>=2&&t.analytics&&(t.analytics["Prize Pool Total"]||t.analytics["Unique Contributors"]))
+        ?`<div class="item-sub" style="margin-top:.25rem">💰 ${t.analytics["Prize Pool Total"]||"—"} · 👥 ${t.analytics["Unique Contributors"]||"—"} · 🏁 ${t.analytics["Finalized Events"]||"—"}</div>`:"";
+      return `<div class="item-card"><div class="item-body">
+        <div class="item-title">${esc(t.name)} <span class="badge badge-open">✅ Autorisé</span></div>
+        <div class="item-sub">Matcherino #${esc(t.matcherinoId||"—")} · ${esc(st||"—")}</div>${an}
+      </div></div>`;
+    }
+    if(t.authStatus==="pending"){
+      return `<div class="item-card"><div class="item-body">
+        <div class="item-title">${esc(t.name)} <span class="badge badge-pending">⏳ En attente</span></div>
+        <div class="item-sub">Demande d'accès en cours d'examen.</div>
+      </div></div>`;
+    }
+    if(!MYT_SELECTABLE.includes(st)) return "";
+    return `<div class="item-card"><div class="item-body">
+      <div class="item-title">${esc(t.name)}</div>
+      <div class="item-sub">Statut : ${esc(st)} — vous pouvez demander l'accès.</div>
+    </div>
+    <div class="item-actions">
+      <button class="btn btn-primary btn-sm" onclick="requestMyTournament('${t.id}','${String(t.name).replace(/'/g,"\\'")}','${t.matcherinoId||""}')">📥 Demander l'accès</button>
+    </div></div>`;
+  }).filter(Boolean).join("");
+}
+async function requestMyTournament(eventId,eventName,matcherinoId){
+  const d=await api("POST","/api/tourn/tournament/request",{eventId,eventName,matcherinoId});
+  if(d.success){toast("✅ Demande envoyée");loadMyTournaments();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+let _allTre=[];
+async function loadTournReqs(){
+  const d=await api("GET","/api/tourn/admin/tournament-requests");
+  _allTre=d.requests||[];
+  renderTournReqs();
+}
+function setTreFilter(f,el){
+  _treFilter=f;
+  document.querySelectorAll("[id^='trab-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderTournReqs();
+}
+function renderTournReqs(){
+  const el=document.getElementById("tournreqs-list");
+  let list=_allTre;
+  if(_treFilter!=="all") list=list.filter(r=>r.status===_treFilter);
+  const pend=list.filter(r=>r.status==="pending").length;
+  const bd=document.getElementById("badge-treq");
+  if(pend>0){bd.style.display="inline-block";bd.textContent=pend;}else{bd.style.display="none";}
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏆</div>Aucune demande d\'accès tournoi.</div>';return;}
+  const STATUS={pending:["⏳ En attente","badge-pending"],accepted:["✅ Autorisé","badge-open"],rejected:["❌ Refusé","badge-rejected"]};
+  el.innerHTML=list.map(r=>{
+    const [label,cls]=STATUS[r.status]||[r.status,"badge-member"];
+    return `<div class="item-card">
+      <div class="item-body">
+        <div class="item-title">🏆 ${esc(r.eventName||r.eventId)} <span class="badge ${cls}">${label}</span></div>
+        <div class="item-sub">${esc(r.userName||"—")} · Matcherino #${esc(r.matcherinoId||"—")} · ${fmtDate(r.createdAt)}</div>
+        ${r.message?`<div class="item-sub" style="color:var(--red)">Motif : ${esc(r.message)}</div>`:""}
+      </div>
+      ${r.status==="pending"?`<div class="item-actions">
+        <button class="btn btn-success btn-sm" onclick="acceptTournReq('${r.id}')">✅ Accepter</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectTournReq('${r.id}')">❌ Refuser</button>
+      </div>`:""}
+    </div>`;
+  }).join("");
+}
+async function acceptTournReq(id){
+  const d=await api("PUT",`/api/tourn/admin/tournament-requests/${id}/accept`);
+  if(d.success){toast("✅ Tournoi autorisé pour l'organisateur");loadTournReqs();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function rejectTournReq(id){
+  const msg=prompt("Motif du refus (optionnel) :");
+  if(msg===null) return;
+  const d=await api("PUT",`/api/tourn/admin/tournament-requests/${id}/reject`,{message:msg});
+  if(d.success){toast("Demande refusée");loadTournReqs();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+// ── DEMANDES STAFF (cahier des charges staff/organisateur) ──
+// Deux types : « apply » = postulation pour devenir staff, « promote » = staff → organisateur.
+let _allSre=[], _sreFilter="all", _sreKind="apply";
+async function loadStaffReqs(){
+  const [apps, proms] = await Promise.all([
+    api("GET","/api/tourn/admin/staff-applications").catch(()=>({success:false})),
+    api("GET","/api/tourn/admin/staff-requests").catch(()=>({success:false})),
+  ]);
+  _allSre={ apply: apps.requests||apps.applications||[], promote: proms.requests||[] };
+  // Badge global : postulations en attente + passages en attente
+  const pend=(_allSre.apply.filter(r=>r.status==="pending").length)+( _allSre.promote.filter(r=>r.status==="pending").length);
+  const bd=document.getElementById("badge-sreq");
+  if(bd){ if(pend>0){bd.style.display="inline-block";bd.textContent=pend;} else bd.style.display="none"; }
+  renderStaffReqs();
+}
+function setStaffKind(k,el){
+  _sreKind=k;
+  document.querySelectorAll("[id^='srk-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("srab-all").classList.add("active");
+  document.querySelectorAll("[id^='srab-']").forEach(b=>{ if(b.id!=="srab-all") b.classList.remove("active"); });
+  _sreFilter="all";
+  renderStaffReqs();
+}
+function setSreFilter(f,el){
+  _sreFilter=f;
+  document.querySelectorAll("[id^='srab-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderStaffReqs();
+}
+function renderStaffReqs(){
+  const el=document.getElementById("staffreqs-list");
+  if(!el) return;
+  const all=_allSre[_sreKind]||[];
+  let list=all;
+  if(_sreFilter!=="all") list=list.filter(r=>r.status===_sreFilter);
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-icon">${_sreKind==="apply"?"📝":"🏆"}</div>${_sreKind==="apply"?"Aucune postulation STAFF.":"Aucune demande de passage organisateur."}</div>`;return;}
+  const STATUS={pending:["⏳ En attente","badge-pending"],accepted:["✅ Acceptée","badge-open"],rejected:["❌ Refusée","badge-rejected"]};
+  if(_sreKind==="apply"){
+    el.innerHTML=list.map(r=>{
+      const [label,cls]=STATUS[r.status]||[r.status,"badge-member"];
+      const creds=r.status==="accepted"&&r.credentials?`<div class="item-sub" style="font-family:monospace;font-size:.8rem;color:var(--ok)">🔑 ${esc(r.credentials.staffId)} · ${esc(r.credentials.password)}</div>`:"";
+      return `<div class="item-card">
+        <div class="item-body">
+          <div class="item-title">📝 ${esc(r.userName||"—")} <span class="badge ${cls}">${label}</span></div>
+          <div class="item-sub">${esc(r.userEmail||"—")}${r.matcherinoId?" · Matcherino #"+esc(r.matcherinoId):""} · Rôle demandé : ${esc(r.requestedRoleLabel||r.requestedRole||"—")}</div>
+          <div class="item-sub">Tournoi : ${esc(r.tournamentName||r.tournamentId||"—")}</div>
+          ${r.message?`<div class="item-sub">Message : ${esc(r.message)}</div>`:""}
+          ${r.status==="rejected"&&r.rejectMessage?`<div class="item-sub" style="color:var(--red)">Motif : ${esc(r.rejectMessage)}</div>`:""}
+          ${creds}
+          <div class="item-sub" style="color:var(--sub)">Demande : ${fmtDate(r.createdAt)}${r.decidedAt?" · Décision : "+fmtDate(r.decidedAt)+" par "+esc(r.decidedBy||"—"):""}</div>
+        </div>
+        ${r.status==="pending"?`<div class="item-actions">
+          <button class="btn btn-success btn-sm" onclick="acceptStaffApply('${r.id}')">✅ Accepter → compte STAFF</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectStaffApply('${r.id}')">❌ Refuser</button>
+        </div>`:""}
+      </div>`;
+    }).join("");
+  } else {
+    el.innerHTML=list.map(r=>{
+      const [label,cls]=STATUS[r.status]||[r.status,"badge-member"];
+      return `<div class="item-card">
+        <div class="item-body">
+          <div class="item-title">${esc(r.staffId||"—")} → 🏆 <span class="badge ${cls}">${label}</span></div>
+          <div class="item-sub">${esc(r.staffName||"—")} · ${esc(r.role||"—")} · Tournoi : ${esc(r.tournamentName||r.tournamentId||"—")}</div>
+          <div class="item-sub">Nom : ${esc(r.name||"—")} · ${esc(r.email||"—")}${r.phone?" · "+esc(r.phone):""}</div>
+          ${r.message?`<div class="item-sub">Message : ${esc(r.message)}</div>`:""}
+          ${r.status==="rejected"&&r.rejectMessage?`<div class="item-sub" style="color:var(--red)">Motif : ${esc(r.rejectMessage)}</div>`:""}
+          <div class="item-sub" style="color:var(--sub)">Demande : ${fmtDate(r.createdAt)}${r.decidedAt?" · Décision : "+fmtDate(r.decidedAt)+" par "+esc(r.decidedBy||"—"):""}</div>
+        </div>
+        ${r.status==="pending"?`<div class="item-actions">
+          <button class="btn btn-success btn-sm" onclick="acceptStaffReq('${r.id}')">✅ Accepter → organisateur</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectStaffReq('${r.id}')">❌ Refuser</button>
+        </div>`:""}
+      </div>`;
+    }).join("");
+  }
+}
+async function acceptStaffApply(id){
+  const d=await api("PUT",`/api/tourn/admin/staff-applications/${id}/accept`);
+  if(d.success){
+    if(d.credentials) toast(`✅ Compte STAFF créé : ${d.credentials.staffId} / ${d.credentials.password}`);
+    else toast("✅ Compte STAFF créé");
+    loadStaffReqs();
+  }
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function rejectStaffApply(id){
+  const msg=prompt("Motif du refus :");
+  if(msg===null) return;
+  const d=await api("PUT",`/api/tourn/admin/staff-applications/${id}/reject`,{message:msg});
+  if(d.success){toast("Demande refusée");loadStaffReqs();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function acceptStaffReq(id){
+  const d=await api("PUT",`/api/tourn/admin/staff-requests/${id}/accept`);
+  if(d.success){toast("✅ STAFF promu organisateur — "+(d.email||""));loadStaffReqs();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function rejectStaffReq(id){
+  const msg=prompt("Motif du refus :");
+  if(msg===null) return;
+  const d=await api("PUT",`/api/tourn/admin/staff-requests/${id}/reject`,{message:msg});
+  if(d.success){toast("Demande refusée");loadStaffReqs();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+// ── DISCORD (étapes 6 / 10) : demandes de connexion du bot + serveurs connectés ──
+let _discordTab="requests";
+let _allDcReqs=[], _allDcServers=[];
+async function loadDiscordAdmin(){
+  const [r,s]=await Promise.all([
+    api("GET","/api/tourn/admin/discord-requests"),
+    api("GET","/api/tourn/admin/discord-servers")
+  ]);
+  _allDcReqs=r.requests||[];
+  _allDcServers=s.servers||[];
+  const pend=_allDcReqs.filter(x=>x.status==="pending").length;
+  const bd=document.getElementById("badge-dcreq");
+  if(pend>0){bd.style.display="inline-block";bd.textContent=pend;}else{bd.style.display="none";}
+  renderDiscordAdmin();
+}
+function setDiscordTab(t,el){
+  _discordTab=t;
+  document.querySelectorAll("[id^='dcf-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderDiscordAdmin();
+}
+function renderDiscordAdmin(){
+  const el=document.getElementById("discord-root");
+  if(_discordTab==="requests"){
+    if(!_allDcReqs.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>'+TmI18n.t("dc_empty_requests")+'</div>';return;}
+    const STATUS={pending:[TmI18n.t("dc_pending"),"badge-pending"],accepted:[TmI18n.t("dc_accepted"),"badge-open"],rejected:[TmI18n.t("dc_rejected"),"badge-rejected"]};
+    el.innerHTML=_allDcReqs.map(r=>{
+      const [label,cls]=STATUS[r.status]||[r.status,"badge-member"];
+      return `<div class="item-card">
+        <div class="item-body">
+          <div class="item-title">🔌 ${esc(r.serverName)} <span class="badge ${cls}">${label}</span></div>
+          <div class="item-sub">${esc(r.firstName||"")} ${esc(r.lastName||"")} · ${esc(r.userName||"—")} · ${TmI18n.t("dc_requested_at")} ${fmtDate(r.createdAt)}${r.serverId?" · #"+esc(r.serverId):""}</div>
+          ${r.reason?`<div class="item-sub"><strong>${TmI18n.t("dc_reason_label")} :</strong> ${esc(r.reason)}</div>`:""}
+          ${r.info?`<div class="item-sub" style="color:var(--sub)">${esc(r.info)}</div>`:""}
+          ${r.message?`<div class="item-sub" style="color:var(--red)">${esc(r.message)}</div>`:""}
+        </div>
+        ${r.status==="pending"?`<div class="item-actions">
+          <button class="btn btn-success btn-sm" onclick="acceptDiscordReq('${r.id}')">${TmI18n.t("dc_btn_accept")}</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectDiscordReq('${r.id}')">${TmI18n.t("dc_btn_reject")}</button>
+        </div>`:""}
+      </div>`;
+    }).join("");
+  } else {
+    if(!_allDcServers.length){el.innerHTML='<div class="empty"><div class="empty-icon">🔌</div>'+TmI18n.t("dc_empty_servers")+'</div>';return;}
+    el.innerHTML=_allDcServers.map(sv=>`<div class="item-card">
+      <div class="item-body">
+        <div class="item-title">🔌 ${esc(sv.name)} <span class="badge badge-open">✅</span></div>
+        <div class="item-sub">${esc(sv.userName||"—")}${sv.serverId?" · #"+esc(sv.serverId):""} · ${TmI18n.t("dc_connected_at")} ${fmtDate(sv.approvedAt)}${sv.approvedBy?" · "+TmI18n.t("dc_approved_by")+" "+esc(sv.approvedBy):""}</div>
+      </div>
+      <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="deleteDiscordServer('${sv.id}')">${TmI18n.t("dc_btn_delete")}</button></div>
+    </div>`).join("");
+  }
+}
+async function acceptDiscordReq(id){
+  const d=await api("PUT",`/api/tourn/admin/discord-requests/${id}/accept`);
+  if(d.success){toast("✅ Serveur Discord connecté");loadDiscordAdmin();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function rejectDiscordReq(id){
+  const msg=prompt(TmI18n.t("dc_reason_label")+" ("+(TmI18n.t("dc_btn_reject")||"Refuser")+") :");
+  if(msg===null) return;
+  const d=await api("PUT",`/api/tourn/admin/discord-requests/${id}/reject`,{message:msg});
+  if(d.success){toast("Demande refusée");loadDiscordAdmin();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function deleteDiscordServer(id){
+  if(!confirm(TmI18n.t("dc_btn_delete")+" ?")) return;
+  const d=await api("DELETE",`/api/tourn/admin/discord-servers/${id}`);
+  if(d.success){toast("Serveur déconnecté");loadDiscordAdmin();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+// ── PARAMÈTRES (maintenance — superadmin) ──
+async function loadSettings(){
+  const root=document.getElementById("settings-root");
+  const d=await api("GET","/api/tourn/admin/settings");
+  const s=d.settings||{};
+  const isSuper=_currentUser && _currentUser.role==="superadmin";
+  root.innerHTML=isSuper
+    ? `<div class="form-card">
+        <div style="font-size:.95rem;font-weight:800;color:#f1f5f9;margin-bottom:1rem">🛠️ Mode maintenance</div>
+        <div class="field"><label>Activer la maintenance</label>
+          <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer;font-size:.85rem;color:#e2e8f0">
+            <input type="checkbox" id="set-maint" ${s.maintenance?"checked":""} style="width:auto"> Tournely indisponible pour les utilisateurs</label>
+        </div>
+        <div class="field"><label>Message affiché</label><textarea id="set-maint-msg" rows="2" placeholder="Message de maintenance…">${esc(s.maintenanceMessage||"")}</textarea></div>
+        <div id="settings-msg" style="font-size:.78rem;min-height:1rem;margin-bottom:.55rem"></div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Enregistrer</button>
+      </div>`
+    : `<div class="form-card"><div style="font-size:.85rem;color:#64748b">🔒 La gestion des paramètres est réservée au <strong style="color:#c084fc">Super Admin</strong>.</div></div>`;
+}
+async function saveSettings(){
+  const d=await api("PUT","/api/tourn/admin/settings",{
+    maintenance:document.getElementById("set-maint").checked,
+    maintenanceMessage:document.getElementById("set-maint-msg").value.trim()
+  });
+  const el=document.getElementById("settings-msg");
+  if(d.success){el.textContent="✅ Paramètres enregistrés";el.style.color="var(--green)";}
+  else {el.textContent="❌ "+(d.message||"Erreur");el.style.color="var(--red)";}
+}
+
+// ── TOURNAMENTS ──
+async function loadTournaments(){
+  const d=await api("GET","/api/tourn/admin/tournaments");
+  _allTournaments=d.tournaments||[];
+  renderTournaments();
+}
+function setTournFilter(f,el){
+  _tournFilter=f;
+  document.querySelectorAll("[id^='tfilt-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderTournaments();
+}
+function renderTournaments(){
+  const el=document.getElementById("tournaments-list");
+  let list=_allTournaments;
+  if(_tournFilter!=="all") list=list.filter(t=>t.status===_tournFilter);
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏆</div>'+TmI18n.t("no_tournaments_found")+'</div>';return;}
+  const GAME_ICONS={clash_royale:'👑','clash-royale':'👑','brawl-stars':'⭐','clash-of-clans':'⚔️',other:'🎮'};
+  const STATUS_CLASS={draft:'badge-draft',open:'badge-open',ongoing:'badge-ongoing',finished:'badge-finished',cancelled:'badge-rejected'};
+  const STATUS_LABEL={draft:'Brouillon',open:'Inscriptions',ongoing:'En cours',finished:'Terminé',cancelled:'Annulé'};
+  el.innerHTML=`<div class="tourn-grid">`+list.map(t=>`<div class="tourn-card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem">
+      <div><div class="tourn-name">${GAME_ICONS[t.game]||'🎮'} ${esc(t.name)}</div><div class="tourn-game">${esc(t.game||'—')} · ${esc(t.format||'1v1')}</div></div>
+      <span class="badge ${STATUS_CLASS[t.status]||'badge-member'}">${STATUS_LABEL[t.status]||t.status}</span>
+    </div>
+    ${t.date?`<div style="font-size:.72rem;color:var(--sub)">📅 ${new Date(t.date).toLocaleString('fr-FR')}</div>`:''}
+    ${t.prize?`<div style="font-size:.75rem;color:var(--gold)">🏅 ${esc(t.prize)}</div>`:''}
+    ${t.desc?`<div style="font-size:.75rem;color:var(--sub);line-height:1.5">${esc(t.desc.substring(0,100))}${t.desc.length>100?'…':''}</div>`:''}
+    <div style="font-size:.7rem;color:var(--sub)">👥 ${(t.participants||[]).length}${t.maxParticipants?' / '+t.maxParticipants:''} participants</div>
+    <div class="tourn-actions">
+      <button class="btn btn-ghost btn-sm" onclick="editTournament('${t.id}')">✏️ Modifier</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteTournament('${t.id}')">🗑️</button>
+    </div>
+  </div>`).join('')+'</div>';
+}
+function openTournModal(id=null){
+  _editTournId=id;
+  const t=id?_allTournaments.find(x=>x.id===id):null;
+  document.getElementById("tourn-modal-title").textContent=id?"✏️ Modifier le tournoi":"🏆 Nouveau tournoi";
+  document.getElementById("tourn-modal-save").textContent=id?"Sauvegarder →":"Créer →";
+  document.getElementById("t-name").value=t?.name||'';
+  document.getElementById("t-game").value=t?.game||'clash-royale';
+  document.getElementById("t-format").value=t?.format||'1v1';
+  document.getElementById("t-status").value=t?.status||'draft';
+  document.getElementById("t-max").value=t?.maxParticipants||'';
+  document.getElementById("t-date").value=t?.date?new Date(t.date).toISOString().slice(0,16):'';
+  document.getElementById("t-prize").value=t?.prize||'';
+  document.getElementById("t-desc").value=t?.desc||t?.description||'';
+  document.getElementById("tourn-modal-msg").textContent='';
+  document.getElementById("modal-tourn").classList.add("show");
+}
+function editTournament(id){ openTournModal(id); }
+async function saveTournament(){
+  const name=document.getElementById("t-name").value.trim();
+  const game=document.getElementById("t-game").value;
+  const format=document.getElementById("t-format").value;
+  const status=document.getElementById("t-status").value;
+  const maxParticipants=parseInt(document.getElementById("t-max").value)||null;
+  const dateVal=document.getElementById("t-date").value;
+  const prize=document.getElementById("t-prize").value.trim();
+  const description=document.getElementById("t-desc").value.trim();
+  const msg=document.getElementById("tourn-modal-msg");
+  if(!name){msg.style.color="var(--red)";msg.textContent="Nom requis.";return;}
+  const body={name,game,format,status,description,prize,maxParticipants,date:dateVal?new Date(dateVal).getTime():null};
+  let d;
+  if(_editTournId) d=await api("PUT",`/api/tourn/admin/tournaments/${_editTournId}`,body);
+  else d=await api("POST","/api/tourn/admin/tournaments",body);
+  if(d.success){msg.style.color="var(--green)";msg.textContent=_editTournId?"✅ Mis à jour.":"✅ Tournoi créé.";toast(_editTournId?"✅ Tournoi mis à jour":"✅ Tournoi créé");setTimeout(()=>closeModal("modal-tourn"),900);loadTournaments();}
+  else{msg.style.color="var(--red)";msg.textContent="❌ "+(d.message||"Erreur");}
+}
+async function deleteTournament(id){
+  if(!confirm("Supprimer ce tournoi définitivement ?"))return;
+  const d=await api("DELETE",`/api/tourn/admin/tournaments/${id}`);
+  if(d.success){toast("✅ Tournoi supprimé");loadTournaments();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+
+// ── REQUESTS ──
+async function loadRequests(){
+  const d=await api("GET","/api/tourn/admin/requests");
+  _renderRequests(d.requests||[]);
+}
+function setReqFilter(f,el){
+  _reqFilter=f;
+  document.querySelectorAll("[id^='ftab-']").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  loadRequests();
+}
+function _renderRequests(all){
+  const list=_reqFilter==="all"?all:all.filter(r=>r.status===_reqFilter);
+  const el=document.getElementById("requests-list");
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">📥</div>Aucune demande.</div>';return;}
+  el.innerHTML=list.map(r=>`<div class="item-card">
+    <div class="item-body">
+      <div class="item-title">${esc(r.name||r.username||'—')}</div>
+      <div class="item-sub">${esc(r.email||'—')} · ${esc(r.discord||'—')} · ${fmtDate(r.createdAt||r.at)}</div>
+      ${r.message?`<div style="font-size:.73rem;color:var(--sub);margin-top:.2rem;line-height:1.5">${esc(r.message)}</div>`:''}
+    </div>
+    <div class="item-actions">
+      <span class="badge badge-${r.status||'pending'}">${r.status==='accepted'?'✅ Accepté':r.status==='rejected'?'❌ Refusé':'⏳ En attente'}</span>
+      ${r.status==="pending"?`<button class="btn btn-success btn-sm" onclick="acceptReq('${r.id}')">Accepter</button><button class="btn btn-danger btn-sm" onclick="openRejectModal('${r.id}')">Refuser</button>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="deleteReq('${r.id}')">🗑️</button>
+    </div>
+  </div>`).join('');
+}
+async function acceptReq(id){
+  const d=await api("PUT",`/api/tourn/admin/requests/${id}/accept`);
+  if(d.success){toast("✅ Demande acceptée");loadRequests();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+function openRejectModal(id){ _pendingRejectId=id; document.getElementById("reject-msg-input").value=""; document.getElementById("modal-reject").classList.add("show"); }
+async function confirmReject(){
+  const msg=document.getElementById("reject-msg-input").value.trim();
+  const d=await api("PUT",`/api/tourn/admin/requests/${_pendingRejectId}/reject`,{message:msg});
+  if(d.success){toast("Demande refusée");closeModal("modal-reject");loadRequests();}
+  else toast("Erreur", true);
+}
+async function deleteReq(id){
+  if(!confirm("Supprimer définitivement cette demande ?"))return;
+  const d=await api("DELETE",`/api/tourn/admin/requests/${id}`);
+  if(d.success){toast("✅ Supprimé");loadRequests();}
+  else toast("Erreur", true);
+}
+
+// ── USERS ──
+async function loadUsers(){
+  const d=await api("GET","/api/tourn/admin/users");
+  _allUsers=d.users||[];
+  renderUsers(_allUsers);
+}
+function searchUsers(){
+  const q=document.getElementById("user-search").value.toLowerCase().trim();
+  const filtered=q?_allUsers.filter(u=>(u.name||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q)):_allUsers;
+  renderUsers(filtered);
+}
+function renderUsers(list){
+  const el=document.getElementById("users-list");
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div>'+TmI18n.t("no_users")+'</div>';return;}
+  el.innerHTML=list.map(u=>`<div class="item-card">
+    <div class="avatar" style="flex-shrink:0">${(u.name||"?").charAt(0).toUpperCase()}</div>
+    <div class="item-body">
+      <div class="item-title">${esc(u.name||"—")}</div>
+      <div class="item-sub">${esc(u.email||"—")}${u.discord?" · "+esc(u.discord):""}</div>
+    </div>
+    <div class="item-actions">
+      <span class="badge badge-${u.role||'member'}">${TOURN_ROLE_LABEL[u.role]||u.role}</span>
+      <span class="badge badge-tier-${u.tier||0}">T${u.tier||0} · ${({0:'Découverte',1:'Starter',2:'Pro',3:'Élite',4:'Ultimate'})[u.tier]||'Découverte'}</span>
+      ${u.banned?`<span class="badge badge-banned">🚫 Banni${u.banUntil?' jusqu\'au '+new Date(u.banUntil).toLocaleDateString('fr-FR'):' (permanent)'}</span>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="openRoleModal('${u.id}')">Rôle</button>
+      <button class="btn btn-ghost btn-sm" onclick="openTierModal('${u.id}')">Tier</button>
+      ${u.banned?`<button class="btn btn-ghost btn-sm" title="Invalider le cache bannissement" onclick="invalidateBanCache('${u.id}')">🔄 cache</button>`:''}
+      ${u.banned?`<button class="btn btn-success btn-sm" onclick="unbanUser('${u.id}')">Débannir</button>`:`<button class="btn btn-danger btn-sm" onclick="openBanModal('${u.id}')">Bannir</button>`}
+      <button class="btn btn-ghost btn-sm" onclick="openResetPassModal('${u.id}')">🔑</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>
+    </div>
+  </div>`).join('');
+}
+function openBanModal(id){ _pendingBanId=id; document.getElementById("ban-reason-input").value=""; document.getElementById("ban-duration").value="forever"; document.getElementById("ban-custom-field").style.display="none"; document.getElementById("modal-ban").classList.add("show"); }
+document.getElementById("ban-duration")?.addEventListener("change",()=>{
+  const v=document.getElementById("ban-duration").value;
+  document.getElementById("ban-custom-field").style.display=v==="custom"?"block":"none";
+});
+async function confirmBan(){
+  const reason=document.getElementById("ban-reason-input").value.trim();
+  const dur=document.getElementById("ban-duration").value;
+  const body={reason};
+  const HOUR=3600000, DAY=86400000;
+  if(dur==="1h")body.durationMs=1*HOUR;
+  if(dur==="1d")body.durationMs=1*DAY;
+  if(dur==="7d")body.durationMs=7*DAY;
+  if(dur==="30d")body.durationMs=30*DAY;
+  if(dur==="custom"){const days=parseInt(document.getElementById("ban-custom-days").value||"0",10);if(!days||days<1){toast("Indique un nombre de jours valide",true);return;}body.durationMs=days*DAY;}
+  const d=await api("PUT",`/api/tourn/admin/users/${_pendingBanId}/ban`,body);
+  if(d.success){toast("🚫 Utilisateur banni"+(d.banUntil?" jusqu'au "+new Date(d.banUntil).toLocaleDateString("fr-FR"):" (permanent)"));closeModal("modal-ban");loadUsers();}
+  else toast("Erreur", true);
+}
+async function invalidateBanCache(id){
+  const d=await api("POST",`/api/tourn/admin/users/${id}/invalidate-ban-cache`);
+  if(d.success){toast("✅ Cache bannissement invalidé");}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function unbanUser(id){
+  const d=await api("PUT",`/api/tourn/admin/users/${id}/unban`);
+  if(d.success){toast("✅ Débanni");loadUsers();}
+  else toast("Erreur", true);
+}
+function openRoleModal(id){ _pendingRoleId=id; document.getElementById("modal-role").classList.add("show"); }
+async function confirmRole(){
+  const role=document.getElementById("role-select").value;
+  const d=await api("PUT",`/api/tourn/admin/users/${_pendingRoleId}/role`,{role});
+  if(d.success){toast("✅ Rôle mis à jour");closeModal("modal-role");loadUsers();}
+  else toast("Erreur", true);
+}
+function openTierModal(id){ _pendingTierId=id; document.getElementById("tier-select").value="0"; document.getElementById("modal-tier").classList.add("show"); }
+async function confirmTier(){
+  const tier=document.getElementById("tier-select").value;
+  const d=await api("PUT",`/api/tourn/admin/users/${_pendingTierId}/tier`,{tier:Number(tier)});
+  if(d.success){toast("✅ Tier mis à jour");closeModal("modal-tier");loadUsers();}
+  else toast("Erreur : "+(d.message||""), true);
+}
+function openResetPassModal(id){ _pendingResetId=id; document.getElementById("newpass-input").value=""; document.getElementById("modal-resetpass").classList.add("show"); }
+async function confirmResetPass(){
+  const password=document.getElementById("newpass-input").value.trim();
+  if(!password){toast("Mot de passe requis", true);return;}
+  const d=await api("PUT",`/api/tourn/admin/users/${_pendingResetId}/reset-password`,{password});
+  if(d.success){toast("✅ Mot de passe réinitialisé");closeModal("modal-resetpass");}
+  else toast("Erreur : "+(d.message||""), true);
+}
+async function deleteUser(id){
+  if(!confirm("Supprimer définitivement cet utilisateur ?"))return;
+  const d=await api("DELETE",`/api/tourn/admin/users/${id}`);
+  if(d.success){toast("✅ Utilisateur supprimé");loadUsers();}
+  else toast("Erreur", true);
+}
+// ── PAIEMENTS (ADMIN) : liste + annulation (remboursement Skypoints optionnel) ──
+async function loadPayments(){
+  const d=await api("GET","/api/tourn/admin/payments");
+  const el=document.getElementById("payments-list");
+  if(!d.success){el.innerHTML='<div class="empty"><div class="empty-icon">💳</div>Accès refusé ou erreur.</div>';return;}
+  const list=d.payments||[];
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">💳</div>Aucun paiement.</div>';return;}
+  const PLAN_LABEL={ia:"🤖 Mode IA (15 €/mois)",neon:"✨ Style Néon (3 €)"};
+  el.innerHTML=list.map(p=>{
+    const pl=PLAN_LABEL[p.plan]||p.plan||"—";
+    const paid=!!p.paidAt;
+    const cancelled=p.status==="cancelled";
+    const provider=p.provider==="skypoints"?`🪙 Skypoints (${(p.pointsPaid||"").toLocaleString("fr-FR")} pts)`:(p.provider||"—");
+    const refundBadge=p.refunded?` <span class="badge badge-accepted" title="${esc(JSON.stringify(p.refunded))}">↩️ remboursé</span>`:'';
+    return `<div class="item-card">
+      <div class="avatar" style="flex-shrink:0">${esc((p.userName||"?").charAt(0).toUpperCase())}</div>
+      <div class="item-body">
+        <div class="item-title">${esc(pl)} <span style="color:var(--sub);font-weight:400;font-size:.75rem">${esc(p.id||"")}</span></div>
+        <div class="item-sub">${esc(p.userName||"—")} · ${p.amount!=null?p.amount.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":"—"} · ${provider} · ${fmtDate(p.createdAt||0)}</div>
+      </div>
+      <div class="item-actions">
+        ${cancelled?`<span class="badge badge-cancelled">🚫 Annulé</span>${refundBadge}`:(paid?`<span class="badge badge-open">✅ Payé</span>`:`<span class="badge badge-pending">⏳ En attente</span>`)}
+        ${paid?`<button class="btn btn-danger btn-sm" onclick="cancelPayment('${p.id}',true)" title="Rembourser les points Skypoints puis annuler">Annuler + rembourser</button>
+        <button class="btn btn-ghost btn-sm" onclick="cancelPayment('${p.id}',false)" title="Annuler sans créditer de points">Annuler</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+async function cancelPayment(id, refund){
+  const msg=refund
+    ? "Annuler cet achat et rembourser les points Skypoints (si payé en points) ?"
+    : "Annuler cet achat SANS remboursement ?";
+  if(!confirm(msg))return;
+  const d=await api("POST",`/api/tourn/admin/payments/${id}/cancel`,{refund});
+  if(d.success){toast("✅ Achat annulé"+(refund&&d.order&&d.order.refunded?" et remboursé":""));loadPayments();}
+  else toast("❌ "+(d.message||"Erreur"), true);
+}
+// ── PREVIEW EXTENSION (dans le portail : charge les scripts de l'extension et exécute le code depuis cette page) ──
+let _tmPreviewLoading = false;
+function loadTmScript(src, next){
+  const s = document.createElement("script");
+  s.src = src;
+  s.onload = () => next(true);
+  s.onerror = () => next(false);
+  document.head.appendChild(s);
+}
+function previewExtension(){
+  // Si le popup est déjà chargé dans cette page, on l'ouvre directement.
+  if (window.openTournamentPopup) { window.openTournamentPopup(); return; }
+  if (_tmPreviewLoading) return;
+  _tmPreviewLoading = true;
+  toast("🧪 Chargement de l'extension…");
+  loadTmScript(BACKEND + "/api/sertourn/extension/file?name=backendManager.js", ok1 => {
+    if (!ok1) { _tmPreviewLoading = false; toast("❌ backendManager.js introuvable", true); return; }
+    loadTmScript(BACKEND + "/api/sertourn/extension/file?name=popup.js", ok2 => {
+      _tmPreviewLoading = false;
+      if (!ok2 || !window.openTournamentPopup) { toast("❌ popup.js introuvable", true); return; }
+      toast("✅ Extension chargée dans le portail");
+      window.openTournamentPopup();
+    });
+  });
+}
+// Lien vers le vrai site Matcherino pour un test réel (extension installée requise).
+function openMatcherinoSupercell(){
+  window.open("https://matcherino.com/supercell/?tournely_preview=1", "_blank", "noopener");
+}
+
+async function createUser(){
+  const name=document.getElementById("c-name").value.trim();
+  const email=document.getElementById("c-email").value.trim();
+  const password=document.getElementById("c-pass").value.trim();
+  const discord=document.getElementById("c-discord").value.trim();
+  const role=document.getElementById("c-role").value;
+  const tier=Number(document.getElementById("c-tier").value)||0;
+  const msg=document.getElementById("create-msg");
+  if(!name||!email||!password){msg.style.color="var(--red)";msg.textContent="Nom, email et mot de passe requis.";return;}
+  const d=await api("POST","/api/tourn/admin/users",{name,email,password,discord,role,tier});
+  if(d.success){
+    msg.style.color="var(--green)";msg.textContent="✅ Compte créé.";
+    document.getElementById("c-name").value="";document.getElementById("c-email").value="";document.getElementById("c-pass").value="";document.getElementById("c-discord").value="";document.getElementById("c-tier").value="0";
+    toast("✅ Compte créé");
+  } else { msg.style.color="var(--red)";msg.textContent="❌ "+(d.message||"Erreur"); }
+}
+
+// ── LOGS ──
+async function loadLogs(){
+  const d=await api("GET","/api/tourn/admin/logs");
+  const el=document.getElementById("logs-list");
+  const logs=d.logs||[];
+  if(!logs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Aucune entrée.</div>';return;}
+  el.innerHTML=logs.map(l=>`<div class="log-item"><div class="log-time">${fmtDate(l.at)}</div><div><span class="log-action">${esc(l.action||l.type||'action')}</span>${l.target||l.detail||l.message?' — '+esc(l.target||l.detail||l.message):''}</div></div>`).join('');
+}
+
+// ── UTILS ──
+function fmtDate(ts){
+  if(!ts)return '—';
+  try{return new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});}catch{return '—';}
+}
+
+init();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

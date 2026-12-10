@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="google-site-verification" content="_6aT4ekTNWISkewcJXu4EpOgPnYgQoDTO-zObMvgrV8" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyBot Services — Bots & Tournois Gaming</title>
+<meta name="description" content="Découvrez SkyBot Services : bots Discord, gestion de communautés, tournois gaming, Matcherino et outils créatifs dans une plateforme moderne.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://script-project--interwineSKYDEV.replit.app/service.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="SkyBot Services">
+<meta property="og:title" content="SkyBot Services — Bots Discord et tournois gaming">
+<meta property="og:description" content="Une plateforme indépendante pour gérer vos bots Discord, vos tournois et votre communauté.">
+<meta property="og:url" content="https://script-project--interwineSKYDEV.replit.app/service.html">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#3b82f6;--blue2:#1d4ed8;--dark:#020817;--card:rgba(13,20,40,.88)}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;overflow-x:hidden}
+
+/* ── Lignes animées ── */
+.line{position:fixed;width:1px;top:0;height:100vh;animation:fall linear infinite;pointer-events:none;z-index:0;opacity:.35}
+@keyframes fall{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+.line:nth-child(1){left:6%;background:linear-gradient(to bottom,transparent,rgba(59,130,246,.6),transparent);animation-duration:9s}
+.line:nth-child(2){left:18%;background:linear-gradient(to bottom,transparent,rgba(37,99,235,.4),transparent);animation-duration:14s;animation-delay:-3s}
+.line:nth-child(3){left:33%;background:linear-gradient(to bottom,transparent,rgba(96,165,250,.5),transparent);animation-duration:8s;animation-delay:-5s}
+.line:nth-child(4){left:50%;background:linear-gradient(to bottom,transparent,rgba(59,130,246,.4),transparent);animation-duration:11s;animation-delay:-2s}
+.line:nth-child(5){left:67%;background:linear-gradient(to bottom,transparent,rgba(96,165,250,.35),transparent);animation-duration:7s;animation-delay:-7s}
+.line:nth-child(6){left:82%;background:linear-gradient(to bottom,transparent,rgba(37,99,235,.45),transparent);animation-duration:10s;animation-delay:-4s}
+.line:nth-child(7){left:93%;background:linear-gradient(to bottom,transparent,rgba(59,130,246,.3),transparent);animation-duration:12s;animation-delay:-1s}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;background:rgba(2,8,23,.92);border-bottom:1px solid rgba(59,130,246,.12);backdrop-filter:blur(18px)}
+.brand{font-size:1rem;font-weight:800;color:#f1f5f9;display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.brand em{color:#3b82f6;font-style:normal}
+.nav-links{display:flex;align-items:center;gap:.25rem}
+.nav-links a{color:#64748b;text-decoration:none;font-size:.82rem;font-weight:500;padding:.38rem .75rem;border-radius:7px;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:#e2e8f0;background:rgba(59,130,246,.08)}
+.nav-sep{width:1px;height:20px;background:rgba(51,65,85,.5);margin:0 .25rem}
+.nav-btn{padding:.44rem 1rem;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;text-decoration:none}
+.btn-ghost-sm{background:rgba(51,65,85,.35);color:#e2e8f0;border:1px solid rgba(51,65,85,.6)}
+.btn-ghost-sm:hover{border-color:#3b82f6;color:#60a5fa}
+.btn-blue-sm{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 4px 12px rgba(59,130,246,.25)}
+.btn-blue-sm:hover{opacity:.88}
+
+/* ── Page sections (onglets) ── */
+.page-nav{position:sticky;top:57px;z-index:90;background:rgba(2,8,23,.88);border-bottom:1px solid rgba(59,130,246,.1);backdrop-filter:blur(14px);display:flex;align-items:center;gap:0;overflow-x:auto;padding:0 2rem}
+.page-nav::-webkit-scrollbar{height:2px}.page-nav::-webkit-scrollbar-thumb{background:#1d4ed8;border-radius:1px}
+.pn-tab{padding:.75rem 1.25rem;font-size:.82rem;font-weight:600;color:#475569;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:'Inter',sans-serif}
+.pn-tab:hover{color:#94a3b8}
+.pn-tab.active{color:#60a5fa;border-bottom-color:#3b82f6}
+
+/* ── Sections ── */
+.section{display:none;position:relative;z-index:1}
+.section.active{display:block}
+
+/* ── Modale connexion requise ── */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(2,8,23,.74);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-box{background:linear-gradient(180deg,#0d1530,#0a0f22);border:1px solid rgba(59,130,246,.25);border-radius:16px;padding:2rem 2.2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-icon{font-size:2.2rem;margin-bottom:.4rem}
+.modal-box h3{margin:.3rem 0 .5rem;color:#e2e8f0;font-size:1.15rem}
+.modal-box p{color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:1.4rem}
+
+/* ══ SECTION : ACCUEIL ══ */
+.hero{text-align:center;padding:6rem 2rem 4rem;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .9rem;background:rgba(37,99,235,.1);color:#60a5fa;border:1px solid rgba(37,99,235,.22);border-radius:999px;font-size:.72rem;font-weight:600;margin-bottom:1.5rem;letter-spacing:.04em}
+#srv-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;vertical-align:middle;margin-right:.3rem}
+#srv-dot.on{background:#22c55e}
+.hero h1{font-size:clamp(2.4rem,6vw,3.8rem);font-weight:900;line-height:1.1;letter-spacing:-.03em;margin-bottom:1rem;background:linear-gradient(135deg,#f1f5f9 40%,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.02rem;color:#64748b;max-width:500px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.btn{padding:.72rem 1.5rem;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{transform:translateY(-2px)}
+.btn-blue{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 6px 20px rgba(59,130,246,.3)}
+.btn-blue:hover{box-shadow:0 10px 28px rgba(59,130,246,.4)}
+.btn-ghost{background:rgba(51,65,85,.3);color:#e2e8f0;border:1px solid rgba(51,65,85,.55)}
+.btn-ghost:hover{border-color:#3b82f6;color:#60a5fa}
+
+.stats-bar{display:flex;justify-content:center;gap:0;background:rgba(13,20,40,.7);border-top:1px solid rgba(59,130,246,.1);border-bottom:1px solid rgba(59,130,246,.1);flex-wrap:wrap}
+.stat{padding:1.2rem 2.5rem;text-align:center;border-right:1px solid rgba(59,130,246,.1)}
+.stat:last-child{border-right:none}
+.stat strong{display:block;font-size:1.5rem;font-weight:900;color:#f1f5f9}
+.stat span{font-size:.7rem;color:#475569;margin-top:.1rem;display:block}
+
+.srv-grid{max-width:1060px;margin:0 auto;padding:5rem 1.5rem}
+.srv-title{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;text-align:center;letter-spacing:-.02em;margin-bottom:.5rem}
+.srv-sub{text-align:center;color:#64748b;font-size:.87rem;margin-bottom:3rem;line-height:1.7}
+.cards3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+.scard{background:var(--card);border:1px solid rgba(59,130,246,.16);border-radius:20px;padding:2rem;display:flex;flex-direction:column;gap:.6rem;transition:all .22s;cursor:pointer}
+.scard:hover{border-color:rgba(59,130,246,.5);transform:translateY(-5px);box-shadow:0 16px 48px rgba(37,99,235,.18)}
+.scard-icon{font-size:2.6rem;margin-bottom:.3rem}
+.scard-name{font-size:1.1rem;font-weight:800}
+.scard-desc{font-size:.82rem;color:#64748b;line-height:1.65;flex:1}
+.tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.3rem}
+.tag{padding:.14rem .52rem;border-radius:999px;font-size:.62rem;font-weight:700;background:rgba(37,99,235,.1);color:#60a5fa;border:1px solid rgba(37,99,235,.22)}
+.tag.purple{background:rgba(139,92,246,.1);color:#a78bfa;border-color:rgba(139,92,246,.22)}
+.tag.gold{background:rgba(245,158,11,.1);color:#fbbf24;border-color:rgba(245,158,11,.22)}
+.tag.green{background:rgba(34,197,94,.1);color:#4ade80;border-color:rgba(34,197,94,.22)}
+.scard-btn{margin-top:.6rem;padding:.6rem;border-radius:10px;font-size:.82rem;font-weight:700;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;background:rgba(37,99,235,.1);color:#60a5fa;border:1px solid rgba(37,99,235,.22)}
+.scard-btn:hover{background:rgba(37,99,235,.2);color:#93c5fd;transform:translateY(-1px)}
+
+/* ══ SECTION : SERVICES DETAIL ══ */
+.detail-wrap{max-width:1000px;margin:0 auto;padding:4rem 1.5rem}
+.detail-hero{text-align:center;margin-bottom:3.5rem}
+.detail-hero h2{font-size:2rem;font-weight:900;margin-bottom:.7rem;letter-spacing:-.02em}
+.detail-hero p{color:#64748b;font-size:.92rem;line-height:1.7;max-width:580px;margin:0 auto}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem;margin-bottom:3rem}
+.feat{background:var(--card);border:1px solid rgba(59,130,246,.14);border-radius:16px;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+.feat-icon{font-size:1.8rem}
+.feat-title{font-size:.95rem;font-weight:700}
+.feat-desc{font-size:.78rem;color:#64748b;line-height:1.6}
+
+/* ══ SECTION : PLATEFORMES ══ */
+.plat-wrap{max-width:960px;margin:0 auto;padding:4rem 1.5rem}
+.plat-hero{text-align:center;margin-bottom:3rem}
+.plat-hero h2{font-size:2rem;font-weight:900;margin-bottom:.7rem}
+.plat-hero p{color:#64748b;font-size:.9rem;max-width:540px;margin:0 auto;line-height:1.7}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.1rem}
+.plat-card{background:var(--card);border:1px solid rgba(59,130,246,.14);border-radius:18px;padding:2rem;text-align:center;transition:all .2s}
+.plat-card:hover{border-color:rgba(59,130,246,.35);transform:translateY(-3px)}
+.plat-logo{font-size:3rem;margin-bottom:.75rem}
+.plat-name{font-size:1rem;font-weight:800;margin-bottom:.4rem}
+.plat-desc{font-size:.76rem;color:#64748b;line-height:1.55}
+.plat-tags{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin-top:.75rem}
+
+/* ══ SECTION : COMMENT ÇA MARCHE ══ */
+.how-wrap{max-width:900px;margin:0 auto;padding:4rem 1.5rem}
+.how-hero{text-align:center;margin-bottom:3rem}
+.how-hero h2{font-size:2rem;font-weight:900;margin-bottom:.7rem}
+.how-hero p{color:#64748b;font-size:.9rem;max-width:500px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.step-c{background:var(--card);border:1px solid rgba(59,130,246,.14);border-radius:16px;padding:1.6rem;text-align:center;position:relative}
+.step-n{width:38px;height:38px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;margin:0 auto .85rem;box-shadow:0 4px 14px rgba(59,130,246,.3)}
+.step-c h4{font-size:.9rem;font-weight:700;margin-bottom:.4rem}
+.step-c p{font-size:.76rem;color:#64748b;line-height:1.55}
+.cta-box{background:linear-gradient(135deg,rgba(29,78,216,.15),rgba(59,130,246,.08));border:1px solid rgba(59,130,246,.2);border-radius:20px;padding:3rem;text-align:center;margin-top:3rem}
+.cta-box h3{font-size:1.5rem;font-weight:800;margin-bottom:.75rem}
+.cta-box p{color:#64748b;margin-bottom:1.75rem;font-size:.9rem}
+
+footer{position:relative;z-index:1;background:rgba(13,20,40,.7);border-top:1px solid rgba(59,130,246,.1);text-align:center;padding:1.5rem;font-size:.74rem;color:#475569}
+footer a{color:#3b82f6;text-decoration:none}
+
+/* ── Hamburger ── */
+.ham{display:none;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:.4rem;border-radius:7px}
+.ham span{display:block;width:22px;height:2px;background:#e2e8f0;border-radius:2px;transition:all .25s}
+.ham.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+@media(max-width:640px){
+  nav{padding:.75rem 1rem;flex-wrap:wrap;gap:.5rem;position:relative}
+  .ham{display:flex}
+  .nav-links{display:none;flex-direction:column;width:100%;gap:.15rem;padding:.5rem 0 .25rem;border-top:1px solid rgba(59,130,246,.12)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.55rem .75rem;font-size:.84rem;width:100%;border-radius:8px}
+  .nav-links .nav-sep{display:none}
+  .nav-btn{width:100%;text-align:center;justify-content:center}
+  .hero{padding:4rem 1rem 3rem}.hero h1{font-size:2rem}
+  .stats-bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  .stats-bar::-webkit-scrollbar{display:none}
+  .stat{padding:.9rem 1.2rem;flex-shrink:0}
+  .page-nav{padding:0 1rem;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .page-nav::-webkit-scrollbar{display:none}
+  .pn-tab{flex-shrink:0;font-size:.8rem;padding:.45rem .75rem}
+  .srv-grid{padding:3rem 1rem}
+  .detail-wrap,.plat-wrap{padding:3rem 1rem}
+}
+</style>
+</head>
+<body>
+<div class="line"></div><div class="line"></div><div class="line"></div>
+<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+
+<nav>
+  <a class="brand" href="/">🏆 <em>SkyBot</em> Services</a>
+  <button class="ham" id="ham-btn" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links" id="nav-links">
+    <a href="/patience/" id="nl-patience">Patience Bot</a>
+    <a href="/skybot/" id="nl-skybot">SkyBot</a>
+    <a href="/sertourn/" id="nl-sertourn">Tournely</a>
+    <a href="/skypointy" id="nl-skypointy" onclick="goSkypointy(event)">Skypointy</a>
+    <div class="nav-sep"></div>
+    <a class="nav-btn btn-ghost-sm" href="/status.html">Statut</a>
+    <a class="nav-btn btn-ghost-sm" href="/login.html">Connexion</a>
+    <a class="nav-btn btn-blue-sm" href="/login.html" id="nav-cta">Demander accès</a>
+  </div>
+</nav>
+
+<div class="page-nav">
+  <button class="pn-tab active" id="pntab-accueil" data-tab="accueil">🏠 Accueil</button>
+  <button class="pn-tab" id="pntab-services" data-tab="services">⚙️ Nos Services</button>
+  <button class="pn-tab" id="pntab-plateformes" data-tab="plateformes">🌐 Plateformes</button>
+  <button class="pn-tab" id="pntab-comment" data-tab="comment">📖 Comment ça marche</button>
+</div>
+
+<!-- ══════════ SECTION ACCUEIL ══════════ -->
+<div class="section active" id="tab-accueil">
+  <div class="hero">
+    <div class="hero-badge">
+      <span id="srv-dot"></span>
+      <span id="srv-label">Vérification…</span>
+    </div>
+    <h1>Des bots puissants<br>pour votre communauté</h1>
+    <p>Patience Bot, SkyBot Tournament, Tournely — gérez vos streams, vos tournois et votre communauté depuis une interface unique.</p>
+    <div class="hero-btns">
+      <button class="btn btn-blue" id="btn-hero-espace" onclick="goAccueil()">🚀 Accéder à mon espace</button>
+      <button class="btn btn-ghost" id="btn-hero-services" onclick="switchTab('services')">Voir les services</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><strong id="s-users">—</strong><span>Utilisateurs actifs</span></div>
+    <div class="stat"><strong>6</strong><span>Services disponibles</span></div>
+    <div class="stat"><strong>4</strong><span>Plateformes supportées</span></div>
+    <div class="stat"><strong>24/7</strong><span>Disponibilité</span></div>
+  </div>
+
+  <div class="srv-grid">
+    <div class="srv-title">Nos services</div>
+    <div class="srv-sub">Chaque service est personnalisable, prêt à l'emploi et gérable depuis votre tableau de bord.</div>
+    <div class="cards3">
+      <div class="scard" data-acttd="card_patience" onclick="goService('patience')">
+        <div class="scard-icon"><img src="/logo/patience%20bot.png" alt="Patience Bot" style="width:48px;height:48px;object-fit:contain" onerror="this.outerHTML='🤖'"></div>
+        <div class="scard-name">Patience Bot</div>
+        <div class="scard-desc">Bot multi-plateforme de fidélisation. Points, classements, défis et interactions automatiques sur Discord, Twitch et TikTok.</div>
+        <div class="tags">
+          <span class="tag purple">Discord</span>
+          <span class="tag purple">Twitch</span>
+          <span class="tag purple">TikTok</span>
+          <span class="tag purple">YouTube</span>
+        </div>
+        <button class="scard-btn" id="btn-scard-patience">Accéder au service →</button>
+      </div>
+      <div class="scard" data-acttd="card_skybot" onclick="goService('skybot')">
+        <div class="scard-icon"><img src="/logo/skybot%20tournament.png" alt="SkyBot Tournament" style="width:48px;height:48px;object-fit:contain" onerror="this.outerHTML='🏆'"></div>
+        <div class="scard-name">SkyBot Tournament</div>
+        <div class="scard-desc">Organisez des tournois Discord facilement : création, équipes, inscriptions automatiques et annonces en temps réel.</div>
+        <div class="tags">
+          <span class="tag gold">Discord</span>
+          <span class="tag gold">Tournois</span>
+          <span class="tag gold">Équipes</span>
+        </div>
+        <button class="scard-btn" id="btn-scard-skybot">Accéder au service →</button>
+      </div>
+      <div class="scard" data-acttd="card_sertourn" onclick="goService('sertourn')">
+        <div class="scard-icon"><img src="/logo/sertourn.png" alt="Tournely" style="width:48px;height:48px;object-fit:contain" onerror="this.outerHTML='🎮'"></div>
+        <div class="scard-name">Tournely</div>
+        <div class="scard-desc">Panel web de gestion Matcherino & Supercell. Demandes, validations, suivi des équipes et gestion complète des tournois compétitifs.</div>
+        <div class="tags">
+          <span class="tag green">Web</span>
+          <span class="tag green">Matcherino</span>
+          <span class="tag green">Gestion</span>
+        </div>
+        <button class="scard-btn" id="btn-scard-sertourn">Accéder au service →</button>
+      </div>
+      <div class="scard" data-acttd="card_acting" onclick="goService('acting')">
+        <div class="scard-icon"><img src="/logo/acting%20studio.png" alt="Acting Studio" style="width:48px;height:48px;object-fit:contain" onerror="this.outerHTML='🎬'"></div>
+        <div class="scard-name">Acting Studio</div>
+        <div class="scard-desc">Plateforme de création cinématographique. Gérez vos films, acteurs, scripts et personnages dans un espace collaboratif dédié.</div>
+        <div class="tags">
+          <span class="tag" style="background:rgba(220,160,30,.12);color:#dca01e;border:1px solid rgba(220,160,30,.25)">Cinéma</span>
+          <span class="tag" style="background:rgba(180,50,220,.1);color:#c084fc;border:1px solid rgba(180,50,220,.2)">Scripts</span>
+          <span class="tag" style="background:rgba(220,160,30,.08);color:#dca01e;border:1px solid rgba(220,160,30,.2)">Casting</span>
+          <span class="tag" style="background:rgba(34,197,94,.08);color:#4ade80;border:1px solid rgba(34,197,94,.2)">📱 App dispo</span>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="scard-btn" id="btn-scard-acting" style="flex:1">Accéder au service →</button>
+          <a href="/acting/download.html" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:.35rem;padding:.45rem .85rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.3);color:#dca01e;border-radius:9px;font-size:.78rem;font-weight:700;text-decoration:none;transition:all .18s" onmouseover="this.style.background='rgba(220,160,30,.22)'" onmouseout="this.style.background='rgba(220,160,30,.12)'">📲 App</a>
+        </div>
+      </div>
+      <div class="scard" data-acttd="card_skweby" onclick="goService('skweby')">
+        <div class="scard-icon">🧭</div>
+        <div class="scard-name">Skweby</div>
+        <div class="scard-desc">Navigateur embarqué avec système d'extensions et inspecteur de pages. Naviguez, injectez vos content scripts et inspectez le DOM directement dans votre navigateur.</div>
+        <div class="tags">
+          <span class="tag" style="background:rgba(76,110,245,.1);color:#748ffc;border:1px solid rgba(76,110,245,.25)">Navigateur</span>
+          <span class="tag" style="background:rgba(76,110,245,.1);color:#748ffc;border:1px solid rgba(76,110,245,.25)">Extensions</span>
+          <span class="tag" style="background:rgba(76,110,245,.1);color:#748ffc;border:1px solid rgba(76,110,245,.25)">Inspecteur</span>
+        </div>
+        <button class="scard-btn" id="btn-scard-skweby">Ouvrir Skweby →</button>
+      </div>
+      <div class="scard" data-acttd="card_skypointy" onclick="goSkypointy(event)">
+        <div class="scard-icon">📊</div>
+        <div class="scard-name">Skypointy</div>
+        <div class="scard-desc">Plateforme de sondages rémunérés et de récompenses. Gagnez des points virtuels en donnant votre avis et échangez-les contre des récompenses.</div>
+        <div class="tags">
+          <span class="tag" style="background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.25)">Sondages</span>
+          <span class="tag" style="background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.25)">Récompenses</span>
+          <span class="tag" style="background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.25)">Points</span>
+        </div>
+        <button class="scard-btn" id="btn-scard-skypointy">Accéder à Skypointy →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SECTION SERVICES DETAIL ══════════ -->
+<div class="section" id="tab-services">
+  <div class="detail-wrap">
+    <div class="detail-hero">
+      <h2>Tous nos services en détail</h2>
+      <p>Chaque service a été conçu pour répondre à un besoin précis des créateurs de contenu gaming et des organisateurs de tournois.</p>
+    </div>
+
+    <div class="srv-title" style="text-align:left;margin-bottom:1.5rem;font-size:1.3rem">🤖 Patience Bot</div>
+    <div class="features-grid" style="margin-bottom:2.5rem">
+      <div class="feat"><div class="feat-icon">🎯</div><div class="feat-title">Système de points TikTok</div><div class="feat-desc">Transformez les likes TikTok en points et interactions Twitch. Engagez votre audience sur plusieurs plateformes simultanément.</div></div>
+      <div class="feat"><div class="feat-icon">🎰</div><div class="feat-title">Files d'attente de jeu</div><div class="feat-desc">Gérez des files d'attente !join / !play / !next pour vos sessions de jeu en live. Automatisé, équitable et configurable.</div></div>
+      <div class="feat"><div class="feat-icon">🤖</div><div class="feat-title">Bot Discord multifonctions</div><div class="feat-desc">Commandes clear, création de canaux, logs d'activité et intégrations multi-serveurs Discord.</div></div>
+      <div class="feat"><div class="feat-icon">📊</div><div class="feat-title">Dashboard en temps réel</div><div class="feat-desc">Panneau de contrôle live pour surveiller votre bot, voir les stats et ajuster les paramètres.</div></div>
+    </div>
+
+    <div class="srv-title" style="text-align:left;margin-bottom:1.5rem;font-size:1.3rem">🏆 SkyBot Tournament</div>
+    <div class="features-grid" style="margin-bottom:2.5rem">
+      <div class="feat"><div class="feat-icon">⚔️</div><div class="feat-title">Création de tournois</div><div class="feat-desc">Commande /ajoutertournoi pour créer un tournoi complet avec format, dates et règles en quelques secondes.</div></div>
+      <div class="feat"><div class="feat-icon">👥</div><div class="feat-title">Gestion des équipes</div><div class="feat-desc">Inscription automatique des équipes, validation des membres et gestion des remplaçants.</div></div>
+      <div class="feat"><div class="feat-icon">📢</div><div class="feat-title">Annonces automatiques</div><div class="feat-desc">Annonce du début, check-in, résultats et gagnants automatiquement postés dans votre serveur Discord.</div></div>
+      <div class="feat"><div class="feat-icon">🏅</div><div class="feat-title">Tableau de bord web</div><div class="feat-desc">Interface web pour suivre tous vos tournois, équipes et statistiques depuis n'importe où.</div></div>
+    </div>
+
+    <div class="srv-title" style="text-align:left;margin-bottom:1.5rem;font-size:1.3rem">🎮 Tournely</div>
+    <div class="features-grid" style="margin-bottom:2.5rem">
+      <div class="feat"><div class="feat-icon">📋</div><div class="feat-title">Gestion Matcherino</div><div class="feat-desc">Intégration directe avec Matcherino pour gérer vos tournois officiels et les inscriptions d'équipes.</div></div>
+      <div class="feat"><div class="feat-icon">✅</div><div class="feat-title">Validation des demandes</div><div class="feat-desc">Système de validation admin pour accepter ou refuser les demandes d'inscription avec notifications automatiques.</div></div>
+      <div class="feat"><div class="feat-icon">💬</div><div class="feat-title">Support intégré</div><div class="feat-desc">Système de tickets support avec réponses admin et historique complet des échanges.</div></div>
+      <div class="feat"><div class="feat-icon">🛡️</div><div class="feat-title">Panel admin complet</div><div class="feat-desc">Gestion des utilisateurs, bans, appels, messages et logs d'activité depuis un seul panneau.</div></div>
+    </div>
+
+    <div style="text-align:center;margin-top:2rem">
+      <button class="btn btn-blue" id="btn-go-sertourn" onclick="goService('sertourn')">🎮 Accéder à Tournely</button>
+      <button class="btn btn-ghost" id="btn-go-patience" onclick="goService('patience')" style="margin-left:.75rem">🤖 Accéder à Patience Bot</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SECTION PLATEFORMES ══════════ -->
+<div class="section" id="tab-plateformes">
+  <div class="plat-wrap">
+    <div class="plat-hero">
+      <h2>Toutes les plateformes supportées</h2>
+      <p>Nos bots fonctionnent là où se trouve votre communauté — Discord, Twitch, TikTok et YouTube en simultané.</p>
+    </div>
+    <div class="plat-grid">
+      <div class="plat-card">
+        <div class="plat-logo">💬</div>
+        <div class="plat-name">Discord</div>
+        <div class="plat-desc">Commandes slash, gestion de serveur, annonces de tournois, logs et modération automatique.</div>
+        <div class="plat-tags"><span class="tag purple">Patience</span><span class="tag gold">SkyBot</span></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-logo">🟣</div>
+        <div class="plat-name">Twitch</div>
+        <div class="plat-desc">Files d'attente de jeu, points de stream, commandes chat, messages automatiques et intégration TikTok.</div>
+        <div class="plat-tags"><span class="tag purple">Patience</span></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-logo">⚫</div>
+        <div class="plat-name">TikTok</div>
+        <div class="plat-desc">Connexion live TikTok, comptage des likes, points et synchronisation avec votre stream Twitch.</div>
+        <div class="plat-tags"><span class="tag purple">Patience</span></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-logo">🔴</div>
+        <div class="plat-name">YouTube</div>
+        <div class="plat-desc">Commandes chat YouTube Live, gestion des files et interactions automatiques avec votre audience.</div>
+        <div class="plat-tags"><span class="tag purple">Patience</span></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-logo">🌐</div>
+        <div class="plat-name">Matcherino</div>
+        <div class="plat-desc">Extension navigateur et API intégrée pour gérer vos tournois officiels directement depuis l'interface.</div>
+        <div class="plat-tags"><span class="tag green">Tournely</span></div>
+      </div>
+      <div class="plat-card">
+        <div class="plat-logo">📧</div>
+        <div class="plat-name">Notifications Email</div>
+        <div class="plat-desc">Alertes automatiques par email : inscription, ban, débannissement, messages admin et réponses support.</div>
+        <div class="plat-tags"><span class="tag">Tous</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:3rem">
+      <button class="btn btn-blue" id="btn-how-start" onclick="switchTab('comment')">📖 Comment commencer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SECTION COMMENT ÇA MARCHE ══════════ -->
+<div class="section" id="tab-comment">
+  <div class="how-wrap">
+    <div class="how-hero">
+      <h2>Comment ça marche</h2>
+      <p>Démarrez en 4 étapes — votre bot sera opérationnel en quelques minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="step-c"><div class="step-n">1</div><h4>Demander l'accès</h4><p>Soumettez votre demande d'inscription. Un administrateur valide votre compte sous 24h.</p></div>
+      <div class="step-c"><div class="step-n">2</div><h4>Choisir un service</h4><p>Sélectionnez le service adapté à votre communauté : Patience Bot, SkyBot ou Tournely.</p></div>
+      <div class="step-c"><div class="step-n">3</div><h4>Configurer</h4><p>Renseignez vos tokens, canaux et préférences depuis votre tableau de bord personnalisé.</p></div>
+      <div class="step-c"><div class="step-n">4</div><h4>C'est parti !</h4><p>Votre bot est actif. Gérez tout depuis votre espace en temps réel, 24h/24.</p></div>
+    </div>      <div class="cta-box">
+      <h3>Prêt à commencer ?</h3>
+      <p>Rejoignez la communauté SkyBot Services et boostez votre présence gaming.</p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-blue" id="btn-cta-demander" onclick="window.location.href='/login.html'">🚀 Demander l'accès</button>
+        <button class="btn btn-ghost" id="btn-cta-connexion" onclick="window.location.href='/login.html'">Connexion</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="skp-login-modal" role="dialog" aria-modal="true" aria-labelledby="skp-modal-title">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <h3 id="skp-modal-title">Connexion requise</h3>
+    <p>Vous devez être connecté pour accéder à <strong style="color:#e2e8f0">Skypointy</strong> — sondages rémunérés et récompenses. Connectez-vous ou demandez l'accès pour commencer à gagner des points.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-blue" href="/login.html">Se connecter</a>
+      <button class="btn btn-ghost" onclick="closeSkpModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 SkyBot Services · <a href="mailto:noahmmichelspariez@gmail.com">Contact</a> · <a href="/status.html">Statut</a> · <a href="/login.html">Connexion</a> · <a href="/service.html">Accueil</a> · <a href="/cgu.html">CGU</a> · <a href="/reglement.html">Règlement</a> · <a href="/remboursement.html">Remboursement</a> · <a href="/privacy.html">Confidentialité</a></footer>
+<script src="/lang.js"></script>
+
+<script>
+console.log('[service.html] Page chargée');
+
+// ── Hamburger nav ──
+const hamBtn  = document.getElementById('ham-btn');
+const navLinks = document.getElementById('nav-links');
+if (hamBtn && navLinks) {
+  hamBtn.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    hamBtn.classList.toggle('open', open);
+    hamBtn.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', e => {
+    if (!hamBtn.contains(e.target) && !navLinks.contains(e.target)) {
+      navLinks.classList.remove('open');
+      hamBtn.classList.remove('open');
+      hamBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+function switchTab(name) {
+  console.log('[service.html] switchTab →', name);
+  document.querySelectorAll('.pn-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.pn-tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+
+function goAccueil() {
+  const token = localStorage.getItem('token');
+  const role  = localStorage.getItem('role');
+  if (!token) { window.location.href = '/login.html'; return; }
+  window.location.href = role === 'admin' ? '/portal.html' : '/dashboard.html';
+}
+
+function goService(s) {
+  console.log('[service.html] goService →', s);
+  const map = { patience: '/patience/', skybot: '/skybot/', sertourn: '/sertourn/', acting: '/acting/', skweby: '/skweby.html' };
+  window.location.href = map[s] || '/service.html';
+}
+
+// Skypointy : accès réservé aux membres connectés.
+function goSkypointy(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (localStorage.getItem('token')) { window.location.href = '/skypointy'; return; }
+  console.log('[service.html] Skypointy — connexion requise');
+  document.getElementById('skp-login-modal').style.display = 'flex';
+}
+function closeSkpModal() { document.getElementById('skp-login-modal').style.display = 'none'; }
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'skp-login-modal') closeSkpModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSkpModal(); });
+
+(async () => {
+  try {
+    const d = await fetch('/api/status').then(r => r.json());
+    document.getElementById('srv-dot').className = 'on';
+    document.getElementById('srv-label').textContent = 'Serveur en ligne';
+    document.getElementById('s-users').textContent = d.users ?? '—';
+    console.log('[service.html] Serveur en ligne —', d.users, 'users');
+  } catch(e) {
+    console.warn('[service.html] Serveur hors ligne :', e.message);
+    document.getElementById('srv-label').textContent = 'Serveur hors ligne';
+  }
+})();
+
+const tok = localStorage.getItem('token');
+if (tok) {
+  fetch('/api/me', { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json()).then(d => {
+    if (d.success) {
+      document.getElementById('nav-cta').textContent = '🚀 Mon espace';
+      document.getElementById('nav-cta').onclick = goAccueil;
+      console.log('[service.html] Utilisateur connecté :', d.user.name);
+    } else { localStorage.clear(); }
+  }).catch(() => {});
+}
+</script>
+<script src="/profile-widget.js"></script>
+<script src="/acttd-widget.js"></script>
+</body>
+</html>

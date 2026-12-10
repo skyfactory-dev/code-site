@@ -1,0 +1,285 @@
+[Server] 📁 Dossier statique : page/
+✅ TournDB chargée : 2 users, 2 demandes
+✅ DB chargée : 3 users, 2 requêtes, 645 activités
+✅ ActingDB chargée : 7 actingUsers, 2 projets
+[GitPush] ⚠️ GITHUB_USER/GITHUB_TOKEN manquants — backup désactivé
+[Migration T010] ✅ Structure utilisateurs vérifiée.
+[BotAccess] ✅ 2 accès bot restaurés depuis botaccess.json
+[Bot] ℹ️  BOT_TOKEN absent — bot Discord principal non démarré
+[SkybotManager] Auto-démarrage bot: SkyCAT (sadmin-skycat-001)
+[SkybotManager] 🚀 Démarrage bot user=sadmin-skycat-001
+[SkybotManager] User 9dce4444-dc0d-4582-b36d-f0c2ac236572: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] User 9b6d447b-ff1e-4576-b227-8d119994eb84: skybot.env sans BOT_TOKEN, skip
+[SkybotManager] 1 bot(s) démarrés au démarrage
+◇ injected env (42) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+[TournelyBot] ✅ Cmd: /activate
+[TournelyBot] ✅ Cmd: /ticket
+(node:12272) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/skycat/Downloads/evoiesky1/services/sertourn/bot/commands/activate.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\skycat\Downloads\evoiesky1\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajouterequipe
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /ajoutertournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annonceami
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncecheck
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncedebut
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncegagnant
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /annoncetournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /detailtournoi
+[SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /help
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionauto
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionchef
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /inscriptionjoueur
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /listetournois
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimerequipe
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd built-in: /supprimertournoi
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 📋 1 commande(s) personnalisée(s) trouvée(s)
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ Cmd perso: /bonjour
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🔑 Connexion Discord…
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 🟢 Connecté: Toursky#8501
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ✅ 16 commande(s) déployée(s) sur guild 1370026470013014116
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] ℹ️ Rôle "Annonce tournoi" déjà présent sur ACESKY_ESPORT
+[TournelyBot] 🔑 Connexion Discord…
+[TournelyBot] 🟢 Connecté: TOURNELYBOT#4622
+(node:12272) DeprecationWarning: The ready event has been renamed to clientReady to distinguish it from the gateway READY event and will only emit under that name in v15. Please use clientReady instead.
+✅ Turso : base main restaurée (app_json_store)
+[TournelyBot] ✅ 2 commande(s) déployée(s) (globales)
+[TournelyBot] 👥 Utilisateurs acceptés synchronisés : 2 (0 ajouté(s), 0 rôle(s) attribué(s))
+✅ Turso : base acting restaurée (acting_store)
+✅ Turso : base tournament restaurée (app_json_store)
+✅ Turso : base skypointy restaurée (app_json_store)
+✅ Turso : base mail restaurée (app_json_store)
+✅ Stockage persistant cloud actif (Turso)
+
+╔══════════════════════════════════════════════════════╗
+║        🏆  SkyBot Services — DÉMARRÉ                 ║
+╚══════════════════════════════════════════════════════╝
+
+  📡 Port        : 3000
+  📁 Static dir  : page/
+  📧 Email       : interwinogame@gmail.com
+  👥 Users       : 3  |  📋 Requêtes : 2  |  📢 Appels : 0
+
+  ┌──────────────────────────────────────────────────┐
+  │  🌐  PAGES PUBLIQUES                             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/
+  │  🌐  Services        → http://localhost:3000/service.html
+  │  🔑  Login général   → http://localhost:3000/login.html
+  ├──────────────────────────────────────────────────┤
+  │  🤖  PATIENCE BOT                                │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/patience/
+  │  🔐  Connexion       → http://localhost:3000/patience/login.html
+  │  📊  Dashboard       → http://localhost:3000/patience/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/patience/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  SKYBOT TOURNAMENT                           │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/skybot/
+  │  🔐  Connexion       → http://localhost:3000/skybot/login.html
+  │  📊  Dashboard       → http://localhost:3000/skybot/dashboard.html
+  │  🛡️   Admin           → http://localhost:3000/skybot/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🏆  TOURNAMENT MANAGER (Matcherino)             │
+  ├──────────────────────────────────────────────────┤
+  │  🏠  Accueil         → http://localhost:3000/sertourn/
+  │  🔐  Admin Login     → http://localhost:3000/sertourn/login.html
+  │  📊  Admin Panel     → http://localhost:3000/sertourn/dashboard.html
+  │  🧩  Extension       → cht/ (Firefox/Chrome)
+  │  🔌  API             → http://localhost:3000/api/tourn/
+  ├──────────────────────────────────────────────────┤
+  │  🏛️   TOURNADMIN (portail principal)              │
+  ├──────────────────────────────────────────────────┤
+  │  📊  Dashboard       → http://localhost:3000/dashboard.html
+  │  🛡️   Portail Admin   → http://localhost:3000/portal.html
+  │  🎮  Admin Tournoi   → http://localhost:3000/admin.html
+  ├──────────────────────────────────────────────────┤
+  │  🔗  SSO                                         │
+  ├──────────────────────────────────────────────────┤
+  │  🔑  Grant SSO       → POST http://localhost:3000/api/sso/grant
+  │  ✅  Verify SSO      → GET  http://localhost:3000/api/sso/verify
+  ├──────────────────────────────────────────────────┤
+  │  🤖  BOT DISCORD                                 │
+  ├──────────────────────────────────────────────────┤
+  │  🔗  Auto-login      → http://localhost:3000/auto-login.html
+  │  📡  /statusadmin    → POST /admin/statusadmin (localhost)
+  │  🔑  /gen-link       → POST /admin/generate-link (localhost)
+  │  🤖  Bot Discord     : ⚠️  désactivé (BOT_TOKEN manquant)
+  └──────────────────────────────────────────────────┘
+
+[19:42:27] GET /api/acttd
+[19:42:27] GET /api/acttd
+[19:42:29] GET /api/acttd
+[19:42:31] GET /api/acttd
+[19:42:31] GET /api/acting/films/available
+[19:42:31] GET /api/acting/app-version
+[19:42:40] POST /api/acting/auth/login
+[19:42:40] GET /api/acting/logs?limit=20
+[19:42:40] POST /api/acting/feedback
+[19:42:40] GET /api/acting/feedback
+[19:42:40] PUT /api/acting/me/email
+[19:42:40] GET /api/acting/actors
+[19:42:40] PUT /api/acting/actors/me
+[19:42:40] POST /api/acting/users
+[19:42:40] POST /api/acting/auth/forgot-password
+[19:42:40] POST /api/acting/auth/login
+[19:42:40] GET /api/acting/projects
+[19:42:40] PUT /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d/toggle-applications
+[19:42:40] POST /api/acting/auth/login
+[19:42:40] POST /api/acting/films/a3fc34e8-d854-4a1a-bad0-0f51effb977d/apply
+[19:42:40] PUT /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d/toggle-applications
+[19:42:40] GET /api/acting/films/available
+[19:42:40] POST /api/acting/projects
+[19:42:40] POST /api/acting/projects/58013175-dd48-4120-bd1f-40110a07d45a/cast
+[19:42:40] GET /api/acting/actors
+[19:42:40] DELETE /api/acting/projects/58013175-dd48-4120-bd1f-40110a07d45a/cast/40f0b891-30ff-49af-9bd9-9a3963e2255d
+[Acting] retrait casting — par Noahm Michels (skycat) — film "__test_v061_film__" — entrée 40f0b891-30ff-49af-9bd9-9a3963e2255d — ip 127.0.0.1
+[19:42:40] DELETE /api/acting/actors/29f4ecec-7d4a-414d-97de-9064de273145
+[19:42:40] DELETE /api/acting/projects/58013175-dd48-4120-bd1f-40110a07d45a
+[19:42:40] DELETE /api/acting/users/de1ad257-ceff-45e4-b83a-688089597fe4
+[19:42:40] GET /api/acting/characters?projectId=a3fc34e8-d854-4a1a-bad0-0f51effb977d
+[19:42:56] GET /api/acttd
+[19:42:57] GET /api/acting/app-version
+[19:43:03] POST /api/acting/auth/login
+[19:43:03] GET /api/acting/auth/me
+[19:43:03] GET /api/acting/paypal-config/public
+[19:43:03] GET /api/acting/director-requests
+[19:43:03] GET /api/acting/films/available
+[19:43:03] GET /api/acting/projects
+[19:43:03] GET /api/acting/scripts
+[19:43:03] GET /api/acting/characters
+[19:43:03] GET /api/acting/actors
+[19:43:03] GET /api/acting/app-version
+[19:43:03] GET /api/acttd
+[19:43:06] GET /api/acttd
+[19:43:08] GET /api/acttd
+[19:43:10] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[19:43:12] GET /api/acttd
+[19:43:14] GET /api/acting/actors
+[19:43:14] GET /api/acttd
+[19:43:16] GET /api/acttd
+[19:43:18] GET /api/acttd
+[19:43:20] GET /api/acttd
+[19:43:20] GET /api/acting/logs?limit=200
+[19:43:20] GET /api/acting/feedback
+[19:43:22] GET /api/acttd
+[19:43:24] GET /api/acttd
+[19:43:25] GET /api/acting/android/version
+[19:43:25] GET /api/acting/android/version
+[19:43:26] GET /api/acttd
+[19:43:28] GET /api/acttd
+[19:43:29] GET /api/acting/auth/me
+[19:43:29] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d
+[19:43:30] GET /api/acttd
+[19:43:32] GET /api/acttd
+[19:43:34] GET /api/acttd
+[19:43:35] GET /api/acting/characters
+[19:43:36] GET /api/acttd
+[19:43:36] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d/cast
+[19:43:38] GET /api/acttd
+[19:43:40] GET /api/acttd
+[19:43:42] GET /api/acttd
+[19:43:44] GET /api/acting/auth/me
+[19:43:44] GET /api/acting/app-version
+[19:43:44] GET /api/acting/auth/me
+[19:43:44] GET /api/acting/paypal-config/public
+[19:43:44] GET /api/acting/director-requests
+[19:43:44] GET /api/acting/films/available
+[19:43:44] GET /api/acting/projects
+[19:43:44] GET /api/acting/scripts
+[19:43:44] GET /api/acting/characters
+[19:43:44] GET /api/acting/actors
+[19:43:44] GET /api/acting/app-version
+[19:43:44] GET /api/acttd
+[19:43:46] GET /api/acttd
+[19:43:47] GET /api/acting/app-version
+[19:43:51] POST /api/acting/auth/login
+[19:43:51] GET /api/acting/auth/me
+[19:43:51] GET /api/acting/paypal-config/public
+[19:43:51] GET /api/acting/director-requests/me
+[19:43:51] GET /api/acting/films/available
+[19:43:51] GET /api/acting/projects
+[19:43:51] GET /api/acting/scripts
+[19:43:51] GET /api/acting/characters
+[19:43:51] GET /api/acting/actors
+[19:43:51] GET /api/acting/app-version
+[19:43:51] GET /api/acttd
+[19:43:54] GET /api/acttd
+[19:43:55] GET /api/acttd
+[19:43:57] GET /api/acttd
+[19:43:58] GET /api/acting/auth/me
+[19:43:58] GET /api/acting/projects/3349cd60-9859-4483-b598-c4985371ad2e
+[19:43:58] GET /api/acting/projects/3349cd60-9859-4483-b598-c4985371ad2e/cast
+[19:43:58] GET /api/acttd
+[19:43:59] GET /api/acting/auth/me
+[19:43:59] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d
+[19:43:59] GET /api/acttd
+[19:43:59] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d/cast
+[19:44:00] GET /api/acting/characters
+[19:44:01] GET /api/acttd
+[19:44:03] GET /api/acttd
+[19:44:03] GET /api/acting/films/a3fc34e8-d854-4a1a-bad0-0f51effb977d/applications
+[19:44:04] GET /api/acting/auth/me
+[19:44:04] GET /api/acting/paypal-config/public
+[19:44:04] GET /api/acttd
+[19:44:04] GET /api/acting/director-requests/me
+[19:44:04] GET /api/acting/films/available
+[19:44:04] GET /api/acting/projects
+[19:44:04] GET /api/acting/scripts
+[19:44:04] GET /api/acting/characters
+[19:44:04] GET /api/acting/actors
+[19:44:04] GET /api/acting/app-version
+[19:44:06] GET /api/acttd
+[19:44:08] GET /api/acttd
+[19:44:10] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat
+[19:44:12] GET /api/acttd
+[19:44:14] GET /api/acttd
+[19:44:16] GET /api/acttd
+[19:44:18] GET /api/acting/auth/me
+[19:44:18] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d
+[19:44:18] GET /api/acting/projects/a3fc34e8-d854-4a1a-bad0-0f51effb977d/cast
+[19:44:18] GET /api/acttd
+[19:44:20] GET /api/acttd
+[19:44:22] GET /api/acttd
+[19:44:24] GET /api/acttd
+[19:44:26] GET /api/acttd
+[19:44:28] GET /api/acttd
+[19:44:30] GET /api/acttd
+[19:44:31] GET /api/acting/auth/me
+[19:44:31] GET /api/acting/paypal-config/public
+[19:44:31] GET /api/acting/director-requests/me
+[19:44:31] GET /api/acting/actors
+[19:44:31] GET /api/acting/projects
+[19:44:31] GET /api/acting/scripts
+[19:44:31] GET /api/acting/characters
+[19:44:31] GET /api/acting/actors
+[19:44:31] GET /api/acting/app-version
+[19:44:31] GET /api/acttd
+[19:44:34] GET /api/acttd
+[19:44:36] GET /api/acttd
+[19:44:38] GET /api/acttd
+[19:44:40] GET /api/acttd
+[19:44:48] GET /api/acting/app-version
+[19:44:51] POST /api/acting/auth/login
+[19:44:51] GET /api/acting/auth/me
+[19:44:51] GET /api/acting/paypal-config/public
+[19:44:51] GET /api/acting/director-requests
+[19:44:51] GET /api/acting/films/available
+[19:44:51] GET /api/acting/projects
+[19:44:51] GET /api/acting/scripts
+[19:44:51] GET /api/acting/characters
+[19:44:51] GET /api/acting/actors
+[19:44:51] GET /api/acting/app-version
+[19:44:51] GET /api/acttd
+[19:44:54] GET /api/acttd
+[19:44:56] GET /api/acttd
+[19:44:58] GET /api/acttd
+[19:45:00] GET /api/acttd
+[19:45:02] GET /api/acttd
+[19:45:04] GET /api/acttd
+[19:45:06] GET /api/acttd
+[SkyBot:sadmin-skycat-001] [SkyBot:sadmin-skycat-001] 💓 heartbeat

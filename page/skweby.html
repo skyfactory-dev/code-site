@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Skweby — Navigateur</title>
+<script>
+// (L'ancien patch postMessage lié au proxy a été supprimé avec lui : les pages
+// externes sont désormais cross-origin dans l'iframe, elles ont leur propre
+// Window.prototype.postMessage — rien à patcher ici.)
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a101f;--bar:#0d1424;--card:#121a2e;--line:rgba(76,110,245,.18);--blue:#4c6ef5;--blue2:#748ffc;--text:#e2e8f0;--sub:#64748b;--green:#4ade80;--red:#f87171;--gold:#fbbf24}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* ══ THÈMES NAVIGATEUR (Firefox / Chrome) ══ */
+.theme-sel,.engine-sel{background:rgba(76,110,245,.1);border:1px solid var(--line);color:var(--blue2);border-radius:8px;padding:.42rem .5rem;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;outline:none;white-space:nowrap}
+.theme-sel option,.engine-sel option{background:#0d1424;color:var(--text)}
+.addr-lock{font-size:.78rem;flex-shrink:0}
+/* — Firefox Quantum (sombre) — */
+body[data-theme="firefox"]{--bar:#1c1b22;--bg:#23222b;--card:#2b2a33;--line:rgba(255,255,255,.09);--blue:#45a1ff;--blue2:#8cb8ff;--text:#f9f9fb;--sub:#8b8b97;--green:#4ade80;--red:#f87171;--gold:#fbbf24}
+body[data-theme="firefox"] .top{padding-top:.55rem}
+body[data-theme="firefox"] .brand{background:#2b2a33;border-radius:10px 10px 0 0;padding:.38rem .85rem;border:1px solid var(--line);border-bottom:none}
+body[data-theme="firefox"] .brand-logo{background:#45a1ff;border-radius:50%}
+body[data-theme="firefox"] .address{border-radius:999px;background:#2b2a33;border-color:transparent;text-align:center}
+body[data-theme="firefox"] .address:focus{border-color:var(--blue);text-align:left}
+body[data-theme="firefox"] .nav-btn,body[data-theme="firefox"] .pill-btn{border-radius:999px;background:transparent;border-color:transparent}
+body[data-theme="firefox"] .nav-btn:hover,body[data-theme="firefox"] .pill-btn:hover{background:rgba(255,255,255,.12)}
+body[data-theme="firefox"] .pill-btn.gold{background:rgba(245,158,11,.15);color:var(--gold);border-color:rgba(245,158,11,.3)}
+body[data-theme="firefox"] .pill-btn.green{background:rgba(74,222,128,.12);color:var(--green);border-color:rgba(74,222,128,.3)}
+body[data-theme="firefox"] .panel{border-radius:14px 0 0 14px}
+body[data-theme="firefox"] .ext-card{background:#23222b}
+body[data-theme="firefox"] .field input,body[data-theme="firefox"] .field textarea,body[data-theme="firefox"] .sel-row input,body[data-theme="firefox"] .dt-tree,body[data-theme="firefox"] .dt-side,body[data-theme="firefox"] .dt-console-feed,body[data-theme="firefox"] #dt-console-in{background:#23222b}
+/* — Chrome (Material sombre) — */
+body[data-theme="chrome"]{--bar:#202124;--bg:#202124;--card:#292a2d;--line:rgba(255,255,255,.09);--blue:#8ab4f8;--blue2:#8ab4f8;--text:#e8eaed;--sub:#9aa0a6;--green:#81c995;--red:#f28b82;--gold:#fdd663}
+body[data-theme="chrome"] .top{padding-top:.45rem}
+body[data-theme="chrome"] .brand{background:#292a2d;border-radius:9px 9px 0 0;padding:.4rem .9rem;border:1px solid var(--line);border-bottom:none}
+body[data-theme="chrome"] .brand-logo{background:linear-gradient(135deg,#4285f4,#ea4335);border-radius:50%}
+body[data-theme="chrome"] .address{border-radius:22px;background:#3c4043;border-color:transparent;padding-left:1.05rem}
+body[data-theme="chrome"] .address:focus{border-color:var(--blue)}
+body[data-theme="chrome"] .nav-btn,body[data-theme="chrome"] .pill-btn{border-radius:8px}
+body[data-theme="chrome"] .pill-btn.gold{background:rgba(253,214,99,.1);color:var(--gold);border-color:rgba(253,214,99,.3)}
+body[data-theme="chrome"] .pill-btn.green{background:rgba(129,201,149,.1);color:var(--green);border-color:rgba(129,201,149,.3)}
+body[data-theme="chrome"] .ext-card{background:#202124}
+body[data-theme="chrome"] .field input,body[data-theme="chrome"] .field textarea,body[data-theme="chrome"] .sel-row input,body[data-theme="chrome"] .dt-tree,body[data-theme="chrome"] .dt-side,body[data-theme="chrome"] .dt-console-feed,body[data-theme="chrome"] #dt-console-in{background:#202124}
+/* ── BARRE DE NAVIGATION ── */
+.top{display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;background:var(--bar);border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.45rem;font-weight:900;font-size:.95rem;color:#e2e8f0;text-decoration:none;flex-shrink:0}
+.brand-logo{width:26px;height:26px;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-btn{background:rgba(76,110,245,.08);border:1px solid var(--line);color:var(--blue2);border-radius:8px;width:32px;height:32px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit}
+.nav-btn:hover{background:rgba(76,110,245,.16)}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.address-wrap{flex:1;min-width:220px;display:flex;align-items:center;gap:.35rem}
+.address{flex:1;background:#0a101f;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:.45rem .8rem;font-size:.84rem;font-family:inherit;outline:none;transition:border .2s}
+.address:focus{border-color:var(--blue)}
+.pill-btn{background:rgba(76,110,245,.1);border:1px solid var(--line);color:var(--blue2);border-radius:8px;padding:.45rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.pill-btn:hover{background:rgba(76,110,245,.18)}
+.pill-btn.gold{background:rgba(245,158,11,.1);color:var(--gold);border-color:rgba(245,158,11,.3)}
+.pill-btn.green{background:rgba(74,222,128,.1);color:var(--green);border-color:rgba(74,222,128,.3)}
+.pill-btn.active{background:rgba(76,110,245,.22);border-color:rgba(76,110,245,.45)}
+.badge-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:999px;background:#fbbf24;color:#000;font-size:.62rem;font-weight:800;padding:0 4px;margin-left:5px}
+/* ── BARRE D'ONGLETS (style Chrome) ── */
+.tabbar{display:flex;align-items:flex-end;gap:4px;padding:0 .55rem;background:var(--bar);border-bottom:1px solid var(--line);flex-shrink:0;overflow-x:auto;scrollbar-width:thin}
+.tabbar::-webkit-scrollbar{height:4px}
+.tabbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+.tab{display:flex;align-items:center;gap:.4rem;min-width:0;max-width:200px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-bottom:none;border-radius:9px 9px 0 0;padding:.4rem .6rem;font-size:.72rem;color:var(--sub);cursor:pointer;user-select:none;flex-shrink:0;transition:background .15s}
+.tab:hover{background:rgba(255,255,255,.09)}
+.tab.active{background:var(--card);color:var(--text);border-color:var(--line)}
+.tab-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.tab-ico{flex-shrink:0;font-size:.68rem}
+.tab-x{flex-shrink:0;width:16px;height:16px;border:none;border-radius:50%;background:transparent;color:var(--sub);font-size:.62rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;opacity:.65}
+.tab-x:hover{background:rgba(239,68,68,.25);color:#f87171;opacity:1}
+.tab-add{flex-shrink:0;width:26px;height:26px;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:7px;font-size:.8rem;cursor:pointer;font-family:inherit;margin-bottom:3px}
+.tab-add:hover{background:rgba(76,110,245,.16);color:var(--blue2)}
+/* ── FAVORIS ── */
+.star-btn{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:8px;width:32px;height:32px;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.star-btn:hover{background:rgba(245,158,11,.14);color:var(--gold)}
+.star-btn.on{background:rgba(245,158,11,.16);color:var(--gold);border-color:rgba(245,158,11,.35)}
+.fav-item{display:flex;align-items:center;gap:.6rem;background:#0d1424;border:1px solid var(--line);border-radius:9px;padding:.5rem .7rem;margin-bottom:.45rem;cursor:pointer;transition:background .15s}
+.fav-item:hover{background:rgba(76,110,245,.1)}
+.fav-ico{font-size:1rem;flex-shrink:0}
+.fav-meta{flex:1;min-width:0}
+.fav-name{font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-url{font-size:.62rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-x{background:transparent;border:none;color:var(--sub);cursor:pointer;font-size:.72rem;flex-shrink:0;font-family:inherit}
+.fav-x:hover{color:var(--red)}
+/* ── ZONE DE NAVIGATION ── */
+.viewport{flex:1;position:relative;background:#0a101f;min-height:0}
+.skw-frame{width:100%;height:100%;border:none;background:#fff;position:absolute;inset:0}
+.frame-block{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,16,31,.98);z-index:5;text-align:center;padding:2rem}
+.frame-block .msg{max-width:480px}
+.frame-block .icon{font-size:3rem;margin-bottom:1rem}
+.frame-block h3{font-size:1.05rem;font-weight:900;margin-bottom:.5rem;color:#fbbf24}
+.frame-block p{font-size:.82rem;color:var(--sub);line-height:1.6}
+/* ── STATUS BAR ── */
+.status{display:flex;align-items:center;gap:.6rem;padding:.3rem .8rem;background:var(--bar);border-top:1px solid var(--line);font-size:.7rem;color:var(--sub);flex-shrink:0;overflow:hidden;white-space:nowrap}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--sub);flex-shrink:0}
+.status .dot.ok{background:var(--green)}
+.status .dot.err{background:var(--red)}
+.status .dot.loading{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+/* ── PANNEAU LATÉRAL (Extensions) ── */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column}
+.panel.open{transform:translateX(0)}
+.panel-head{display:flex;align-items:center;gap:.5rem;padding:.9rem 1rem;border-bottom:1px solid var(--line);flex-shrink:0}
+.panel-head h2{font-size:.95rem;font-weight:800;flex:1}
+.panel-head .close{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red);border-radius:7px;width:28px;height:28px;cursor:pointer;font-family:inherit}
+.panel-body{flex:1;overflow-y:auto;padding:1rem}
+.panel-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:none}
+.panel-scrim.show{display:block}
+/* Extensions */
+.ext-card{background:#0d1424;border:1px solid var(--line);border-radius:11px;padding:.85rem .95rem;margin-bottom:.6rem}
+.ext-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.3rem}
+.ext-name{font-size:.85rem;font-weight:800;flex:1}
+.ext-ver{font-size:.62rem;color:var(--sub)}
+.ext-desc{font-size:.74rem;color:var(--sub);line-height:1.5;margin-bottom:.55rem}
+.ext-matches{font-size:.66rem;color:var(--blue2);font-family:monospace;background:rgba(76,110,245,.08);border:1px solid var(--line);border-radius:5px;padding:.15rem .45rem;display:inline-block;margin-bottom:.6rem}
+.ext-actions{display:flex;gap:.4rem}
+.ext-actions button{background:rgba(76,110,245,.1);border:1px solid var(--line);color:var(--blue2);border-radius:7px;padding:.28rem .6rem;font-size:.68rem;font-weight:700;cursor:pointer;font-family:inherit}
+.ext-actions button.on{background:rgba(74,222,128,.12);color:var(--green);border-color:rgba(74,222,128,.3)}
+.ext-actions button.danger{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.25)}
+.field{margin-bottom:.7rem}
+.field label{display:block;font-size:.68rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.field input,.field textarea{width:100%;background:#0a101f;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:.5rem .7rem;font-size:.8rem;font-family:inherit;outline:none}
+.field textarea{min-height:120px;font-family:monospace;font-size:.72rem;line-height:1.5;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.btn-add{width:100%;background:linear-gradient(135deg,#1e3a8a,#4c6ef5);color:#fff;border:none;border-radius:9px;padding:.65rem;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-add:hover{opacity:.9}
+.empty{text-align:center;color:var(--sub);font-size:.78rem;padding:1.5rem .5rem}
+.hint{font-size:.68rem;color:var(--sub);background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.55rem .7rem;line-height:1.5;margin-bottom:.9rem}
+.kv{display:flex;justify-content:space-between;gap:1rem;padding:.32rem 0;border-bottom:1px solid rgba(76,110,245,.07);font-size:.76rem}
+.kv b{color:var(--sub);font-weight:600}
+.log-line{font-family:monospace;font-size:.68rem;padding:.28rem .5rem;border-bottom:1px solid rgba(76,110,245,.06);display:flex;gap:.5rem;align-items:flex-start}
+.log-line .lv{font-weight:800;flex-shrink:0}
+.log-line.log{color:#cbd5e1}.log-line.warn{color:#fbbf24}.log-line.error{color:#f87171}
+.sel-row{display:flex;gap:.4rem;margin-bottom:.6rem}
+.sel-row input{flex:1;background:#0a101f;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:.45rem .7rem;font-size:.76rem;font-family:monospace;outline:none}
+.sel-row input:focus{border-color:var(--blue)}
+/* ══════════════ DEVTOOLS (style Chrome) ══════════════ */
+.devtools{height:0;display:flex;flex-direction:column;background:var(--bar);border-top:1px solid var(--line);flex-shrink:0;overflow:hidden;transition:height .18s}
+.devtools.open{height:46vh}
+.dt-toolbar{display:flex;align-items:flex-end;gap:.2rem;padding:.3rem .6rem 0;background:var(--bar);flex-shrink:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.dt-tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--sub);padding:.4rem .75rem;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.dt-tab:hover{color:var(--text)}
+.dt-tab.active{color:var(--text);border-bottom-color:var(--blue);background:rgba(76,110,245,.06)}
+.dt-toolbar .dt-spacer{flex:1}
+.dt-toolbar .dt-close{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red);border-radius:7px;width:28px;height:28px;cursor:pointer;font-family:inherit;margin-left:.4rem}
+.dt-body{flex:1;overflow:hidden;display:flex;min-height:0}
+.dt-view{flex:1;overflow:auto;padding:.55rem .7rem;display:flex;flex-direction:column;min-width:0;min-height:0}
+.dt-view[hidden]{display:none}
+/* toolbar interne (find / pick / actions) */
+.el-toolbar{display:flex;align-items:center;gap:.4rem;margin-bottom:.45rem;flex-shrink:0}
+.el-search{flex:1;display:flex;align-items:center;gap:.4rem;min-width:0}
+.el-search input{flex:1;background:#0a101f;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:.4rem .7rem;font-size:.76rem;font-family:monospace;outline:none;min-width:0}
+.el-search input:focus{border-color:var(--blue)}
+.el-count{font-size:.68rem;color:var(--green);white-space:nowrap}
+/* fil d'ariane */
+.el-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem;font-family:monospace;font-size:.7rem;margin-bottom:.4rem;flex-shrink:0;min-height:1.4rem}
+.crumb{background:rgba(76,110,245,.1);border:1px solid var(--line);color:var(--blue2);border-radius:4px;padding:.05rem .35rem;font-size:.66rem;cursor:pointer;font-family:inherit}
+.crumb:hover{background:rgba(76,110,245,.22)}
+.crumb-sep{color:var(--sub);font-size:.7rem}
+/* arbre + sidebar */
+.el-main{flex:1;display:flex;gap:.6rem;overflow:hidden;min-height:0}
+.dt-tree{flex:1.5;overflow:auto;background:#0a101f;border:1px solid var(--line);border-radius:8px;padding:.35rem 0;font-family:Consolas,Menlo,monospace;font-size:.72rem;min-width:0}
+.dt-side{flex:1;overflow-y:auto;border-left:1px solid var(--line);padding-left:.7rem;min-width:0}
+.dt-kids{list-style:none;padding-left:16px}
+.dt-node.collapsed > .dt-kids{display:none}
+.dt-row{display:flex;align-items:center;gap:.3rem;padding:1px 5px;border-radius:4px;cursor:default;white-space:nowrap;font-family:Consolas,Menlo,monospace;font-size:.72rem}
+.dt-row:hover{background:rgba(76,110,245,.14)}
+.dt-row.sel{background:rgba(76,110,245,.3)}
+.dt-node.match > .dt-row{background:rgba(74,222,128,.16)}
+.dt-twist{width:14px;color:var(--sub);cursor:pointer;flex-shrink:0;text-align:center;user-select:none}
+.dt-tag{color:#4c6ef5}
+.dt-id{color:#e0b341}
+.dt-cls{color:#4ade80}
+.dt-text{color:#64748b}
+.dt-count{color:var(--sub);font-size:.6rem;background:rgba(255,255,255,.07);border-radius:4px;padding:0 4px;flex-shrink:0}
+/* sidebar styles */
+.dt-sec-title{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:.65rem 0 .35rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+.dt-rule{border-left:2px solid var(--line);padding-left:.5rem;margin-bottom:.55rem}
+.dt-sel{font-family:monospace;color:#f59e0b;font-size:.72rem;margin-bottom:.15rem}
+.dt-sel.inline{color:#4ade80}
+.dt-decl{display:flex;gap:.5rem;font-family:monospace;font-size:.7rem;line-height:1.5}
+.dt-prop{color:#4c6ef5;min-width:118px;flex-shrink:0}
+.dt-val{color:var(--text);word-break:break-all}
+.dt-computed{font-family:monospace;font-size:.7rem}
+.dt-box{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.2rem}
+.bx-chip{font-family:monospace;font-size:.66rem;border-radius:5px;padding:.22rem .5rem}
+.bx-m{background:rgba(255,255,255,.14);color:var(--text)}
+.bx-b{background:rgba(249,115,22,.25);color:#fdba74}
+.bx-p{background:rgba(74,222,128,.18);color:#86efac}
+.bx-c{background:rgba(76,110,245,.25);color:#a5b4fc}
+/* console */
+.dt-console-head{display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem;font-size:.74rem;font-weight:800;flex-shrink:0}
+.dt-console-feed{flex:1;overflow-y:auto;background:#0a101f;border:1px solid var(--line);border-radius:8px;padding:.35rem;font-family:Consolas,Menlo,monospace;font-size:.7rem;min-height:0}
+.dt-console-input{display:flex;gap:.4rem;margin-top:.4rem;align-items:center;flex-shrink:0}
+.ci-prompt{color:#4ade80;font-weight:800;font-family:monospace;font-size:.85rem}
+#dt-console-in{flex:1;background:#0a101f;border:1px solid var(--line);color:var(--text);padding:.42rem .6rem;border-radius:8px;font-family:Consolas,Menlo,monospace;font-size:.74rem;outline:none}
+#dt-console-in:focus{border-color:var(--blue)}
+.log-line.in{color:#c7d2fe}
+.log-line .lnk{color:#4c6ef5;cursor:pointer;text-decoration:underline}
+/* sources / repl */
+#repl-res{margin-top:.3rem}
+#repl-res pre{background:#0a101f;border:1px solid var(--line);border-radius:8px;padding:.6rem;font-size:.68rem;overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:#c7d2fe;max-height:30vh;overflow-y:auto}
+#repl-res .in{font-size:.66rem;color:var(--sub);margin-bottom:.3rem}
+/* info */
+#info-kv{margin-bottom:.5rem}
+</style>
+</head>
+<body>
+
+<!-- BARRE DE NAVIGATION -->
+<div class="top">
+  <a class="brand" href="/service.html"><span class="brand-logo">🧭</span> Skweby</a>
+  <button class="nav-btn" id="btn-back" title="Précédent" onclick="skwBack()">←</button>
+  <button class="nav-btn" id="btn-fwd" title="Suivant" onclick="skwFwd()">→</button>
+  <button class="nav-btn" id="btn-reload" title="Recharger" onclick="skwLoad(currentUrl(), true)">↻</button>
+  <button class="nav-btn" id="btn-stop" title="Arrêter le chargement (Échap)" onclick="skwStop()">✕</button>
+  <button class="nav-btn" title="Accueil" onclick="skwHome()">🏠</button>
+  <div class="address-wrap">
+    <span class="addr-lock" id="addr-lock">🌐</span>
+    <input class="address" id="addr" placeholder="Adresse ou recherche…" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter')skwGo()">
+    <select class="engine-sel" id="engine-sel" title="Moteur de recherche" onchange="saveEngine(this.value)">
+      <option value="google">🔍 Google</option>
+      <option value="ddg">🦆 DuckDuckGo (HTML)</option>
+      <option value="ddgjs">🦆 DuckDuckGo</option>
+      <option value="bing">🔵 Bing</option>
+    </select>
+    <button class="star-btn" id="btn-star" title="Ajouter aux favoris" onclick="toggleFav()">☆</button>
+    <button class="pill-btn green" id="btn-go" onclick="skwGo()">Go</button>
+  </div>
+  <select class="theme-sel" id="theme-sel" title="Thème navigateur" onchange="setTheme(this.value)">
+    <option value="skweby">🎨 Skweby</option>
+    <option value="firefox">🦊 Firefox</option>
+    <option value="chrome">🌐 Chrome</option>
+  </select>
+  <button class="pill-btn" id="btn-fav" onclick="togglePanel('fav')">⭐ Favoris <span class="badge-count" id="fav-count">0</span></button>
+  <button class="pill-btn" id="btn-ext" onclick="togglePanel('ext')">🧩 Extensions <span class="badge-count" id="ext-count">0</span></button>
+  <button class="pill-btn" id="btn-set" onclick="togglePanel('set')">⚙️ Paramètres</button>
+  <button class="pill-btn gold" id="btn-ins" onclick="toggleDevtools()">🔍 Inspecter</button>
+</div>
+
+<!-- BARRE D'ONGLETS -->
+<div class="tabbar" id="tabbar"></div>
+
+<!-- VIEWPORT -->
+<div class="viewport" id="viewport">
+  <div class="frame-block" id="frame-block">
+    <div class="msg">
+      <div class="icon">🛡️</div>
+      <h3>Page refusée par le navigateur</h3>
+      <p id="frame-block-msg">Ce site interdit son affichage dans une fenêtre embarquée (X-Frame-Options / CSP frame-ancestors) — la sécurité du navigateur l'impose.<br><br>
+      Skweby fonctionne pleinement sur les pages <strong>du projet</strong> (même origine) et les sites qui autorisent l'embarquement. Les extensions et l'inspection ne peuvent s'exécuter que sur ces pages.</p>
+    </div>
+  </div>
+</div>
+
+<!-- DEVTOOLS (dock bas, style Chrome) -->
+<div class="devtools" id="devtools">
+  <div class="dt-toolbar">
+    <button class="dt-tab active" data-tab="elements" onclick="setDtTab('elements')">🧩 Éléments</button>
+    <button class="dt-tab" data-tab="console" onclick="setDtTab('console')">🖥️ Console</button>
+    <button class="dt-tab" data-tab="network" onclick="setDtTab('network')">📡 Réseau</button>
+    <button class="dt-tab" data-tab="sources" onclick="setDtTab('sources')">⌨️ Sources</button>
+    <button class="dt-tab" data-tab="info" onclick="setDtTab('info')">ℹ️ Infos</button>
+    <span class="dt-spacer"></span>
+    <button class="dt-close" title="Fermer (Ctrl+Shift+I)" onclick="toggleDevtools(false)">✕</button>
+  </div>
+  <div class="dt-body">
+    <!-- Éléments : arbre DOM + sidebar Styles/Calculé/Boîte -->
+    <div class="dt-view" id="dt-elements">
+      <div class="el-toolbar">
+        <span class="el-search"><input id="el-find" placeholder="Rechercher un élément (sélecteur CSS)…" spellcheck="false" onkeydown="if(event.key==='Enter')runFind()" oninput="debounceFind()"><span class="el-count" id="el-count"></span></span>
+        <button class="pill-btn" id="btn-pick" onclick="setPicking(!picking)">🎯 Sélectionner</button>
+      </div>
+      <div class="el-crumbs" id="el-crumbs"></div>
+      <div class="el-main">
+        <div class="dt-tree" id="el-tree"></div>
+        <div class="dt-side" id="el-side"></div>
+      </div>
+    </div>
+    <!-- Console -->
+    <div class="dt-view" id="dt-console" hidden>
+      <div class="dt-console-head"><span>🖥️ Console</span><span style="flex:1"></span><label class="console-filter" title="Masque les messages bénins liés au framework du site (hydratation React, postMessage, preload…)"><input type="checkbox" id="console-filter" checked onchange="consoleFilterToggle()"> Masquer le bruit</label><button class="pill-btn" onclick="consoleClear()">🗑️ Vider</button></div>
+      <div class="dt-console-feed" id="dt-console-feed"></div>
+      <div class="dt-console-input"><span class="ci-prompt">›</span><input id="dt-console-in" placeholder="Saisir une expression JavaScript…" spellcheck="false" onkeydown="consoleKey(event)"><button class="pill-btn" onclick="evalConsole()">▶</button></div>
+    </div>
+    <!-- Réseau -->
+    <div class="dt-view" id="dt-network" hidden>
+      <div class="el-toolbar">
+        <span style="font-size:.72rem;color:var(--sub)">📡 Requêtes de la page (performance entries)</span>
+        <span style="flex:1"></span>
+        <button class="pill-btn" onclick="netRefresh()">↻</button>
+        <button class="pill-btn" onclick="netClear()">🚫 Vider</button>
+      </div>
+      <div class="dt-tree" id="net-list" style="flex:1;overflow-y:auto"></div>
+    </div>
+    <!-- Sources / REPL -->
+    <div class="dt-view" id="dt-sources" hidden>
+      <div class="hint">Exécute du JavaScript dans la page embarquée (même origine). Le résultat est renvoyé ici.</div>
+      <div class="sel-row"><input id="repl-input" placeholder="document.title" spellcheck="false" onkeydown="if(event.key==='Enter')runRepl()"><button class="pill-btn" onclick="runRepl()">Évaluer</button></div>
+      <div id="repl-res"></div>
+    </div>
+    <!-- Infos -->
+    <div class="dt-view" id="dt-info" hidden>
+      <div id="info-kv"></div>
+      <div style="margin-top:.7rem;display:flex;gap:.4rem">
+        <button class="pill-btn" style="flex:1" onclick="dumpHTML()">⬇️ Copier le HTML</button>
+        <button class="pill-btn" style="flex:1" onclick="openExternal()">↗️ Ouvrir dans un onglet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status">
+  <span class="dot" id="status-dot"></span>
+  <span id="status-text">Prêt — entrez une URL ou choisissez une page du projet.</span>
+</div>
+
+<div class="panel-scrim" id="scrim" onclick="closePanels()"></div>
+
+<!-- PANNEAU FAVORIS -->
+<div class="panel" id="panel-fav">
+  <div class="panel-head"><h2>⭐ Favoris</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panel-body">
+    <div id="fav-list"></div>
+  </div>
+</div>
+
+<!-- PANNEAU PARAMÈTRES -->
+<div class="panel" id="panel-set">
+  <div class="panel-head"><h2>⚙️ Paramètres</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panel-body">
+    <div class="hint">Nettoyage des données locales du navigateur.</div>
+    <div class="field"><label>Cache réseau</label><button class="btn-add" style="background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="clearCache()">🗑️ Vider le cache</button></div>
+    <div class="field"><label>Historique de navigation</label><button class="btn-add" style="background:linear-gradient(135deg,#9f1239,#f43f5e)" onclick="clearHistory()">🗑️ Effacer l'historique</button></div>
+    <div class="field"><label>Favoris</label><button class="btn-add" style="background:linear-gradient(135deg,#9f1239,#f43f5e)" onclick="clearFavs()">🗑️ Tout supprimer</button></div>
+    <div style="font-size:.68rem;color:var(--sub);margin-top:.6rem" id="set-msg"></div>
+  </div>
+</div>
+
+<!-- PANNEAU EXTENSIONS -->
+<div class="panel" id="panel-ext">
+  <div class="panel-head"><h2>🧩 Extensions</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panel-body">
+    <div class="hint">Les extensions sont des <strong>content scripts</strong> injectés dans les pages chargées dont l'URL correspond à <code>matches</code>. L'injection n'est possible que sur les pages <strong>même origine</strong> (ou autorisant l'embarquement).</div>
+    <div id="ext-list"></div>
+    <div style="border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem">
+      <div style="font-size:.8rem;font-weight:800;margin-bottom:.7rem">➕ Ajouter une extension</div>
+      <div class="field"><label>Nom</label><input id="ext-name" placeholder="Ex. Tournely Lite"></div>
+      <div class="field"><label>Version</label><input id="ext-ver" placeholder="1.0.0" value="1.0.0"></div>
+      <div class="field"><label>URLs (glob, ex. localhost:3000/*)</label><input id="ext-matches" placeholder="localhost:3000/*"></div>
+      <div class="field"><label>Code JavaScript (content script)</label><textarea id="ext-js" placeholder="// Exécuté dans la page quand matches correspond
+console.log('Extension active sur', location.href);
+document.body.style.outline = '3px solid #4c6ef5';"></textarea></div>
+      <button class="btn-add" onclick="addExtension()">Enregistrer l'extension</button>
+      <div id="ext-msg" style="font-size:.72rem;margin-top:.5rem;color:var(--gold)"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  SKWEBY — navigateur embarqué + extensions + DevTools
+// ═══════════════════════════════════════════
+const $ = (id) => document.getElementById(id);
+const HIST_KEY = 'skweby_history';
+const THEME_KEY = 'skweby_theme';
+const FAV_KEY = 'skweby_favorites';
+let tabs = [];          // { id, url, title, hist[], histIdx, iframe }
+let activeTab = -1;
+let tabSeq = 1;
+let closedTabs = [];    // restauration Ctrl+Shift+T
+let consoleLogs = [];
+let favorites = [];
+
+// ── Onglets (étape 10) ──
+const START_URL = location.origin + '/skweby-start.html';   // page « nouvel onglet » légère
+const HOME_URL = 'https://matcherino.com/supercell';        // page de démarrage (chargée directement)
+function newTab(u, opts){
+  opts = opts || {};
+  const t = { id: 't' + (tabSeq++), url: u || '', title: opts.title || (u ? hostOf(u) : 'Nouvel onglet'), hist: u ? [u] : [], histIdx: u ? 0 : -1, iframe: null };
+  tabs.push(t);
+  activateTab(tabs.length - 1);
+  renderTabs();
+  if (u) skwLoad(u, true, t);
+  else if (opts.home){ t.url = START_URL; skwLoad(t.url, false, t); }
+  else focusAddress();
+  return t;
+}
+function focusAddress(){ const a = $('addr'); a.focus(); a.select(); }
+function hostOf(u){ try { return new URL(u).host; } catch(e){ return u; } }
+function closeTab(i){
+  const t = tabs[i];
+  if (!t) return;
+  if (t.iframe) t.iframe.remove();
+  closedTabs.unshift({ title: t.title, url: t.url, hist: t.hist.slice(), histIdx: t.histIdx });
+  closedTabs = closedTabs.slice(0, 10);
+  tabs.splice(i, 1);
+  if (tabs.length === 0){ newTab(HOME_URL, { home: true }); return; }
+  activateTab(Math.min(i, tabs.length - 1));
+  renderTabs();
+}
+function restoreTab(){
+  const c = closedTabs.shift();
+  if (!c) return;
+  const t = { id: 't' + (tabSeq++), url: c.url || '', title: c.title, hist: c.hist.slice(), histIdx: c.histIdx, iframe: null };
+  tabs.push(t);
+  activateTab(tabs.length - 1);
+  renderTabs();
+  if (t.url) skwLoad(t.url, true, t);
+}
+// Les iframes SAME-ORIGINE partagent le fil principal du navigateur : une page lourde
+// en arrière-plan ralentit l'interface (pas de process isolation possible avec des
+// iframes). On garde tous les iframes vivants et on masque simplement les onglets
+// inactifs (display:none) — PAS de déchargement about:blank (qui déclenchait une
+// cascade d'événements load parasites et des rechargements en boucle).
+function activateTab(i){
+  if (i < 0 || i >= tabs.length) return;
+  const prev = activeTab >= 0 ? tabs[activeTab] : null;
+  if (prev && prev !== tabs[i]){
+    if (prev.iframe) prev.iframe.style.display = 'none';
+  }
+  activeTab = i;
+  const t = tabs[i];
+  if (t.iframe) t.iframe.style.display = 'block';
+  setAddress(t.url || '');
+  updateLock(t.url || '');
+  updateNavBtns();
+  renderTabs();
+  renderStar();
+  if (t.url) setStatus('Page chargée : ' + t.url, 'ok');
+}
+function renderTabs(){
+  const bar = $('tabbar');
+  bar.innerHTML = tabs.map((t, i) => {
+    const host = t.url ? hostOf(t.url) : 'Nouvel onglet';
+    return `<div class="tab${i === activeTab ? ' active' : ''}" onclick="activateTab(${i})" onauxclick="if(event.button===1){event.preventDefault();closeTab(${i})}">
+      <span class="tab-ico">${t.url ? (t.url.startsWith('https:') ? '🔒' : '🌐') : '➕'}</span>
+      <span class="tab-title">${esc(t.title || host)}</span>
+      <button class="tab-x" title="Fermer (Ctrl+W)" onclick="event.stopPropagation();closeTab(${i})">✕</button>
+    </div>`;
+  }).join('') + `<button class="tab-add" title="Nouvel onglet (Ctrl+T)" onclick="newTab('')">+</button>`;
+  bar.scrollLeft = bar.scrollWidth;
+}
+function frameEl(){
+  const t = tabs[activeTab];
+  if (!t) return null;
+  if (!t.iframe){
+    t.iframe = document.createElement('iframe');
+    t.iframe.className = 'skw-frame';
+    // Pas de sandbox : l'iframe charge l'URL réelle du site (ex. matcherino.com) →
+    // déjà SAME-ORIGINE, donc allow-same-origin+allow-scripts n'isole rien (et génère
+    // une avalanche de warnings Chromium + un blocage de navigation avec 2e iframe).
+    t.iframe.title = 'Skweby viewport';
+    $('viewport').appendChild(t.iframe);
+  }
+  return t.iframe;
+}
+function updateTabTitle(t, title){
+  if (t && title) t.title = title;
+  renderTabs();
+}
+
+// ── Thème navigateur (Skweby / Firefox / Chrome) ──
+function applyTheme(t){
+  if (t === 'firefox' || t === 'chrome') document.body.setAttribute('data-theme', t);
+  else document.body.removeAttribute('data-theme');
+  const sel = $('theme-sel');
+  if (sel) sel.value = (t === 'firefox' || t === 'chrome') ? t : 'skweby';
+}
+function setTheme(t){
+  applyTheme(t);
+  try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+  setStatus('Thème : ' + (t === 'firefox' ? 'Firefox' : t === 'chrome' ? 'Chrome' : 'Skweby'));
+}
+
+// ── Cadenas d'adresse (https = 🔒) ──
+function updateLock(u){
+  const l = $('addr-lock');
+  if (!l) return;
+  try { l.textContent = new URL(u).protocol === 'https:' ? '🔒' : '🌐'; }
+  catch(e){ l.textContent = '🌐'; }
+}
+
+// ── Historique (par onglet) ──
+function loadHistory(){ try { tabs[activeTab].hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); tabs[activeTab].histIdx = tabs[activeTab].hist.length - 1; } catch(e){} }
+function saveHistory(){ try { const t = tabs[activeTab]; localStorage.setItem(HIST_KEY, JSON.stringify((t.hist || []).slice(-100))); } catch(e){} }
+
+// ── Registre d'extensions (localStorage) ──
+const EXT_KEY = 'skweby_extensions';
+function loadExts(){ try { return JSON.parse(localStorage.getItem(EXT_KEY) || '[]'); } catch(e){ return []; } }
+function saveExts(list){ localStorage.setItem(EXT_KEY, JSON.stringify(list)); renderExts(); }
+
+function seedExtensions(){
+  const list = loadExts();
+  if (list.length) return;
+  saveExts([
+    {
+      id: 'skweby-demo',
+      name: 'Skweby Demo (exemple)',
+      version: '1.0.0',
+      description: 'Extension d\'exemple : ajoute une bordure et un badge sur les pages du projet.',
+      matches: 'localhost:3000/*',
+      enabled: true,
+      js: `(() => {
+  // Exemple d'extension Skweby (content script)
+  const badge = document.createElement('div');
+  badge.textContent = '🧭 Skweby';
+  badge.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;background:#4c6ef5;color:#fff;font:700 12px sans-serif;padding:7px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+  document.body.appendChild(badge);
+  document.body.style.outline = '3px solid rgba(76,110,245,.4)';
+  console.log('[Skweby Demo] Injectée sur', location.href);
+})();`,
+    },
+  ]);
+}
+
+// ── Rendu des extensions ──
+function renderExts(){
+  const list = loadExts();
+  $('ext-count').textContent = list.filter(e => e.enabled).length;
+  const el = $('ext-list');
+  if (!list.length){ el.innerHTML = '<div class="empty">Aucune extension installée.</div>'; return; }
+  el.innerHTML = list.map(e => `
+    <div class="ext-card">
+      <div class="ext-top">
+        <span class="ext-name">${esc(e.name)} ${e.enabled ? '' : '<span style="color:#64748b;font-size:.6rem">(désactivée)</span>'}</span>
+        <span class="ext-ver">v${esc(e.version || '1.0.0')}</span>
+      </div>
+      ${e.description ? `<div class="ext-desc">${esc(e.description)}</div>` : ''}
+      <div class="ext-matches">${esc(e.matches || '*')}</div>
+      <div class="ext-actions">
+        <button class="${e.enabled ? 'on' : ''}" onclick="toggleExt('${e.id}')">${e.enabled ? '✅ Activée' : '▶️ Activer'}</button>
+        <button class="danger" onclick="removeExt('${e.id}')">🗑️ Retirer</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleExt(id){
+  const list = loadExts();
+  const e = list.find(x => x.id === id);
+  if (e){ e.enabled = !e.enabled; saveExts(list); setStatus(e.enabled ? `Extension « ${e.name} » activée` : `Extension « ${e.name} » désactivée`); }
+}
+function removeExt(id){
+  const list = loadExts().filter(x => x.id !== id);
+  saveExts(list);
+  setStatus('Extension retirée');
+}
+function addExtension(){
+  const name = $('ext-name').value.trim();
+  const ver = $('ext-ver').value.trim() || '1.0.0';
+  const matches = $('ext-matches').value.trim() || '*';
+  const js = $('ext-js').value.trim();
+  if (!name || !js){ $('ext-msg').textContent = '⚠️ Nom et code JavaScript requis.'; return; }
+  const list = loadExts();
+  list.push({ id: 'ext-' + Date.now(), name, version: ver, description: '', matches, enabled: true, js });
+  saveExts(list);
+  $('ext-name').value = ''; $('ext-js').value = '';
+  $('ext-msg').textContent = '✅ Extension enregistrée. Rechargez la page pour l\'injecter.';
+  injectOnCurrent();
+}
+
+// ── Navigation ──
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;'); }
+const ENGINES = {
+  google: 'https://www.google.com/search?q=',
+  ddg: 'https://html.duckduckgo.com/html/?q=', // version HTML statique (sans JS)
+  ddgjs: 'https://duckduckgo.com/?q=',
+  bing: 'https://www.bing.com/search?q=',
+};
+function saveEngine(v){ try { localStorage.setItem('skweby_engine', v); } catch(e){} }
+function engineUrl(q){ return (ENGINES[$('engine-sel').value] || ENGINES.google) + encodeURIComponent(q); }
+// Une saisie est une recherche si ce n'est pas une URL : espaces, pas de
+// point de domaine, pas de slash de chemin.
+function looksLikeSearch(u){
+  return /\s/.test(u) || !/^[a-zA-Z0-9][\w-]*\.[a-zA-Z]{2,}([\/?#]|$)/.test(u) || !/\./.test(u.split(/[\/?#]/)[0]);
+}
+function normalizeUrl(u){
+  u = u.trim();
+  if (!u) return '';
+  if (u.startsWith('about:') || u.startsWith('chrome:') || u.startsWith('javascript:')) return '';
+  if (!/^https?:\/\//i.test(u)) {
+    if (u.startsWith('/')) return location.origin + u;
+    if (looksLikeSearch(u)) return engineUrl(u); // recherche → moteur sélectionné
+    return 'https://' + u;
+  }
+  return u;
+}
+function currentUrl(){
+  const t = tabs[activeTab];
+  return t ? ((t.hist && t.hist[t.histIdx]) || t.url || '') : '';
+}
+function setAddress(u){ $('addr').value = u; }
+
+// Sans proxy (supprimé) : l'iframe charge l'URL réelle directement.
+// Matcherino n'envoie pas X-Frame-Options/CSP → il s'affiche sans proxy.
+// Les sites qui refusent l'embarquement (X-Frame-Options/CSP) affichent
+// l'écran « Page refusée par le navigateur » (frame-block) — la sécurité du
+// navigateur l'impose, on ne la contourne pas.
+function toFrameSrc(u){ return u; }
+function fromFrameSrc(frameUrl){ return frameUrl; }
+function setStatus(msg, state){
+  const dot = $('status-dot');
+  dot.className = 'dot ' + (state || '');
+  $('status-text').textContent = msg;
+}
+function pushUrl(u, t){
+  const tab = t || tabs[activeTab];
+  if (!tab) return;
+  if (u === (tab.hist && tab.hist[tab.histIdx])) return;
+  tab.hist = (tab.hist || []).slice(0, (tab.histIdx || 0) + 1);
+  tab.hist.push(u);
+  tab.histIdx = tab.hist.length - 1;
+  tab.url = u;
+  saveHistory();
+  updateNavBtns();
+  renderTabs();
+}
+function updateNavBtns(){
+  const t = tabs[activeTab];
+  $('btn-back').disabled = !t || (t.histIdx || 0) <= 0;
+  $('btn-fwd').disabled = !t || (t.histIdx || 0) >= (t.hist || []).length - 1;
+}
+function skwBack(){
+  const t = tabs[activeTab]; if (!t) return;
+  if ((t.histIdx || 0) > 0){ t.histIdx--; skwLoad(t.hist[t.histIdx], false, t); }
+}
+function skwFwd(){
+  const t = tabs[activeTab]; if (!t) return;
+  if ((t.histIdx || 0) < (t.hist || []).length - 1){ t.histIdx++; skwLoad(t.hist[t.histIdx], false, t); }
+}
+function skwHome(){ skwLoad(HOME_URL, true); }
+function skwStop(){
+  const t = tabs[activeTab];
+  if (!t || !t.iframe) return;
+  try { t.iframe.contentWindow.stop(); } catch(e){}
+  setStatus('Chargement arrêté.');
+}
+function skwGo(){
+  const u = normalizeUrl($('addr').value);
+  if (!u){ setStatus('URL invalide.', 'err'); return; }
+  skwLoad(u, true);
+}
+
+// ── Chargement dans l'iframe ──
+function skwLoad(u, push, t){
+  if (!u) return;
+  const tab = t || tabs[activeTab];
+  if (!tab) return;
+  if (push) pushUrl(u, tab);
+  tab.url = u;
+  setAddress(u);
+  updateLock(u);
+  updateTabTitle(tab, hostOf(u));
+  setStatus('Chargement de ' + u + '…', 'loading');
+  const frame = frameEl();
+  if (activeTab !== tabs.indexOf(tab)){ frame.style.display = 'none'; }
+  frame.onload = () => {
+    try {
+      // Garde anti-stale : si cette iframe n'est plus celle de l'onglet actif
+      // (ex. onglet mis en arrière-plan, src passé à about:blank), on ignore
+      // son événement load — sinon elle écrirait sur l'iframe/onglet ACTIF.
+      const cur = tabs[activeTab];
+      if (!cur || cur.iframe !== frame) return;
+      let real = u;
+      try { real = fromFrameSrc(frame.contentWindow.location.href); } catch(e){}
+      // Titre de la page chargée (ou « Page refusée » pour les sites bloquant l'iframe)
+      let title = hostOf(real);
+      try { if (frame.contentDocument && frame.contentDocument.title) title = frame.contentDocument.title; } catch(e){}
+      // Garde anti-boucle : si le même iframe enchaîne les événements load sans
+      // jamais s'arrêter (ping-pong async), on casse la boucle avec une erreur
+      // visible en console au lieu de geler le navigateur.
+      const now = Date.now();
+      if (now - (window.__skwLoadGuardT || 0) > 2500) window.__skwLoadGuard = 0;
+      window.__skwLoadGuardT = now;
+      if (++window.__skwLoadGuard > 25){
+        window.__skwLoadGuard = 0;
+        throw new Error('SKW LOOP: onload x25 url=' + real + ' src=' + frame.getAttribute('src'));
+      }
+      updateTabTitle(tab, title);
+      setAddress(real);
+      setStatus('Page chargée : ' + real, 'ok');
+      afterFrameLoad(real, tab);
+    } catch(err){
+      if (err && /SKW LOOP/.test(err.message)){
+        setStatus('Boucle de rechargement détectée — arrêtée.', 'err');
+        try { frame.src = 'about:blank'; } catch(e){}
+        return;
+      }
+      throw err;
+    }
+  };
+  frame.onerror = () => setStatus('Erreur de chargement.', 'err');
+  frame.src = toFrameSrc(u);
+  $('frame-block').style.display = 'none';
+  // L'injection (console, extensions, DevTools) se fait UNIQUEMENT dans le handler
+  // onload ci-dessus (gardé anti-stale) — jamais ici : appeler afterFrameLoad de
+  // façon synchrone sur l'about:blank initial doublait l'injection et pouvait
+  // écrire dans l'iframe d'un autre onglet.
+}
+
+// Navigation interne (postMessage de la page embarquée, utilisé par les pages du
+// projet) → met la barre d'adresse et l'historique à jour sans recharger.
+function onFrameNav(url){
+  const real = fromFrameSrc(url);
+  const t = tabs[activeTab];
+  if (!t) return;
+  setAddress(real);
+  updateLock(real);
+  const cur = (t.hist && t.hist[t.histIdx]) || '';
+  if (real !== cur){
+    pushUrl(real, t);
+    updateTabTitle(t, hostOf(real));
+  }
+}
+
+// Après chargement : capture console + injection des extensions + DevTools.
+// (ne fonctionne que sur les pages same-origin du projet — les sites externes
+// sont cross-origin : la sécurité du navigateur interdit de lire leur DOM).
+// Distingue : page REFUSÉE (X-Frame-Options/CSP → chrome-error://) d'une page
+// CROSS-ORIGIN chargée normalement (ex. Matcherino : s'affiche, mais illisible).
+function afterFrameLoad(u, t){
+  const frame = frameEl();
+  let w = null, accessible = false, blocked = false;
+  try {
+    w = frame.contentWindow;
+    accessible = !!(w && w.document);
+  } catch(e){
+    w = null; accessible = false;
+    // Page cross-origin : l'accès à location jette une SecurityError. Pour une
+    // iframe REFUSÉE par XFO/CSP, Chrome la remplace par chrome-error://…
+    try {
+      const loc = frame.contentWindow.location.href;
+      blocked = /^chrome-error:/i.test(loc) || loc === 'about:blank';
+    } catch(e2){ blocked = false; } // SecurityError → chargée, juste illisible
+  }
+  if (blocked){
+    $('frame-block').style.display = 'flex';
+    setStatus('Page refusée (X-Frame-Options / CSP) — inspection impossible.', 'err');
+    return;
+  }
+  $('frame-block').style.display = 'none';
+  if (!accessible){
+    setStatus('Page chargée (cross-origin) — inspection limitée.', 'ok');
+    return;
+  }
+  try { installConsoleCapture(w); } catch(e){}
+  try { injectExtensions(w, u); } catch(e){}
+  resetDevtoolsState();
+  if (dtOpen) renderDevtoolsTab();
+}
+
+// ── Capture console de la page embarquée ──
+function installConsoleCapture(w){
+  try {
+    w.eval(`(() => {
+      if (window.__skwebyConsole) return;
+      window.__skwebyConsole = true;
+      const send = (lv, args) => {
+        try { window.parent.postMessage({ __skweby: true, lv, args: args.map(a => { try { return typeof a === 'object' ? JSON.stringify(a) : String(a); } catch(e){ return String(a); } }) }, '*'); } catch(e){}
+      };
+      ['log','info','warn','error','debug'].forEach(m => {
+        const orig = console[m].bind(console);
+        console[m] = (...a) => { send(m, a); orig(...a); };
+      });
+      window.addEventListener('error', e => send('error', [e.message + ' @ ' + (e.filename || '') + ':' + e.lineno]));
+    })();`);
+  } catch(e){}
+}
+window.addEventListener('message', (ev) => {
+  const d = ev.data;
+  if (d && d.__skwebyNav && d.url){ onFrameNav(d.url); return; }
+  if (d && d.__skwebyOpen && d.url){ newTab(d.url); return; }
+  if (d && d.__skweby){
+    consolePrint(d.lv || 'log', (d.args || []).join(' '));
+  }
+});
+
+// ── Injection des extensions ──
+function extMatches(url, pattern){
+  if (!pattern || pattern === '*') return true;
+  const u = url.toLowerCase();
+  const p = pattern.toLowerCase();
+  // Glob simple : * = n'importe quelle suite
+  const re = p.split('*').map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+  try { return new RegExp('^' + re + '$').test(u); } catch(e){ return u.includes(p.replace(/\*/g, '')); }
+}
+function injectExtensions(w, url){
+  loadExts().filter(e => e.enabled && extMatches(url, e.matches)).forEach(e => {
+    try { w.eval(e.js); consolePrint('log', '[Skweby] Extension injectée : ' + e.name); }
+    catch(err){ consolePrint('error', '[Skweby] Échec injection ' + e.name + ' : ' + err.message); }
+  });
+}
+function injectOnCurrent(){
+  const w = frameWin();
+  if (w) injectExtensions(w, currentUrl());
+}
+
+// ═══════════════════════════════════════════
+//  DEVTOOLS — inspecteur style Chrome
+// ═══════════════════════════════════════════
+const TREE_CAP = 3000;
+const MAX_DEPTH = 12;
+let dtOpen = false;
+let dtTab = 'elements';
+let domIndex = [];
+let domCollapsed = new Set();
+let selIndex = -1;
+let findMatches = null;
+let expandPathEl = null;
+let crumbEls = [];
+let picking = false;
+let pickHint = null;
+let outlineElRef = null;
+let outlineElPrev = '';
+let rulesCache = null;
+let netTimer = null;
+let netCleared = false;
+let findTimer = null;
+let conHistory = [];
+let conHistIdx = 0;
+
+const COMPUTED_PROPS = ['display','position','float','clear','z-index','opacity','visibility','width','height','min-width','min-height','max-width','max-height','margin','padding','border','border-radius','box-sizing','background-color','color','font-family','font-size','font-weight','line-height','letter-spacing','text-align','text-transform','text-decoration','white-space','overflow','overflow-x','overflow-y','flex','flex-direction','flex-wrap','justify-content','align-items','gap','grid-template-columns','grid-template-rows','transform','transition','cursor','box-shadow'];
+
+function frameWin(){
+  const f = frameEl();
+  try { return f.contentWindow; } catch(e){ return null; }
+}
+function frameDoc(){
+  const f = frameEl();
+  try { return f.contentWindow.document; } catch(e){ return null; }
+}
+
+function toggleDevtools(force){
+  const d = $('devtools');
+  dtOpen = force != null ? force : !dtOpen;
+  d.classList.toggle('open', dtOpen);
+  $('btn-ins').classList.toggle('active', dtOpen);
+  if (dtOpen){
+    setStatus('DevTools ouvert — Ctrl+Shift+I pour fermer');
+    renderDevtoolsTab();
+  } else {
+    if (netTimer){ clearInterval(netTimer); netTimer = null; }
+    clearOutline();
+    if (picking) setPicking(false);
+  }
+}
+function setDtTab(name){
+  dtTab = name;
+  document.querySelectorAll('.dt-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.dt-view').forEach(v => { v.hidden = v.id !== 'dt-' + name; });
+  renderDevtoolsTab();
+}
+function renderDevtoolsTab(){
+  if (dtTab === 'elements') renderElements();
+  else if (dtTab === 'console') renderConsoleFeed();
+  else if (dtTab === 'network'){ if (netCleared) return; renderNetwork(); if (!netTimer) netTimer = setInterval(renderNetwork, 1500); }
+  else if (dtTab === 'sources'){ const inp = $('repl-input'); if (inp) inp.focus(); }
+  else renderInfo();
+}
+function resetDevtoolsState(){
+  rulesCache = null;
+  findMatches = null;
+  selIndex = -1;
+  domCollapsed = new Set();
+  expandPathEl = null;
+  clearOutline();
+}
+function clearOutline(){
+  if (outlineElRef){
+    try { outlineElRef.style.outline = outlineElPrev; } catch(e){}
+    outlineElRef = null;
+    outlineElPrev = '';
+  }
+}
+function outlineEl(el, color){
+  if (outlineElRef === el) return;
+  clearOutline();
+  if (!el) return;
+  outlineElPrev = el.style.outline;
+  el.style.outline = (color || '#4c6ef5') + ' 2px solid';
+  outlineElRef = el;
+}
+
+// ── Arbre DOM ──
+function buildNode(el, depth, count){
+  if (!el || depth > MAX_DEPTH || count.n >= TREE_CAP) return '';
+  const idx = count.n;
+  count.n++;
+  domIndex[idx] = el;
+  const tag = el.tagName.toLowerCase();
+  let id = '';
+  try { id = el.id ? '#' + el.id : ''; } catch(e){}
+  let cls = '';
+  try { if (typeof el.className === 'string' && el.className.trim()) cls = '.' + el.className.trim().split(/\s+/).slice(0,3).join('.'); } catch(e){}
+  const kids = Array.from(el.children || []);
+  let inner = '';
+  if (kids.length){
+    inner = '<ul class="dt-kids">' + kids.map(k => buildNode(k, depth + 1, count)).join('') + '</ul>';
+  } else {
+    const t = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (t) inner = '<span class="dt-text">' + esc(t) + '</span>';
+  }
+  const isMatch = findMatches && findMatches.has(el);
+  const collapsed = kids.length > 0 && domCollapsed.has(idx);
+  return `<li class="dt-node${collapsed ? ' collapsed' : ''}${isMatch ? ' match' : ''}" data-i="${idx}">
+    <div class="dt-row" data-i="${idx}">
+      <span class="dt-twist" data-i="${idx}">${kids.length ? (collapsed ? '▸' : '▾') : ''}</span>
+      <span class="dt-tag">${tag}</span>${id ? `<span class="dt-id">${esc(id)}</span>` : ''}${cls ? `<span class="dt-cls">${esc(cls)}</span>` : ''}
+      ${kids.length ? `<span class="dt-count">${kids.length}</span>` : inner}
+    </div>${inner}</li>`;
+}
+
+function renderElements(){
+  const tree = $('el-tree');
+  const side = $('el-side');
+  const doc = frameDoc();
+  if (!doc){
+    tree.innerHTML = '<div class="empty">Page non accessible (même origine requise).</div>';
+    side.innerHTML = '';
+    $('el-crumbs').innerHTML = '';
+    return;
+  }
+  domIndex = [];
+  const count = { n: 0, truncated: false };
+  count.truncated = false;
+  const html = buildNode(doc.documentElement, 0, count);
+  tree.innerHTML = html + (count.truncated ? '<div class="empty">… arbre tronqué (max ' + TREE_CAP + ' nœuds)</div>' : '');
+  updateFindCount();
+  if (expandPathEl){
+    const i = domIndex.indexOf(expandPathEl);
+    if (i >= 0) selectIndex(i, true);
+    expandPathEl = null;
+  } else if (selIndex >= 0 && domIndex[selIndex]){
+    const row = tree.querySelector('.dt-row[data-i="' + selIndex + '"]');
+    if (row) row.classList.add('sel');
+  } else {
+    side.innerHTML = '<div class="empty">Cliquez sur un élément de l\'arbre pour voir ses styles.</div>';
+  }
+}
+
+function toggleNode(i){
+  const li = $('el-tree').querySelector('li.dt-node[data-i="' + i + '"]');
+  if (!li) return;
+  const kids = li.querySelector(':scope > .dt-kids');
+  if (!kids || !kids.childElementCount) return;
+  const collapsed = li.classList.toggle('collapsed');
+  const twist = li.querySelector(':scope > .dt-row .dt-twist');
+  if (twist) twist.textContent = collapsed ? '▸' : '▾';
+  if (collapsed) domCollapsed.add(i); else domCollapsed.delete(i);
+}
+
+// ── Sélection ──
+function selectIndex(i, scroll){
+  const el = domIndex[i];
+  if (!el) return;
+  selIndex = i;
+  const tree = $('el-tree');
+  tree.querySelectorAll('.dt-row.sel').forEach(r => r.classList.remove('sel'));
+  const row = tree.querySelector('.dt-row[data-i="' + i + '"]');
+  if (row){
+    row.classList.add('sel');
+    if (scroll) row.scrollIntoView({ block: 'nearest' });
+  }
+  outlineEl(el, '#f59e0b');
+  renderCrumbs(el);
+  renderSidebar(el);
+  setStatus('Élément sélectionné : <' + el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '>');
+}
+function selectFromElement(el, scroll){
+  if (!el) return;
+  const i = domIndex.indexOf(el);
+  if (i >= 0){ selectIndex(i, scroll); return; }
+  // hors de l'arbre (tronqué) → on force l'expansion du chemin
+  expandPathEl = el;
+  domCollapsed.clear();
+  renderElements();
+  const j = domIndex.indexOf(el);
+  if (j >= 0) selectIndex(j, scroll);
+}
+
+// ── Fil d'ariane ──
+function renderCrumbs(el){
+  const chain = [];
+  let cur = el;
+  while (cur && cur.nodeType === 1){ chain.unshift(cur); cur = cur.parentElement; }
+  crumbEls = chain;
+  $('el-crumbs').innerHTML = chain.map((c, ci) => {
+    const label = c.tagName.toLowerCase() + (c.id ? '#' + c.id : '');
+    return `<button class="crumb" data-ci="${ci}">${esc(label)}</button>`;
+  }).join(' <span class="crumb-sep">›</span> ');
+}
+$('el-crumbs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.crumb');
+  if (!b) return;
+  const el = crumbEls[+b.dataset.ci];
+  if (!el) return;
+  const i = domIndex.indexOf(el);
+  if (i >= 0) selectIndex(i, true);
+  else selectFromElement(el, true);
+});
+
+// ── Événements arbre (délégation) ──
+$('el-tree').addEventListener('click', (ev) => {
+  const row = ev.target.closest('.dt-row');
+  if (!row) return;
+  const i = +row.dataset.i;
+  if (ev.target.closest('.dt-twist')){ toggleNode(i); return; }
+  selectIndex(i, true);
+});
+$('el-tree').addEventListener('mouseover', (ev) => {
+  const row = ev.target.closest('.dt-row');
+  if (!row || picking) return;
+  const el = domIndex[+row.dataset.i];
+  if (el) outlineEl(el, '#4c6ef5');
+});
+$('el-tree').addEventListener('mouseout', (ev) => {
+  if (ev.target.closest('.dt-row') && !picking) clearOutline();
+});
+
+// ── Recherche CSS (find) ──
+function debounceFind(){
+  clearTimeout(findTimer);
+  findTimer = setTimeout(runFind, 250);
+}
+function runFind(){
+  const sel = $('el-find').value.trim();
+  const doc = frameDoc();
+  if (!doc){ return; }
+  if (!sel){
+    findMatches = null;
+    renderElements();
+    return;
+  }
+  let els;
+  try { els = doc.querySelectorAll(sel); } catch(e){ $('el-count').textContent = '⚠️ sélecteur invalide'; return; }
+  findMatches = new Set(els);
+  domCollapsed.clear();
+  expandPathEl = els[0] || null;
+  renderElements();
+  if (els[0]) selectFromElement(els[0], true);
+}
+function updateFindCount(){
+  $('el-count').textContent = findMatches && findMatches.size ? findMatches.size + ' résultat(s)' : '';
+}
+
+// ── Mode « sélectionner un élément » (comme Chrome) ──
+function setPicking(on){
+  const w = frameWin();
+  const d = w && w.document;
+  if (!d){ return; }
+  picking = on;
+  const btn = $('btn-pick');
+  if (on){
+    btn.classList.add('active');
+    d.addEventListener('click', pickClick, true);
+    d.addEventListener('mousemove', pickMove, true);
+    pickHint = d.createElement('div');
+    pickHint.textContent = '🎯 Cliquez sur un élément pour l\'inspecter (Échap pour annuler)';
+    pickHint.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#1a73e8;color:#fff;font:600 13px sans-serif;padding:8px 14px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none';
+    d.body.appendChild(pickHint);
+    d.documentElement.style.cursor = 'crosshair';
+  } else {
+    btn.classList.remove('active');
+    d.removeEventListener('click', pickClick, true);
+    d.removeEventListener('mousemove', pickMove, true);
+    if (pickHint && pickHint.parentNode) pickHint.parentNode.removeChild(pickHint);
+    if (d.documentElement) d.documentElement.style.cursor = '';
+    // on garde l'élément sélectionné surligné (comme Chrome)
+    if (selIndex >= 0 && domIndex[selIndex]) outlineEl(domIndex[selIndex], '#f59e0b');
+    else clearOutline();
+  }
+}
+function pickMove(ev){ outlineEl(ev.target, '#1a73e8'); }
+function pickClick(ev){
+  ev.preventDefault();
+  ev.stopPropagation();
+  selectFromElement(ev.target, true);
+  setPicking(false);
+}
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && picking){ setPicking(false); return; }
+  if (ev.ctrlKey && ev.shiftKey && (ev.key === 'I' || ev.key === 'i')){
+    ev.preventDefault();
+    toggleDevtools();
+  }
+});
+
+// ── Sidebar : styles / boîte / calculé / attributs ──
+function getRules(){
+  if (rulesCache) return rulesCache;
+  rulesCache = [];
+  const doc = frameDoc();
+  if (!doc) return rulesCache;
+  try {
+    for (const sheet of doc.styleSheets){
+      let rules;
+      try { rules = sheet.cssRules; } catch(e){ continue; }
+      if (!rules) continue;
+      for (const r of rules){
+        if (r && r.selectorText && r.style){
+          rulesCache.push({ selectorText: r.selectorText, style: r.style });
+        }
+      }
+    }
+  } catch(e){}
+  return rulesCache;
+}
+function matchedRules(el){
+  const out = [];
+  // inline d'abord (priorité la plus haute, comme Chrome)
+  if (el.style && el.style.length){
+    const decls = [];
+    for (let i = 0; i < el.style.length; i++){
+      const p = el.style[i];
+      decls.push({ p, v: el.style.getPropertyValue(p) });
+    }
+    out.push({ selectorText: 'element.style', decls, inline: true });
+  }
+  for (const r of getRules()){
+    let m = false;
+    try { m = el.matches(r.selectorText); } catch(e){}
+    if (m){
+      const decls = [];
+      for (let i = 0; i < r.style.length; i++){
+        const p = r.style[i];
+        decls.push({ p, v: r.style.getPropertyValue(p) });
+      }
+      out.push({ selectorText: r.selectorText, decls, inline: false });
+      if (out.length >= 12) break;
+    }
+  }
+  return out;
+}
+function boxChips(cs){
+  const m = ['marginTop','marginRight','marginBottom','marginLeft'].map(p => cs.getPropertyValue(p));
+  const b = ['borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'].map(p => cs.getPropertyValue(p));
+  const p = ['paddingTop','paddingRight','paddingBottom','paddingLeft'].map(p => cs.getPropertyValue(p));
+  const w = Math.round(parseFloat(cs.width) || 0);
+  const h = Math.round(parseFloat(cs.height) || 0);
+  return `<div class="dt-box">
+    <span class="bx-chip bx-m">margin: ${esc(m.join(' '))}</span>
+    <span class="bx-chip bx-b">border: ${esc(b.join(' '))}</span>
+    <span class="bx-chip bx-p">padding: ${esc(p.join(' '))}</span>
+    <span class="bx-chip bx-c">content: ${w} × ${h}</span>
+  </div>`;
+}
+function renderSidebar(el){
+  const w = frameWin();
+  if (!w){ return; }
+  const cs = w.getComputedStyle(el);
+  const side = $('el-side');
+  let html = '';
+  // Styles
+  html += '<div class="dt-sec-title">Styles</div>';
+  const rules = matchedRules(el);
+  if (rules.length){
+    html += rules.map(r => {
+      const decls = r.decls.map(d => `<div class="dt-decl"><span class="dt-prop">${esc(d.p)}</span><span class="dt-val">${esc(d.v)}</span></div>`).join('');
+      return `<div class="dt-rule"><div class="dt-sel${r.inline ? ' inline' : ''}">${esc(r.selectorText)}</div>${decls}</div>`;
+    }).join('');
+  } else {
+    html += '<div class="empty" style="padding:.4rem">Aucune règle appliquée.</div>';
+  }
+  // Boîte
+  html += '<div class="dt-sec-title">Boîte</div>' + boxChips(cs);
+  // Calculé
+  html += '<div class="dt-sec-title">Calculé</div><div class="dt-computed">';
+  html += COMPUTED_PROPS.map(p => {
+    const v = cs.getPropertyValue(p);
+    return `<div class="kv"><span><b>${p}</b></span><span>${esc(v)}</span></div>`;
+  }).join('');
+  html += '</div>';
+  // Attributs
+  let attrs = [];
+  try { attrs = Array.from(el.attributes || []); } catch(e){}
+  if (attrs.length){
+    html += '<div class="dt-sec-title">Attributs</div><div class="dt-computed">';
+    html += attrs.map(a => `<div class="kv"><span><b>${esc(a.name)}</b></span><span>${esc(a.value)}</span></div>`).join('');
+    html += '</div>';
+  }
+  side.innerHTML = html;
+}
+
+// ── Console ──
+// Bruit bénin masqué par défaut (option « Masquer le bruit », comme Chrome masque les logs de framework) :
+//  - react-i18next (option dépréciée du site) ;
+//  - hydratation React #418/#423 (bug du site Matcherino lui-même — vérifié identique dans un vrai Chromium —, récupérable, l'app se re-rend) ;
+//  - postMessage targetOrigin (l'app poste vers sa vraie origine api.* — l'origine réelle est localhost:3000) ;
+//  - warning sandbox iframe (propre à Skweby, bénin) ;
+//  - erreurs réseau 4xx/5xx (visibles dans l'onglet Réseau avec l'URL réelle).
+function isConsoleNoise(lv, text){
+  if (typeof text !== 'string') return false;
+  const t = text;
+  if (/react-i18next/.test(t)) return true;
+  // Hydratation React — inévitable : matcherino.com produit #418/#423 aussi dans un
+  // vrai Chromium (vérifié avec le navigateur Electron), le site régénère l'arbre
+  // côté client (récupérable, l'interactivité marche). #423 = la Suspense boundary
+  // qui suit toujours une #418.
+  if (/Minified React error #4(18|19|23)/.test(t)) return true;
+  if (/Hydration failed because the server rendered HTML|error while hydrating this Suspense boundary/.test(t)) return true;
+  if (/postMessage/.test(t) && /target origin/.test(t)) return true;
+  if (/allow-scripts and allow-same-origin/.test(t) && /escape its sandbox/.test(t)) return true;
+  if (/preloaded using link preload but not used/.test(t)) return true;
+  if (/Failed to load resource/.test(t)) return true;
+  if (lv === 'exception' && !t.trim()) return true;
+  return false;
+}
+function consoleFilterOn(){ return document.getElementById('console-filter') ? document.getElementById('console-filter').checked : true; }
+function consoleFilterToggle(){ renderConsoleFeed(); }
+function consolePrint(lv, text){
+  if (consoleFilterOn() && isConsoleNoise(lv, text)) return;
+  consoleLogs.push({ lv, text, at: new Date().toLocaleTimeString() });
+  consoleLogs = consoleLogs.slice(-200);
+  if (dtOpen && dtTab === 'console') renderConsoleFeed();
+}
+function renderConsoleFeed(){
+  const feed = $('dt-console-feed');
+  const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+  feed.innerHTML = consoleLogs.length
+    ? consoleLogs.map(l => {
+        const cls = l.lv === 'error' ? 'error' : l.lv === 'warn' ? 'warn' : l.lv === 'in' ? 'in' : 'log';
+        return `<div class="log-line ${cls}"><span class="lv">[${l.lv.toUpperCase()}]</span><span>${esc(l.text)}</span><span style="margin-left:auto;color:var(--sub);flex-shrink:0">${esc(l.at)}</span></div>`;
+      }).join('')
+    : '<div class="empty">Aucun message console capturé.</div>';
+  if (nearBottom) feed.scrollTop = feed.scrollHeight;
+}
+function consoleClear(){ consoleLogs = []; renderConsoleFeed(); }
+function fmtResult(r, w){
+  if (r == null) return String(r);
+  if (r instanceof w.Element){
+    return '<' + r.tagName.toLowerCase() + (r.id ? '#' + r.id : '') + '> — ' + String(r.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  }
+  if (typeof r === 'object'){
+    try { const s = JSON.stringify(r, null, 2); return s.length > 400 ? s.slice(0, 400) + '\n…' : s; } catch(e){ return String(r); }
+  }
+  return String(r);
+}
+function evalConsole(){
+  const inp = $('dt-console-in');
+  const expr = inp.value.trim();
+  if (!expr) return;
+  conHistory.push(expr);
+  conHistIdx = conHistory.length;
+  consolePrint('in', '› ' + expr);
+  const w = frameWin();
+  if (!w){
+    consolePrint('error', 'Page inaccessible.');
+    inp.value = '';
+    return;
+  }
+  try {
+    consolePrint('log', fmtResult(w.eval(expr), w));
+  } catch(e){
+    consolePrint('error', String((e && e.message) || e));
+  }
+  inp.value = '';
+  renderConsoleFeed();
+}
+function consoleKey(ev){
+  if (ev.key === 'Enter'){ evalConsole(); return; }
+  if (ev.key === 'ArrowUp'){
+    ev.preventDefault();
+    if (conHistIdx > 0){ conHistIdx--; $('dt-console-in').value = conHistory[conHistIdx]; }
+  } else if (ev.key === 'ArrowDown'){
+    ev.preventDefault();
+    if (conHistIdx < conHistory.length - 1){ conHistIdx++; $('dt-console-in').value = conHistory[conHistIdx]; }
+    else { conHistIdx = conHistory.length; $('dt-console-in').value = ''; }
+  }
+}
+
+// ── Réseau ──
+function renderNetwork(){
+  const view = $('net-list');
+  const w = frameWin();
+  let entries = [];
+  try { entries = w.performance.getEntriesByType('resource'); } catch(e){}
+  const rows = entries.slice(-80).reverse().map(e => {
+    let name = e.name;
+    try { name = decodeURIComponent(new URL(name).searchParams.get('u') || name); } catch(err){}
+    const kind = e.initiatorType || 'other';
+    const size = e.transferSize ? (e.transferSize / 1024).toFixed(1) + ' Ko' : (e.decodedBodySize ? (e.decodedBodySize / 1024).toFixed(1) + ' Ko' : '—');
+    const dur = e.duration ? e.duration.toFixed(0) + ' ms' : '—';
+    return `<div class="log-line log"><span class="lv" style="color:#4ade80;min-width:38px">${esc(kind)}</span><span>${esc(name)}</span><span style="margin-left:auto;color:var(--sub);flex-shrink:0">${size} · ${dur}</span></div>`;
+  }).join('');
+  view.innerHTML = rows || '<div class="empty">Aucune requête réseau capturée (performance entries).</div>';
+}
+function netRefresh(){
+  netCleared = false;
+  if (!netTimer) netTimer = setInterval(renderNetwork, 1500);
+  renderNetwork();
+}
+function netClear(){
+  netCleared = true;
+  if (netTimer){ clearInterval(netTimer); netTimer = null; }
+  $('net-list').innerHTML = '<div class="empty">Vue vidée — cliquez sur ↻ pour relancer le suivi.</div>';
+}
+
+// ── Sources (REPL) ──
+function runRepl(){
+  const expr = $('repl-input').value.trim();
+  const res = $('repl-res');
+  const w = frameWin();
+  if (!expr){ res.innerHTML = '<div class="empty">Expression requise.</div>'; return; }
+  if (!w){ res.innerHTML = '<div class="empty">Page non accessible.</div>'; return; }
+  try {
+    const r = w.eval(expr);
+    res.innerHTML = `<div class="in">› ${esc(expr)}</div><pre>${esc(fmtResult(r, w))}</pre>`;
+  } catch(e){
+    res.innerHTML = `<div class="in">› ${esc(expr)}</div><pre style="color:#f87171">${esc(String((e && e.message) || e))}</pre>`;
+  }
+}
+
+// ── Infos ──
+function renderInfo(){
+  const doc = frameDoc();
+  const kv = $('info-kv');
+  if (!doc){ kv.innerHTML = '<div class="empty">Page non accessible (même origine requise).</div>'; return; }
+  kv.innerHTML = `
+    <div class="kv"><span><b>URL</b></span><span>${esc(doc.URL || '')}</span></div>
+    <div class="kv"><span><b>Titre</b></span><span>${esc(doc.title || '—')}</span></div>
+    <div class="kv"><span><b>Langue</b></span><span>${esc(doc.documentElement.lang || '—')}</span></div>
+    <div class="kv"><span><b>État</b></span><span>${esc(doc.readyState)}</span></div>
+    <div class="kv"><span><b>Éléments</b></span><span>${doc.querySelectorAll('*').length}</span></div>
+    <div class="kv"><span><b>Liens</b></span><span>${doc.querySelectorAll('a').length}</span></div>
+    <div class="kv"><span><b>Boutons</b></span><span>${doc.querySelectorAll('button').length}</span></div>
+    <div class="kv"><span><b>Inputs</b></span><span>${doc.querySelectorAll('input,textarea,select').length}</span></div>
+    <div class="kv"><span><b>Images</b></span><span>${doc.querySelectorAll('img').length}</span></div>
+    <div class="kv"><span><b>Feuilles de style</b></span><span>${doc.styleSheets.length}</span></div>
+    <div class="kv"><span><b>Taille HTML</b></span><span>${(doc.documentElement.outerHTML.length / 1024).toFixed(1)} Ko</span></div>`;
+}
+function dumpHTML(){
+  const doc = frameDoc();
+  if (!doc) return;
+  const html = doc.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'skweby-page.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus('HTML téléchargé.', 'ok');
+}
+function openExternal(){
+  const u = currentUrl();
+  if (u) window.open(u, '_blank');
+}
+
+// ── Panneaux ──
+function togglePanel(name){
+  const open = $('panel-' + name).classList.contains('open');
+  closePanels();
+  if (!open){
+    $('panel-' + name).classList.add('open');
+    $('scrim').classList.add('show');
+    if (name === 'ext') renderExts();
+    if (name === 'fav') renderFavs();
+  }
+}
+function closePanels(){ document.querySelectorAll('.panel').forEach(p => p.classList.remove('open')); $('scrim').classList.remove('show'); }
+
+// ── Favoris (étape 19) ──
+function loadFavs(){ try { favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch(e){ favorites = []; } }
+function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch(e){} $('fav-count').textContent = favorites.length; }
+function isFav(u){ return favorites.some(f => f.url === u); }
+function renderStar(){
+  const s = $('btn-star');
+  s.textContent = isFav(currentUrl()) ? '★' : '☆';
+  s.classList.toggle('on', isFav(currentUrl()));
+}
+function toggleFav(){
+  const u = currentUrl();
+  if (!u) return;
+  const i = favorites.findIndex(f => f.url === u);
+  if (i >= 0){ favorites.splice(i, 1); setStatus('Favori retiré.'); }
+  else {
+    const doc = frameDoc();
+    favorites.unshift({ url: u, title: (doc && doc.title) || hostOf(u), at: Date.now() });
+    favorites = favorites.slice(0, 100);
+    setStatus('Ajouté aux favoris.', 'ok');
+  }
+  saveFavs();
+  renderStar();
+  renderFavs();
+}
+function renderFavs(){
+  const el = $('fav-list');
+  if (!favorites.length){ el.innerHTML = '<div class="empty">Aucun favori. Cliquez sur ☆ dans la barre d\'adresse.</div>'; return; }
+  el.innerHTML = favorites.map((f, i) => `
+    <div class="fav-item" onclick="openFav(${i})">
+      <span class="fav-ico">${f.url.startsWith('https:') ? '🔒' : '🌐'}</span>
+      <div class="fav-meta"><div class="fav-name">${esc(f.title || hostOf(f.url))}</div><div class="fav-url">${esc(f.url)}</div></div>
+      <button class="fav-x" title="Supprimer" onclick="event.stopPropagation();removeFav(${i})">✕</button>
+    </div>`).join('');
+}
+function openFav(i){ closePanels(); const f = favorites[i]; if (f) skwLoad(f.url, true); }
+function removeFav(i){ favorites.splice(i, 1); saveFavs(); renderFavs(); renderStar(); }
+function clearFavs(){ favorites = []; saveFavs(); renderFavs(); renderStar(); setStatus('Favoris effacés.', 'ok'); }
+
+// ── Paramètres (étape 13/19) ──
+async function clearCache(){
+  try {
+    const r = await fetch('/skweby/cache/clear');
+    const j = await r.json();
+    $('set-msg').textContent = j.ok ? '✅ Cache réseau vidé.' : '⚠️ ' + (j.error || 'erreur');
+  } catch(e){ $('set-msg').textContent = '⚠️ Serveur injoignable : ' + e.message; }
+  setStatus('Cache réseau vidé.', 'ok');
+}
+function clearHistory(){
+  tabs.forEach(t => { t.hist = [t.url || '']; t.histIdx = t.url ? 0 : -1; });
+  saveHistory();
+  updateNavBtns();
+  $('set-msg').textContent = '✅ Historique de navigation effacé.';
+  setStatus('Historique effacé.', 'ok');
+}
+
+// ── Raccourcis clavier Chrome (étape 10) ──
+document.addEventListener('keydown', (ev) => {
+  const ctrl = ev.ctrlKey || ev.metaKey;
+  const k = ev.key.toLowerCase();
+  if (ctrl && ev.altKey && (k === 'left' || ev.key === 'ArrowLeft')){ ev.preventDefault(); skwBack(); return; }
+  if (ctrl && ev.altKey && (ev.key === 'right' || ev.key === 'ArrowRight')){ ev.preventDefault(); skwFwd(); return; }
+  if (ev.altKey && ev.key === 'ArrowLeft'){ ev.preventDefault(); skwBack(); return; }
+  if (ev.altKey && ev.key === 'ArrowRight'){ ev.preventDefault(); skwFwd(); return; }
+  if (ctrl && k === 'l'){ ev.preventDefault(); const a = $('addr'); a.focus(); a.select(); return; }
+  if (ctrl && k === 't'){ ev.preventDefault(); newTab(''); return; }
+  if (ctrl && ev.shiftKey && k === 't'){ ev.preventDefault(); restoreTab(); return; }
+  if (ctrl && k === 'w'){ ev.preventDefault(); closeTab(activeTab); return; }
+  if (ctrl && k === 'r'){ ev.preventDefault(); skwLoad(currentUrl(), true); return; }
+  if (ctrl && ev.shiftKey && k === 'tab'){ ev.preventDefault(); if (tabs.length > 1) activateTab((activeTab - 1 + tabs.length) % tabs.length); return; }
+  if (ctrl && k === 'tab'){ ev.preventDefault(); if (tabs.length > 1) activateTab((activeTab + 1) % tabs.length); return; }
+  if (ctrl && (k === 'n')){ ev.preventDefault(); newTab(''); return; }
+  if (k === 'f6'){ ev.preventDefault(); const a = $('addr'); a.focus(); a.select(); return; }
+  if (ev.key === 'Escape'){ skwStop(); return; }
+});
+
+// ── Init ──
+applyTheme((function(){ try { return localStorage.getItem(THEME_KEY) || 'skweby'; } catch(e){ return 'skweby'; } })());
+(function(){ try { $('engine-sel').value = localStorage.getItem('skweby_engine') || 'google'; } catch(e){} })();
+seedExtensions();
+renderExts();
+loadFavs();
+saveFavs();
+newTab(HOME_URL, { home: true });
+loadHistory();
+updateNavBtns();
+renderStar();
+setStatus('Prêt — nouvel onglet. Ctrl+L pour l\'adresse, Ctrl+T pour un onglet.');
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

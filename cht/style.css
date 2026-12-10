@@ -1,0 +1,9 @@
+#gestion-tournoi-btn:hover {
+  opacity: 0.9;
+}
+
+#gestion-overlay button {
+  padding: 8px 12px;
+  margin: 5px;
+  cursor: pointer;
+}

@@ -1,0 +1,19 @@
+{
+  "sites": {
+    "main": "active",
+    "patience": "soon",
+    "skybot": "active",
+    "sertourn": "soon",
+    "acting": "active",
+    "skweby": "active",
+    "skypointy": "active",
+    "skymail": "active",
+    "skyads": "soon"
+  },
+  "buttons": {
+    "card_patience": "soon",
+    "card_sertourn": "soon"
+  },
+  "updatedAt": 1792340733521,
+  "updatedBy": "SkyCAT"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Acting Studio",
+  "short_name": "Acting",
+  "description": "Plateforme de création cinématographique — gérez vos films, acteurs et productions.",
+  "start_url": "/acting/dashboard.html",
+  "display": "standalone",
+  "background_color": "#06030a",
+  "theme_color": "#dca01e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/acting/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/acting/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["entertainment", "productivity"]
+}

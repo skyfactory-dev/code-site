@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* Android API base override — nouvelle URL serveur */window.ACTING_API_BASE='https://2fb50396-c1a3-4799-aa57-615305abf925-00-e7gjcb67wpla.worf.replit.dev:3000/';</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Film — Acting Studio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#dca01e;--card:rgba(255,255,255,.04);--b:rgba(51,65,85,.35)}
+body{background:#080611;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(8,6,17,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--b);padding:.7rem 1.25rem;display:flex;align-items:center;gap:.85rem}
+.back-btn{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:#64748b;text-decoration:none;padding:.35rem .65rem;border-radius:8px;border:1px solid var(--b);background:var(--card);transition:color .18s,border-color .18s}
+.back-btn:hover{color:#e2e8f0;border-color:rgba(220,160,30,.3)}
+.brand{font-size:.95rem;font-weight:800;color:#f1f5f9;text-decoration:none;letter-spacing:-.02em}
+.brand em{color:var(--gold);font-style:normal}
+.spacer{flex:1}
+.role-chip{font-size:.72rem;font-weight:700;padding:.28rem .72rem;border-radius:999px}
+
+/* Hero banner */
+.hero{position:relative;background:linear-gradient(135deg,rgba(220,160,30,.08),rgba(180,50,220,.06));border-bottom:1px solid var(--b);padding:2.5rem 1.5rem 1.75rem;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url('') center/cover no-repeat;opacity:.25;transition:opacity .3s}
+.hero-thumb{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.22}
+.hero-content{position:relative;z-index:1;max-width:800px}
+.hero-status{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;padding:.25rem .7rem;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(220,160,30,.3);color:#dca01e;margin-bottom:.7rem}
+.hero-title{font-size:1.65rem;font-weight:900;color:#f1f5f9;letter-spacing:-.03em;line-height:1.2;margin-bottom:.4rem}
+.hero-meta{font-size:.8rem;color:#94a3b8;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.hero-actions{display:flex;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap}
+
+/* Tabs */
+.tabs-wrap{background:rgba(8,6,17,.8);border-bottom:1px solid var(--b);overflow-x:auto;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:0;padding:0 1rem}
+.tab{padding:.75rem 1rem;font-size:.82rem;font-weight:600;color:#475569;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;font-family:inherit}
+.tab:hover{color:#94a3b8}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* Content */
+.content{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem}
+.tab-page{display:none}
+.tab-page.active{display:block}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:.88rem;font-weight:800;color:#f1f5f9;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.section-label{font-size:.7rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem;margin-top:1.1rem}
+
+/* Actor grid */
+.actor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.75rem}
+.actor-card{background:rgba(220,160,30,.04);border:1px solid rgba(220,160,30,.12);border-radius:10px;padding:.85rem;text-align:center}
+.actor-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,rgba(220,160,30,.2),rgba(180,50,220,.15));display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:var(--gold);margin:0 auto .5rem}
+.actor-name{font-size:.82rem;font-weight:700;color:#f1f5f9}
+.actor-role{font-size:.68rem;color:#64748b;margin-top:.15rem}
+
+/* Character list */
+.char-row{display:flex;align-items:center;gap:.75rem;padding:.65rem .85rem;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:9px;margin-bottom:.4rem}
+.char-icon{font-size:1.1rem;flex-shrink:0}
+.char-name{font-size:.84rem;font-weight:700;color:#f1f5f9}
+.char-actor{font-size:.72rem;color:#64748b;margin-top:.1rem}
+
+/* Application rows */
+.app-row{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:10px;margin-bottom:.5rem;flex-wrap:wrap}
+.app-name{font-size:.85rem;font-weight:700;color:#f1f5f9;flex:1;min-width:120px}
+.app-text{font-size:.75rem;color:#64748b;line-height:1.55}
+.status-badge{font-size:.68rem;font-weight:700;padding:.2rem .55rem;border-radius:999px}
+.badge-pending{background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.25);color:#dca01e}
+.badge-accepted{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:#4ade80}
+.badge-rejected{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.18);color:#f87171}
+
+/* Buttons */
+.btn-gold{background:linear-gradient(135deg,#dca01e,#b8841a);color:#0a0710;font-weight:800;border:none;border-radius:9px;padding:.58rem 1.05rem;font-size:.82rem;cursor:pointer;transition:opacity .18s;font-family:inherit}
+.btn-gold:hover{opacity:.85}
+.btn-ghost{background:transparent;border:1px solid var(--b);border-radius:9px;padding:.52rem .95rem;font-size:.82rem;color:#94a3b8;cursor:pointer;transition:all .18s;font-family:inherit}
+.btn-ghost:hover{border-color:rgba(220,160,30,.3);color:#dca01e}
+.btn-sm{padding:.32rem .7rem;font-size:.75rem;border-radius:7px}
+.btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171;border-radius:8px;padding:.42rem .85rem;font-size:.78rem;cursor:pointer;font-family:inherit;transition:background .18s}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+
+/* Form */
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:.75rem;font-weight:600;color:#94a3b8;margin-bottom:.35rem}
+.field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--b);border-radius:9px;color:#f1f5f9;padding:.62rem .85rem;font-size:.84rem;font-family:inherit;outline:none;transition:border-color .18s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(220,160,30,.4)}
+.field textarea{resize:vertical;min-height:80px}
+.field select option{background:#1e293b}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* Timeline / scenes */
+.scene-item{border-left:2px solid rgba(220,160,30,.25);padding:.6rem 0 .6rem 1rem;margin-bottom:.6rem;position:relative}
+.scene-item::before{content:'';width:8px;height:8px;background:var(--gold);border-radius:50%;position:absolute;left:-5px;top:.75rem}
+.scene-num{font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.scene-title{font-size:.85rem;font-weight:700;color:#f1f5f9;margin-top:.1rem}
+.scene-desc{font-size:.75rem;color:#475569;margin-top:.2rem;line-height:1.55}
+
+/* Empty */
+.empty{text-align:center;padding:2.5rem 1rem;color:#334155}
+.empty-icon{font-size:2.2rem;margin-bottom:.65rem}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem 1.2rem;font-size:.82rem;color:#f1f5f9;z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.5);display:none;align-items:center;gap:.5rem}
+.toast.ok{border-color:rgba(34,197,94,.3);color:#4ade80;display:flex}
+.toast.err{border-color:rgba(239,68,68,.3);color:#f87171;display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);z-index:999;display:none;align-items:center;justify-content:center;padding:1.25rem}
+.modal-bg.show{display:flex}
+.modal{background:rgba(14,9,28,.97);border:1px solid rgba(220,160,30,.2);border-radius:18px;padding:1.75rem;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:1rem;font-weight:800;color:#f1f5f9;margin-bottom:1.25rem}
+
+/* Loading */
+.loading{color:#334155;font-size:.82rem;padding:1.5rem;text-align:center}
+
+/* Video grid */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.85rem;margin-top:.5rem}
+.video-card{background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.video-card:hover{border-color:rgba(220,160,30,.3)}
+.video-thumb{height:110px;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.video-thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.video-play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);transition:background .18s}
+.video-card:hover .video-play-overlay{background:rgba(0,0,0,.5)}
+.video-play-btn{width:38px;height:38px;border-radius:50%;background:rgba(220,160,30,.85);display:flex;align-items:center;justify-content:center;font-size:.9rem;backdrop-filter:blur(4px)}
+.video-info{padding:.7rem .85rem}
+.video-name{font-size:.82rem;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-meta{font-size:.68rem;color:#475569;margin-top:.2rem;line-height:1.4}
+.video-scene-tag{display:inline-block;font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.2);color:#dca01e;margin-top:.3rem}
+.video-actions{display:flex;gap:.3rem;padding:.55rem .85rem;border-top:1px solid var(--b)}
+.video-act-btn{flex:1;padding:.3rem;font-size:.68rem;border:1px solid var(--b);border-radius:6px;background:none;color:#64748b;cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.video-act-btn:hover{color:#e2e8f0;border-color:rgba(220,160,30,.3)}
+.video-act-btn.danger:hover{color:#f87171;border-color:rgba(239,68,68,.3)}
+
+/* Video player modal */
+.video-modal-inner{background:rgba(6,3,10,.98);border:1px solid rgba(220,160,30,.2);border-radius:18px;padding:1.25rem;width:100%;max-width:720px;max-height:90vh;overflow-y:auto}
+.video-player{width:100%;border-radius:10px;max-height:55vh}
+
+/* Live blink */
+@keyframes blink-live{0%,100%{opacity:1}50%{opacity:.3}}
+
+@media(max-width:600px){.hero-title{font-size:1.25rem}.field-row{grid-template-columns:1fr}.video-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/acting/dashboard.html" class="back-btn">← Retour</a>
+  <a href="/service.html" class="brand">🎬 <em>Acting</em> Studio <span style="font-size:.56rem;font-weight:800;padding:.12rem .38rem;border-radius:999px;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.25);color:var(--gold);letter-spacing:.05em;vertical-align:middle;margin-left:.2rem">Bêta</span></a>
+  <div class="spacer"></div>
+  <div id="role-chip" class="role-chip" style="background:rgba(220,160,30,.1);color:var(--gold);border:1px solid rgba(220,160,30,.25)"></div>
+</div>
+
+<!-- Hero -->
+<div class="hero" id="hero-section" style="display:none">
+  <img id="hero-thumb" class="hero-thumb" src="" alt="" style="display:none" onerror="this.style.display='none'">
+  <div class="hero-content">
+    <div class="hero-status" id="hero-status">⚪ —</div>
+    <div class="hero-title" id="hero-title">Chargement…</div>
+    <div class="hero-meta" id="hero-meta"></div>
+    <div class="hero-actions" id="hero-actions"></div>
+  </div>
+</div>
+
+<!-- Loading hero -->
+<div id="loading-hero" style="padding:3rem;text-align:center;color:#334155">
+  <div style="font-size:2rem;margin-bottom:.5rem">🎬</div>
+  Chargement du film…
+</div>
+
+<!-- Tabs -->
+<div class="tabs-wrap" id="tabs-wrap" style="display:none">
+  <div class="tabs">
+    <button class="tab active" data-tab="presentation" onclick="showTab('presentation')">📋 Présentation</button>
+    <button class="tab" data-tab="actors" onclick="showTab('actors')">🎭 Acteurs</button>
+    <button class="tab" data-tab="characters" onclick="showTab('characters')">👥 Personnages</button>
+    <button class="tab" data-tab="crew" onclick="showTab('crew')">🎬 Équipe</button>
+    <button class="tab" data-tab="scripts" onclick="showTab('scripts')">📝 Scripts</button>
+    <button class="tab" data-tab="calendar" onclick="showTab('calendar')">📅 RDV</button>
+    <button class="tab" data-tab="votes" onclick="showTab('votes')">🗳️ Votes</button>
+    <button class="tab" data-tab="scenes" onclick="showTab('scenes')">🎬 Scènes</button>
+    <button class="tab" data-tab="tasks" onclick="showTab('tasks')">✅ Tâches</button>
+    <button class="tab" data-tab="announcements" onclick="showTab('announcements')">📢 Annonces</button>
+    <button class="tab" data-tab="applications" onclick="showTab('applications')">📩 Candidatures</button>
+    <button class="tab" data-tab="videos" onclick="showTab('videos')">📹 Vidéos</button>
+    <button class="tab" data-tab="live" onclick="showTab('live')">🔴 Live</button>
+    <button class="tab" data-tab="stats" onclick="showTab('stats')">📊 Stats</button>
+    <button class="tab" data-tab="settings" onclick="showTab('settings')" id="tab-settings-btn" style="display:none">⚙️ Paramètres</button>
+  </div>
+</div>
+
+<div class="content" id="main-content" style="display:none">
+
+  <!-- ═══ PRÉSENTATION ═══ -->
+  <div class="tab-page active" id="tab-presentation">
+    <div class="card">
+      <div class="card-title">🎬 À propos du film</div>
+      <div id="film-synopsis" style="font-size:.85rem;color:#94a3b8;line-height:1.7">Aucune description.</div>
+    </div>
+    <div class="card" id="film-info-card">
+      <div class="card-title">📊 Informations</div>
+      <div id="film-info-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.75rem"></div>
+    </div>
+    <div id="apply-section"></div>
+  </div>
+
+  <!-- ═══ ACTEURS ═══ -->
+  <div class="tab-page" id="tab-actors">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.9rem;font-weight:800;color:#f1f5f9">🎭 Casting du film</div>
+      <button class="btn-ghost btn-sm" id="btn-join-cast" onclick="joinCastAsMe()" style="display:none">🎭 Participer</button>
+      <button class="btn-ghost btn-sm" id="btn-add-actor" onclick="openAddActorModal()" style="display:none">+ Ajouter</button>
+    </div>
+    <div id="actors-list" class="actor-grid"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- ═══ PERSONNAGES ═══ -->
+  <div class="tab-page" id="tab-characters">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.9rem;font-weight:800;color:#f1f5f9">👥 Personnages</div>
+      <button class="btn-ghost btn-sm" id="btn-add-char" onclick="openAddCharModal()" style="display:none">+ Ajouter</button>
+    </div>
+    <div id="characters-list"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- ═══ ÉQUIPE DE PRODUCTION ═══ -->
+  <div class="tab-page" id="tab-crew">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.6rem">
+      <div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem">🎬 Équipe de production</div>
+        <div style="font-size:.75rem;color:#64748b">Cameraman, scripteur, producteur, son, montage… gérés par le réalisateur.</div>
+      </div>
+      <button class="btn-ghost btn-sm" id="btn-add-crew" onclick="toggleCrewForm()" style="display:none">+ Ajouter un membre</button>
+    </div>
+    <div id="crew-list"><div class="loading">Chargement…</div></div>
+    <div class="card" id="crew-add-form" style="display:none;margin-top:1rem">
+      <div class="card-title">➕ Ajouter à l'équipe</div>
+      <div class="field-row">
+        <div class="field"><label>Membre</label><select id="crew-user"></select></div>
+        <div class="field"><label>Rôle de production</label><select id="crew-role"></select></div>
+      </div>
+      <div id="crew-msg" style="font-size:.76rem;margin-bottom:.5rem"></div>
+      <div style="display:flex;justify-content:flex-end;gap:.5rem">
+        <button class="btn-ghost btn-sm" onclick="toggleCrewForm()">Annuler</button>
+        <button class="btn-gold btn-sm" onclick="addCrewMember()">Ajouter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <div class="tab-page" id="tab-scripts">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.9rem;font-weight:800;color:#f1f5f9">📝 Scripts du film</div>
+      <button class="btn-ghost btn-sm" id="btn-add-script" onclick="openScriptModal()" style="display:none">+ Nouveau script</button>
+    </div>
+    <div id="scripts-list"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- ═══ CALENDRIER ═══ -->
+  <div class="tab-page" id="tab-calendar">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.9rem;font-weight:800;color:#f1f5f9">📅 Planning de tournage</div>
+      <button class="btn-ghost btn-sm" id="btn-add-rdv" onclick="openRdvModal()" style="display:none">+ Nouveau RDV</button>
+    </div>
+    <div id="calendar-list"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- ═══ CANDIDATURES ═══ -->
+  <div class="tab-page" id="tab-applications">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.6rem">
+      <div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem">📩 Candidatures reçues</div>
+        <div style="font-size:.78rem;color:#64748b">Gérez les demandes d'acteurs pour rejoindre ce film.</div>
+      </div>
+      <button id="btn-toggle-applications" class="btn-danger btn-sm" onclick="toggleApplications()" style="display:none">🔒 Fermer les candidatures</button>
+    </div>
+    <div id="applications-list"><div class="loading">Chargement…</div></div>
+    <div id="my-application-section" style="display:none">
+      <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.65rem">📩 Ma candidature</div>
+      <div id="my-application-content"></div>
+    </div>
+  </div>
+
+  <!-- ═══ VOTES DU FILM ═══ -->
+  <div class="tab-page" id="tab-votes">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.6rem">
+      <div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem">🗳️ Votes du film</div>
+        <div style="font-size:.75rem;color:#64748b">Même système que le dashboard : créer, voter, clore.</div>
+      </div>
+      <button class="btn-gold btn-sm" id="btn-new-vote-panel" onclick="openVotePanelModal()" style="display:none">+ Créer un vote</button>
+    </div>
+    <div id="votes-panel-list"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- Modal vote film -->
+  <div class="modal-bg" id="modal-vote-panel">
+    <div class="modal">
+      <div class="modal-title">🗳️ Nouveau vote</div>
+      <div class="field"><label>Titre *</label><input id="vote-panel-title" placeholder="Ex : Quel costume pour le héros ?"></div>
+      <div class="field"><label>Options (une par ligne, min 2) *</label><textarea id="vote-panel-options" rows="4" placeholder="Option A&#10;Option B"></textarea></div>
+      <div id="vote-panel-msg" style="font-size:.76rem;margin-bottom:.5rem"></div>
+      <div style="display:flex;justify-content:flex-end;gap:.5rem">
+        <button class="btn-ghost" onclick="closeModal('modal-vote-panel')">Annuler</button>
+        <button class="btn-gold" onclick="submitVotePanel()">Créer le vote →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCÈNES ═══ -->
+  <div class="tab-page" id="tab-scenes">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div><div style="font-size:.9rem;font-weight:800;color:#f1f5f9">🎬 Scènes du film</div><div style="font-size:.75rem;color:#64748b;margin-top:.2rem">Organisez les scènes de votre production</div></div>
+      <button class="btn-gold" id="btn-add-scene" onclick="openSceneModal()" style="display:none;font-size:.78rem">+ Scène</button>
+    </div>
+    <div id="scenes-list"><div class="loading">Chargement…</div></div>
+    <div class="modal-bg" id="modal-add-scene">
+      <div class="modal">
+        <div class="modal-title">🎬 Nouvelle scène</div>
+        <div class="field"><label>Titre *</label><input id="scene-title" type="text" placeholder="Ex: Scène 1 — L'arrivée"></div>
+        <div class="field"><label>Description</label><textarea id="scene-desc" rows="3" placeholder="Description de la scène…"></textarea></div>
+        <div class="field"><label>Lieu de tournage</label><input id="scene-location" type="text" placeholder="Ex: Forêt de Brocéliande"></div>
+        <div class="field"><label>Statut</label>
+          <select id="scene-status" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#f1f5f9;border-radius:8px;padding:.5rem .75rem;font-size:.82rem">
+            <option value="a-ecrire">À écrire</option><option value="ecrite">Écrite</option><option value="en-tournage">En tournage</option><option value="tournee">Tournée</option><option value="montee">Montée</option>
+          </select>
+        </div>
+        <div id="scene-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-add-scene')">Annuler</button>
+          <button class="btn-gold" onclick="submitScene()">Créer →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TÂCHES ═══ -->
+  <div class="tab-page" id="tab-tasks">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div><div style="font-size:.9rem;font-weight:800;color:#f1f5f9">✅ Tâches</div><div style="font-size:.75rem;color:#64748b;margin-top:.2rem">Suivez l'avancement de la production</div></div>
+      <button class="btn-gold" id="btn-add-task" onclick="openTaskModal()" style="display:none;font-size:.78rem">+ Tâche</button>
+    </div>
+    <div id="tasks-list"><div class="loading">Chargement…</div></div>
+    <div class="modal-bg" id="modal-add-task">
+      <div class="modal">
+        <div class="modal-title">✅ Nouvelle tâche</div>
+        <div class="field"><label>Titre *</label><input id="task-title" type="text" placeholder="Ex: Écrire le script de la scène 3"></div>
+        <div class="field"><label>Assigné à</label><input id="task-assignee" type="text" placeholder="Nom de la personne responsable"></div>
+        <div class="field"><label>Date limite</label><input id="task-due" type="date"></div>
+        <div class="field"><label>Priorité</label>
+          <select id="task-priority" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#f1f5f9;border-radius:8px;padding:.5rem .75rem;font-size:.82rem">
+            <option value="faible">🟢 Faible</option><option value="normal" selected>🟡 Normale</option><option value="haute">🔴 Haute</option>
+          </select>
+        </div>
+        <div id="task-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-add-task')">Annuler</button>
+          <button class="btn-gold" onclick="submitTask()">Créer →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ANNONCES ═══ -->
+  <div class="tab-page" id="tab-announcements">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div><div style="font-size:.9rem;font-weight:800;color:#f1f5f9">📢 Annonces</div><div style="font-size:.75rem;color:#64748b;margin-top:.2rem">Informations importantes pour l'équipe</div></div>
+      <button class="btn-gold" id="btn-add-ann" onclick="openAnnModal()" style="display:none;font-size:.78rem">+ Annonce</button>
+    </div>
+    <div id="announcements-list"><div class="loading">Chargement…</div></div>
+    <div class="modal-bg" id="modal-add-ann">
+      <div class="modal">
+        <div class="modal-title">📢 Nouvelle annonce</div>
+        <div class="field"><label>Titre *</label><input id="ann-title" type="text" placeholder="Ex: Tournage reporté"></div>
+        <div class="field"><label>Message</label><textarea id="ann-body" rows="4" placeholder="Détails de l'annonce…"></textarea></div>
+        <div class="field" style="display:flex;align-items:center;gap:.6rem"><input type="checkbox" id="ann-pinned"><label for="ann-pinned">Épingler cette annonce</label></div>
+        <div id="ann-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-add-ann')">Annuler</button>
+          <button class="btn-gold" onclick="submitAnn()">Publier →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VIDÉOS ═══ -->
+  <div class="tab-page" id="tab-videos">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.6rem">
+      <div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.2rem">📹 Vidéos du film</div>
+        <div style="font-size:.75rem;color:#64748b">Importez, organisez et visionnez vos prises de tournage</div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <select id="video-filter-scene" onchange="filterVideos()" style="background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#94a3b8;padding:.4rem .65rem;font-size:.78rem;font-family:inherit">
+          <option value="">Toutes les scènes</option>
+        </select>
+        <button class="btn-gold btn-sm" id="btn-upload-video" onclick="openVideoUpload()" style="display:none">📁 Importer</button>
+      </div>
+    </div>
+    <div id="videos-list"><div class="loading">Chargement…</div></div>
+    <!-- Upload modal -->
+    <div class="modal-bg" id="modal-upload-video">
+      <div class="modal">
+        <div class="modal-title">📹 Importer une vidéo</div>
+        <div class="field">
+          <label>Fichier vidéo *</label>
+          <input type="file" id="video-file-input" accept="video/*" style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.5rem;font-size:.82rem">
+        </div>
+        <div class="field"><label>Nom de la vidéo</label><input type="text" id="video-name" placeholder="Ex: Scène 1 — Prise 3"></div>
+        <div class="field">
+          <label>Scène associée</label>
+          <select id="video-scene-select" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#f1f5f9;padding:.55rem .75rem;font-size:.83rem;font-family:inherit">
+            <option value="">Aucune scène</option>
+          </select>
+        </div>
+        <div class="field"><label>Description</label><textarea id="video-desc" rows="2" placeholder="Notes sur cette prise…"></textarea></div>
+        <div id="video-upload-progress" style="display:none;margin-bottom:.75rem">
+          <div style="font-size:.75rem;color:#64748b;margin-bottom:.35rem" id="video-upload-label">Envoi en cours…</div>
+          <div style="background:rgba(255,255,255,.06);border-radius:999px;height:7px;overflow:hidden">
+            <div id="video-progress-bar" style="background:linear-gradient(90deg,#dca01e,#b8841a);height:100%;width:0%;border-radius:999px;transition:width .2s"></div>
+          </div>
+        </div>
+        <div id="video-upload-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-upload-video')">Annuler</button>
+          <button class="btn-gold" id="btn-submit-video" onclick="submitVideoUpload()">Importer →</button>
+        </div>
+      </div>
+    </div>
+    <!-- Rename modal -->
+    <div class="modal-bg" id="modal-rename-video">
+      <div class="modal">
+        <div class="modal-title">✏️ Renommer la vidéo</div>
+        <input type="hidden" id="rename-video-id">
+        <div class="field"><label>Nouveau nom *</label><input type="text" id="rename-video-name" placeholder="Nom de la vidéo"></div>
+        <div class="field">
+          <label>Scène associée</label>
+          <select id="rename-scene-select" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#f1f5f9;padding:.55rem .75rem;font-size:.83rem;font-family:inherit">
+            <option value="">Aucune scène</option>
+          </select>
+        </div>
+        <div class="field"><label>Description</label><textarea id="rename-video-desc" rows="2"></textarea></div>
+        <div id="rename-video-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-rename-video')">Annuler</button>
+          <button class="btn-gold" onclick="submitRenameVideo()">Sauvegarder →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LIVE ═══ -->
+  <div class="tab-page" id="tab-live">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
+      <div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9">🔴 Lives du film <span id="live-count" style="color:#f87171"></span></div>
+        <div style="font-size:.75rem;color:#64748b;margin-top:.2rem">Plusieurs caméras et partages d'écran en même temps. Chaque flux est enregistré automatiquement dans Vidéos.</div>
+      </div>
+      <button id="btn-start-live-new" class="btn-gold btn-sm" onclick="openStartLive()">+ Nouveau live</button>
+    </div>
+    <div id="live-multi-zone" style="display:none">
+      <div id="live-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem"></div>
+    </div>
+    <div id="live-multi-empty">
+      <div class="card" style="text-align:center;padding:2rem">
+        <div style="font-size:2rem;margin-bottom:.5rem">📡</div>
+        <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.4rem">Aucun live actif</div>
+        <div style="font-size:.8rem;color:#64748b">Chaque membre peut diffuser sa caméra, Iriun Webcam ou son écran. L'enregistrement démarre automatiquement.</div>
+      </div>
+    </div>
+
+    <!-- Diagnostic live / Iriun -->
+    <details id="live-debug-panel" ontoggle="if(this.open) mlDebugRefresh()" style="margin-top:1.25rem;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:.85rem">
+      <summary style="cursor:pointer;font-size:.78rem;font-weight:800;color:#94a3b8">🛠️ Diagnostic live / Iriun</summary>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0">
+        <button class="btn-ghost btn-sm" onclick="mlDebugRefresh()">🔄 Actualiser</button>
+        <button class="btn-ghost btn-sm" onclick="mlDebugTestCamera()">📷 Tester caméra / Iriun</button>
+        <button class="btn-ghost btn-sm" onclick="mlDebugTestScreen()">🖥️ Tester le partage d'écran</button>
+        <button class="btn-ghost btn-sm" onclick="mlDebugCopy()">📋 Copier le rapport</button>
+      </div>
+      <pre id="live-debug-output" style="white-space:pre-wrap;word-break:break-word;font-size:.68rem;line-height:1.55;color:#94a3b8;background:rgba(0,0,0,.3);border:1px solid var(--b);border-radius:9px;padding:.7rem;max-height:340px;overflow:auto">Ouvrez ce panneau pour lancer le diagnostic…</pre>
+    </details>
+    <!-- Ancienne zone mono-live (masquée) -->
+    <div id="live-active-zone" style="display:none">
+      <div style="background:linear-gradient(135deg,rgba(239,68,68,.1),rgba(220,38,38,.05));border:1px solid rgba(239,68,68,.3);border-radius:16px;padding:1.5rem;margin-bottom:1rem">
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <span style="width:10px;height:10px;border-radius:50%;background:#f87171;animation:blink-live 1.2s ease-in-out infinite;display:inline-block"></span>
+            <span style="font-size:.85rem;font-weight:900;color:#f87171">EN DIRECT</span>
+          </div>
+          <span id="live-director-name" style="font-size:.8rem;color:#94a3b8"></span>
+          <span id="live-elapsed" style="font-size:.75rem;color:#64748b;margin-left:auto;font-variant-numeric:tabular-nums"></span>
+        </div>
+        <div id="live-scene-info" style="font-size:.78rem;color:#94a3b8;margin-bottom:.85rem"></div>
+
+        <!-- Prévisualisation caméra locale (réalisateur en diffusion) -->
+        <div id="live-local-preview-wrap" style="display:none;margin-bottom:.85rem">
+          <div style="position:relative;border-radius:12px;overflow:hidden;background:#000">
+            <video id="live-local-video" autoplay playsinline muted style="width:100%;max-height:45vh;display:block;transform:scaleX(-1)"></video>
+            <div style="position:absolute;top:.6rem;right:.7rem;background:rgba(239,68,68,.85);border-radius:6px;padding:.2rem .55rem;font-size:.7rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.35rem">
+              <span style="width:7px;height:7px;border-radius:50%;background:#fff;animation:blink-live 1s ease-in-out infinite;display:inline-block"></span>LIVE
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:.4rem;font-size:.72rem;color:#64748b">📡 Votre caméra est diffusée en direct à votre équipe</div>
+        </div>
+
+        <!-- Lecteur vidéo distant (spectateurs) -->
+        <div id="live-viewer-section">
+          <div id="live-connecting-msg" style="background:rgba(0,0,0,.45);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:2rem;text-align:center;color:#64748b;font-size:.82rem">
+            <div style="font-size:1.5rem;margin-bottom:.5rem">📡</div>
+            Connexion au flux en cours…<br>
+            <span style="font-size:.72rem;margin-top:.35rem;display:block">En attente du réalisateur</span>
+          </div>
+          <video id="live-remote-video" autoplay playsinline controls style="width:100%;border-radius:12px;background:#000;display:none;max-height:50vh"></video>
+        </div>
+
+        <div style="display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap">
+          <button id="btn-stop-live" class="btn-danger" onclick="stopLive()" style="display:none">⏹ Arrêter le live</button>
+          <button id="btn-toggle-mic" onclick="toggleMic()" style="display:none;padding:.5rem .9rem;background:rgba(255,255,255,.06);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#94a3b8;cursor:pointer;font-size:.78rem;font-family:inherit">🎙️ Couper micro</button>
+        </div>
+      </div>
+    </div>
+    <!-- Zone aucun live -->
+    <div id="live-empty-zone" style="display:none">
+      <div class="card" style="text-align:center;padding:2.5rem">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">📡</div>
+        <div style="font-size:.95rem;font-weight:800;color:#f1f5f9;margin-bottom:.5rem">Aucun tournage en direct</div>
+        <div style="font-size:.82rem;color:#64748b;line-height:1.65;margin-bottom:1.5rem;max-width:380px;margin-left:auto;margin-right:auto">N'importe quel membre du film (réalisateur, acteur ou équipe technique) peut démarrer un tournage en direct depuis cette page ou l'application Android. L'équipe suit le flux vidéo en temps réel.</div>
+        <button id="btn-start-live" class="btn-gold" onclick="openStartLive()" style="display:none">🔴 Démarrer un live</button>
+      </div>
+    </div>
+    <!-- Historique -->
+    <div id="live-history-section" style="margin-top:1.25rem"></div>
+    <!-- Modal start live -->
+    <div class="modal-bg" id="modal-start-live">
+      <div class="modal">
+        <div class="modal-title">🔴 Nouveau flux en direct</div>
+        <div class="field-row">
+          <div class="field"><label>Source</label>
+            <select id="live-source-type" onchange="updateLiveSourceFields()">
+              <option value="camera">📷 Caméra</option>
+              <option value="iriun">📱 Iriun Webcam</option>
+              <option value="screen">🖥️ Partage d'écran</option>
+              <option value="screen_iriun">🖥️ Écran + 📱 Iriun</option>
+            </select>
+          </div>
+          <div class="field"><label>Qualité</label>
+            <select id="live-quality">
+              <option value="720">HD 720p</option>
+              <option value="1080" selected>Full HD 1080p</option>
+            </select>
+          </div>
+        </div>
+        <div id="live-source-hint" style="font-size:.7rem;color:#64748b;margin:-.25rem 0 .85rem;line-height:1.55"></div>
+        <div class="field" id="live-camera-wrap">
+          <label id="live-camera-label">Caméra / caméra virtuelle</label>
+          <div style="display:flex;gap:.4rem;align-items:center">
+            <select id="live-camera-select" style="flex:1"><option value="">Caméra par défaut</option></select>
+            <button type="button" class="btn-ghost btn-sm" onclick="mlLoadCameras(true)" title="Demander l'accès caméra et rafraîchir la liste">🔄 Détecter</button>
+          </div>
+          <div id="live-camera-status" style="font-size:.7rem;color:#64748b;margin-top:.3rem;line-height:1.5"></div>
+        </div>
+        <div class="field"><label>Nom du flux</label><input type="text" id="live-label" maxlength="80" placeholder="Caméra 2, écran de jeu…"></div>
+        <div class="field">
+          <label>Scène tournée (optionnel)</label>
+          <select id="live-scene-select" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#f1f5f9;padding:.55rem .75rem;font-size:.83rem;font-family:inherit">
+            <option value="">Aucune scène spécifique</option>
+          </select>
+        </div>
+        <div class="field"><label>Note (optionnel)</label><textarea id="live-desc" rows="2" placeholder="Informations sur ce tournage…"></textarea></div>
+        <div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.2);border-radius:9px;padding:.75rem;font-size:.76rem;color:#4ade80;margin-bottom:.85rem;line-height:1.55">
+          ✅ Plusieurs flux peuvent être actifs en même temps. L'enregistrement est ajouté automatiquement aux Vidéos du film à l'arrêt du live.<br>
+          📱 <strong>Iriun Webcam</strong> est une caméra virtuelle : utilisez « Iriun Webcam » ou « Écran + Iriun ». Le partage d'écran classique ne liste que les écrans/fenêtres.
+        </div>
+        <div id="live-modal-msg" style="font-size:.76rem;margin-bottom:.5rem"></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+          <button class="btn-ghost" onclick="closeModal('modal-start-live')">Annuler</button>
+          <button class="btn-gold" onclick="submitStartLive()">🔴 Lancer →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STATISTIQUES ═══ -->
+  <div class="tab-page" id="tab-stats">
+    <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:1rem">📊 Statistiques du film</div>
+    <div id="stats-content"><div class="loading">Chargement…</div></div>
+  </div>
+
+  <!-- ═══ PARAMÈTRES ═══ -->
+  <div class="tab-page" id="tab-settings">
+    <div class="card">
+      <div class="card-title">⚙️ Modifier le film</div>
+      <div class="field"><label>Titre *</label><input type="text" id="edit-title"></div>
+      <div class="field-row">
+        <div class="field"><label>Genre</label><input type="text" id="edit-genre" placeholder="Action, Drame…"></div>
+        <div class="field"><label>Statut</label>
+          <select id="edit-status">
+            <option value="development">🟡 En développement</option>
+            <option value="preproduction">🟡 Pré-production</option>
+            <option value="production">🟢 En tournage</option>
+            <option value="postproduction">🔵 Post-production</option>
+            <option value="finished">⚪ Terminé</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Synopsis</label><textarea id="edit-synopsis" rows="4" placeholder="Décrivez votre film…"></textarea></div>
+      <div class="field">
+        <label>Miniature du film</label>
+        <div style="display:flex;gap:.5rem;margin-bottom:.5rem">
+          <button class="btn-ghost btn-sm" id="thumb-mode-url" onclick="setThumbMode('url')" style="background:rgba(220,160,30,.1);border-color:rgba(220,160,30,.4);color:#dca01e">🔗 URL</button>
+          <button class="btn-ghost btn-sm" id="thumb-mode-upload" onclick="setThumbMode('upload')">📁 Importer</button>
+        </div>
+        <input type="url" id="edit-thumbnail" placeholder="https://image.url/thumb.jpg">
+        <div id="thumb-upload-wrap" style="display:none;margin-top:.5rem">
+          <input type="file" id="thumb-file-input" accept="image/*" onchange="previewThumb(this)" style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#f1f5f9;padding:.5rem;font-size:.82rem">
+          <div id="thumb-upload-status" style="font-size:.72rem;color:#64748b;margin-top:.3rem"></div>
+        </div>
+        <div id="thumb-preview-wrap" style="margin-top:.5rem;display:none">
+          <img id="thumb-preview" src="" style="max-height:100px;border-radius:8px;border:1px solid rgba(51,65,85,.4)" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <div class="field"><label>Visibilité</label>
+        <select id="edit-visibility">
+          <option value="actors">Acteurs uniquement</option>
+          <option value="public">Public</option>
+          <option value="private">Privé (réalisateur seul)</option>
+        </select>
+      </div>
+      <button class="btn-gold" onclick="saveFilmSettings()">💾 Sauvegarder</button>
+      <div id="settings-msg" style="font-size:.78rem;margin-top:.5rem;display:none"></div>
+    </div>
+    <div class="card" style="border-color:rgba(239,68,68,.2)">
+      <div class="card-title" style="color:#f87171">⚠️ Zone dangereuse</div>
+      <p style="font-size:.8rem;color:#64748b;margin-bottom:1rem;line-height:1.6">La suppression du film est définitive. Tous les scripts, personnages et candidatures liés seront perdus.</p>
+      <button class="btn-danger" onclick="deleteFilm()">🗑️ Supprimer ce film</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal : voir script -->
+<div class="modal-bg" id="modal-view-script">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-title" id="view-script-title">Script</div>
+    <div id="view-script-meta" style="font-size:.72rem;color:#64748b;margin-bottom:.85rem"></div>
+    <pre id="view-script-content" style="white-space:pre-wrap;font-family:'Courier New',monospace;background:rgba(0,0,0,.35);border:1px solid rgba(51,65,85,.4);border-radius:10px;padding:1rem;color:#e2e8f0;font-size:.82rem;line-height:1.65;max-height:55vh;overflow-y:auto;word-break:break-word"></pre>
+    <div style="display:flex;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-view-script')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : modifier script -->
+<div class="modal-bg" id="modal-edit-script">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-title">✏️ Modifier le script</div>
+    <input type="hidden" id="edit-script-id">
+    <div class="field"><label>Titre</label><input type="text" id="edit-script-title"></div>
+    <div class="field"><label>Contenu</label><textarea id="edit-script-content" rows="12" style="font-family:'Courier New',monospace;font-size:.82rem;min-height:220px" placeholder="Contenu du script…"></textarea></div>
+    <div id="edit-script-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-edit-script')">Annuler</button>
+      <button class="btn-gold" onclick="submitEditScript()">Sauvegarder →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : ajouter contenu au script -->
+<div class="modal-bg" id="modal-append-script">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-title">➕ Ajouter au script</div>
+    <input type="hidden" id="append-script-id">
+    <div style="font-size:.78rem;color:#64748b;margin-bottom:.75rem">Ajout à la suite de : <strong id="append-script-title" style="color:#e2e8f0"></strong></div>
+    <div class="field"><label>Nouveau contenu à ajouter</label><textarea id="append-script-text" rows="8" style="font-family:'Courier New',monospace;font-size:.82rem" placeholder="Texte à ajouter à la fin du script…"></textarea></div>
+    <div id="append-script-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-append-script')">Annuler</button>
+      <button class="btn-gold" onclick="submitAppendScript()">Ajouter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : nouveau script -->
+<div class="modal-bg" id="modal-new-script">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-title">📝 Nouveau script</div>
+    <div class="field"><label>Titre *</label><input type="text" id="new-script-title" placeholder="Ex: Scène 1 — L'arrivée"></div>
+    <div class="field"><label>Contenu</label><textarea id="new-script-content" rows="10" style="font-family:'Courier New',monospace;font-size:.82rem" placeholder="Contenu du script (facultatif, vous pourrez l'ajouter plus tard)…"></textarea></div>
+    <div id="new-script-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-new-script')">Annuler</button>
+      <button class="btn-gold" onclick="submitNewScript()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : apply -->
+<div class="modal-bg" id="modal-apply">
+  <div class="modal">
+    <div class="modal-title">📩 Postuler pour ce film</div>
+    <div class="field"><label>Motivation *</label><textarea id="apply-motivation" rows="4" placeholder="Pourquoi voulez-vous rejoindre cette production ?"></textarea></div>
+    <div class="field"><label>Disponibilités</label><input type="text" id="apply-avail" placeholder="Ex: Weekends, soirées…"></div>
+    <div id="apply-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-apply')">Annuler</button>
+      <button class="btn-gold" onclick="submitApplication()">Envoyer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : add actor -->
+<div class="modal-bg" id="modal-add-actor">
+  <div class="modal">
+    <div class="modal-title">🎭 Ajouter un acteur au casting</div>
+    <!-- Onglets : compte existant / nouveau -->
+    <div style="display:flex;gap:.4rem;margin-bottom:1rem">
+      <button class="btn-gold btn-sm" id="add-mode-account" onclick="setAddActorMode('account')">🔗 Compte existant</button>
+      <button class="btn-ghost btn-sm" id="add-mode-new" onclick="setAddActorMode('new')">✨ Nouvel acteur</button>
+    </div>
+
+    <!-- Mode compte existant (actingUserId) -->
+    <div id="add-wrap-account">
+      <div style="font-size:.75rem;color:#64748b;margin-bottom:.75rem">Recherchez un compte Acting Studio par nom ou ID acteur.</div>
+      <div class="field"><input type="text" id="add-account-search" oninput="searchAddActingUser()" placeholder="Rechercher un compte…" autocomplete="off"></div>
+      <div id="add-account-results" style="display:none;background:rgba(255,255,255,.04);border:1px solid rgba(51,65,85,.4);border-radius:9px;max-height:160px;overflow-y:auto;margin-bottom:.65rem"></div>
+      <div id="add-account-selected" style="display:none;font-size:.82rem;color:#4ade80;margin-bottom:.65rem">
+        <span id="add-account-sel-name"></span>
+        <button onclick="clearAddAccountSel()" style="background:none;border:none;color:#f87171;cursor:pointer;margin-left:.5rem;font-size:.75rem">✕</button>
+      </div>
+      <input type="hidden" id="add-account-id">
+    </div>
+
+    <!-- Mode nouvel acteur (nom + inviteActorId + tempPassword) -->
+    <div id="add-wrap-new" style="display:none">
+      <div class="field"><label>Nom affiché *</label><input type="text" id="add-actor-name" placeholder="Jean Dupont"></div>
+      <div class="field"><label>Rôle dans le film</label><input type="text" id="add-actor-role" placeholder="Ex: Héros principal"></div>
+      <div class="field-row">
+        <div class="field"><label>Âge (optionnel)</label><input type="number" id="add-actor-age" min="5" max="100" placeholder="25"></div>
+        <div class="field"><label>URL photo (optionnel)</label><input type="text" id="add-actor-photo" placeholder="https://…"></div>
+      </div>
+      <div class="field"><label>Spécialités (optionnel)</label><input type="text" id="add-actor-specs" placeholder="Comédie, Action, Chant…"></div>
+      <div class="field"><label>Bio (optionnel)</label><textarea id="add-actor-bio" rows="2" placeholder="Parcours, expériences…"></textarea></div>
+      <hr style="border:none;border-top:1px solid rgba(51,65,85,.4);margin:.75rem 0">
+      <div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem">🔐 Invitation (optionnel)</div>
+      <div style="font-size:.72rem;color:#475569;margin-bottom:.7rem;line-height:1.5">Définissez un ID acteur et un mot de passe temporaire que vous donnerez à l'acteur pour créer son compte.</div>
+      <div class="field"><label>ID Acteur invitation</label><input type="text" id="add-invite-actor-id" placeholder="jean_dupont" autocapitalize="none"></div>
+      <div class="field"><label>Mot de passe temporaire</label><input type="text" id="add-invite-temp-pwd" placeholder="TempPass123"></div>
+    </div>
+
+    <div id="add-actor-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-add-actor')">Annuler</button>
+      <button class="btn-gold" onclick="submitAddActor()">Ajouter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : add character -->
+<div class="modal-bg" id="modal-add-char">
+  <div class="modal">
+    <div class="modal-title" id="add-char-title">👥 Ajouter un personnage</div>
+    <div class="field"><label>Nom du personnage *</label><input type="text" id="char-name" placeholder="Ex: Le Détective"></div>
+    <div class="field"><label>Rôle</label><input type="text" id="char-role" placeholder="Ex: Protagoniste"></div>
+    <div class="field"><label>Description</label><textarea id="char-desc" rows="3" placeholder="Description du personnage…"></textarea></div>
+    <div class="field"><label>Acteur assigné</label>
+      <select id="char-actor-id"><option value="">— Non assigné —</option></select>
+    </div>
+    <div id="add-char-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-add-char')">Annuler</button>
+      <button class="btn-gold" id="add-char-save" onclick="submitAddChar()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : assigner un script -->
+<div class="modal-bg" id="modal-assign-script">
+  <div class="modal">
+    <div class="modal-title">👤 Assigner le script</div>
+    <div id="assign-script-title" style="font-size:.8rem;color:#dca01e;font-weight:700;margin-bottom:.8rem"></div>
+    <input type="hidden" id="assign-script-id">
+    <div class="field"><label>Participants</label>
+      <div id="assign-script-checks" style="max-height:190px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid rgba(51,65,85,.35);border-radius:9px;padding:.5rem .7rem"></div>
+    </div>
+    <div class="field"><label>Quand / disponibilité (optionnel)</label><input id="assign-script-when" placeholder="Ex : mardi soir, week-end…"></div>
+    <div id="assign-script-msg" style="font-size:.76rem;margin-bottom:.5rem"></div>
+    <div style="display:flex;justify-content:flex-end;gap:.5rem">
+      <button class="btn-ghost" onclick="closeModal('modal-assign-script')">Annuler</button>
+      <button class="btn-gold" onclick="saveScriptAssignments()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : RDV -->
+<div class="modal-bg" id="modal-rdv">
+  <div class="modal">
+    <div class="modal-title">📅 Nouveau RDV de tournage</div>
+    <div class="field"><label>Titre *</label><input type="text" id="rdv-title" placeholder="Session enregistrement scène 3"></div>
+    <div class="field-row">
+      <div class="field"><label>Date et heure *</label><input type="datetime-local" id="rdv-date"></div>
+      <div class="field"><label>Lieu</label><input type="text" id="rdv-location" placeholder="Discord, Studio A…"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="rdv-notes" rows="2" placeholder="Informations…"></textarea></div>
+    <div class="field"><label>Qui est concerné ?</label>
+      <select id="rdv-audience" onchange="updateRdvParticipants()">
+        <option value="all">👥 Tous (acteurs + équipe)</option>
+        <option value="cast">🎭 Acteurs uniquement</option>
+        <option value="crew">🎬 Équipe technique uniquement</option>
+        <option value="custom">✅ Personnes choisies…</option>
+      </select>
+    </div>
+    <div class="field" id="rdv-participants-wrap" style="display:none">
+      <label>Participants</label>
+      <div id="rdv-participants" style="max-height:170px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid rgba(51,65,85,.35);border-radius:9px;padding:.5rem .7rem"></div>
+    </div>
+    <div id="rdv-msg" style="font-size:.78rem;margin-top:.35rem"></div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn-ghost" onclick="closeModal('modal-rdv')">Annuler</button>
+      <button class="btn-gold" onclick="submitRdv()">Créer →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem('acting_token');
+if(!token){ window.location.href='/acting/login.html'; }
+const params = new URLSearchParams(location.search);
+let filmId = params.get('id');
+const pathSlug = location.pathname.match(/\/acting\/panel\/([^/?#]+)/)?.[1];
+if(!filmId && !pathSlug){ window.location.href='/acting/dashboard.html'; }
+
+let me = null, film = null, isDirector = false, isAdmin = false, meInCast = false, applicationsOpen = true;
+
+const STATUS_DOT   = {development:'🟡',preproduction:'🟡',filming:'🟢',production:'🟢',postproduction:'🔵','post-production':'🔵',finished:'⚪',terminé:'⚪'};
+const STATUS_LABEL = {development:'En développement',preproduction:'Pré-production',filming:'En tournage',production:'En tournage',postproduction:'En post-production','post-production':'En post-production',finished:'Terminé',terminé:'Terminé'};
+const STATUS_COLOR = {development:'rgba(220,160,30,.18)',preproduction:'rgba(220,160,30,.18)',filming:'rgba(74,222,128,.12)',production:'rgba(74,222,128,.12)',postproduction:'rgba(96,165,250,.12)','post-production':'rgba(96,165,250,.12)',finished:'rgba(100,116,139,.12)'};
+
+async function api(url, optsOrMethod={}, body){
+  let opts = optsOrMethod;
+  if(typeof optsOrMethod === 'string'){
+    opts = { method: optsOrMethod };
+    if(body !== undefined) opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(url, { headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, ...opts });
+  return r.json();
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg, type='ok'){
+  const t=document.getElementById('toast');
+  t.className='toast '+(type==='ok'?'ok':'err');
+  t.textContent=msg;
+  t.style.animation='fadeUp .22s ease';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>{t.className='toast';t.style.animation=''},3000);
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+function showTab(name){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  if(name==='actors')loadActors();
+  if(name==='characters')loadCharacters();
+  if(name==='crew')loadCrew();
+  if(name==='scripts')loadScripts();
+  if(name==='calendar')loadCalendar();
+  if(name==='votes')loadVotesPanel();
+  if(name==='applications')loadApplications();
+  if(name==='scenes')loadScenes();
+  if(name==='tasks')loadTasks();
+  if(name==='announcements')loadAnnouncements();
+  if(name==='stats')loadStats();
+  if(name==='videos')loadVideos();
+  if(name==='live'){loadLiveStatus();startLivePolling();}
+}
+
+(async()=>{
+  // Résolution par slug si URL /acting/panel/nom-du-film
+  if(!filmId && pathSlug){
+    const slugRes = await api('/api/acting/projects/by-slug/'+encodeURIComponent(pathSlug));
+    if(!slugRes.success){
+      document.getElementById('loading-hero').innerHTML='<div style="font-size:1.1rem;color:#f87171">❌ Film introuvable.</div>';
+      return;
+    }
+    filmId = slugRes.project.id;
+  }
+  const [meRes, filmRes] = await Promise.all([
+    api('/api/acting/auth/me'),
+    api('/api/acting/projects/'+filmId)
+  ]);
+  if(!meRes.success){ localStorage.removeItem('acting_token'); window.location.href='/acting/login.html'; return; }
+  if(!filmRes.success){ document.getElementById('loading-hero').innerHTML='<div style="font-size:1.1rem;color:#f87171">❌ Film introuvable.</div>'; return; }
+
+  me = meRes.user || {};
+  film = filmRes.project;
+  isDirector = me.id === film.directorId || me.isMainAdmin;
+  isAdmin = me.isMainAdmin || me.actingRole==='realisateur';
+  meInCast = (film.cast || []).some(a =>
+    (a.actingUserId && a.actingUserId === me.id) ||
+    (me.actorId && a.actorId && a.actorId === me.actorId)
+  );
+  applicationsOpen = film.applicationsOpen !== false;
+
+  // ── Contrôle d'accès : réalisateur, casting, ou admin uniquement ──
+  if(!isDirector && !me.isMainAdmin){
+    const castRes = await api('/api/acting/projects/'+filmId+'/cast');
+    const cast = castRes.cast || castRes.actors || [];
+    const inCast = cast.some(a =>
+      (a.actingUserId && a.actingUserId === me.id) ||
+      (me.actorId && a.actorId && a.actorId === me.actorId)
+    );
+    if(!inCast){
+      document.getElementById('loading-hero').style.display='none';
+      document.getElementById('main-content').style.display='block';
+      document.getElementById('main-content').innerHTML=`
+        <div style="text-align:center;padding:4rem 1.5rem;max-width:480px;margin:0 auto">
+          <div style="font-size:3.5rem;margin-bottom:1rem">🔒</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#f1f5f9;margin-bottom:.55rem">Accès restreint</div>
+          <p style="font-size:.83rem;color:#64748b;line-height:1.7;margin-bottom:2rem">Ce panel est réservé aux membres affectés à cette production — réalisateur et acteurs du casting uniquement.</p>
+          <a href="/acting/dashboard.html" style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(220,160,30,.1);border:1px solid rgba(220,160,30,.3);color:#dca01e;text-decoration:none;font-size:.84rem;font-weight:700;padding:.6rem 1.2rem;border-radius:10px">← Retour à la liste des films</a>
+        </div>`;
+      return;
+    }
+  }
+
+  // Role chip
+  const rc = document.getElementById('role-chip');
+  rc.textContent = me.actingRole==='realisateur' ? '🎬 Réalisateur' : '🎭 Acteur';
+
+  // Hero
+  document.getElementById('loading-hero').style.display='none';
+  const heroSec = document.getElementById('hero-section');
+  heroSec.style.display='block';
+  const dot = STATUS_DOT[film.status]||'⚪';
+  const lbl = STATUS_LABEL[film.status]||film.status||'—';
+  document.getElementById('hero-status').innerHTML = dot+' '+lbl;
+  document.getElementById('hero-status').style.color = film.status==='production'||film.status==='filming' ? '#4ade80' : film.status==='postproduction'||film.status==='post-production' ? '#60a5fa' : '#dca01e';
+  document.getElementById('hero-title').textContent = film.title;
+  // Le casting vit dans film.cast (film.actors reste vide : ancien champ jamais rempli).
+  const castCount = (film.cast || film.actors || []).length;
+  document.getElementById('hero-meta').innerHTML = `
+    <span>🎬 ${esc(film.directorName||'—')}</span>
+    ${film.genre?`<span>🎭 ${esc(film.genre)}</span>`:''}
+    <span>👥 ${castCount} acteur${castCount!==1?'s':''}</span>
+    <span>📅 ${new Date(film.createdAt).toLocaleDateString('fr-FR')}</span>
+  `;
+  if(film.thumbnail){
+    const img = document.getElementById('hero-thumb');
+    img.src = film.thumbnail;
+    img.style.display='block';
+    heroSec.style.minHeight='220px';
+  }
+
+  // Hero actions
+  const acts = document.getElementById('hero-actions');
+  if(isDirector||isAdmin){
+    acts.innerHTML = `<button class="btn-gold" onclick="showTab('settings')">⚙️ Gérer le film</button><button class="btn-ghost" onclick="showTab('applications')">📩 Candidatures</button>`;
+  } else if(me.actingRole==='acteur'){
+    if(meInCast)
+      acts.innerHTML = `<span style="font-size:.75rem;font-weight:700;color:#4ade80;padding:.35rem .7rem;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:8px">✅ Vous êtes dans le casting</span>`;
+    else if(!applicationsOpen)
+      acts.innerHTML = `<span style="font-size:.75rem;font-weight:700;color:#94a3b8;padding:.35rem .7rem;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.18);border-radius:8px">🔒 Candidatures fermées</span>`;
+    else
+      acts.innerHTML = `<button class="btn-gold" onclick="document.getElementById('modal-apply').classList.add('show')">📩 Postuler</button>`;
+  }
+  if(isDirector||isAdmin){
+    document.getElementById('tab-settings-btn').style.display='';
+    document.getElementById('btn-add-actor').style.display='';
+    const bjc=document.getElementById('btn-join-cast'); if(bjc) bjc.style.display = meInCast ? 'none' : '';
+    document.getElementById('btn-add-char').style.display='';
+    const bnv=document.getElementById('btn-new-vote-panel'); if(bnv) bnv.style.display='';
+    document.getElementById('btn-add-script').style.display='';
+    document.getElementById('btn-add-rdv').style.display='';
+    document.getElementById('btn-toggle-applications').style.display='';
+    document.getElementById('btn-add-scene').style.display='';
+    document.getElementById('btn-add-task').style.display='';
+    document.getElementById('btn-add-ann').style.display='';
+  }
+
+  // Show UI
+  document.getElementById('tabs-wrap').style.display='';
+  document.getElementById('main-content').style.display='block';
+
+  // Présentation tab
+  document.getElementById('film-synopsis').textContent = film.synopsis || 'Aucune description.';
+  const grid = document.getElementById('film-info-grid');
+  const infoItems = [
+    {label:'Genre', value: film.genre||'—'},
+    {label:'Statut', value: dot+' '+lbl},
+    {label:'Visibilité', value: {actors:'Acteurs',public:'Public',private:'Privé'}[film.visibility]||film.visibility||'—'},
+    {label:'Acteurs', value: (film.cast||film.actors||[]).length},
+    {label:'Créé le', value: new Date(film.createdAt).toLocaleDateString('fr-FR')},
+    {label:'Mis à jour', value: film.updatedAt?new Date(film.updatedAt).toLocaleDateString('fr-FR'):'—'},
+  ];
+  grid.innerHTML = infoItems.map(i=>`<div style="background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:9px;padding:.75rem"><div style="font-size:.65rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">${esc(i.label)}</div><div style="font-size:.9rem;font-weight:700;color:#f1f5f9">${esc(String(i.value))}</div></div>`).join('');
+
+  // Apply section
+  if(me.actingRole==='acteur'&&!isDirector){
+    if(meInCast)
+      document.getElementById('apply-section').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:1.5rem;margin-bottom:.5rem">✅</div><div style="font-weight:700;color:#4ade80;margin-bottom:.35rem">Vous êtes dans le casting</div><p style="font-size:.8rem;color:#64748b;line-height:1.6">Vous faites déjà partie de cette production.</p></div>`;
+    else if(!applicationsOpen)
+      document.getElementById('apply-section').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:1.5rem;margin-bottom:.5rem">🔒</div><div style="font-weight:700;color:#f1f5f9;margin-bottom:.35rem">Candidatures fermées</div><p style="font-size:.8rem;color:#64748b;line-height:1.6">Le réalisateur a fermé les candidatures pour ce film.</p></div>`;
+    else
+      document.getElementById('apply-section').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:1.5rem;margin-bottom:.5rem">🎭</div><div style="font-weight:700;color:#f1f5f9;margin-bottom:.35rem">Rejoindre cette production</div><p style="font-size:.8rem;color:#64748b;margin-bottom:1rem;line-height:1.6">Intéressé(e) par ce projet ? Soumettez votre candidature au réalisateur.</p><button class="btn-gold" onclick="document.getElementById('modal-apply').classList.add('show')">📩 Postuler pour ce film</button></div>`;
+  }
+
+  // Prefill settings
+  if(isDirector||isAdmin){
+    document.getElementById('edit-title').value = film.title||'';
+    document.getElementById('edit-genre').value = film.genre||'';
+    document.getElementById('edit-status').value = film.status||'development';
+    document.getElementById('edit-synopsis').value = film.synopsis||'';
+    document.getElementById('edit-thumbnail').value = film.thumbnail||'';
+    document.getElementById('edit-visibility').value = film.visibility||'actors';
+  }
+})();
+
+async function loadActors(){
+  const el=document.getElementById('actors-list');
+  const d = await api('/api/acting/projects/'+filmId+'/cast');
+  const actors = d.cast||d.actors||[];
+  if(!actors.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎭</div>Aucun acteur dans le casting.</div>';return;}
+  el.innerHTML=actors.map(a=>`<div class="actor-card" style="position:relative">
+    <div class="actor-avatar">${(a.name||a.actorName||'?').charAt(0).toUpperCase()}</div>
+    <div class="actor-name">${esc(a.name||a.actorName||'—')}</div>
+    <div class="actor-role">${esc(a.role||a.filmRole||a.actingRole||'Acteur')}</div>
+    ${isDirector&&a.actingUserId?`<button onclick="resetCastPassword('${a.actingUserId}')" style="position:absolute;top:.4rem;left:.4rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.25);color:#dca01e;border-radius:6px;padding:.2rem .42rem;font-size:.65rem;cursor:pointer;font-family:inherit" title="Réinitialiser le mot de passe">🔑</button>`:''}
+    ${(isDirector||isAdmin)?`<button onclick="deleteCast('${a.id}')" style="position:absolute;top:.4rem;right:.4rem;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171;border-radius:6px;padding:.2rem .42rem;font-size:.65rem;cursor:pointer;font-family:inherit" title="Retirer du casting">✕</button>`:''}
+  </div>`).join('');
+}
+async function deleteCast(castId){
+  if(!confirm('Retirer cet acteur du casting ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/cast/'+castId,{method:'DELETE'});
+  if(d.success){toast('✅ Acteur retiré');loadActors();}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+let _panelChars=[];
+async function loadCharacters(){
+  const el=document.getElementById('characters-list');
+  const d = await api('/api/acting/characters');
+  const chars = d.characters||[];
+  _panelChars=chars;
+  if(!chars.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Aucun personnage créé.</div>';return;}
+  el.innerHTML=chars.map(c=>`<div class="char-row"><div class="char-icon">👤</div><div style="flex:1"><div class="char-name">${esc(c.name)}</div><div class="char-actor">${c.role?'Rôle : '+esc(c.role):''}${c.actorName?' · Acteur : '+esc(c.actorName):' · Acteur non assigné'}</div></div>${(isDirector||isAdmin)?`<div style="display:flex;gap:.35rem;flex-shrink:0"><button class="btn-ghost btn-sm" onclick="editChar('${c.id}')" title="Modifier le personnage et son acteur">✏️</button><button class="btn-danger btn-sm" onclick="deleteChar('${c.id}')" title="Supprimer">🗑️</button></div>`:''}</div>`).join('');
+}
+let _scriptsList = [];
+async function loadScripts(){
+  const el=document.getElementById('scripts-list');
+  const d = await api('/api/acting/scripts?projectId='+filmId+'&mine=true');
+  _scriptsList = d.scripts||[];
+  renderScripts();
+}
+function renderScripts(){
+  const el=document.getElementById('scripts-list');
+  if(!_scriptsList.length){el.innerHTML='<div class="empty"><div class="empty-icon">📝</div>Aucun script pour ce film.</div>';return;}
+  el.innerHTML=_scriptsList.map((s,i)=>`<div class="char-row" id="script-row-${s.id}">
+    <div class="char-icon">📄</div>
+    <div style="flex:1">
+      <div class="char-name">${esc(s.title)}</div>
+      <div class="char-actor">Par ${esc(s.authorName||'—')} · ${new Date(s.createdAt).toLocaleDateString('fr-FR')}${(s.assignedNames||[]).length?' · 👤 '+esc((s.assignedNames||[]).join(', ')):''}${s.schedule?' · 🕒 '+esc(s.schedule):''}</div>
+    </div>
+    <div style="display:flex;gap:.35rem;align-items:center;flex-shrink:0">
+      <button class="btn-ghost btn-sm" onclick="viewScript('${s.id}')" title="Voir">👁️</button>
+      ${(isDirector||isAdmin)?`<button class="btn-ghost btn-sm" onclick="openAssignScript('${s.id}')" title="Assigner à des acteurs/membres">👤</button>`:''}
+      ${(isDirector||isAdmin)?`<button class="btn-ghost btn-sm" onclick="editScript('${s.id}')" title="Modifier">✏️</button>
+      <button class="btn-ghost btn-sm" onclick="appendToScript('${s.id}')" title="Ajouter du contenu">➕</button>
+      ${i>0?`<button class="btn-ghost btn-sm" onclick="moveScript('${s.id}',-1)" title="Monter">↑</button>`:'<span class="btn-sm" style="width:2rem"></span>'}
+      ${i<_scriptsList.length-1?`<button class="btn-ghost btn-sm" onclick="moveScript('${s.id}',1)" title="Descendre">↓</button>`:'<span class="btn-sm" style="width:2rem"></span>'}
+      <button class="btn-danger btn-sm" onclick="deleteScript('${s.id}')" title="Supprimer">🗑️</button>`:''}
+    </div>
+  </div>`).join('');
+}
+async function moveScript(id, dir){
+  const idx = _scriptsList.findIndex(s=>s.id===id);
+  if(idx===-1)return;
+  const newIdx = idx+dir;
+  if(newIdx<0||newIdx>=_scriptsList.length)return;
+  [_scriptsList[idx],_scriptsList[newIdx]]=[_scriptsList[newIdx],_scriptsList[idx]];
+  renderScripts();
+  await api('/api/acting/scripts/reorder',{method:'PUT',body:JSON.stringify({projectId:filmId,orderedIds:_scriptsList.map(s=>s.id)})});
+}
+function viewScript(id){
+  const s=_scriptsList.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('view-script-title').textContent=s.title;
+  document.getElementById('view-script-meta').textContent='Par '+esc(s.authorName||'—')+' · '+new Date(s.createdAt).toLocaleDateString('fr-FR');
+  document.getElementById('view-script-content').textContent=s.content||'(aucun contenu)';
+  document.getElementById('modal-view-script').classList.add('show');
+}
+function editScript(id){
+  const s=_scriptsList.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('edit-script-id').value=id;
+  document.getElementById('edit-script-title').value=s.title;
+  document.getElementById('edit-script-content').value=s.content||'';
+  document.getElementById('edit-script-msg').textContent='';
+  document.getElementById('modal-edit-script').classList.add('show');
+}
+function appendToScript(id){
+  const s=_scriptsList.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('append-script-id').value=id;
+  document.getElementById('append-script-title').textContent=s.title;
+  document.getElementById('append-script-text').value='';
+  document.getElementById('append-script-msg').textContent='';
+  document.getElementById('modal-append-script').classList.add('show');
+}
+async function submitEditScript(){
+  const id=document.getElementById('edit-script-id').value;
+  const title=document.getElementById('edit-script-title').value.trim();
+  const content=document.getElementById('edit-script-content').value;
+  const msg=document.getElementById('edit-script-msg');
+  if(!title){msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  const d=await api('/api/acting/scripts/'+id,{method:'PUT',body:JSON.stringify({title,content})});
+  if(d.success){toast('✅ Script mis à jour');closeModal('modal-edit-script');loadScripts();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function submitAppendScript(){
+  const id=document.getElementById('append-script-id').value;
+  const addition=document.getElementById('append-script-text').value.trim();
+  const msg=document.getElementById('append-script-msg');
+  if(!addition){msg.style.color='#f87171';msg.textContent='Contenu requis.';return;}
+  const s=_scriptsList.find(x=>x.id===id);
+  const newContent=(s.content||'')+'\n\n'+addition;
+  const d=await api('/api/acting/scripts/'+id,{method:'PUT',body:JSON.stringify({content:newContent})});
+  if(d.success){toast('✅ Contenu ajouté');closeModal('modal-append-script');loadScripts();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function deleteScript(id){
+  if(!confirm('Supprimer ce script ?'))return;
+  const d=await api('/api/acting/scripts/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Script supprimé');loadScripts();}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+async function loadCalendar(){
+  const el=document.getElementById('calendar-list');
+  const d = await api('/api/acting/appointments?projectId='+filmId);
+  const appts = (d.appointments||[]);
+  if(!appts.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Aucun RDV planifié.</div>';return;}
+  el.innerHTML=appts.sort((a,b)=>a.date-b.date).map(a=>`<div class="char-row">
+    <div class="char-icon">📅</div>
+    <div style="flex:1">
+      <div class="char-name">${esc(a.title)}</div>
+      <div class="char-actor">${new Date(a.date).toLocaleString('fr-FR')}${a.location?' · '+esc(a.location):''}${(a.participants||[]).length?' · 👥 '+esc((a.participants||[]).map(id=>{const p=rdvPeople().find(x=>x.id===id);return p?p.name:'?';}).join(', ')):' · 👥 Tous'}</div>
+      ${a.notes?`<div style="font-size:.72rem;color:#475569;margin-top:.15rem">${esc(a.notes)}</div>`:''}
+    </div>
+    ${(isDirector||isAdmin)?`<button class="btn-danger btn-sm" onclick="cancelRdv('${a.id}')" title="Annuler ce RDV">Annuler</button>`:''}
+  </div>`).join('');
+}
+async function cancelRdv(id){
+  if(!confirm('Annuler ce RDV de tournage ?'))return;
+  const d=await api('/api/acting/appointments/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ RDV annulé');loadCalendar();}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+async function loadApplications(){
+  // Mise à jour du bouton toggle candidatures
+  if(isDirector && film){
+    const btn=document.getElementById('btn-toggle-applications');
+    if(btn){
+      const open=film.applicationsOpen!==false;
+      btn.textContent=open?'🔒 Fermer les candidatures':'🟢 Ouvrir les candidatures';
+      btn.className=open?'btn-danger btn-sm':'btn-gold btn-sm';
+    }
+  }
+  if(isDirector||isAdmin){
+    const el=document.getElementById('applications-list');
+    const d = await api('/api/acting/films/'+filmId+'/applications');
+    const apps = d.applications||[];
+    if(!apps.length){el.innerHTML='<div class="empty"><div class="empty-icon">📩</div>Aucune candidature reçue.</div>';return;}
+    el.innerHTML=apps.map(a=>`<div class="app-row">
+      <div style="flex:1;min-width:160px"><div class="app-name">${esc(a.applicantName||a.name||'—')}</div><div class="app-text">${esc(a.motivation||'—')}</div>${a.availability?`<div class="app-text" style="margin-top:.15rem">📅 ${esc(a.availability)}</div>`:''}</div>
+      <div style="display:flex;gap:.4rem;align-items:center;flex-shrink:0;flex-wrap:wrap">
+        <span class="status-badge ${a.status==='accepted'?'badge-accepted':a.status==='rejected'?'badge-rejected':'badge-pending'}">${a.status==='accepted'?'✅ Accepté':a.status==='rejected'?'❌ Refusé':'⏳ En attente'}</span>
+        ${a.status==='pending'?`<button class="btn-gold btn-sm" onclick="respondApp('${a.id}','accepted')">✓</button><button class="btn-danger btn-sm" onclick="respondApp('${a.id}','rejected')">✗</button>`:''}
+        <button class="btn-danger btn-sm" onclick="deleteApplication('${a.id}')" title="Supprimer">🗑️</button>
+      </div>
+    </div>`).join('');
+  } else {
+    document.getElementById('applications-list').style.display='none';
+    document.getElementById('my-application-section').style.display='block';
+    const d = await api('/api/acting/films/'+filmId+'/applications');
+    const myApp = (d.applications||[]).find(a=>a.userId===me.id||a.applicantId===me.id);
+    if(meInCast){
+      document.getElementById('my-application-content').innerHTML=`<div class="empty"><div class="empty-icon">✅</div>Vous êtes déjà dans le casting de ce film.</div>`;
+    } else if(!myApp){
+      document.getElementById('my-application-content').innerHTML=`<div class="empty"><div class="empty-icon">📩</div>${applicationsOpen ? `Vous n'avez pas encore postulé.<br><button class="btn-gold" style="margin-top:.75rem" onclick="document.getElementById('modal-apply').classList.add('show')">Postuler maintenant</button>` : 'Les candidatures sont fermées pour ce film.'}</div>`;
+    } else {
+      document.getElementById('my-application-content').innerHTML=`<div class="app-row"><div style="flex:1"><div class="app-name">Votre candidature</div><div class="app-text">${esc(myApp.motivation||'—')}</div></div><span class="status-badge ${myApp.status==='accepted'?'badge-accepted':myApp.status==='rejected'?'badge-rejected':'badge-pending'}">${myApp.status==='accepted'?'✅ Acceptée':myApp.status==='rejected'?'❌ Refusée':'⏳ En attente'}</span></div>`;
+    }
+  }
+}
+
+async function submitApplication(){
+  const motivation=document.getElementById('apply-motivation').value.trim();
+  const availability=document.getElementById('apply-avail').value.trim();
+  const msg=document.getElementById('apply-msg');
+  if(!motivation){msg.style.color='#f87171';msg.textContent='Motivation requise.';return;}
+  const d=await api('/api/acting/films/'+filmId+'/apply',{method:'POST',body:JSON.stringify({motivation,availability})});
+  if(d.success){
+    msg.style.color='#4ade80';msg.textContent='✅ Candidature envoyée !';
+    setTimeout(()=>closeModal('modal-apply'),1400);
+  } else {
+    msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');
+  }
+}
+async function respondApp(appId, decision){
+  const action = decision==='accepted'?'accept':'reject';
+  const d=await api('/api/acting/films/applications/'+appId+'/respond',{method:'PUT',body:JSON.stringify({action})});
+  if(d.success){toast(decision==='accepted'?'✅ Candidature acceptée':'❌ Candidature refusée');loadApplications();}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+async function deleteApplication(appId){
+  if(!confirm('Supprimer cette candidature définitivement ?'))return;
+  const d=await api('/api/acting/films/applications/'+appId,{method:'DELETE'});
+  if(d.success){toast('✅ Candidature supprimée');loadApplications();}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+async function toggleApplications(){
+  const open=film.applicationsOpen!==false;
+  const d=await api('/api/acting/projects/'+filmId+'/toggle-applications',{method:'PUT',body:JSON.stringify({open:!open})});
+  if(d.success){film.applicationsOpen=d.applicationsOpen;loadApplications();toast(d.applicationsOpen?'✅ Candidatures ouvertes':'🔒 Candidatures fermées');}
+  else toast('Erreur','err');
+}
+let _addActorMode = 'account';
+function setAddActorMode(mode){
+  _addActorMode = mode;
+  document.getElementById('add-wrap-account').style.display = mode==='account' ? '' : 'none';
+  document.getElementById('add-wrap-new').style.display = mode==='new' ? '' : 'none';
+  document.getElementById('add-mode-account').className = mode==='account' ? 'btn-gold btn-sm' : 'btn-ghost btn-sm';
+  document.getElementById('add-mode-new').className = mode==='new' ? 'btn-gold btn-sm' : 'btn-ghost btn-sm';
+}
+let _addActorSearchTimer = null;
+async function searchAddActingUser(){
+  const q = document.getElementById('add-account-search').value.trim();
+  const res = document.getElementById('add-account-results');
+  if(!q){ res.style.display='none'; return; }
+  clearTimeout(_addActorSearchTimer);
+  _addActorSearchTimer = setTimeout(async()=>{
+    const d = await api('/api/acting/users/search?q='+encodeURIComponent(q));
+    const users = d.users||[];
+    if(!users.length){ res.style.display='block'; res.innerHTML='<div style="padding:.65rem 1rem;font-size:.8rem;color:#475569">Aucun compte trouvé.</div>'; return; }
+    res.style.display='block';
+    res.innerHTML = users.map((u,i)=>{
+      window._addActorSearchResults = window._addActorSearchResults||{};
+      window._addActorSearchResults[u.id] = u.name;
+      return `<div onclick="selectAddActingUser('${u.id}',window._addActorSearchResults['${u.id}'])" style="padding:.55rem 1rem;cursor:pointer;font-size:.82rem;color:#e2e8f0;border-bottom:1px solid rgba(51,65,85,.2);transition:background .15s" onmouseover="this.style.background='rgba(220,160,30,.07)'" onmouseout="this.style.background=''">
+        <span style="font-weight:700">${esc(u.name)}</span>${u.actorId?`<span style="color:#64748b;font-size:.72rem;margin-left:.4rem">ID: ${esc(u.actorId)}</span>`:''}
+      </div>`;
+    }).join('');
+  }, 300);
+}
+function selectAddActingUser(id, name){
+  document.getElementById('add-account-id').value = id;
+  document.getElementById('add-account-sel-name').textContent = '🔗 '+name;
+  document.getElementById('add-account-selected').style.display='';
+  document.getElementById('add-account-results').style.display='none';
+  document.getElementById('add-account-search').value='';
+}
+function clearAddAccountSel(){
+  document.getElementById('add-account-id').value='';
+  document.getElementById('add-account-selected').style.display='none';
+}
+async function submitAddActor(){
+  const msg=document.getElementById('add-actor-msg');
+  let body={};
+  if(_addActorMode==='account'){
+    const actingUserId=document.getElementById('add-account-id').value;
+    if(!actingUserId){msg.style.color='#f87171';msg.textContent='Sélectionnez un compte.';return;}
+    body={actingUserId};
+  } else {
+    const name=document.getElementById('add-actor-name').value.trim();
+    const filmRole=document.getElementById('add-actor-role').value.trim();
+    if(!name){msg.style.color='#f87171';msg.textContent='Nom requis.';return;}
+    const inviteActorId=document.getElementById('add-invite-actor-id').value.trim();
+    const inviteTempPassword=document.getElementById('add-invite-temp-pwd').value.trim();
+    body={
+      name, filmRole,
+      age: parseInt(document.getElementById('add-actor-age').value,10)||null,
+      specialties: document.getElementById('add-actor-specs').value.split(',').map(s=>s.trim()).filter(Boolean),
+      bio: document.getElementById('add-actor-bio').value,
+      photo: document.getElementById('add-actor-photo').value.trim(),
+      inviteActorId:inviteActorId||undefined,
+      inviteTempPassword:inviteTempPassword||undefined,
+    };
+  }
+  const d=await api('/api/acting/projects/'+filmId+'/cast',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){toast('✅ Acteur ajouté');closeModal('modal-add-actor');loadActors();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+let editingCharId=null;
+async function submitAddChar(){
+  const name=document.getElementById('char-name').value.trim();
+  const role=document.getElementById('char-role').value.trim();
+  const description=document.getElementById('char-desc').value.trim();
+  const actorId=document.getElementById('char-actor-id').value;
+  const actorName=actorId?((panelActors.find(a=>a.id===actorId)||{}).name||''):'';
+  const msg=document.getElementById('add-char-msg');
+  if(!name){msg.style.color='#f87171';msg.textContent='Nom requis.';return;}
+  const body={name,role,description,actorId:actorId||null,actorName};
+  const d=editingCharId
+    ? await api('/api/acting/characters/'+editingCharId,{method:'PUT',body:JSON.stringify(body)})
+    : await api('/api/acting/characters',{method:'POST',body:JSON.stringify(body)});
+  if(d.success){
+    toast(editingCharId?'✅ Personnage modifié':'✅ Personnage créé');
+    closeModal('modal-add-char');
+    loadCharacters();
+  } else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function deleteChar(id){
+  if(!confirm('Supprimer ce personnage ?'))return;
+  const d=await api('/api/acting/characters/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Supprimé');loadCharacters();}
+  else toast('Erreur','err');
+}
+
+// ── ÉQUIPE DE PRODUCTION ──
+let panelCrew=[], crewCandidates=[], crewRoles=[];
+async function loadCrew(){
+  const [d,c]=await Promise.all([
+    api('/api/acting/projects/'+filmId+'/crew'),
+    api('/api/acting/projects/'+filmId+'/crew/candidates')
+  ]);
+  panelCrew=d.crew||[]; crewCandidates=c.users||[]; crewRoles=d.roles||[];
+  film.crew=panelCrew;
+  const btn=document.getElementById('btn-add-crew'); if(btn) btn.style.display=(isDirector||isAdmin)?'':'none';
+  const el=document.getElementById('crew-list');
+  const director={id:'__director__',name:film.directorName||'Réalisateur',role:'Réalisateur',pseudo:true};
+  const members=panelCrew.filter(m=>m.userId!==film.directorId);
+  el.innerHTML=[director,...members].map(m=>`<div class="char-row" style="padding:.65rem .8rem">
+    <div style="width:34px;height:34px;border-radius:50%;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.25);display:flex;align-items:center;justify-content:center;font-weight:800;color:#dca01e;flex-shrink:0">${esc((m.name||'?').charAt(0).toUpperCase())}</div>
+    <div style="flex:1"><div class="char-name">${esc(m.name)}</div><div class="char-actor">${esc(m.role)}</div></div>
+    ${(!m.pseudo&&isDirector)?`<button class="btn-danger btn-sm" onclick="removeCrewMember('${m.id}')" title="Retirer de l'équipe">✕</button>`:''}
+  </div>`).join('');
+  const sel=document.getElementById('crew-user');
+  if(sel) sel.innerHTML=crewCandidates.map(u=>`<option value="${u.id}">${esc(u.name)}${u.actorId?' ('+esc(u.actorId)+')':''}</option>`).join('');
+  const role=document.getElementById('crew-role');
+  if(role && !role.options.length) role.innerHTML=crewRoles.map(r=>`<option value="${r}">${r}</option>`).join('');
+}
+function toggleCrewForm(){
+  const f=document.getElementById('crew-add-form');
+  if(!f) return;
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+  document.getElementById('crew-msg').textContent='';
+}
+async function addCrewMember(){
+  const userId=document.getElementById('crew-user').value;
+  const role=document.getElementById('crew-role').value;
+  const msg=document.getElementById('crew-msg');
+  if(!userId||!role){msg.style.color='#f87171';msg.textContent='Membre et rôle requis.';return;}
+  const d=await api('/api/acting/projects/'+filmId+'/crew',{method:'POST',body:JSON.stringify({userId,role})});
+  if(d.success){toast('✅ Membre ajouté à l\'équipe');document.getElementById('crew-add-form').style.display='none';loadCrew();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function removeCrewMember(id){
+  if(!confirm('Retirer ce membre de l\'équipe ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/crew/'+id,{method:'DELETE'});
+  if(d.success){toast('✅ Membre retiré');loadCrew();}else toast('Erreur','err');
+}
+
+// ── VOTES DU FILM ──
+let panelVotes=[];
+async function loadVotesPanel(){
+  const el=document.getElementById('votes-panel-list');
+  const btn=document.getElementById('btn-new-vote-panel'); if(btn) btn.style.display=(isDirector||isAdmin)?'':'none';
+  const d=await api('/api/acting/votes');
+  panelVotes=(d.votes||[]).filter(v=>v.projectId===filmId);
+  if(!panelVotes.length){el.innerHTML='<div class="empty"><div class="empty-icon">🗳️</div>Aucun vote pour ce film.</div>';return;}
+  el.innerHTML=panelVotes.map(v=>{
+    const total=v.options.reduce((n,o)=>n+o.votes.length,0);
+    const my=v.options.find(o=>(o.votes||[]).includes(me.id));
+    const opts=v.options.map(o=>{
+      const pct=total?Math.round(o.votes.length/total*100):0;
+      return `<button onclick="castPanelVote('${v.id}','${o.id}')" ${v.status!=='open'?'disabled':''} style="width:100%;text-align:left;background:${my&&my.id===o.id?'rgba(74,222,128,.1)':'rgba(255,255,255,.03)'};border:1px solid ${my&&my.id===o.id?'rgba(74,222,128,.35)':'rgba(51,65,85,.4)'};border-radius:9px;padding:.55rem .7rem;margin-bottom:.4rem;cursor:${v.status==='open'?'pointer':'default'};font-family:inherit;color:#e2e8f0;position:relative;overflow:hidden">
+        <span style="position:absolute;inset:0;width:${pct}%;background:rgba(220,160,30,.08);z-index:0"></span>
+        <span style="position:relative;z-index:1;display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem"><strong>${esc(o.label)}</strong><span style="color:#dca01e;font-weight:800">${o.votes.length} · ${pct}%</span></span>
+      </button>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:.85rem">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start;margin-bottom:.6rem">
+        <div><div style="font-size:.88rem;font-weight:800;color:#f1f5f9">${esc(v.title)}</div><div style="font-size:.7rem;color:#64748b;margin-top:.15rem">Par ${esc(v.createdByName||'—')} · ${v.status==='open'?'🗳️ Ouvert':'🔒 Clos'}</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem">${my?`<span style="font-size:.68rem;color:#4ade80;font-weight:700">✅ Voté</span>`:''}${((isDirector||isAdmin)&&v.status==='open')?`<button class="btn-ghost btn-sm" onclick="closePanelVote('${v.id}')">🔒 Clore</button>`:''}</div>
+      </div>${opts}</div>`;
+  }).join('');
+}
+function openVotePanelModal(){
+  document.getElementById('vote-panel-title').value='';
+  document.getElementById('vote-panel-options').value='';
+  document.getElementById('vote-panel-msg').textContent='';
+  document.getElementById('modal-vote-panel').classList.add('show');
+}
+async function submitVotePanel(){
+  const title=document.getElementById('vote-panel-title').value.trim();
+  const options=document.getElementById('vote-panel-options').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const msg=document.getElementById('vote-panel-msg');
+  if(!title||options.length<2){msg.style.color='#f87171';msg.textContent='Titre et au moins 2 options requis.';return;}
+  const d=await api('/api/acting/votes',{method:'POST',body:JSON.stringify({title,options,projectId:filmId})});
+  if(d.success){toast('✅ Vote créé');closeModal('modal-vote-panel');loadVotesPanel();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function castPanelVote(voteId,optionId){
+  const d=await api('/api/acting/votes/'+voteId+'/vote',{method:'POST',body:JSON.stringify({optionId})});
+  if(d.success){toast('✅ Vote enregistré');loadVotesPanel();}else toast('Erreur : '+(d.message||''),'err');
+}
+async function closePanelVote(voteId){
+  if(!confirm('Clore ce vote ?'))return;
+  const d=await api('/api/acting/votes/'+voteId+'/close',{method:'PUT'});
+  if(d.success){toast('✅ Vote clos');loadVotesPanel();}else toast('Erreur : '+(d.message||''),'err');
+}
+function openAddActorModal(){
+  document.getElementById('add-actor-name').value='';
+  document.getElementById('add-actor-role').value='';
+  document.getElementById('add-actor-age').value='';
+  document.getElementById('add-actor-specs').value='';
+  document.getElementById('add-actor-bio').value='';
+  document.getElementById('add-actor-photo').value='';
+  document.getElementById('add-invite-actor-id').value='';
+  document.getElementById('add-invite-temp-pwd').value='';
+  document.getElementById('add-actor-msg').textContent='';
+  document.getElementById('add-account-search').value='';
+  document.getElementById('add-account-id').value='';
+  document.getElementById('add-account-results').style.display='none';
+  document.getElementById('add-account-selected').style.display='none';
+  setAddActorMode('account');
+  document.getElementById('modal-add-actor').classList.add('show');
+}
+let panelActors=[];
+async function loadPanelActors(){
+  try{ const d=await api('/api/acting/actors'); panelActors=d.actors||[]; }catch(e){ panelActors=[]; }
+  const sel=document.getElementById('char-actor-id');
+  if(sel) sel.innerHTML='<option value="">— Non assigné —</option>'+panelActors.map(a=>`<option value="${a.id}">🎭 ${esc(a.name)}</option>`).join('');
+}
+async function openAddCharModal(){
+  editingCharId=null;
+  document.getElementById('add-char-title').textContent='👥 Nouveau personnage';
+  document.getElementById('add-char-save').textContent='Créer →';
+  document.getElementById('char-name').value='';document.getElementById('char-role').value='';document.getElementById('char-desc').value='';
+  document.getElementById('add-char-msg').textContent='';
+  await loadPanelActors();
+  document.getElementById('char-actor-id').value='';
+  document.getElementById('modal-add-char').classList.add('show');
+}
+async function editChar(id){
+  const c=_panelChars.find(x=>x.id===id);
+  if(!c) return;
+  editingCharId=id;
+  document.getElementById('add-char-title').textContent='✏️ Modifier le personnage';
+  document.getElementById('add-char-save').textContent='Enregistrer →';
+  document.getElementById('add-char-msg').textContent='';
+  await loadPanelActors();
+  document.getElementById('char-name').value=c.name||'';
+  document.getElementById('char-role').value=c.role||'';
+  document.getElementById('char-desc').value=c.description||'';
+  document.getElementById('char-actor-id').value=c.actorId||'';
+  document.getElementById('modal-add-char').classList.add('show');
+}
+async function resetCastPassword(userId){
+  if(!confirm('Réinitialiser le mot de passe de cet acteur ?')) return;
+  const d=await api('/api/acting/users/'+userId+'/reset-password',{method:'POST'});
+  if(d.success) alert('Nouveau mot de passe de '+(d.user&&d.user.name||'l acteur')+' :\n\n'+d.password+'\n\nCommuniquez-le lui, il ne sera plus affiché.');
+  else toast('Erreur : '+(d.message||''),'err');
+}
+async function joinCastAsMe(){
+  let d=await api('/api/acting/projects/'+filmId+'/cast/me',{method:'POST'});
+  if(!d.success && d.code==='actorIdRequired'){
+    const id=prompt("Choisissez votre ID acteur (3 caractères min) :");
+    if(!id) return;
+    const s=await api('/api/acting/me/actor-id',{method:'PUT',body:JSON.stringify({actorId:id})});
+    if(!s.success) return toast('Erreur : '+(s.message||''),'err');
+    d=await api('/api/acting/projects/'+filmId+'/cast/me',{method:'POST'});
+  }
+  if(d.success){toast('✅ Vous êtes dans le casting');loadActors();}
+  else toast('Erreur : '+(d.message||''),'err');
+}
+function openScriptModal(){
+  document.getElementById('new-script-title').value='';
+  document.getElementById('new-script-content').value='';
+  document.getElementById('new-script-msg').textContent='';
+  document.getElementById('modal-new-script').classList.add('show');
+}
+function openAssignScript(id){
+  const s=_scriptsList.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('assign-script-id').value=id;
+  document.getElementById('assign-script-title').textContent=s.title;
+  document.getElementById('assign-script-when').value=s.schedule||'';
+  const people=[]; const seen=new Set();
+  (film.cast||[]).forEach(c=>{ const uid=c.actingUserId; if(uid&&!seen.has(uid)){seen.add(uid);people.push({id:uid,name:c.actorName||c.name,type:'Acteur'});} });
+  (film.crew||[]).forEach(m=>{ if(m.userId&&!seen.has(m.userId)){seen.add(m.userId);people.push({id:m.userId,name:m.name,type:m.role});} });
+  const assigned=s.assignedUserIds||[];
+  document.getElementById('assign-script-checks').innerHTML=people.length?people.map(p=>`<label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#cbd5e1;padding:.2rem 0"><input type="checkbox" class="assign-script-user" value="${p.id}" ${assigned.includes(p.id)?'checked':''}> ${esc(p.name)} <span style="color:#64748b;font-size:.7rem">(${esc(p.type)})</span></label>`).join(''):'<div style="font-size:.78rem;color:#475569">Ajoutez des acteurs ou des membres d\'équipe au film.</div>';
+  document.getElementById('assign-script-msg').textContent='';
+  document.getElementById('modal-assign-script').classList.add('show');
+}
+async function saveScriptAssignments(){
+  const id=document.getElementById('assign-script-id').value;
+  const ids=Array.from(document.querySelectorAll('.assign-script-user:checked')).map(x=>x.value);
+  const schedule=document.getElementById('assign-script-when').value.trim();
+  const msg=document.getElementById('assign-script-msg');
+  const d=await api('/api/acting/scripts/'+id,{method:'PUT',body:JSON.stringify({assignedUserIds:ids,schedule})});
+  if(d.success){toast('✅ Script assigné');closeModal('modal-assign-script');loadScripts();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function submitNewScript(){
+  const title=document.getElementById('new-script-title').value.trim();
+  const content=document.getElementById('new-script-content').value;
+  const msg=document.getElementById('new-script-msg');
+  if(!title){msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  const d=await api('/api/acting/scripts',{method:'POST',body:JSON.stringify({title,content,projectId:filmId})});
+  if(d.success){toast('✅ Script créé');closeModal('modal-new-script');loadScripts();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+function rdvPeople(){
+  const people=[]; const seen=new Set();
+  if(film.directorId){seen.add(film.directorId);people.push({id:film.directorId,name:film.directorName||'Réalisateur',type:'Réalisateur'});}
+  (film.cast||[]).forEach(c=>{ const id=c.actingUserId; if(id&&!seen.has(id)){seen.add(id);people.push({id,name:c.actorName||c.name,type:'Acteur'});} });
+  (film.crew||[]).forEach(m=>{ if(m.userId&&!seen.has(m.userId)){seen.add(m.userId);people.push({id:m.userId,name:m.name,type:m.role});} });
+  return people;
+}
+function updateRdvParticipants(){
+  const aud=document.getElementById('rdv-audience').value;
+  const wrap=document.getElementById('rdv-participants-wrap');
+  const box=document.getElementById('rdv-participants');
+  if(!wrap||!box) return;
+  wrap.style.display = aud==='custom' ? '' : 'none';
+  if(aud!=='custom') return;
+  const people=rdvPeople();
+  box.innerHTML = people.length ? people.map(p=>`<label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#cbd5e1;padding:.18rem 0"><input type="checkbox" class="rdv-participant" value="${p.id}"> ${esc(p.name)} <span style="color:#64748b;font-size:.7rem">(${esc(p.type)})</span></label>`).join('') : `<div style="font-size:.78rem;color:#475569">Aucun membre dans le casting ou l'équipe.</div>`;
+}
+async function submitRdv(){
+  const title=document.getElementById('rdv-title').value.trim();
+  const date=document.getElementById('rdv-date').value;
+  const location=document.getElementById('rdv-location').value.trim();
+  const notes=document.getElementById('rdv-notes').value.trim();
+  const audience=document.getElementById('rdv-audience').value;
+  let participants=[];
+  if(audience==='all') participants=rdvPeople().map(p=>p.id);
+  else if(audience==='cast') participants=(film.cast||[]).map(c=>c.actingUserId).filter(Boolean);
+  else if(audience==='crew') participants=(film.crew||[]).map(m=>m.userId).filter(Boolean);
+  else if(audience==='custom') participants=Array.from(document.querySelectorAll('.rdv-participant:checked')).map(x=>x.value);
+  const msg=document.getElementById('rdv-msg');
+  if(!title||!date){msg.style.color='#f87171';msg.textContent='Titre et date requis.';return;}
+  if(audience==='custom'&&!participants.length){msg.style.color='#f87171';msg.textContent='Sélectionnez au moins une personne.';return;}
+  const d=await api('/api/acting/appointments',{method:'POST',body:JSON.stringify({title,date:new Date(date).getTime(),location,notes,participants,projectId:filmId})});
+  if(d.success){toast('✅ RDV créé');closeModal('modal-rdv');loadCalendar();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+function openRdvModal(){ document.getElementById('rdv-title').value='';document.getElementById('rdv-date').value='';document.getElementById('rdv-location').value='';document.getElementById('rdv-notes').value='';document.getElementById('rdv-audience').value='all';updateRdvParticipants();document.getElementById('rdv-msg').textContent='';document.getElementById('modal-rdv').classList.add('show'); }
+let _thumbMode='url';
+function setThumbMode(mode){
+  _thumbMode=mode;
+  document.getElementById('thumb-mode-url').style.background=mode==='url'?'rgba(220,160,30,.1)':'';
+  document.getElementById('thumb-mode-url').style.borderColor=mode==='url'?'rgba(220,160,30,.4)':'';
+  document.getElementById('thumb-mode-url').style.color=mode==='url'?'#dca01e':'';
+  document.getElementById('thumb-mode-upload').style.background=mode==='upload'?'rgba(220,160,30,.1)':'';
+  document.getElementById('thumb-mode-upload').style.borderColor=mode==='upload'?'rgba(220,160,30,.4)':'';
+  document.getElementById('thumb-mode-upload').style.color=mode==='upload'?'#dca01e':'';
+  document.getElementById('thumb-upload-wrap').style.display=mode==='upload'?'':'none';
+  document.getElementById('edit-thumbnail').style.display=mode==='url'?'':'none';
+}
+function previewThumb(input){
+  const file=input.files[0];
+  if(!file)return;
+  const url=URL.createObjectURL(file);
+  const prev=document.getElementById('thumb-preview');
+  const wrap=document.getElementById('thumb-preview-wrap');
+  prev.src=url;
+  prev.style.display='';
+  wrap.style.display='';
+  document.getElementById('thumb-upload-status').textContent=file.name+' ('+Math.round(file.size/1024)+'KB)';
+}
+async function uploadThumbnail(){
+  const file=document.getElementById('thumb-file-input').files[0];
+  if(!file)return null;
+  const status=document.getElementById('thumb-upload-status');
+  status.textContent='Envoi…';
+  const fd=new FormData();
+  fd.append('file',file);
+  fd.append('projectId',filmId);
+  try{
+    const token=localStorage.getItem('acting_token')||'';
+    const r=await fetch('/api/acting/upload/thumbnail',{method:'POST',headers:{Authorization:'Bearer '+token},body:fd});
+    const d=await r.json();
+    if(d.success){status.textContent='✅ Uploadé';return d.url;}
+    status.textContent='❌ '+(d.message||'Erreur');return null;
+  }catch(e){status.textContent='❌ Erreur réseau';return null;}
+}
+async function saveFilmSettings(){
+  const title=document.getElementById('edit-title').value.trim();
+  const genre=document.getElementById('edit-genre').value.trim();
+  const status=document.getElementById('edit-status').value;
+  const synopsis=document.getElementById('edit-synopsis').value.trim();
+  const visibility=document.getElementById('edit-visibility').value;
+  const msg=document.getElementById('settings-msg');
+  if(!title){msg.style.display='block';msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  let thumbnail=document.getElementById('edit-thumbnail').value.trim();
+  if(_thumbMode==='upload'){
+    const uploaded=await uploadThumbnail();
+    if(uploaded)thumbnail=uploaded;
+  }
+  const d=await api('/api/acting/projects/'+filmId,{method:'PUT',body:JSON.stringify({title,genre,status,synopsis,thumbnail,visibility})});
+  if(d.success){
+    msg.style.display='block';msg.style.color='#4ade80';msg.textContent='✅ Film mis à jour.';toast('✅ Sauvegardé');
+    film.thumbnail=thumbnail;
+    const heroThumb=document.getElementById('hero-thumb');
+    if(thumbnail){heroThumb.src=thumbnail;heroThumb.style.display='';}else{heroThumb.style.display='none';}
+  }else{msg.style.display='block';msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function deleteFilm(){
+  if(!confirm('Supprimer définitivement ce film ? Action irréversible.'))return;
+  const d=await api('/api/acting/projects/'+filmId,{method:'DELETE'});
+  if(d.success){toast('✅ Film supprimé');setTimeout(()=>window.location.href='/acting/dashboard.html',1200);}
+  else toast('Erreur : '+(d.message||''), 'err');
+}
+
+// ─── SCÈNES ───
+const SCENE_STATUS = {'a-ecrire':'📝 À écrire','ecrite':'✅ Écrite','en-tournage':'🎬 En tournage','tournee':'✔️ Tournée','montee':'🎞️ Montée'};
+async function loadScenes(){
+  const d = await api('/api/acting/projects/'+filmId+'/scenes');
+  const scenes = d.scenes||[];
+  const el = document.getElementById('scenes-list');
+  if(!scenes.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:#475569;font-size:.85rem">Aucune scène. Commencez à structurer votre film !</div>';return;}
+  el.innerHTML = scenes.map((s,i)=>`<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1rem;margin-bottom:.75rem;display:flex;align-items:flex-start;gap:.85rem">
+    <div style="background:rgba(220,160,30,.12);color:#dca01e;font-weight:800;font-size:.85rem;border-radius:8px;padding:.4rem .65rem;min-width:2rem;text-align:center">${i+1}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:700;color:#f1f5f9;margin-bottom:.2rem">${esc(s.title)}</div>
+      ${s.description?`<div style="font-size:.78rem;color:#64748b;margin-bottom:.3rem">${esc(s.description)}</div>`:''}
+      ${s.location?`<div style="font-size:.75rem;color:#475569">📍 ${esc(s.location)}</div>`:''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end">
+      <span style="font-size:.72rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.2rem .5rem;white-space:nowrap">${SCENE_STATUS[s.status]||s.status}</span>
+      ${(isDirector||isAdmin)?`<button onclick="deleteScene('${s.id}')" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:6px;padding:.2rem .45rem;font-size:.72rem;cursor:pointer">✕</button>`:''}
+    </div>
+  </div>`).join('');
+}
+function openSceneModal(){document.getElementById('scene-title').value='';document.getElementById('scene-desc').value='';document.getElementById('scene-location').value='';document.getElementById('scene-msg').textContent='';document.getElementById('modal-add-scene').classList.add('show');}
+async function submitScene(){
+  const title=document.getElementById('scene-title').value.trim();
+  const description=document.getElementById('scene-desc').value.trim();
+  const location=document.getElementById('scene-location').value.trim();
+  const status=document.getElementById('scene-status').value;
+  const msg=document.getElementById('scene-msg');
+  if(!title){msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  const d=await api('/api/acting/projects/'+filmId+'/scenes','POST',{title,description,location,status});
+  if(d.success){toast('✅ Scène créée');closeModal('modal-add-scene');loadScenes();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function deleteScene(id){
+  if(!confirm('Supprimer cette scène ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/scenes/'+id,'DELETE');
+  if(d.success){toast('✅ Supprimée');loadScenes();}else toast('Erreur','err');
+}
+
+// ─── TÂCHES ───
+const TASK_PRIO = {faible:'🟢',normal:'🟡',haute:'🔴'};
+const TASK_STATUS = {todo:'À faire',doing:'En cours',done:'Terminé'};
+async function loadTasks(){
+  const d = await api('/api/acting/projects/'+filmId+'/tasks');
+  const tasks = d.tasks||[];
+  const el = document.getElementById('tasks-list');
+  if(!tasks.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:#475569;font-size:.85rem">Aucune tâche pour l\'instant.</div>';return;}
+  const groups = {todo:[], doing:[], done:[]};
+  tasks.forEach(t=>(groups[t.status]||groups.todo).push(t));
+  const renderGroup = (label, arr) => arr.length?`<div style="margin-bottom:.75rem">
+    <div style="font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">${label}</div>
+    ${arr.map(t=>`<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.75rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.7rem">
+      <span style="font-size:1rem">${TASK_PRIO[t.priority]||'🟡'}</span>
+      <div style="flex:1">
+        <div style="font-size:.83rem;font-weight:700;color:#f1f5f9">${esc(t.title)}</div>
+        ${t.assignee?`<div style="font-size:.72rem;color:#64748b">👤 ${esc(t.assignee)}</div>`:''}
+        ${t.dueDate?`<div style="font-size:.72rem;color:#64748b">📅 ${new Date(t.dueDate).toLocaleDateString('fr-FR')}</div>`:''}
+      </div>
+      ${(isDirector||isAdmin)?`<div style="display:flex;gap:.3rem">
+        ${t.status!=='todo'?`<button onclick="setTaskStatus('${t.id}','todo')" title="À faire" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#94a3b8;border-radius:6px;padding:.2rem .4rem;font-size:.7rem;cursor:pointer">←</button>`:''}
+        ${t.status!=='done'?`<button onclick="setTaskStatus('${t.id}','done')" title="Terminé" style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:#4ade80;border-radius:6px;padding:.2rem .4rem;font-size:.7rem;cursor:pointer">✓</button>`:''}
+        <button onclick="deleteTask('${t.id}')" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:6px;padding:.2rem .4rem;font-size:.7rem;cursor:pointer">✕</button>
+      </div>`:''}
+    </div>`).join('')}
+  </div>`:'';;
+  el.innerHTML = renderGroup('📋 À faire',groups.todo)+renderGroup('⚙️ En cours',groups.doing)+renderGroup('✅ Terminé',groups.done);
+}
+function openTaskModal(){document.getElementById('task-title').value='';document.getElementById('task-assignee').value='';document.getElementById('task-due').value='';document.getElementById('task-msg').textContent='';document.getElementById('modal-add-task').classList.add('show');}
+async function submitTask(){
+  const title=document.getElementById('task-title').value.trim();
+  const assignee=document.getElementById('task-assignee').value.trim();
+  const dueDate=document.getElementById('task-due').value;
+  const priority=document.getElementById('task-priority').value;
+  const msg=document.getElementById('task-msg');
+  if(!title){msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  const d=await api('/api/acting/projects/'+filmId+'/tasks','POST',{title,assignee,dueDate,priority});
+  if(d.success){toast('✅ Tâche créée');closeModal('modal-add-task');loadTasks();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function setTaskStatus(id, status){
+  await api('/api/acting/projects/'+filmId+'/tasks/'+id,'PUT',{status});
+  loadTasks();
+}
+async function deleteTask(id){
+  if(!confirm('Supprimer cette tâche ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/tasks/'+id,'DELETE');
+  if(d.success){toast('✅ Supprimée');loadTasks();}else toast('Erreur','err');
+}
+
+// ─── ANNONCES ───
+async function loadAnnouncements(){
+  const d = await api('/api/acting/projects/'+filmId+'/announcements');
+  const anns = d.announcements||[];
+  const el = document.getElementById('announcements-list');
+  if(!anns.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:#475569;font-size:.85rem">Aucune annonce pour l\'instant.</div>';return;}
+  const sorted = [...anns.filter(a=>a.pinned), ...anns.filter(a=>!a.pinned)];
+  el.innerHTML = sorted.map(a=>`<div style="background:rgba(255,255,255,.03);border:1px solid ${a.pinned?'rgba(220,160,30,.25)':'rgba(255,255,255,.08)'};border-radius:12px;padding:1rem;margin-bottom:.75rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.5rem">
+      <div style="font-weight:700;color:#f1f5f9;font-size:.9rem">${a.pinned?'📌 ':''} ${esc(a.title)}</div>
+      ${(isDirector||isAdmin)?`<button onclick="deleteAnn('${a.id}')" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:6px;padding:.2rem .4rem;font-size:.7rem;cursor:pointer;flex-shrink:0">✕</button>`:''}
+    </div>
+    ${a.body?`<div style="font-size:.82rem;color:#94a3b8;line-height:1.7;margin-bottom:.45rem">${esc(a.body)}</div>`:''}
+    <div style="font-size:.7rem;color:#334155">✍️ ${esc(a.authorName||'—')} · ${new Date(a.createdAt).toLocaleDateString('fr-FR')}</div>
+  </div>`).join('');
+}
+function openAnnModal(){document.getElementById('ann-title').value='';document.getElementById('ann-body').value='';document.getElementById('ann-pinned').checked=false;document.getElementById('ann-msg').textContent='';document.getElementById('modal-add-ann').classList.add('show');}
+async function submitAnn(){
+  const title=document.getElementById('ann-title').value.trim();
+  const body=document.getElementById('ann-body').value.trim();
+  const pinned=document.getElementById('ann-pinned').checked;
+  const msg=document.getElementById('ann-msg');
+  if(!title){msg.style.color='#f87171';msg.textContent='Titre requis.';return;}
+  const d=await api('/api/acting/projects/'+filmId+'/announcements','POST',{title,body,pinned});
+  if(d.success){toast('✅ Annonce publiée');closeModal('modal-add-ann');loadAnnouncements();}
+  else{msg.style.color='#f87171';msg.textContent='❌ '+(d.message||'Erreur');}
+}
+async function deleteAnn(id){
+  if(!confirm('Supprimer cette annonce ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/announcements/'+id,'DELETE');
+  if(d.success){toast('✅ Supprimée');loadAnnouncements();}else toast('Erreur','err');
+}
+
+// ─── VIDÉOS ───
+let allVideos = [];
+async function loadVideos(){
+  const d = await api('/api/acting/projects/'+filmId+'/videos');
+  allVideos = d.videos || [];
+  const uploadBtn=document.getElementById('btn-upload-video'); if(uploadBtn) uploadBtn.style.display='';
+  // Populate scene filters
+  const scenes = film?.scenes || [];
+  ['video-filter-scene','video-scene-select','rename-scene-select','live-scene-select'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const val = sel.value;
+    while(sel.children.length>1) sel.removeChild(sel.lastChild);
+    scenes.forEach(s=>{
+      const opt=document.createElement('option');
+      opt.value=s.id; opt.textContent=s.title; sel.appendChild(opt);
+    });
+    if(val) sel.value=val;
+  });
+  renderVideos(allVideos);
+}
+function filterVideos(){
+  const sceneId = document.getElementById('video-filter-scene').value;
+  renderVideos(sceneId ? allVideos.filter(v=>v.sceneId===sceneId) : allVideos);
+}
+function renderVideos(list){
+  const el = document.getElementById('videos-list');
+  if(!list.length){
+    el.innerHTML='<div class="card"><div class="empty"><div class="empty-icon">📹</div>Aucune vidéo pour ce film.<br><span style="font-size:.75rem;color:#334155;margin-top:.3rem;display:block">Importez votre première vidéo avec le bouton "Importer".</span></div></div>';
+    return;
+  }
+  // Grouper par scène
+  const byScene = {};
+  list.forEach(v=>{
+    const key = v.sceneId||'__none__';
+    if(!byScene[key]) byScene[key]={label:v.sceneName||'Sans scène', videos:[]};
+    byScene[key].videos.push(v);
+  });
+  let html='';
+  Object.entries(byScene).forEach(([key,group])=>{
+    html+=`<div style="margin-bottom:1.5rem">
+      <div class="section-label">${key==='__none__'?'Sans scène associée':group.label}</div>
+      <div class="video-grid">`;
+    group.videos.forEach(v=>{
+      const size = v.size ? (v.size>1048576 ? (v.size/1048576).toFixed(1)+' Mo' : (v.size/1024).toFixed(0)+' Ko') : '';
+      const date = new Date(v.createdAt).toLocaleDateString('fr-FR');
+      html+=`<div class="video-card">
+        <div class="video-thumb" onclick="openVideoPlayer(${JSON.stringify(v.url).replace(/"/g,'&quot;')},${JSON.stringify(v.name).replace(/"/g,'&quot;')})">
+          <video src="${esc(v.url)}" preload="metadata" muted style="width:100%;height:100%;object-fit:cover"></video>
+          <div class="video-play-overlay"><div class="video-play-btn">▶</div></div>
+        </div>
+        <div class="video-info">
+          <div class="video-name">${esc(v.name||v.originalName)}</div>
+          <div class="video-meta">Par ${esc(v.uploaderName)} · ${date}${size?' · '+size:''}${v.isLiveRecording?' · 🔴 Live'+(v.sourceType==='screen'?' (écran)':' (caméra)'):''}</div>
+          ${v.sceneName?`<span class="video-scene-tag">🎬 ${esc(v.sceneName)}</span>`:''}
+        </div>
+        <div class="video-actions">
+          <button class="video-act-btn" onclick="openRenameVideo('${esc(v.id)}','${esc(v.name||v.originalName)}','${esc(v.sceneId||'')}','${esc(v.description||'')}')">✏️ Renommer</button>
+          <a class="video-act-btn" href="${esc(v.url)}" download style="text-decoration:none">⬇️ DL</a>
+          ${(isDirector||isAdmin||v.uploadedBy===me.id)?`<button class="video-act-btn danger" onclick="deleteVideo('${esc(v.id)}')">🗑️</button>`:''}
+        </div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  el.innerHTML=html;
+}
+function openVideoPlayer(url,name){
+  // Create temporary modal
+  let m = document.getElementById('modal-video-player');
+  if(!m){
+    m = document.createElement('div');
+    m.id='modal-video-player';
+    m.className='modal-bg';
+    m.innerHTML=`<div class="video-modal-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+        <div id="vp-title" style="font-size:.95rem;font-weight:800;color:#f1f5f9"></div>
+        <button onclick="closeVideoPlayer()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.1rem;padding:.2rem .4rem">✕</button>
+      </div>
+      <video id="vp-video" class="video-player" controls></video>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  document.getElementById('vp-title').textContent=name;
+  document.getElementById('vp-video').src=url;
+  document.getElementById('vp-video').play().catch(()=>{});
+  m.classList.add('show');
+}
+function closeVideoPlayer(){
+  const m=document.getElementById('modal-video-player');
+  if(m){m.classList.remove('show');const v=document.getElementById('vp-video');if(v)v.pause();}
+}
+function openVideoUpload(){
+  document.getElementById('video-file-input').value='';
+  document.getElementById('video-name').value='';
+  document.getElementById('video-desc').value='';
+  document.getElementById('video-upload-progress').style.display='none';
+  document.getElementById('video-upload-msg').textContent='';
+  document.getElementById('video-upload-msg').className='';
+  const scenes=film?.scenes||[];
+  const sel=document.getElementById('video-scene-select');
+  while(sel.children.length>1)sel.removeChild(sel.lastChild);
+  scenes.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.title;sel.appendChild(o);});
+  sel.value='';
+  document.getElementById('modal-upload-video').classList.add('show');
+}
+async function submitVideoUpload(){
+  const file=document.getElementById('video-file-input').files[0];
+  if(!file){showVideoMsg('video-upload-msg','Sélectionnez un fichier vidéo.','err');return;}
+  const name=document.getElementById('video-name').value.trim()||file.name;
+  const sceneSelect=document.getElementById('video-scene-select');
+  const sceneId=sceneSelect.value;
+  const sceneName=sceneId?sceneSelect.options[sceneSelect.selectedIndex].text:'';
+  const desc=document.getElementById('video-desc').value.trim();
+  const btn=document.getElementById('btn-submit-video');
+  btn.disabled=true;btn.textContent='Envoi…';
+  document.getElementById('video-upload-progress').style.display='';
+  const fd=new FormData();
+  fd.append('file',file);
+  fd.append('name',name);
+  if(sceneId){fd.append('sceneId',sceneId);fd.append('sceneName',sceneName);}
+  if(desc)fd.append('description',desc);
+  try{
+    // XHR for progress
+    await new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('POST','/api/acting/projects/'+filmId+'/videos');
+      xhr.setRequestHeader('Authorization','Bearer '+token);
+      xhr.upload.addEventListener('progress',e=>{
+        if(e.lengthComputable){
+          const pct=Math.round(e.loaded/e.total*100);
+          document.getElementById('video-progress-bar').style.width=pct+'%';
+          document.getElementById('video-upload-label').textContent=`Envoi en cours… ${pct}%`;
+        }
+      });
+      xhr.addEventListener('load',()=>{
+        try{const d=JSON.parse(xhr.responseText);d.success?resolve(d):reject(new Error(d.message||'Erreur'));}
+        catch(e){reject(e);}
+      });
+      xhr.addEventListener('error',()=>reject(new Error('Erreur réseau')));
+      xhr.send(fd);
+    });
+    toast('✅ Vidéo importée avec succès !');
+    closeModal('modal-upload-video');
+    loadVideos();
+  }catch(e){showVideoMsg('video-upload-msg',e.message||'Erreur lors de l\'import.','err');}
+  finally{btn.disabled=false;btn.textContent='Importer →';document.getElementById('video-upload-progress').style.display='none';}
+}
+function showVideoMsg(id,msg,type){
+  const el=document.getElementById(id);
+  el.textContent=msg;
+  el.style.color=type==='err'?'#f87171':'#4ade80';
+}
+function openRenameVideo(id,name,sceneId,desc){
+  document.getElementById('rename-video-id').value=id;
+  document.getElementById('rename-video-name').value=name;
+  document.getElementById('rename-video-desc').value=desc||'';
+  const scenes=film?.scenes||[];
+  const sel=document.getElementById('rename-scene-select');
+  while(sel.children.length>1)sel.removeChild(sel.lastChild);
+  scenes.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.title;sel.appendChild(o);});
+  sel.value=sceneId||'';
+  document.getElementById('rename-video-msg').textContent='';
+  document.getElementById('modal-rename-video').classList.add('show');
+}
+async function submitRenameVideo(){
+  const id=document.getElementById('rename-video-id').value;
+  const name=document.getElementById('rename-video-name').value.trim();
+  if(!name){showVideoMsg('rename-video-msg','Nom requis.','err');return;}
+  const sceneSelect=document.getElementById('rename-scene-select');
+  const sceneId=sceneSelect.value;
+  const sceneName=sceneId?sceneSelect.options[sceneSelect.selectedIndex].text:'';
+  const desc=document.getElementById('rename-video-desc').value.trim();
+  const d=await api('/api/acting/projects/'+filmId+'/videos/'+id,'PUT',{name,sceneId:sceneId||null,sceneName:sceneName||null,description:desc});
+  if(d.success){toast('✅ Vidéo renommée');closeModal('modal-rename-video');loadVideos();}
+  else showVideoMsg('rename-video-msg',d.message||'Erreur','err');
+}
+async function deleteVideo(id){
+  if(!confirm('Supprimer définitivement cette vidéo ?'))return;
+  const d=await api('/api/acting/projects/'+filmId+'/videos/'+id,'DELETE');
+  if(d.success){toast('✅ Vidéo supprimée');loadVideos();}else toast('Erreur','err');
+}
+
+// ─── LIVE + WebRTC ───
+let livePollingTimer=null;
+let liveElapsedTimer=null;
+let liveStartedAt=0;
+
+// WebRTC state
+const RTC_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+let rtcSignalSse=null;
+let rtcLocalStream=null;
+let rtcIsDirector=false;
+let rtcViewerPc=null;       // single PC for viewer
+let rtcDirectorPcs={};      // director: { viewerId: RTCPeerConnection }
+
+function connectSignaling(){
+  if(rtcSignalSse){rtcSignalSse.close();rtcSignalSse=null;}
+  const url='/api/acting/projects/'+filmId+'/live/signal?token='+encodeURIComponent(token);
+  rtcSignalSse=new EventSource(url);
+  rtcSignalSse.onmessage=handleSignalMsg;
+  rtcSignalSse.onerror=()=>{setTimeout(()=>{if(rtcSignalSse)connectSignaling();},4000);};
+}
+function disconnectSignaling(){
+  if(rtcSignalSse){rtcSignalSse.close();rtcSignalSse=null;}
+}
+
+async function handleSignalMsg(e){
+  let msg; try{msg=JSON.parse(e.data);}catch{return;}
+  if(msg.type==='viewer_joined' && rtcIsDirector){
+    // Director: new viewer connected → create offer for them
+    await createDirectorPcForViewer(msg.viewerId);
+  } else if(msg.type==='offer' && !rtcIsDirector){
+    // Viewer: received offer from director
+    await handleViewerOffer(msg.sdp, msg.directorId);
+  } else if(msg.type==='answer' && rtcIsDirector){
+    // Director: viewer answered
+    const pc=rtcDirectorPcs[msg.viewerId];
+    if(pc && pc.signalingState==='have-local-offer'){
+      try{await pc.setRemoteDescription({type:'answer',sdp:msg.sdp});}catch(err){console.warn('[Live] answer err',err);}
+    }
+  } else if(msg.type==='ice'){
+    if(rtcIsDirector){
+      const pc=rtcDirectorPcs[msg.from];
+      if(pc && msg.candidate){try{await pc.addIceCandidate(msg.candidate);}catch{}}
+    } else {
+      if(rtcViewerPc && msg.candidate){try{await rtcViewerPc.addIceCandidate(msg.candidate);}catch{}}
+    }
+  } else if(msg.type==='director_ready' && !rtcIsDirector){
+    // Director reconnected — request offer
+    postSignal({type:'viewer_request'});
+  } else if(msg.type==='viewer_left' && rtcIsDirector){
+    const pc=rtcDirectorPcs[msg.viewerId];
+    if(pc){pc.close();delete rtcDirectorPcs[msg.viewerId];}
+  } else if(msg.type==='director_gone' && !rtcIsDirector){
+    // Director ended stream
+    if(rtcViewerPc){rtcViewerPc.close();rtcViewerPc=null;}
+    document.getElementById('live-remote-video').style.display='none';
+    document.getElementById('live-connecting-msg').style.display='';
+    document.getElementById('live-connecting-msg').innerHTML='<div style="font-size:1.5rem;margin-bottom:.5rem">📡</div>Le réalisateur a terminé la diffusion.<br><span style="font-size:.72rem;margin-top:.35rem;display:block">Rechargez quand le live reprend.</span>';
+  }
+}
+
+async function createDirectorPcForViewer(viewerId){
+  if(rtcDirectorPcs[viewerId]){rtcDirectorPcs[viewerId].close();}
+  const pc=new RTCPeerConnection({iceServers:RTC_ICE});
+  rtcDirectorPcs[viewerId]=pc;
+  if(rtcLocalStream) rtcLocalStream.getTracks().forEach(t=>pc.addTrack(t,rtcLocalStream));
+  pc.onicecandidate=e=>{
+    if(e.candidate) postSignal({type:'ice',candidate:e.candidate,targetId:viewerId});
+  };
+  pc.onconnectionstatechange=()=>{
+    if(['failed','disconnected','closed'].includes(pc.connectionState)){
+      try{pc.close();}catch{}
+      if(rtcDirectorPcs[viewerId]===pc) delete rtcDirectorPcs[viewerId];
+    }
+  };
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  postSignal({type:'offer',sdp:offer.sdp,targetId:viewerId});
+}
+
+async function handleViewerOffer(sdp, directorId){
+  if(rtcViewerPc){rtcViewerPc.close();}
+  rtcViewerPc=new RTCPeerConnection({iceServers:RTC_ICE});
+  rtcViewerPc.ontrack=e=>{
+    if(!e.streams[0]) return;
+    const v=document.getElementById('live-remote-video');
+    v.srcObject=e.streams[0];
+    v.style.display='';
+    document.getElementById('live-connecting-msg').style.display='none';
+    v.play().catch(()=>{});
+  };
+  rtcViewerPc.onicecandidate=e=>{
+    if(e.candidate) postSignal({type:'ice',candidate:e.candidate,targetId:'director'});
+  };
+  rtcViewerPc.onconnectionstatechange=()=>{
+    if(['failed','disconnected','closed'].includes(rtcViewerPc?.connectionState)){
+      document.getElementById('live-remote-video').style.display='none';
+      document.getElementById('live-connecting-msg').style.display='';
+    }
+  };
+  try{
+    await rtcViewerPc.setRemoteDescription({type:'offer',sdp});
+    const answer=await rtcViewerPc.createAnswer();
+    await rtcViewerPc.setLocalDescription(answer);
+    postSignal({type:'answer',sdp:answer.sdp});
+  }catch(err){console.warn('[Live] viewer offer err',err);}
+}
+
+function postSignal(data){
+  fetch('/api/acting/projects/'+filmId+'/live/signal',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body:JSON.stringify(data)
+  }).catch(()=>{});
+}
+
+async function startBroadcast(){
+  rtcIsDirector=true;
+  try{
+    rtcLocalStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:true});
+  }catch(e){
+    try{rtcLocalStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});}
+    catch(e2){toast('Caméra inaccessible : '+e2.message,true);rtcIsDirector=false;return;}
+  }
+  const preview=document.getElementById('live-local-video');
+  preview.srcObject=rtcLocalStream;
+  document.getElementById('live-local-preview-wrap').style.display='';
+  document.getElementById('live-viewer-section').style.display='none';
+  document.getElementById('btn-stop-live').style.display='';
+  document.getElementById('btn-toggle-mic').style.display='';
+  connectSignaling();
+  // Signal to already-connected viewers that director is ready
+  postSignal({type:'director_ready'});
+}
+
+function stopBroadcastWebRTC(){
+  disconnectSignaling();
+  if(rtcLocalStream){rtcLocalStream.getTracks().forEach(t=>t.stop());rtcLocalStream=null;}
+  Object.values(rtcDirectorPcs).forEach(pc=>{try{pc.close();}catch{}});
+  rtcDirectorPcs={};
+  rtcIsDirector=false;
+  document.getElementById('live-local-preview-wrap').style.display='none';
+  document.getElementById('live-viewer-section').style.display='';
+}
+
+function stopViewerWebRTC(){
+  disconnectSignaling();
+  if(rtcViewerPc){rtcViewerPc.close();rtcViewerPc=null;}
+  const v=document.getElementById('live-remote-video');
+  if(v){v.srcObject=null;v.style.display='none';}
+  document.getElementById('live-connecting-msg').style.display='';
+}
+
+function toggleMic(){
+  if(!rtcLocalStream)return;
+  const track=rtcLocalStream.getAudioTracks()[0];
+  if(!track)return;
+  track.enabled=!track.enabled;
+  const btn=document.getElementById('btn-toggle-mic');
+  btn.textContent=track.enabled?'🎙️ Couper micro':'🔇 Réactiver micro';
+  btn.style.color=track.enabled?'':'#f87171';
+}
+
+async function loadLiveStatus(){
+  const d = await api('/api/acting/projects/'+filmId+'/live');
+  if(!d.success)return;
+  const live=d.live;
+  const activeZone=document.getElementById('live-active-zone');
+  const emptyZone=document.getElementById('live-empty-zone');
+  const btnStart=document.getElementById('btn-start-live');
+  const btnStop=document.getElementById('btn-stop-live');
+  if(live){
+    activeZone.style.display='';
+    emptyZone.style.display='none';
+    document.getElementById('live-director-name').textContent='Réalisateur : '+live.directorName;
+    document.getElementById('live-scene-info').textContent=live.sceneName?'Scène : '+live.sceneName:(live.description||'');
+    if(liveElapsedTimer) clearInterval(liveElapsedTimer);
+    liveStartedAt=live.startedAt;
+    liveElapsedTimer=setInterval(()=>{
+      const elapsed=Math.floor((Date.now()-liveStartedAt)/1000);
+      const h=Math.floor(elapsed/3600),m=Math.floor((elapsed%3600)/60),s=elapsed%60;
+      const el=document.getElementById('live-elapsed');
+      if(el) el.textContent=(h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s';
+    },1000);
+    if(btnStop) btnStop.style.display=(live.directorId===me.id||isDirector||isAdmin)?'':'none';
+    // Auto-connect WebRTC
+    if(!rtcSignalSse){
+      if(live.directorId===me.id){
+        // Director: re-open broadcast (e.g. page reload mid-live)
+        await startBroadcast();
+      } else {
+        // Viewer: connect to signaling
+        rtcIsDirector=false;
+        connectSignaling();
+      }
+    }
+  }else{
+    activeZone.style.display='none';
+    emptyZone.style.display='';
+    if(liveElapsedTimer){clearInterval(liveElapsedTimer);liveElapsedTimer=null;}
+    if(btnStart) btnStart.style.display='';
+    // Cleanup WebRTC
+    if(rtcIsDirector) stopBroadcastWebRTC();
+    else stopViewerWebRTC();
+  }
+}
+
+function startLivePolling(){
+  if(livePollingTimer)clearInterval(livePollingTimer);
+  livePollingTimer=setInterval(loadLiveStatus,10000);
+}
+function openStartLive(){
+  const scenes=film?.scenes||[];
+  const sel=document.getElementById('live-scene-select');
+  while(sel.children.length>1)sel.removeChild(sel.lastChild);
+  scenes.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.dataset.name=s.title;o.textContent=s.title;sel.appendChild(o);});
+  sel.value='';
+  document.getElementById('live-desc').value='';
+  document.getElementById('modal-start-live').classList.add('show');
+}
+async function submitStartLive(){
+  const sceneSelect=document.getElementById('live-scene-select');
+  const sceneId=sceneSelect.value;
+  const sceneName=sceneId?sceneSelect.options[sceneSelect.selectedIndex].text:'';
+  const desc=document.getElementById('live-desc').value.trim();
+  const btn=document.querySelector('#modal-start-live .btn-gold');
+  if(btn){btn.disabled=true;btn.textContent='Démarrage…';}
+  const d=await api('/api/acting/projects/'+filmId+'/live/start','POST',{sceneId:sceneId||null,sceneName:sceneName||null,description:desc});
+  if(btn){btn.disabled=false;btn.textContent='🔴 Lancer →';}
+  if(d.success){
+    closeModal('modal-start-live');
+    toast('🔴 Live démarré !');
+    await loadLiveStatus(); // will auto-call startBroadcast()
+  } else toast(d.message||'Erreur','err');
+}
+async function stopLive(){
+  if(!confirm('Arrêter le tournage en direct ?'))return;
+  // Stop WebRTC first
+  stopBroadcastWebRTC();
+  const d=await api('/api/acting/projects/'+filmId+'/live/stop','DELETE');
+  if(d.success){toast('⏹ Live arrêté');loadLiveStatus();}else toast('Erreur','err');
+}
+const actingDB_liveHistory=[];
+
+// ─── MULTI-LIVE : plusieurs caméras + partage d'écran + enregistrement auto ───
+const mlBroadcasts = {};   // sessionId -> état du diffuseur local
+const mlViewers = {};      // sessionId -> état du spectateur
+const mlCards = {};        // sessionId -> carte créée
+let mlIriunDevice=null, mlCameraPermission='unknown', mlLastDevices=[];
+let mlLastError=null;
+const mlDebugLogs=[];
+function mlDebugLog(msg){
+  mlDebugLogs.push({at:new Date().toISOString(), msg:String(msg)});
+  if(mlDebugLogs.length>120) mlDebugLogs.shift();
+  console.log('[LiveDebug]',msg);
+}
+
+function mlFmt(sec){
+  sec=Math.max(0,Math.floor(sec||0));
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return (h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s';
+}
+function mlMsg(text, color){
+  const el=document.getElementById('live-modal-msg');
+  if(el){el.style.color=color||'#f87171';el.textContent=text||'';}
+}
+function mlPost(sessionId,data){
+  return fetch('/api/acting/projects/'+filmId+'/multilive/signal',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body:JSON.stringify(Object.assign({sessionId},data))
+  }).catch(()=>{});
+}
+function mlAttachStream(sessionId){
+  const v=document.getElementById('live-video-'+sessionId);
+  if(!v) return;
+  const b=mlBroadcasts[sessionId], w=mlViewers[sessionId];
+  const stream=b&&b.stream?b.stream:(w&&w.stream?w.stream:null);
+  if(!stream) return;
+  if(v.srcObject!==stream){v.srcObject=stream;v.play().catch(()=>{});}
+  const wait=document.getElementById('live-wait-'+sessionId);
+  if(wait) wait.style.display='none';
+}
+function mlCreateCard(s){
+  const grid=document.getElementById('live-grid');
+  if(!grid) return;
+  const card=document.createElement('div');
+  card.id='live-card-'+s.id;
+  card.style.cssText='background:rgba(255,255,255,.03);border:1px solid rgba(239,68,68,.25);border-radius:14px;padding:.9rem';
+  card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
+    <div style="min-width:0">
+      <div id="live-title-${s.id}" style="font-size:.84rem;font-weight:800;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      <div id="live-meta-${s.id}" style="font-size:.68rem;color:#64748b;margin-top:.15rem"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.35rem;flex-shrink:0">
+      <span style="font-size:.62rem;font-weight:900;color:#f87171;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:999px;padding:.15rem .45rem">● LIVE</span>
+      <span id="live-time-${s.id}" data-ml-start="${s.startedAt}" style="font-size:.68rem;color:#94a3b8;font-variant-numeric:tabular-nums"></span>
+    </div>
+  </div>
+  <div style="position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-top:.55rem">
+    <video id="live-video-${s.id}" autoplay playsinline controls muted style="width:100%;height:100%;object-fit:contain;${s.sourceType==='screen'?'':'transform:scaleX(-1)'}"></video>
+    <div id="live-wait-${s.id}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:#94a3b8;font-size:.76rem;background:rgba(0,0,0,.55)">Connexion au flux…</div>
+  </div>
+  <div id="live-actions-${s.id}" style="display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap"></div>`;
+  grid.appendChild(card);
+  mlCards[s.id]=true;
+}
+function mlUpdateCard(s){
+  const title=document.getElementById('live-title-'+s.id);
+  if(title) title.textContent=(s.sourceType==='screen'?(s.cameraOverlay?'🖥️📱 ':'🖥️ '):'📷 ')+(s.label||'Live');
+  const meta=document.getElementById('live-meta-'+s.id);
+  if(meta) meta.textContent='par '+(s.directorName||'—')+(s.cameraOverlay?' · Iriun incrustée':'')+(s.sceneName?' · '+s.sceneName:'')+(s.quality==='720'?' · 720p':' · 1080p');
+  const time=document.getElementById('live-time-'+s.id);
+  if(time) time.dataset.mlStart=String(s.startedAt);
+  const acts=document.getElementById('live-actions-'+s.id);
+  const mine=!!mlBroadcasts[s.id];
+  const canStop=mine||isDirector||isAdmin;
+  if(acts){
+    acts.innerHTML='';
+    if(mine){
+      const mic=document.createElement('button');
+      mic.className='btn-ghost btn-sm';
+      mic.textContent=mlBroadcasts[s.id].micOn?'🎙️ Couper micro':'🔇 Réactiver micro';
+      mic.onclick=()=>mlToggleMic(s.id);
+      acts.appendChild(mic);
+    }
+    if(canStop){
+      const stop=document.createElement('button');
+      stop.className='btn-danger btn-sm';
+      stop.textContent=mine?'⏹ Arrêter + enregistrer':'⏹ Arrêter ce flux';
+      stop.onclick=()=>stopLive(s.id);
+      acts.appendChild(stop);
+    }
+    if(!mine&&!canStop){
+      acts.innerHTML='<span style="font-size:.68rem;color:#64748b">👁️ Vous regardez ce flux</span>';
+    }
+  }
+  mlAttachStream(s.id);
+}
+
+async function loadLiveStatus(){
+  const d=await api('/api/acting/projects/'+filmId+'/live');
+  if(!d.success) return;
+  const lives=d.lives||[];
+  const ids=new Set(lives.map(l=>l.id));
+  Object.keys(mlCards).forEach(sid=>{
+    if(!ids.has(sid)){
+      const el=document.getElementById('live-card-'+sid);
+      if(el) el.remove();
+      delete mlCards[sid];
+    }
+  });
+  Object.keys(mlViewers).forEach(sid=>{ if(!ids.has(sid)) mlCloseViewer(sid); });
+  Object.keys(mlBroadcasts).forEach(sid=>{ if(!ids.has(sid)) mlCloseLocal(sid,false,false); });
+  lives.forEach(s=>{
+    if(!document.getElementById('live-card-'+s.id)) mlCreateCard(s);
+    mlUpdateCard(s);
+    if(!mlBroadcasts[s.id] && s.directorId!==me.id) mlConnectViewer(s.id);
+  });
+  const zone=document.getElementById('live-multi-zone');
+  const empty=document.getElementById('live-multi-empty');
+  if(zone) zone.style.display=lives.length?'':'none';
+  if(empty) empty.style.display=lives.length?'none':'';
+  const count=document.getElementById('live-count');
+  if(count) count.textContent=lives.length?`(${lives.length})`:'';
+}
+
+function startLivePolling(){
+  if(livePollingTimer) clearInterval(livePollingTimer);
+  livePollingTimer=setInterval(loadLiveStatus,5000);
+}
+
+setInterval(()=>{
+  document.querySelectorAll('[data-ml-start]').forEach(el=>{
+    const st=Number(el.dataset.mlStart||0);
+    if(st) el.textContent=mlFmt((Date.now()-st)/1000);
+  });
+},1000);
+
+async function mlLoadCameras(requestPermission=false){
+  const sel=document.getElementById('live-camera-select');
+  const status=document.getElementById('live-camera-status');
+  if(!sel) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){
+    if(status) status.textContent='⛔ API caméra indisponible : utilisez Chrome/Edge en HTTPS ou localhost.';
+    return;
+  }
+  try{ mlCameraPermission=(await navigator.permissions.query({name:'camera'})).state; }catch(e){ mlCameraPermission='unknown'; }
+  let devices=[];
+  try{ devices=await navigator.mediaDevices.enumerateDevices(); }
+  catch(e){ mlDebugLog('enumerateDevices: '+e.name+' — '+e.message); }
+  const labelsMissing=!devices.some(d=>d.kind==='videoinput'&&d.label);
+  let probedIriun=null;
+  if(requestPermission && (labelsMissing||mlCameraPermission==='prompt')){
+    if(status) status.textContent='Autorisation caméra en cours…';
+    try{
+      const tmp=await navigator.mediaDevices.getUserMedia({video:true});
+      const probeTrack=tmp.getVideoTracks()[0];
+      if(probeTrack&&/iriun/i.test(probeTrack.label||'')){
+        const ps=probeTrack.getSettings?probeTrack.getSettings():{};
+        probedIriun={kind:'videoinput',deviceId:ps.deviceId||'',label:probeTrack.label||'Iriun Webcam',groupId:ps.groupId||'',probe:true};
+      }
+      mlStopTracks(tmp);
+      await new Promise(r=>setTimeout(r,250));
+      devices=await navigator.mediaDevices.enumerateDevices();
+      mlCameraPermission='granted';
+    }catch(e){
+      if(e.name==='NotAllowedError'||e.name==='SecurityError') mlCameraPermission='denied';
+      const err=mlMediaError(e,'camera');
+      mlLastError=Object.assign({context:'camera-list',at:Date.now()},err);
+      mlDebugLog('permission caméra : '+err.name+' — '+err.message);
+    }
+  }
+  const cams=devices.filter(d=>d.kind==='videoinput');
+  mlLastDevices=cams;
+  // Chromium peut masquer les libellés/IDs d'enumerateDevices tout en autorisant getUserMedia.
+  // On garde alors la caméra réellement ouverte comme sonde Iriun.
+  if(probedIriun&&!cams.some(d=>/iriun/i.test(d.label||''))) cams.push(probedIriun);
+  if(cams.some(d=>d.label)&&mlCameraPermission!=='granted') mlCameraPermission='granted';
+  mlIriunDevice=cams.find(d=>/iriun/i.test(d.label||''))||probedIriun||null;
+  sel.innerHTML='<option value="">Caméra par défaut</option>'+cams.map((d,i)=>{
+    const name=d.label||('Caméra '+(i+1));
+    return `<option value="${esc(d.deviceId)}">${esc(name)}${/iriun/i.test(name)?' ✅':''}</option>`;
+  }).join('');
+  const type=document.getElementById('live-source-type')?.value;
+  if((type==='iriun'||type==='screen_iriun')&&mlIriunDevice) sel.value=mlIriunDevice.deviceId;
+  if(status){
+    if(mlCameraPermission==='denied') status.innerHTML='⛔ Caméra bloquée par le navigateur. Cliquez sur l’icône 📷/🔒 dans la barre d’adresse → Autoriser, puis cliquez sur 🔄 Détecter.';
+    else if(mlIriunDevice) status.innerHTML='✅ Iriun Webcam détectée : '+esc(mlIriunDevice.label||'Iriun Webcam')+'.';
+    else if(cams.length&&labelsMissing) status.innerHTML='ℹ️ Noms de caméras masqués par le navigateur. La caméra par défaut fonctionne ; Iriun n’est pas la caméra par défaut. Lancez Iriun puis 🔄 Détecter.';
+    else status.innerHTML='⚠️ Iriun Webcam non détectée. Lancez le client Iriun sur le PC, connectez le téléphone, puis cliquez sur 🔄 Détecter.';
+  }
+  updateLiveSourceFields();
+}
+function updateLiveSourceFields(){
+  const type=document.getElementById('live-source-type')?.value||'camera';
+  const wrap=document.getElementById('live-camera-wrap');
+  const hint=document.getElementById('live-source-hint');
+  const label=document.getElementById('live-camera-label');
+  if(wrap) wrap.style.display=type==='screen'?'none':'';
+  if(label) label.textContent=type==='screen_iriun'?'Caméra Iriun à incruster':'Caméra / caméra virtuelle';
+  if(hint){
+    const texts={
+      camera:"Choisissez la caméra du PC ou Iriun Webcam. Pour Iriun : lancez le client PC, connectez le téléphone, puis 🔄 Détecter.",
+      iriun:"Iriun Webcam est une caméra virtuelle. Elle doit être lancée et le téléphone connecté avant de démarrer. Si elle n’apparaît pas, utilisez 🔄 Détecter.",
+      screen:"Le sélecteur affiche les écrans et fenêtres (pas Iriun : c’est une caméra). Choisissez l’écran/fenêtre à partager.",
+      screen_iriun:"Partagez l’écran puis Iriun est incrustée en bas à droite. Si Iriun est indisponible, le partage d’écran seul démarre."
+    };
+    hint.textContent=texts[type]||'';
+  }
+  const sel=document.getElementById('live-camera-select');
+  if((type==='iriun'||type==='screen_iriun')&&mlIriunDevice&&sel&&!sel.value) sel.value=mlIriunDevice.deviceId;
+}
+async function openStartLive(){
+  const scenes=film?.scenes||[];
+  const sel=document.getElementById('live-scene-select');
+  if(sel){
+    while(sel.children.length>1) sel.removeChild(sel.lastChild);
+    scenes.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.title;sel.appendChild(o);});
+    sel.value='';
+  }
+  const type=document.getElementById('live-source-type'); if(type) type.value='camera';
+  const quality=document.getElementById('live-quality'); if(quality) quality.value='1080';
+  const label=document.getElementById('live-label'); if(label) label.value='';
+  const desc=document.getElementById('live-desc'); if(desc) desc.value='';
+  mlMsg('','');
+  updateLiveSourceFields();
+  document.getElementById('modal-start-live').classList.add('show');
+  mlLoadCameras(true);
+}
+
+function mlStopTracks(stream){
+  if(!stream) return;
+  stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+}
+function mlMediaError(e, context){
+  e=e||{};
+  const name=e.name||'Error';
+  let message=e.message||String(e);
+  if(e.iriun) return {name,message};
+  if(!window.isSecureContext) message='Capture impossible : ouvrez Acting Studio en HTTPS ou sur localhost.';
+  else if(name==='NotAllowedError'||name==='AbortError') message=context==='screen'
+    ? 'Partage d’écran annulé ou refusé. Relancez et autorisez la capture d’écran.'
+    : 'Caméra refusée. Cliquez sur l’icône 📷/🔒 dans la barre d’adresse, autorisez la caméra, puis réessayez.';
+  else if(name==='NotFoundError') message=context==='screen'
+    ? 'Aucun écran/fenêtre disponible pour la capture.'
+    : 'Aucune caméra détectée. Lancez Iriun Webcam et connectez le téléphone, ou choisissez une autre caméra.';
+  else if(name==='NotReadableError') message='Périphérique occupé (Iriun/Zoom/Teams/OBS). Fermez l’application qui utilise la caméra puis réessayez.';
+  else if(name==='OverconstrainedError') message='Ce périphérique ne supporte pas la résolution demandée. Essayez la qualité 720p.';
+  else if(name==='NotSupportedError'||name==='SecurityError') message='Capture non supportée ou bloquée par le navigateur. Utilisez Chrome/Edge à jour en HTTPS.';
+  return {name,message};
+}
+async function mlGetDisplayStream(q){
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
+    const err=new Error('getDisplayMedia indisponible'); err.name='NotSupportedError'; throw err;
+  }
+  const video=Object.assign({frameRate:{ideal:30,max:30}},q);
+  try{
+    const stream=await navigator.mediaDevices.getDisplayMedia({
+      video,
+      audio:true,
+      selfBrowserSurface:'include',
+      surfaceSwitching:'include',
+      systemAudio:'include'
+    });
+    stream.getVideoTracks().forEach(t=>{try{t.contentHint='detail';}catch(e){}});
+    return stream;
+  }catch(e){
+    mlDebugLog('getDisplayMedia: '+e.name+' — '+e.message);
+    if(e.name==='NotAllowedError'||e.name==='AbortError') throw e;
+    // Certains pilotes Windows refusent l'audio système : on retente en vidéo seule.
+    try{
+      const stream=await navigator.mediaDevices.getDisplayMedia({video,audio:false});
+      stream.getVideoTracks().forEach(t=>{try{t.contentHint='detail';}catch(e2){}});
+      return stream;
+    }catch(e2){
+      mlDebugLog('getDisplayMedia vidéo seule: '+e2.name+' — '+e2.message);
+      throw e2;
+    }
+  }
+}
+async function mlGetCameraStream(q,deviceId){
+  const video=Object.assign({frameRate:{ideal:30,max:30}},q);
+  if(deviceId) video.deviceId={exact:deviceId};
+  try{
+    return await navigator.mediaDevices.getUserMedia({video,audio:{echoCancellation:true,noiseSuppression:true}});
+  }catch(e){
+    if(e.name==='OverconstrainedError'&&deviceId){
+      delete video.deviceId;
+      return navigator.mediaDevices.getUserMedia({video,audio:{echoCancellation:true,noiseSuppression:true}});
+    }
+    throw e;
+  }
+}
+async function mlComposeScreenIriun(display,cam,quality){
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+  const screenVideo=document.createElement('video');
+  screenVideo.muted=true; screenVideo.playsInline=true; screenVideo.srcObject=display;
+  const camVideo=document.createElement('video');
+  camVideo.muted=true; camVideo.playsInline=true; camVideo.srcObject=cam;
+  holder.appendChild(screenVideo); holder.appendChild(camVideo);
+  document.body.appendChild(holder);
+  screenVideo.play().catch(()=>{}); camVideo.play().catch(()=>{});
+  await new Promise(res=>{
+    if(screenVideo.videoWidth) return res();
+    screenVideo.onloadedmetadata=()=>res();
+    setTimeout(res,1500);
+  });
+  const track=display.getVideoTracks()[0];
+  const settings=track?track.getSettings():{};
+  const canvas=document.createElement('canvas');
+  canvas.width=settings.width||(quality==='720'?1280:1920);
+  canvas.height=settings.height||(quality==='720'?720:1080);
+  const ctx=canvas.getContext('2d');
+  let raf=0;
+  const draw=()=>{
+    const w=screenVideo.videoWidth, h=screenVideo.videoHeight;
+    if(w&&h&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h;}
+    ctx.drawImage(screenVideo,0,0,canvas.width,canvas.height);
+    if(camVideo.readyState>=2&&camVideo.videoWidth){
+      const ow=Math.round(canvas.width*0.24);
+      const oh=Math.round(ow*camVideo.videoHeight/camVideo.videoWidth);
+      const pad=Math.round(canvas.width*0.018);
+      const x=canvas.width-ow-pad, y=canvas.height-oh-pad;
+      ctx.save();
+      ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=Math.round(canvas.width*0.012);
+      ctx.fillStyle='#080611'; ctx.fillRect(x-2,y-2,ow+4,oh+4);
+      ctx.drawImage(camVideo,x,y,ow,oh);
+      ctx.strokeStyle='#dca01e'; ctx.lineWidth=Math.max(2,Math.round(canvas.width/420));
+      ctx.strokeRect(x,y,ow,oh);
+      ctx.restore();
+    }
+    raf=requestAnimationFrame(draw);
+  };
+  draw();
+  const stream=canvas.captureStream(30);
+  display.getAudioTracks().forEach(t=>stream.addTrack(t));
+  stream.getVideoTracks().forEach(t=>{try{t.contentHint='detail';}catch(e){}});
+  const cleanup=()=>{
+    cancelAnimationFrame(raf);
+    mlStopTracks(display); mlStopTracks(cam);
+    screenVideo.srcObject=null; camVideo.srcObject=null;
+    holder.remove();
+  };
+  return {stream,cleanup,sourceType:'screen',overlay:true};
+}
+async function mlProbeIriun(q){
+  const stream=await mlGetCameraStream(q||{width:{ideal:1280},height:{ideal:720}}, '');
+  const track=stream.getVideoTracks()[0];
+  if(!track||!/iriun/i.test(track.label||'')){
+    mlStopTracks(stream);
+    const err=new Error('Iriun Webcam n’est pas la caméra par défaut. Lancez Iriun, connectez le téléphone, puis cliquez sur 🔄 Détecter.');
+    err.name='NotFoundError'; err.iriun=true; throw err;
+  }
+  const ps=track.getSettings?track.getSettings():{};
+  mlIriunDevice={kind:'videoinput',deviceId:ps.deviceId||'',label:track.label||'Iriun Webcam',groupId:ps.groupId||'',probe:true};
+  mlCameraPermission='granted';
+  mlDebugLog('Iriun détectée par sonde getUserMedia : '+(track.label||'')+' ('+(ps.width||'?')+'×'+(ps.height||'?')+')');
+  return stream;
+}
+async function mlGetStream(sourceType, quality, deviceId){
+  const q=quality==='720'?{width:{ideal:1280},height:{ideal:720}}:{width:{ideal:1920},height:{ideal:1080}};
+  if(sourceType==='screen'||sourceType==='screen_iriun'){
+    const display=await mlGetDisplayStream(q);
+    if(sourceType==='screen') return {stream:display,cleanup:null,sourceType:'screen'};
+    let cam=null;
+    try{
+      const overlayId=deviceId||mlIriunDevice?.deviceId||'';
+      cam=overlayId?await mlGetCameraStream({width:{ideal:1280},height:{ideal:720}},overlayId):await mlProbeIriun({width:{ideal:1280},height:{ideal:720}});
+    }catch(e){
+      const err=mlMediaError(e,'camera');
+      mlDebugLog('Iriun overlay indisponible: '+err.name+' — '+err.message);
+      mlLastError=Object.assign({context:'iriun-overlay',at:Date.now()},err);
+      toast('⚠️ Iriun indisponible — écran seul. '+err.message,'err');
+    }
+    if(!cam) return {stream:display,cleanup:null,sourceType:'screen'};
+    return mlComposeScreenIriun(display,cam,quality);
+  }
+  let camId=deviceId;
+  if(sourceType==='iriun'){
+    if(!camId) camId=mlIriunDevice?.deviceId||'';
+    if(!camId){
+      if(mlCameraPermission==='denied'){
+        const err=new Error('Caméra bloquée par le navigateur : autorisez la caméra puis 🔄 Détecter.');
+        err.name='NotAllowedError'; err.iriun=true; throw err;
+      }
+      const stream=await mlProbeIriun(q);
+      stream.getVideoTracks().forEach(t=>{try{t.contentHint='motion';}catch(e){}});
+      return {stream,cleanup:null,sourceType:'camera'};
+    }
+  }
+  const stream=await mlGetCameraStream(q,camId);
+  stream.getVideoTracks().forEach(t=>{try{t.contentHint='motion';}catch(e){}});
+  return {stream,cleanup:null,sourceType:'camera'};
+}
+function mlPickMime(){
+  if(!window.MediaRecorder) return '';
+  const list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm','video/mp4'];
+  try{return list.find(t=>MediaRecorder.isTypeSupported(t))||'';}catch(e){return '';}
+}
+async function submitStartLive(){
+  const sourceType=document.getElementById('live-source-type').value;
+  const quality=document.getElementById('live-quality').value;
+  const deviceId=document.getElementById('live-camera-select').value;
+  const label=document.getElementById('live-label').value.trim();
+  const sceneSelect=document.getElementById('live-scene-select');
+  const sceneId=sceneSelect.value;
+  const sceneName=sceneId?sceneSelect.options[sceneSelect.selectedIndex].text:'';
+  const desc=document.getElementById('live-desc').value.trim();
+  const btn=document.querySelector('#modal-start-live .btn-gold');
+  if(btn){btn.disabled=true;btn.textContent='Connexion…';}
+  let stream=null, got=null;
+  try{
+    got=await mlGetStream(sourceType,quality,deviceId);
+    stream=got.stream;
+    const apiSource=sourceType==='screen_iriun'?'screen':(sourceType==='iriun'?'camera':sourceType);
+    const defaultLabel=sourceType==='screen_iriun'?'Écran + Iriun':sourceType==='iriun'?'Iriun Webcam':sourceType==='screen'?'Partage d’écran':'Caméra';
+    const mime=mlPickMime();
+    const ext=mime.includes('mp4')?'mp4':(mime.includes('ogg')?'ogg':'webm');
+    const d=await api('/api/acting/projects/'+filmId+'/live/start','POST',{
+      sourceType:apiSource,cameraOverlay:!!got.overlay,quality,label:label||defaultLabel,recordingExt:ext,recordingMime:mime,
+      sceneId:sceneId||null,sceneName:sceneName||null,description:desc
+    });
+    if(!d.success){
+      if(got.cleanup) got.cleanup(); else mlStopTracks(stream);
+      mlMsg('❌ '+(d.message||'Impossible de démarrer le live.'));
+      return;
+    }
+    const sid=d.session.id;
+    const b={session:d.session,stream,mime,quality,sse:null,pcs:{},recorder:null,uploadChain:Promise.resolve(),donePromise:null,resolveDone:null,micOn:true,closed:false,cleanup:got.cleanup||null,sourceMode:sourceType,chunkCount:0};
+    mlBroadcasts[sid]=b;
+    if(!document.getElementById('live-card-'+sid)) mlCreateCard(d.session);
+    mlUpdateCard(d.session);
+    mlConnectBroadcaster(sid);
+    mlStartRecorder(sid);
+    closeModal('modal-start-live');
+    toast('🔴 Live démarré — enregistrement automatique activé');
+    await loadLiveStatus();
+    if(window.MediaRecorder===undefined) toast('⚠️ Enregistrement vidéo non supporté par ce navigateur','err');
+  }catch(e){
+    if(got&&got.cleanup) got.cleanup(); else if(stream) mlStopTracks(stream);
+    const err=mlMediaError(e, sourceType==='screen'||sourceType==='screen_iriun'?'screen':'camera');
+    mlLastError=Object.assign({context:sourceType,at:Date.now()},err);
+    mlDebugLog('start '+sourceType+' : '+err.name+' — '+err.message);
+    mlMsg('❌ '+err.message);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='🔴 Lancer →';}
+  }
+}
+
+function mlStartRecorder(sid){
+  const b=mlBroadcasts[sid];
+  if(!b||!window.MediaRecorder) return;
+  const videoBits=b.session.sourceType==='screen'?(b.quality==='1080'?6500000:4000000):(b.quality==='1080'?5000000:3000000);
+  try{
+    const opts={videoBitsPerSecond:videoBits,audioBitsPerSecond:128000};
+    if(b.mime) opts.mimeType=b.mime;
+    const rec=new MediaRecorder(b.stream,opts);
+    b.recorder=rec;
+    b.donePromise=new Promise(res=>{b.resolveDone=res;});
+    b.uploadChain=Promise.resolve();
+    rec.ondataavailable=e=>{
+      if(e.data&&e.data.size>0){
+        const blob=e.data;
+        b.uploadChain=b.uploadChain.then(()=>mlUploadChunk(sid,blob)).catch(err=>console.warn('[Live] chunk',err.message));
+      }
+    };
+    rec.onstop=async()=>{
+      try{
+        await b.uploadChain;
+        await mlFinishRecording(sid);
+      }catch(e){console.warn('[Live] finish',e.message);}
+      finally{if(b.resolveDone) b.resolveDone();}
+    };
+    rec.start(3000);
+  }catch(e){
+    console.warn('[Live] recorder',e.message);
+    toast('⚠️ Enregistrement indisponible : '+e.message,'err');
+  }
+}
+async function mlUploadChunk(sid,blob){
+  const b=mlBroadcasts[sid];
+  if(b) b.chunkCount=(b.chunkCount||0)+1;
+  const fd=new FormData();
+  fd.append('chunk',blob,'chunk.'+(b?.session?.recordingExt||'webm'));
+  const r=await fetch('/api/acting/projects/'+filmId+'/live/'+sid+'/chunk',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+token},
+    body:fd
+  });
+  if(!r.ok) throw new Error('upload '+r.status);
+}
+async function mlFinishRecording(sid){
+  const d=await api('/api/acting/projects/'+filmId+'/live/'+sid+'/recording/finish','POST',{});
+  if(d.success){
+    toast('✅ Enregistrement du live ajouté aux Vidéos');
+    if(document.getElementById('tab-videos')?.classList.contains('active')) loadVideos();
+  }else if(d.message&&d.message!=='Aucun enregistrement'){
+    console.warn('[Live] finish refusé :',d.message);
+  }
+}
+
+function mlConnectBroadcaster(sid){
+  const b=mlBroadcasts[sid];
+  if(!b||b.closed) return;
+  if(b.sse){try{b.sse.close();}catch(e){}}
+  const es=new EventSource('/api/acting/projects/'+filmId+'/multilive/signal?token='+encodeURIComponent(token)+'&role=broadcaster&sessionId='+encodeURIComponent(sid));
+  b.sse=es;
+  es.onopen=()=>mlPost(sid,{type:'broadcaster_ready'});
+  es.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data);}catch(err){return;}
+    if(m.type==='viewer_joined') mlOfferToViewer(sid,m.viewerId);
+    else if(m.type==='answer'){
+      const pc=b.pcs[m.viewerId];
+      if(pc&&pc.signalingState==='have-local-offer') pc.setRemoteDescription({type:'answer',sdp:m.sdp}).catch(()=>{});
+    }else if(m.type==='ice'){
+      const pc=b.pcs[m.from];
+      if(pc&&m.candidate) pc.addIceCandidate(m.candidate).catch(()=>{});
+    }else if(m.type==='viewer_left'){
+      const pc=b.pcs[m.viewerId];
+      if(pc){try{pc.close();}catch(err){} delete b.pcs[m.viewerId];}
+    }
+  };
+  es.onerror=()=>{
+    try{es.close();}catch(e){}
+    b.sse=null;
+    if(!b.closed) setTimeout(()=>{if(mlBroadcasts[sid]===b&&!b.closed) mlConnectBroadcaster(sid);},4000);
+  };
+}
+async function mlOfferToViewer(sid,viewerId){
+  const b=mlBroadcasts[sid];
+  if(!b||!viewerId) return;
+  if(b.pcs[viewerId]){try{b.pcs[viewerId].close();}catch(e){}}
+  const pc=new RTCPeerConnection({iceServers:RTC_ICE});
+  b.pcs[viewerId]=pc;
+  b.stream.getTracks().forEach(t=>pc.addTrack(t,b.stream));
+  pc.onicecandidate=e=>{if(e.candidate) mlPost(sid,{type:'ice',candidate:e.candidate,targetId:viewerId});};
+  pc.onconnectionstatechange=()=>{
+    if(['failed','disconnected','closed'].includes(pc.connectionState)){
+      try{pc.close();}catch(e){}
+      if(b.pcs[viewerId]===pc) delete b.pcs[viewerId];
+    }
+  };
+  try{
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    mlPost(sid,{type:'offer',sdp:offer.sdp,targetId:viewerId});
+  }catch(e){console.warn('[Live] offer',e.message);}
+}
+
+function mlConnectViewer(sid){
+  if(mlViewers[sid]) return;
+  const state={es:null,pc:null,stream:null,viewerId:null,closed:false};
+  mlViewers[sid]=state;
+  const es=new EventSource('/api/acting/projects/'+filmId+'/multilive/signal?token='+encodeURIComponent(token)+'&role=viewer&sessionId='+encodeURIComponent(sid));
+  state.es=es;
+  es.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data);}catch(err){return;}
+    if(m.type==='connected'){
+      state.viewerId=m.viewerId||null;
+    }else if(m.type==='broadcaster_ready'){
+      if(state.viewerId) mlPost(sid,{type:'viewer_request',viewerId:state.viewerId});
+    }else if(m.type==='offer'){
+      mlAnswerOffer(sid,state,m.sdp);
+    }else if(m.type==='ice'){
+      if(state.pc&&m.candidate) state.pc.addIceCandidate(m.candidate).catch(()=>{});
+    }else if(m.type==='broadcaster_gone'){
+      if(state.pc){try{state.pc.close();}catch(err){} state.pc=null;}
+      state.stream=null;
+      const wait=document.getElementById('live-wait-'+sid);
+      if(wait){wait.style.display='flex';wait.textContent='Le diffuseur a coupé ce flux.';}
+    }
+  };
+  es.onerror=()=>{
+    try{es.close();}catch(e){}
+    state.es=null;
+    if(!state.closed&&mlViewers[sid]===state){
+      setTimeout(()=>{
+        if(mlViewers[sid]===state){delete mlViewers[sid]; mlConnectViewer(sid);}
+      },4000);
+    }
+  };
+}
+async function mlAnswerOffer(sid,state,sdp){
+  if(state.pc){try{state.pc.close();}catch(e){}}
+  const pc=new RTCPeerConnection({iceServers:RTC_ICE});
+  state.pc=pc;
+  pc.ontrack=e=>{
+    if(e.streams&&e.streams[0]){
+      state.stream=e.streams[0];
+      mlAttachStream(sid);
+    }
+  };
+  pc.onicecandidate=e=>{
+    if(e.candidate) mlPost(sid,{type:'ice',candidate:e.candidate,targetId:'broadcaster',viewerId:state.viewerId});
+  };
+  pc.onconnectionstatechange=()=>{
+    if(['failed','disconnected','closed'].includes(pc.connectionState)){
+      const wait=document.getElementById('live-wait-'+sid);
+      if(wait) wait.style.display='flex';
+    }
+  };
+  try{
+    await pc.setRemoteDescription({type:'offer',sdp});
+    const answer=await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    mlPost(sid,{type:'answer',sdp:answer.sdp,viewerId:state.viewerId});
+  }catch(e){console.warn('[Live] viewer answer',e.message);}
+}
+function mlCloseViewer(sid){
+  const state=mlViewers[sid];
+  if(!state) return;
+  state.closed=true;
+  if(state.es){try{state.es.close();}catch(e){}}
+  if(state.pc){try{state.pc.close();}catch(e){}}
+  delete mlViewers[sid];
+}
+function mlToggleMic(sid){
+  const b=mlBroadcasts[sid];
+  if(!b) return;
+  const track=b.stream.getAudioTracks()[0];
+  if(!track){toast('Aucun micro sur ce flux','err');return;}
+  track.enabled=!track.enabled;
+  b.micOn=track.enabled;
+  toast(track.enabled?'🎙️ Micro activé':'🔇 Micro coupé');
+  const card=document.getElementById('live-card-'+sid);
+  if(card) mlUpdateCard(b.session);
+}
+async function mlCloseLocal(sid,callServer,refresh=true){
+  const b=mlBroadcasts[sid];
+  if(!b) return;
+  if(b.closing) return;
+  b.closing=true;
+  b.closed=true;
+  if(b.recorder&&b.recorder.state!=='inactive'){
+    try{b.recorder.stop();}catch(e){}
+    if(b.donePromise) await Promise.race([b.donePromise,new Promise(res=>setTimeout(res,8000))]);
+  }
+  if(callServer){
+    try{await api('/api/acting/projects/'+filmId+'/live/stop?sessionId='+encodeURIComponent(sid),'DELETE');}catch(e){}
+  }
+  if(b.sse){try{b.sse.close();}catch(e){}}
+  Object.values(b.pcs).forEach(pc=>{try{pc.close();}catch(e){}});
+  if(b.cleanup){try{b.cleanup();}catch(e){}}
+  mlStopTracks(b.stream);
+  delete mlBroadcasts[sid];
+  const el=document.getElementById('live-card-'+sid);
+  if(el) el.remove();
+  delete mlCards[sid];
+  if(refresh) await loadLiveStatus();
+}
+async function stopLive(sid){
+  if(!confirm('Arrêter ce flux ? L\'enregistrement sera ajouté aux Vidéos.')) return;
+  if(mlBroadcasts[sid]) return mlCloseLocal(sid,true);
+  const d=await api('/api/acting/projects/'+filmId+'/live/stop?sessionId='+encodeURIComponent(sid),'DELETE');
+  if(d.success){toast('⏹ Flux arrêté');loadLiveStatus();}
+  else toast('Erreur : '+(d.message||''),'err');
+}
+
+// ─── Diagnostic live / Iriun ───
+async function mlDebugSnapshot(){
+  const perms={};
+  for(const name of ['camera','microphone']){
+    try{ perms[name]=(await navigator.permissions.query({name})).state; }
+    catch(e){ perms[name]='non interrogeable'; }
+  }
+  let devices=[];
+  try{ devices=await navigator.mediaDevices.enumerateDevices(); }catch(e){ mlDebugLog('debug enumerate: '+e.message); }
+  const mimes=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm','video/mp4']
+    .filter(t=>{try{return window.MediaRecorder&&MediaRecorder.isTypeSupported(t);}catch(e){return false;}});
+  let server=null;
+  if(isDirector||isAdmin){
+    try{ const d=await api('/api/acting/projects/'+filmId+'/live/debug'); server=d.success?d.debug:{error:d.message||'réponse invalide'}; }
+    catch(e){ server={error:e.message}; }
+  }else server='réservé au réalisateur/admin';
+  return {
+    version:'0.65', at:new Date().toISOString(), origin:location.origin,
+    secureContext:window.isSecureContext, visibility:document.visibilityState,
+    permissions:perms,
+    getUserMedia:typeof navigator.mediaDevices?.getUserMedia==='function',
+    getDisplayMedia:typeof navigator.mediaDevices?.getDisplayMedia==='function',
+    mediaRecorder:!!window.MediaRecorder, mimeSupport:mimes,
+    cameraPermission:mlCameraPermission, iriunDetected:!!mlIriunDevice, iriunLabel:mlIriunDevice?.label||null,
+    devices:devices.map(d=>({kind:d.kind,label:d.label||'(nom masqué — accès aux périphériques non autorisé)',deviceId:d.deviceId?d.deviceId.slice(0,8)+'…':''})),
+    broadcasts:Object.entries(mlBroadcasts).map(([id,b])=>({id,sourceMode:b.sourceMode,sourceType:b.session?.sourceType,overlay:!!b.session?.cameraOverlay,recorder:b.recorder?.state||null,chunks:b.chunkCount||0,viewers:Object.keys(b.pcs||{}).length,sse:!!b.sse,micOn:b.micOn})),
+    viewers:Object.entries(mlViewers).map(([id,v])=>({id,pc:v.pc?.connectionState||null,hasStream:!!v.stream})),
+    lastError:mlLastError, server, logs:mlDebugLogs.slice(-25)
+  };
+}
+async function mlDebugRefresh(){
+  const out=document.getElementById('live-debug-output');
+  if(!out) return;
+  out.textContent='Diagnostic en cours…';
+  try{ out.textContent=JSON.stringify(await mlDebugSnapshot(),null,2); }
+  catch(e){ out.textContent='Erreur diagnostic : '+e.message; }
+  mlLoadCameras(false);
+}
+async function mlDebugTestCamera(){
+  const out=document.getElementById('live-debug-output');
+  if(out) out.textContent='Test caméra… autorisez la demande du navigateur si elle apparaît.';
+  try{
+    if(!navigator.mediaDevices?.getUserMedia) throw new Error('getUserMedia indisponible');
+    const sel=document.getElementById('live-camera-select');
+    const id=(mlIriunDevice?.deviceId)||(sel?sel.value:'');
+    const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}:{width:{ideal:1280},height:{ideal:720}},audio:false});
+    const t=s.getVideoTracks()[0];
+    const st=t.getSettings();
+    const label=t.label||'';
+    await new Promise(r=>setTimeout(r,350));
+    const snap=await mlDebugSnapshot();
+    snap.cameraTest={ok:true,label,width:st.width,height:st.height,frameRate:st.frameRate};
+    if(out) out.textContent=JSON.stringify(snap,null,2);
+    mlStopTracks(s);
+    mlLoadCameras(false);
+    toast('✅ Caméra OK : '+(label||'périphérique'));
+  }catch(e){
+    const err=mlMediaError(e,'camera');
+    mlLastError=Object.assign({context:'debug-camera',at:Date.now()},err);
+    mlDebugLog('test caméra : '+err.name+' — '+err.message);
+    if(out) out.textContent='❌ Test caméra : '+err.name+' — '+err.message+'\n\n'+JSON.stringify({lastError:mlLastError,logs:mlDebugLogs.slice(-15)},null,2);
+    toast('❌ Caméra : '+err.message,'err');
+  }
+}
+async function mlDebugTestScreen(){
+  const out=document.getElementById('live-debug-output');
+  if(out) out.textContent='Test partage d’écran… choisissez un écran ou une fenêtre dans le sélecteur.';
+  try{
+    const s=await mlGetDisplayStream({width:{ideal:1920},height:{ideal:1080}});
+    const t=s.getVideoTracks()[0];
+    const st=t.getSettings();
+    await new Promise(r=>setTimeout(r,300));
+    const snap=await mlDebugSnapshot();
+    snap.screenTest={ok:true,label:t.label||'',width:st.width,height:st.height,frameRate:st.frameRate,audioTracks:s.getAudioTracks().length};
+    if(out) out.textContent=JSON.stringify(snap,null,2);
+    mlStopTracks(s);
+    toast('✅ Partage d’écran OK : '+(st.width||'?')+'×'+(st.height||'?'));
+  }catch(e){
+    const err=mlMediaError(e,'screen');
+    mlLastError=Object.assign({context:'debug-screen',at:Date.now()},err);
+    mlDebugLog('test écran : '+err.name+' — '+err.message);
+    if(out) out.textContent='❌ Test partage d’écran : '+err.name+' — '+err.message+'\n\n'+JSON.stringify({lastError:mlLastError,logs:mlDebugLogs.slice(-15)},null,2);
+    toast('❌ Écran : '+err.message,'err');
+  }
+}
+async function mlDebugCopy(){
+  const out=document.getElementById('live-debug-output');
+  if(!out) return;
+  try{
+    await navigator.clipboard.writeText(out.textContent);
+    toast('📋 Rapport copié');
+  }catch(e){
+    const range=document.createRange(); range.selectNodeContents(out);
+    const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    try{document.execCommand('copy');toast('📋 Rapport copié');}catch(e2){toast('Copie impossible — sélectionnez le texte','err');}
+  }
+}
+
+// Si l'onglet se ferme ou recharge : sauvegarde ce qui est déjà arrivé et coupe le flux.
+window.addEventListener('pagehide',()=>{
+  const ids=Object.keys(mlBroadcasts);
+  if(!ids.length) return;
+  const H={Authorization:'Bearer '+token};
+  ids.forEach(sid=>{
+    try{
+      fetch('/api/acting/projects/'+filmId+'/live/'+sid+'/recording/finish',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:'{}',keepalive:true}).catch(()=>{});
+      fetch('/api/acting/projects/'+filmId+'/live/stop?sessionId='+encodeURIComponent(sid),{method:'DELETE',headers:H,keepalive:true}).catch(()=>{});
+    }catch(e){}
+  });
+});
+
+// ─── STATISTIQUES ───
+async function loadStats(){
+  const d = await api('/api/acting/projects/'+filmId+'/stats');
+  const el = document.getElementById('stats-content');
+  if(!d.success){el.innerHTML='<div style="color:#f87171">Erreur chargement stats.</div>';return;}
+  const s = d.stats;
+  const taskPct = s.tasks>0?Math.round(s.tasksDone/s.tasks*100):0;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem">
+      ${[
+        ['🎭','Acteurs',s.actors,'rgba(220,160,30,.1)','#dca01e'],
+        ['👥','Personnages',s.characters,'rgba(96,165,250,.1)','#60a5fa'],
+        ['🎬','Scènes',s.scenes,'rgba(167,139,250,.1)','#a78bfa'],
+        ['📝','Scripts',s.scripts,'rgba(74,222,128,.1)','#4ade80'],
+        ['✅','Tâches',s.tasks,'rgba(248,196,113,.1)','#f8c471'],
+        ['📢','Annonces',s.announcements,'rgba(251,113,133,.1)','#fb7185'],
+        ['📩','Candidatures',s.applications,'rgba(34,211,238,.1)','#22d3ee'],
+        ['📅','Rendez-vous',s.appointments,'rgba(167,139,250,.1)','#a78bfa'],
+      ].map(([icon,label,val,bg,color])=>`<div style="background:${bg};border:1px solid ${color}33;border-radius:12px;padding:.85rem;text-align:center">
+        <div style="font-size:1.4rem;margin-bottom:.25rem">${icon}</div>
+        <div style="font-size:1.3rem;font-weight:800;color:${color}">${val}</div>
+        <div style="font-size:.68rem;color:#64748b;margin-top:.15rem">${label}</div>
+      </div>`).join('')}
+    </div>
+    ${s.tasks>0?`<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1rem">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+        <span style="font-size:.78rem;font-weight:700;color:#f1f5f9">Avancement des tâches</span>
+        <span style="font-size:.78rem;color:#64748b">${s.tasksDone}/${s.tasks}</span>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:999px;height:8px;overflow:hidden">
+        <div style="background:linear-gradient(90deg,#4ade80,#22d3ee);height:100%;width:${taskPct}%;border-radius:999px;transition:width .4s"></div>
+      </div>
+      <div style="font-size:.72rem;color:#64748b;margin-top:.4rem">${taskPct}% terminé</div>
+    </div>`:``}
+    <div style="margin-top:.75rem;font-size:.72rem;color:#334155">📅 Créé le ${new Date(s.createdAt).toLocaleDateString('fr-FR')} · Dernière mise à jour : ${new Date(s.updatedAt).toLocaleDateString('fr-FR')}</div>
+  `;
+}
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

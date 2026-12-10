@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skypointy — URLs de postback (copier/coller)</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c30; --border:#262c4a; --txt:#e8eaf6;
+    --mut:#9aa3c7; --acc:#4c6ef5; --ok:#2fb463; --code:#101426;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;padding:32px 16px;min-height:100vh}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:22px;margin-bottom:6px}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:22px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs a{text-decoration:none;color:var(--mut);border:1px solid var(--border);background:var(--card);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600}
+  .tabs a.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  #tabs{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+  #tabs .glabel{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px;font-weight:700}
+  #tabs .ghint{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);opacity:.85}
+  .ctrtag{font-size:11px;padding:3px 8px;border-radius:99px;background:#2a2333;color:#e0b775;font-weight:700;margin-left:8px}
+  .callout{background:#1c2338;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px}
+  .lbl{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:12px}
+  .badge{font-size:11px;padding:3px 8px;border-radius:99px;background:#233;color:#8fd3a0}
+  .badge.prod{background:#2a2333;color:#d3a08f}
+  .row{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+  code{flex:1;background:var(--code);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;word-break:break-all;color:#c9d2f5;user-select:all}
+  button{cursor:pointer;border:none;border-radius:8px;padding:0 16px;font-weight:600;background:var(--acc);color:#fff;white-space:nowrap;transition:transform .06s}
+  button:active{transform:scale(.96)}
+  button.copied{background:var(--ok)}
+  .note{color:var(--mut);font-size:13px;line-height:1.7}
+  .note b{color:var(--txt)}
+  .table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  .table th,.table td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  .table th{background:#141830;color:var(--mut);font-weight:600}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">📋 Skypointy — URLs de postback</h1>
+  <p class="sub" id="sub">Cliquez sur <b>Copier</b> pour copier une URL.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  URLs de postback par partenaire — AUCUN secret ici (placeholders
+//  uniquement, les clés restent dans .env / les secrets Replit).
+//  Remplacer PUBLIC par l'URL publique réelle du déploiement.
+// ═══════════════════════════════════════════════════════════════
+const PUBLIC = "https://script-project--interwineskydev.replit.app";
+const LOCAL  = "http://localhost:3000";
+
+const PARTNERS = {
+  theoremreach: {
+    name: "TheoremReach", icon: "🎯", logo: "TR",
+    tagline: "Callback + webhook + 6 pages de redirection (validation HMAC SHA-1, idempotence par tx_id).",
+    note: "Le hash SHA-1 de l'URL (avec votre Secret Key) est vérifié à chaque callback — hash invalide = aucun crédit. Un même tx_id n'est crédité qu'une seule fois. Les paramètres (reward, currency, user_id, tx_id, hash, cancellation, screenout, profiler, offer, offer_name, ip, offer_id, placement_id, transaction_id, buyer_id…) sont ajoutés automatiquement par TheoremReach à votre URL de rappel.",
+    urls: [
+      { label: "Reward Callback — panel TheoremReach → Reward Callback", value: "{PUB}/api/skypointy/theoremreach/reward?user_id={user_id}&tx_id={tx_id}&reward={reward}&offer_id={offer_id}&ip={ip}" },
+      { label: "Event Webhook — panel → Event Callback", value: "{PUB}/api/skypointy/theoremreach/event" },
+    ],
+    redirects: [
+      { label: "Redirection par défaut", value: "{PUB}/skypointy/theoremreach/default?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&reward={reward}&ip={ip}" },
+      { label: "Sondage terminé (succès)", value: "{PUB}/skypointy/theoremreach/success?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&reward={reward}&ip={ip}" },
+      { label: "Récompense partielle (screenout=1)", value: "{PUB}/skypointy/theoremreach/partial?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&reward={reward}&ip={ip}" },
+      { label: "Disqualifié (disqualified)", value: "{PUB}/skypointy/theoremreach/disqualified?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&ip={ip}" },
+      { label: "Quota plein (quota-full)", value: "{PUB}/skypointy/theoremreach/quota-full?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&ip={ip}" },
+      { label: "Terminaison sécurité (security)", value: "{PUB}/skypointy/theoremreach/security?user_id={user_id}&external_transaction_id={session_id}&offer_id={offer_id}&ip={ip}" },
+    ],
+    table: [
+      ["Récompense", "Montant en monnaie de l'application (points) — {reward}"],
+      ["Devise", "Montant en USD payé pour la transaction — {reward_amount_in_dollars}"],
+      ["user_id", "Identifiant Skypointy de l'utilisateur ({user_id})"],
+      ["tx_id", "Identifiant unique de transaction TheoremReach — un crédit par tx_id"],
+      ["hash", "HMAC SHA-1 de l'URL (Secret Key) — validé côté serveur"],
+      ["transaction_id", "Facultatif — votre ID (iframes Web / entrée directe) : {external_transaction_id}"],
+      ["ip", "IP réelle de l'utilisateur ({ip}) — jamais 127.0.0.1 (correction theoremIp)"],
+      ["cancellation", "= true → annulation (retrait des points déjà crédités)"],
+      ["screenout", "1 = vrai → récompense partielle"],
+    ],
+  },
+  cpx: {
+    name: "CPX Research", icon: "📋", logo: "CP",
+    tagline: "Compte normal — Currency Factor 45 / bonus 15 : le membre touche 45 % (1 $ = 45 pts), bonus 15 pts/$. Postback complet : finalisation, bonus et annulations (hash md5(trans_id − secret)).",
+    rate: "Mode normal : 45 % du revenu publisher versés au membre (1 $ → 45 pts), 55 % conservés par Skypointy ; type=bonus → 15 pts/$ (15 %). Les facteurs 45/15 du panel CPX ne servent qu'à l'affichage CPX : le serveur applique la part sur amount_usd, sans seconde conversion.",
+    note: "Le hash md5(trans_id − secure_hash) est vérifié à chaque callback (hash invalide = aucun crédit) ; repli : IP whitelist CPX (188.40.3.73, 2a01:4f8:d0a:30ff::2, 157.90.97.92). Un même trans_id n'est crédité qu'une seule fois ; status=2 → retrait automatique des points déjà crédités.",
+    urls: [
+      { label: "URL principale de publication — panel → Postback Settings", value: "{PUB}/api/skypointy/cpx/reward?status={status}&trans_id={trans_id}&user_id={user_id}&subid_1={subid_1}&subid_2={subid_2}&amount_local={amount_local}&amount_usd={amount_usd}&offer_id={offer_id}&hash={secure_hash}&ip_click={ip_click}&type={type}" },
+      { label: "URL de redirection (Expert) — panel → Paramètres de redirection", value: "https://offers.cpx-research.com/index.php?app_id={app_id}&ext_user_id={ext_user_id}&secure_hash={secure_hash}&subid_1={subid_1}&subid_2={subid_2}&cpx_message_id={message_id}" },
+    ],
+    table: [
+      ["Filtre d'URL de publication Postback", "Même URL que la principale — reçoit type={type} (sortie / finalisation / bonus)"],
+      ["Bonus/Évaluation Postback", "Même URL — type=bonus : {amount_usd} × 15 % (facteur bonus 15) = 15 pts/$"],
+      ["Événement d'URL de publication annulé", "Même URL — CPX renvoie status=2 avec le même {trans_id} → points retirés automatiquement"],
+      ["hash", "md5(trans_id − secure_hash) — validé côté serveur"],
+      ["amount_usd", "Montant en USD (prioritaire) — crédité à 45 pts/$ (45 %) ; type=bonus → 15 pts/$ (15 %)"],
+      ["status", "1 = terminé · 2 = annulé (second postback après détection de fraude, 15-60 j)"],
+    ],
+  },
+  wannads: {
+    name: "Wannads", icon: "🎁", logo: "WN",
+    tagline: "Postback Reward App (signature MD5, idempotence obligatoire — Wannads retente jusqu'à 5×).",
+    note: "Réponse attendue : « OK » (ou « 1 ») sinon Wannads retente jusqu'à 5 fois avec le MÊME transaction_id → l'anti-doublon du ledger est obligatoire (déjà en place). Signature MD5(user_id + transaction_id + reward + SECRET) vérifiée — signature invalide = aucun crédit. status = « credited » (crédit) ou « rejected » (annulation, même transaction_id → retrait des points).",
+    urls: [
+      { label: "Postback Reward App — panel Wannads → Postback", value: "{PUB}/api/skypointy/wannads/postback?user_id={user_id}&transaction_id={transaction_id}&reward={reward}&status={status}&offer_id={offer_id}&offer_name={offer_name}&payout={payout}&ip={ip}&aff_sub={aff_sub}&signature={signature}" },
+    ],
+    table: [
+      ["user_id", "Identifiant Skypointy de l'utilisateur ({user_id})"],
+      ["transaction_id", "ID unique de transaction — un crédit par ID"],
+      ["reward", "Montant calculé par Wannads (référence) — le crédit réel utilise {payout} en USD"],
+      ["status", "credited = crédit · rejected = annulation"],
+      ["signature", "md5(user_id + transaction_id + reward + SECRET) — validée côté serveur"],
+      ["payout", "Payout en dollars → converti par la conversion centrale Skypointy"],
+      ["aff_sub", "Restitué tel quel — contient le user_id (double filet d'attribution)"],
+    ],
+  },
+  rapidoreach: {
+    name: "RapidoReach", icon: "🛍️", logo: "RR",
+    tagline: "Callback S2S (txnHash md5, reversal cmd=R, réponse 1/0) + whitelist IP.",
+    note: "RapidoReach ajoute lui-même ses paramètres à l'URL (cmd, userId, endUserId, amt, status, offerHash, currencyAmt, transactionId, txnHash, currencyName, offerType, deviceType…). txnHash = md5(transactionId + AppSecret) vérifié — hash invalide = réponse 0. Réponse attendue : « 1 » (traité) ou « 0 » (à re-tenter, max 3×). cmd=R (reconciliation/reversal) → retrait automatique des points. Whitelist IP recommandée : 161.97.78.55, 173.212.227.149, 75.119.139.250, 75.119.139.251. ⚙️ Le paramètre {currencyAmt} est le payout déjà converti en points par RapidoReach — réglez la conversion du panel RapidoReach sur 45 pts pour 1 $ pour que le crédit corresponde à la règle du site (sinon le montant reçu est crédité tel quel).",
+    urls: [
+      { label: "Callback — panel RapidoReach → Apps → Callback", value: "{PUB}/api/skypointy/rapidoreach/reward" },
+    ],
+    table: [
+      ["cmd", "C = complete (crédit) · F = screenout (partiel) · P = overquota (aucun crédit) · R = reversal (retrait)"],
+      ["endUserId", "Identifiant Skypointy de l'utilisateur"],
+      ["transactionId", "ID unique — un crédit par ID"],
+      ["txnHash", "md5(transactionId + AppSecret) — validé côté serveur"],
+      ["offerHash", "md5(transactionId + AppKey) — validé côté serveur"],
+      ["currencyAmt", "Payout déjà converti en monnaie virtuelle (crédité tel quel)"],
+      ["amt", "Montant en USD (utilisé si currencyAmt absent — crédité à 45 pts/$)"],
+    ],
+  },
+
+  // ═══════════════════════════════════════════════════════════
+  //  MODE CONTRIBUTEUR (CTR) — comptes partenaires DÉDIÉS (CTR_…).
+  //  URL de postback DIFFÉRENTE de celle du mode normal : à coller dans le
+  //  compte CTR correspondant. La récompense est créditée à la part du
+  //  contributeur (10 % par défaut), au centième de point : 1 $ = 10 pts.
+  // ═══════════════════════════════════════════════════════════
+  "ctr-cpx": {
+    group: "ctr",
+    name: "CPX Research — CTR", icon: "📋", logo: "CP",
+    tagline: "Compte CPX contributeur (CTR_CPX_APP_ID) — Currency Factor 10 / bonus 10 : part 10 %, soit 1 $ généré = 10 pts.",
+    keys: ["CTR_CPX_APP_ID", "CTR_CPX_API_KEY", "CTR_CPX_SECRET_KEY"],
+    rate: "Part contributeur : 10 % du revenu (1 $ → 10 pts, 90 % conservés par Skypointy), calculée en entiers — 0,35 $ = 3,5 pts, 0,01 $ = 0,1 pt. type=bonus → 10 pts/$ (facteur bonus 10), jamais une seconde conversion.",
+    note: "Cette URL est réservée au COMPTE CTR : sur le compte CPX du mode normal, laissez /api/skypointy/cpx/reward. Le hash md5(trans_id − CTR_CPX_SECRET_KEY) est vérifié ; hash absent + IP hors whitelist = aucun crédit. Les deux comptes étant séparés, un même trans_id envoyé à l'URL normale ne touche pas l'URL CTR (et inversement) : aucun double crédit possible.",
+    urls: [
+      { label: "URL principale de publication — compte CPX CTR → Postback Settings", value: "{PUB}/api/skypointy/ctr/cpx/reward?status={status}&trans_id={trans_id}&user_id={user_id}&subid_1={subid_1}&subid_2={subid_2}&amount_local={amount_local}&amount_usd={amount_usd}&offer_id={offer_id}&hash={secure_hash}&ip_click={ip_click}&type={type}" },
+    ],
+    table: [
+      ["user_id / subid_1", "Identifiant Skypointy du contributeur — obligatoire"],
+      ["trans_id", "Identifiant unique CPX — un crédit par trans_id"],
+      ["amount_usd", "Montant en USD → part de 10 % créditée en points (bonus : 10 pts/$)"],
+      ["hash", "md5(trans_id − CTR_CPX_SECRET_KEY) — validé côté serveur"],
+      ["status", "1 = terminé · 2 = annulé (retrait automatique des points de la part)"],
+      ["type", "sortie / finalisation / bonus — type=bonus applique le facteur bonus (10 pts/$ en CTR)"],
+    ],
+  },
+  "ctr-theoremreach": {
+    group: "ctr",
+    name: "TheoremReach — CTR", icon: "🎯", logo: "TR",
+    tagline: "Compte TheoremReach du programme contributeur (CTR_THEOREMREACH_APP_ID) — part 10 % : 1 $ = 10 pts.",
+    keys: ["CTR_THEOREMREACH_API_KEY", "CTR_THEOREMREACH_SECRET_KEY", "CTR_THEOREMREACH_APP_ID"],
+    rate: "Part contributeur : 10 % du revenu — 1 $ = 10 pts, montants fractionnaires conservés au centième de point.",
+    note: "Sur le compte TheoremReach CTR, collez CETTE URL (la version /api/skypointy/theoremreach/reward crédite au taux plein et n'est pas prévue pour les contributeurs). Le hash HMAC-SHA1 est recalculé avec CTR_THEOREMREACH_SECRET_KEY : hash invalide = aucun crédit, aucun point écrit dans le grand livre. Idempotence par tx_id. ⚠️ Le mur TheoremReach du mode contributeur a besoin de CTR_THEOREMREACH_PLACEMENT_ID : le compte CTR étant distinct du compte normal, son placement id diffère (à copier depuis le panel TheoremReach de ce compte).",
+    urls: [
+      { label: "Reward Callback — compte TheoremReach CTR → Reward Callback", value: "{PUB}/api/skypointy/ctr/theoremreach/reward?user_id={user_id}&tx_id={tx_id}&reward={reward}&offer_id={offer_id}&ip={ip}" },
+    ],
+    table: [
+      ["user_id", "Identifiant Skypointy du contributeur — obligatoire"],
+      ["tx_id", "Identifiant unique TheoremReach — un crédit par tx_id"],
+      ["reward / reward_amount_in_dollars", "Montant en USD → part de 10 % créditée en points"],
+      ["hash", "HMAC SHA-1 de l'URL avec CTR_THEOREMREACH_SECRET_KEY — validé côté serveur"],
+      ["cancellation", "= true → annulation (retrait des points de la part)"],
+      ["screenout", "1 = vrai → récompense partielle (part calculée sur le montant reçu)"],
+    ],
+  },
+};
+
+const PROD_DOMAIN = "script-project--interwineskydev.replit.app";
+const LOCAL_DOMAIN = "localhost:3000";
+
+function expand(u, host) {
+  return u.replace(/\{PUB\}/g, host);
+}
+function localOf(u) {
+  // Même URL sur localhost : remplace le domaine de production si présent.
+  if (u.includes(PROD_DOMAIN)) return u.replace(PROD_DOMAIN, LOCAL_DOMAIN);
+  if (u.startsWith("http")) return u; // URL externe (ex. offers.cpx-research.com) inchangée
+  return u.replace(LOCAL_DOMAIN, LOCAL_DOMAIN);
+}
+
+function renderTabs(current) {
+  // Deux familles distinctes : le mode normal (taux plein) et le mode contributeur
+  // (comptes CTR_…, part 10 %). Chaque famille a SES URL de postback.
+  const groups = [
+    ["normal", "Mode normal", "Currency Factor 45 / bonus 15 — 1 $ = 45 pts (45 %)"],
+    ["ctr", "Mode contributeur (CTR)", "Currency Factor 10 / bonus 10 — part 10 %, 1 $ = 10 pts"],
+  ];
+  document.getElementById("tabs").innerHTML = groups.map(([g, label, hint]) => {
+    const items = Object.entries(PARTNERS).filter(([, p]) => (p.group || "normal") === g);
+    if (!items.length) return "";
+    return `<div><div class="glabel">${esc(label)} <span class="ghint">· ${esc(hint)}</span></div><div class="tabs">${items.map(([id, p]) =>
+      `<a href="/skypointy/postbacks.html?p=${id}" class="${id === current ? "on" : ""}">${p.icon} ${esc(p.name)}</a>`
+    ).join("")}</div></div>`;
+  }).join("");
+}
+
+function copyRow(btnId, text) {
+  const btn = document.getElementById(btnId);
+  let ok = false;
+  function done(okk) {
+    if (ok) return;
+    ok = okk;
+    const old = btn.textContent;
+    btn.textContent = okk ? "✅ Copié !" : "❌ Erreur";
+    btn.classList.toggle("copied", okk);
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => fallback());
+    } else { fallback(); }
+  } catch (e) { fallback(); }
+  function fallback() {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const okk = document.execCommand("copy");
+      ta.remove();
+      done(okk);
+    } catch (e2) { done(false); }
+  }
+}
+
+function render(current) {
+  const p = PARTNERS[current];
+  if (!p) { document.getElementById("content").innerHTML = '<div class="card"><b>Partenaire inconnu.</b> <a href="/skypointy/postbacks.html?p=theoremreach">Voir TheoremReach</a></div>'; return; }
+  document.getElementById("title").innerHTML = `${p.icon} ${esc(p.name)} — URLs de postback${p.group === "ctr" ? '<span class="ctrtag">MODE CONTRIBUTEUR</span>' : ""}`;
+  document.getElementById("sub").innerHTML = `Cliquez sur <b>Copier</b> pour copier une URL. ${p.tagline}`;
+  renderTabs(current);
+
+  const rowHtml = (u, i) => {
+    const prod = expand(u.value, PUBLIC);
+    const loc = localOf(prod);
+    return `<div class="row"><code>${esc(prod)}</code><button id="cp-${i}" data-txt="${esc(prod)}">Copier</button></div>` +
+      (loc !== prod ? `<div class="row"><code>${esc(loc)}</code><button id="cl-${i}" data-txt="${esc(loc)}">Copier</button></div>` : "");
+  };
+
+  const cards = [];
+  cards.push(`<div class="card"><div class="lbl"><span>🌐</span> Production (Replit)</div>${p.urls.map((u, i) => `<div class="lbl" style="font-weight:600;color:var(--mut);font-size:13px;margin:14px 0 8px">${esc(u.label)}</div>${rowHtml(u, i)}`).join("")}</div>`);
+
+  if (p.redirects && p.redirects.length) {
+    cards.push(`<div class="card"><div class="lbl"><span>🔀</span> Redirections (panel → Redirect URLs)</div>${p.redirects.map((u, i) => `<div class="lbl" style="font-weight:600;color:var(--mut);font-size:13px;margin:14px 0 8px">${esc(u.label)}</div>${rowHtml(u, 100 + i)}`).join("")}</div>`);
+  }
+
+  cards.push(`<div class="card"><div class="lbl"><span>📋</span> Paramètres transmis / où coller quoi</div>
+    <table class="table">${p.table.map(([k, v]) => `<tr><td style="white-space:nowrap;font-weight:600">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table></div>`);
+
+  if (p.keys && p.keys.length) {
+    cards.push(`<div class="card"><div class="lbl"><span>🔐</span> Variables serveur utilisées (noms seulement)</div>
+      <p class="note">Ces variables sont lues sur le serveur (jamais exposées au navigateur) :</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px">${p.keys.map((k) => `<code style="flex:0 0 auto">${esc(k)}</code>`).join("")}</div>
+      <p class="note" style="margin-top:10px"><b>Réponse attendue du serveur :</b> <code style="display:inline-block;padding:2px 6px">{"status":"ok","result":"credited"}</code> — ou <code style="display:inline-block;padding:2px 6px">bad_hash</code> / <code style="display:inline-block;padding:2px 6px">duplicate</code>. Si le compte CTR n'est pas configuré, la route répond <b>HTTP 503</b> au lieu de créditer.</p>
+    </div>`);
+  }
+
+  cards.push(`<div class="card"><div class="lbl"><span>💡</span> Notes</div>
+    <p class="note callout"><b>💰 ${p.rate ? esc(p.rate) : "Récompense utilisateur : 1 $ = 100 points virtuels."}</b>${p.rate ? "" : " Le montant en USD reçu au postback ({amount_usd} / {amount} / {payout} / {currency}) est crédité à ce taux pour l'utilisateur (marge Skyfactory incluse)."}</p>
+    ${p.group === "ctr" ? '<p class="note callout"><b>🧮 Calcul exact :</b> la part est calculée en arithmétique entière (taux en centièmes, part en centièmes de pourcent, arrondi au centième de point). Aucun souci de virgule : <code style="display:inline-block;padding:2px 6px">1 $ → 10 pts</code> (bonus : 10 pts aussi), quelle que soit la locale du serveur ou du navigateur.</p>' : ""}
+    <p class="note">${esc(p.note)}</p>
+    <p class="note" style="margin-top:10px"><b>⚠️ Localhost :</b> les serveurs des réseaux appellent l'URL <b>production</b> depuis Internet — <code>localhost</code> ne recevra pas de vrais postbacks. En local, simulez avec curl en générant la signature attendue.</p></div>`);
+
+  document.getElementById("content").innerHTML = cards.join("");
+
+  document.querySelectorAll("button[data-txt]").forEach((b) => {
+    b.addEventListener("click", () => copyRow(b.id, b.dataset.txt));
+  });
+}
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+const p = new URLSearchParams(location.search).get("p") || "theoremreach";
+
+// Documentation interne d'intégration : réservée à l'administration. Un membre
+// qui ouvre l'URL directement (sans passer par l'admin) n'obtient que ce refus.
+const ADMIN_ROLES = ["admin", "superadmin", "builder"];
+function deny() {
+  document.getElementById("title").textContent = "🔒 Documentation réservée à l'administration";
+  document.getElementById("sub").textContent = "Les URL de postback des partenaires ne sont visibles que par les administrateurs.";
+  document.getElementById("tabs").innerHTML = "";
+  document.getElementById("content").innerHTML = '<div class="card"><b>Accès refusé.</b> Cette page est réservée à l\'administration. <a href="/skypointy/">Retour à Skypointy</a></div>';
+}
+async function gate() {
+  const token = new URLSearchParams(location.search).get("token") || localStorage.getItem("token") || "";
+  if (!token) return deny();
+  try {
+    const r = await fetch("/api/skypointy/me", { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) return deny();
+    const me = await r.json();
+    const role = (me && me.user && me.user.role) || "user";
+    if (!ADMIN_ROLES.includes(role)) return deny();
+  } catch (e) { return deny(); }
+  render(p);
+}
+gate();
+</script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

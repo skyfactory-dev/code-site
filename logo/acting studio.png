@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dca01e"/>
+      <stop offset="100%" stop-color="#92640c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#06030a"/>
+  <!-- clapperboard body -->
+  <rect x="10" y="24" width="44" height="30" rx="4" fill="#1a1020"/>
+  <rect x="10" y="24" width="44" height="30" rx="4" fill="none" stroke="#dca01e" stroke-width="1.5" opacity=".5"/>
+  <!-- clapperboard top bar -->
+  <rect x="10" y="16" width="44" height="10" rx="4" fill="url(#g)"/>
+  <!-- stripe pattern on top bar -->
+  <clipPath id="clip"><rect x="10" y="16" width="44" height="10" rx="4"/></clipPath>
+  <g clip-path="url(#clip)">
+    <rect x="10" y="16" width="6" height="10" fill="#06030a" opacity=".5"/>
+    <rect x="22" y="16" width="6" height="10" fill="#06030a" opacity=".5"/>
+    <rect x="34" y="16" width="6" height="10" fill="#06030a" opacity=".5"/>
+    <rect x="46" y="16" width="6" height="10" fill="#06030a" opacity=".5"/>
+  </g>
+  <!-- film frame lines -->
+  <rect x="16" y="30" width="32" height="18" rx="2" fill="#dca01e" opacity=".08"/>
+  <line x1="16" y1="37" x2="48" y2="37" stroke="#dca01e" stroke-width=".8" opacity=".3"/>
+  <line x1="16" y1="44" x2="48" y2="44" stroke="#dca01e" stroke-width=".8" opacity=".3"/>
+  <!-- play triangle -->
+  <polygon points="27,32 27,46 41,39" fill="#dca01e" opacity=".85"/>
+  <!-- hinge -->
+  <circle cx="14" cy="21" r="2.5" fill="#92640c"/>
+</svg>
