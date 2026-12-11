@@ -4663,9 +4663,7 @@ persistenceReadyPromise.then(() => {
   purgeBannedAccounts();
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[Server] Serveur démarré sur le port ${PORT}`);
-  });
-});
+    // Conserve ici tout ton callback et tes logs existants.
 
   console.log("");
   console.log("╔══════════════════════════════════════════════════════╗");
