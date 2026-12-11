@@ -42,9 +42,9 @@ app.use("/api/mail/inbound", (req, res, next) => {
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(
-  cors({ origin: "*", methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }),
+  cors({ origin: "*splat", methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }),
 );
-app.options("*", cors());
+app.options("*splat", cors());
 // Prevent search engines from indexing private panels and API responses.
 // Public marketing pages keep the default index/follow behavior.
 app.use((req, res, next) => {
