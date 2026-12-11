@@ -1,4 +1,4 @@
-const { httpServerHandler } = require('cloudflare:node');
+
 
 const express = require("express");
 const fs = require("fs");
@@ -7473,4 +7473,4 @@ app.get("/api/acting/app-version", (req, res) => {
 });
 
 
-      module.exports = { default: httpServerHandler({ port: 3000 }) };
+      
