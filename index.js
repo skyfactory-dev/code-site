@@ -1,4 +1,5 @@
-import { httpServerHandler } from 'cloudflare:workers';
+const { httpServerHandler } = require('cloudflare:node');
+
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -7472,6 +7473,4 @@ app.get("/api/acting/app-version", (req, res) => {
 });
 
 
-      // Export obligatoire pour Cloudflare Workers :
-
-export default httpServerHandler({ port: 3000 });
+      module.exports = { default: httpServerHandler({ port: 3000 }) };
