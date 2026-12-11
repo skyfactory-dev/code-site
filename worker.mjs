@@ -1,12 +1,13 @@
 import { httpServerHandler } from 'cloudflare:node';
 
-let handler = null;
+let loaded = false;
+const handler = httpServerHandler({ port: 3000 });
 
 export default {
   async fetch(request, env, ctx) {
-    if (!handler) {
+    if (!loaded) {
       await import('./index.js');
-      handler = httpServerHandler({ port: 3000 });
+      loaded = true;
     }
     return handler.fetch(request, env, ctx);
   }
