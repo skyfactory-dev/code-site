@@ -9,8 +9,6 @@ __filename = "'/tmp/index.js'"
 
 [assets]
 directory = "./page"
-binding = "ASSETS"
-run_worker_first = true
 
 [alias]
 playwright = "./empty.js"
