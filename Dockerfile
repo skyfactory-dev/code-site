@@ -1,12 +1,19 @@
+
 FROM node:20-slim
 
 WORKDIR /app
 
-# Installe les outils de compilation de base au cas où un paquet en aurait besoin
-RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
+# Outils de compilation
+RUN apt-get update && apt-get install -y python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Utiliser le registre officiel npm
+RUN npm config set registry https://registry.npmjs.org/
 
 COPY package*.json ./
-RUN npm install --omit=dev --legacy-peer-deps
+
+# Installer les dépendances
+RUN npm install --omit=dev --legacy-peer-deps --registry=https://registry.npmjs.org/
 
 COPY . .
 
