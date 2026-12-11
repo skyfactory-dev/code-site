@@ -15,6 +15,30 @@ const roles = require("./services/roles");
 const acttd = require("./services/acttd");
 
 const app = express();
+let workerStartupPromise = null;
+
+// Sur Workers, le serveur écoute dès le chargement du module.
+// Les routes attendent la restauration de la base cloud.
+app.use((req, res, next) => {
+  if (!workerStartupPromise) {
+    return res.status(503).json({
+      success: false,
+      message: "Serveur en cours d'initialisation"
+    });
+  }
+
+  workerStartupPromise
+    .then(() => next())
+    .catch((err) => {
+      console.error("[Startup] Erreur initialisation :", err);
+      if (!res.headersSent) {
+        res.status(503).json({
+          success: false,
+          message: "Initialisation du serveur impossible"
+        });
+      }
+    });
+});
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
 // équipes/membres complets (ex. bracket 256 équipes) → le défaut Express (100 kb)
 // renvoyait 413 PayloadTooLargeError et la sync échouait silencieusement.
@@ -4658,12 +4682,16 @@ app.get("/api/skybot/me/stats", requireAuth, (req, res) => {
 
 // ══════════════════════════════════════════════════════
 //  DÉMARRAGE
-// ══════════════════════════════════════════════════════
-persistenceReadyPromise.then(() => {
+// ══════════════════════════════════════════════════════workerStartupPromise = persistenceReadyPromise.then(() => {
   purgeBannedAccounts();
+  console.log("✅ Initialisation terminée : serveur prêt");
+});
 
-  app.listen(PORT, "0.0.0.0", () => {
-    // Conserve ici tout ton callback et tes logs existants.
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("✅ Express connecté à Cloudflare Workers");
+  console.log(`📡 Port : ${PORT}`);
+  console.log(`👥 Utilisateurs : ${db.users.length}`);
+});
 
   console.log("");
   console.log("╔══════════════════════════════════════════════════════╗");
