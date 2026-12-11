@@ -5,3 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "./page"
+
+[alias]
+playwright = "./empty.js"
+
