@@ -107,8 +107,7 @@ app.get('/logo/*name', (req, res) => {
   }
 });
 console.log("[Server] 📁 Dossier statique : page/");
-
-const PORT = app.listen(3000);
+const PORT = Number(process.env.PORT || 3000);
 const DB_PATH = "database.json";
 const ACTING_DB_PATH = "acting-database.json";
 const PERSISTENT_STORE_TABLE = "app_json_store";
@@ -4660,12 +4659,13 @@ app.get("/api/skybot/me/stats", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  DÉMARRAGE
 // ══════════════════════════════════════════════════════
-// Démarrer uniquement après restauration des bases depuis PostgreSQL.
 persistenceReadyPromise.then(() => {
-  // Bases restaurées : on retire tout compte banni avant d'ouvrir le serveur.
   purgeBannedAccounts();
+
   app.listen(PORT, "0.0.0.0", () => {
-  const base = (process.env.SERVER_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+    console.log(`[Server] Serveur démarré sur le port ${PORT}`);
+  });
+});
 
   console.log("");
   console.log("╔══════════════════════════════════════════════════════╗");
