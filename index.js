@@ -4682,7 +4682,9 @@ app.get("/api/skybot/me/stats", requireAuth, (req, res) => {
 
 // ══════════════════════════════════════════════════════
 //  DÉMARRAGE
-// ══════════════════════════════════════════════════════workerStartupPromise = persistenceReadyPromise.then(() => {
+// ══════════════════════════════════════════════════════
+
+workerStartupPromise = persistenceReadyPromise.then(() => {
   purgeBannedAccounts();
   console.log("✅ Initialisation terminée : serveur prêt");
 });
