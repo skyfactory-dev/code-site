@@ -5,14 +5,18 @@ const handler = httpServerHandler({ port: 3000 });
 
 export default {
   async fetch(request, env, ctx) {
-    if (!loaded) {
-      // Copie tous les secrets et variables texte dans process.env
-      Object.assign(process.env, env);
-      
-      await import('./index.js');
-      loaded = true;
+    try {
+      if (!loaded) {
+        Object.assign(process.env, env);
+        await import('./index.js');
+        loaded = true;
+      }
+      return await handler.fetch(request, env, ctx);
+    } catch (err) {
+      return new Response(`Erreur Worker : ${err.stack || err.message}`, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
     }
-    return handler.fetch(request, env, ctx);
   }
 };
-
