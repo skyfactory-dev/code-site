@@ -1,0 +1,21 @@
+[
+  {
+    "id": "145aa32f-d3d6-4822-97fa-ebb5b1776e24",
+    "userId": "sadmin-skycat-001",
+    "userName": "SkyCAT",
+    "trigger": "bonjour",
+    "description": "Dis bonjour",
+    "response": "Au revoir",
+    "responseType": "embed",
+    "embedData": {
+      "title": "Au revoir",
+      "description": "Cheh",
+      "color": "#fee75c",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg81H8xt7UgUxq2amrcylw_M6z1UmdbjmBVCQz3RYwyw&s=10"
+    },
+    "status": "approved",
+    "createdAt": 1782348386925,
+    "reviewedAt": 1782348419398,
+    "reviewedBy": "SkyCAT"
+  }
+]

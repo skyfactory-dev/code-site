@@ -1,0 +1,21 @@
+{
+  "id": "sadmin-skycat-001",
+  "name": "SkyCAT",
+  "email": "skycatgaming.espore74@gmail.com",
+  "password": "Majoly.7473",
+  "role": "superadmin",
+  "banned": false,
+  "bannedAt": null,
+  "banReason": null,
+  "createdAt": 1746547200000,
+  "bio": "Administateur et dev",
+  "updatedAt": 1792338772341,
+  "avatar": "/api/user/sadmin-skycat-001/avatar",
+  "services": [
+    "skybot",
+    "acting"
+  ],
+  "actingRole": "realisateur",
+  "points": 1040,
+  "requireCode": false
+}
