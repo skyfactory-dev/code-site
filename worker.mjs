@@ -5,18 +5,25 @@ const handler = httpServerHandler({ port: 3000 });
 
 export default {
   async fetch(request, env, ctx) {
-    try {
-      if (!loaded) {
-        Object.assign(process.env, env);
-        await import('./index.js');
-        loaded = true;
+    if (!loaded) {
+      // 1. Injecter les secrets classiques (strings) ET les Secrets Store (.get())
+      for (const [key, val] of Object.entries(env)) {
+        if (typeof val === 'string') {
+          process.env[key] = val;
+        } else if (val && typeof val.get === 'function') {
+          // Support du Cloudflare Secrets Store
+          process.env[key] = await val.get();
+        }
       }
-      return await handler.fetch(request, env, ctx);
-    } catch (err) {
-      return new Response(`Erreur Worker : ${err.stack || err.message}`, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+
+      // 2. Forcer le répertoire courant vers /tmp (seul dossier inscriptible)
+      if (typeof process.chdir === 'function') {
+        try { process.chdir('/tmp'); } catch (_) {}
+      }
+
+      await import('./index.js');
+      loaded = true;
     }
+    return handler.fetch(request, env, ctx);
   }
 };
