@@ -108,7 +108,7 @@ app.get('/logo/*name', (req, res) => {
 });
 console.log("[Server] 📁 Dossier statique : page/");
 
-const PORT = process.env.PORT || 3000;
+const PORT = app.listen(3000);
 const DB_PATH = "database.json";
 const ACTING_DB_PATH = "acting-database.json";
 const PERSISTENT_STORE_TABLE = "app_json_store";
