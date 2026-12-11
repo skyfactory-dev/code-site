@@ -3,8 +3,13 @@ main = "worker.mjs"
 compatibility_date = "2026-08-04"
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 
+[define]
+__dirname = "'/'"
+__filename = "'/index.js'"
+
 [assets]
 directory = "./page"
 
 [alias]
 playwright = "./empty.js"
+"@libsql/client" = "@libsql/client/web"
