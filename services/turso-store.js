@@ -14,7 +14,8 @@
 // La colonne `data` (JSON) est automatiquement parsée en objet, comme le
 // faisait `jsonb` côté PostgreSQL — index.js n'a pas besoin d'être modifié.
 // ══════════════════════════════════════════════════════════════════
-const { createClient } = require("@libsql/client");
+const { createClient } = require("@libsql/client/web");
+
 
 function translateSql(sql) {
   return String(sql)
