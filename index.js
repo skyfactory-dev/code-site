@@ -96,7 +96,7 @@ try {
   console.warn("[Server] Playwright désactivé : dépendance absente.");
 }
 // Logos — servis avec le bon Content-Type SVG (nommés .png pour compatibilité HTML)
-app.get('/logo/:name(*)', (req, res) => {
+app.get('/logo/*name', (req, res) => {
   const name = decodeURIComponent(req.params.name);
   const logoPath = path.join(__dirname, 'logo', name);
   if (fs.existsSync(logoPath)) {
