@@ -253,9 +253,10 @@ async function initializePersistentStorage() {
   }
 }
 
-const USERS_DIR = "users";
+try {
+  fs.mkdirSync('/tmp/users', { recursive: true });
+} catch (e) {}
 
-if (!fs.existsSync(USERS_DIR)) fs.mkdirSync(USERS_DIR);
 
 // ══════════════════════════════════════════════════════
 //  LOGS (interceptés avant tout pour l'endpoint /api/logs)
