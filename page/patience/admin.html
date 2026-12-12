@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Patience Bot — Panel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#8b5cf6;--p2:#a78bfa;--dark:#0d0517;--card:rgba(20,10,40,.88);--b:rgba(139,92,246,.16)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(109,40,217,.1) 0%,transparent 55%);pointer-events:none;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;height:58px;background:rgba(13,5,23,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;z-index:50}
+.top-logo{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#f1f5f9}
+.badge-admin{background:rgba(139,92,246,.15);color:#a78bfa;border:1px solid rgba(139,92,246,.25);border-radius:5px;font-size:.68rem;font-weight:700;padding:.15rem .5rem}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.top-name{font-size:.82rem;color:#94a3b8}
+.btn-logout{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.35rem .75rem;font-size:.75rem;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-logout:hover{background:rgba(239,68,68,.18)}
+.layout{padding-top:58px;min-height:100vh;display:flex}
+.sidebar{width:220px;flex-shrink:0;padding:1.25rem .75rem;position:fixed;top:58px;bottom:0;overflow-y:auto;border-right:1px solid var(--b);background:rgba(13,5,23,.5)}
+.nav-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .85rem;border-radius:9px;font-size:.83rem;color:#64748b;text-decoration:none;transition:background .18s,color .18s;margin-bottom:2px;cursor:pointer;border:none;width:100%;background:none;font-family:'Inter',sans-serif;text-align:left}
+.nav-item:hover{background:rgba(139,92,246,.07);color:var(--p2)}
+.nav-item.active{background:rgba(139,92,246,.1);color:var(--p2);font-weight:600}
+.nav-sec{font-size:.68rem;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:.1em;padding:.75rem .85rem .3rem}
+.main{margin-left:220px;padding:2rem 1.75rem;flex:1;position:relative;z-index:1}
+.page{display:none}.page.active{display:block}
+h2{font-size:1.1rem;font-weight:800;margin-bottom:1.5rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem}
+.card-label{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.card-val{font-size:1.8rem;font-weight:800;color:var(--p2)}
+.table-wrap{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;margin-bottom:1.5rem}
+.table-head{padding:.85rem 1.25rem;border-bottom:1px solid var(--b);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{padding:.6rem 1.25rem;text-align:left;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--b)}
+td{padding:.7rem 1.25rem;font-size:.82rem;border-bottom:1px solid rgba(139,92,246,.06)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:50px;font-size:.67rem;font-weight:600}
+.badge-g{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.badge-p{background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.2)}
+.badge-r{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.badge-y{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.form{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+.form h3{font-size:.88rem;font-weight:700;margin-bottom:1.2rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.field label{display:block;font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem}
+input,select,textarea{width:100%;background:rgba(10,4,25,.7);border:1px solid rgba(75,50,130,.5);border-radius:8px;color:#e2e8f0;padding:.6rem .85rem;font-size:.85rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+select option{background:#0d0517}
+textarea{resize:vertical;min-height:70px}
+.btn-p{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;border:none;border-radius:8px;padding:.65rem 1.25rem;font-size:.85rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity .2s;margin-right:.5rem}
+.btn-p:hover{opacity:.9}
+.btn-del{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:.25rem .6rem;font-size:.73rem;cursor:pointer;font-family:'Inter',sans-serif}
+.plat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.plat-card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem;text-align:center}
+.plat-icon{font-size:2rem;margin-bottom:.5rem}
+.plat-card h3{font-size:.9rem;font-weight:700;margin-bottom:.75rem}
+.toggle{display:flex;align-items:center;justify-content:center;gap:.5rem}
+.toggle input[type=checkbox]{width:auto;cursor:pointer}
+.toggle label{font-size:.8rem;color:#64748b;cursor:pointer}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:.75rem 1.25rem;font-size:.82rem;color:#4ade80;z-index:100;display:none}
+.empty{text-align:center;padding:2rem;color:#334155;font-size:.82rem}
+.loading{text-align:center;padding:2rem;color:#475569;font-size:.82rem}
+/* Discord ID manager */
+.discord-form{display:grid;grid-template-columns:1fr 1fr auto;gap:.75rem;align-items:end;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<script>window.location.replace('/portal.html');</script>
+<script src="/admin-guard.js" data-guard="admin"></script>
+<div class="bg"></div>
+<div class="top">
+  <a href="/patience/" class="top-logo"><span>🤖</span> Patience Bot</a>
+  <span class="badge-admin">ADMIN</span>
+  <div class="top-right">
+    <span class="top-name" id="uname">…</span>
+    <button class="btn-logout" id="logout">Déconnexion</button>
+  </div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav-sec">Administration</div>
+    <button class="nav-item active" onclick="show('platforms')">🌐 Plateformes</button>
+    <button class="nav-item" onclick="show('users')">👥 Utilisateurs</button>
+    <button class="nav-item" onclick="show('bot-settings')">⚙️ Paramètres</button>
+    <button class="nav-item" onclick="show('discord-admin')">🤖 Accès Discord Bot</button>
+    <div class="nav-sec">Navigation</div>
+    <a class="nav-item" href="/patience/dashboard.html">📊 Mon Dashboard</a>
+    <a class="nav-item" href="/portal.html">🛡️ Portail Admin</a>
+    <a class="nav-item" href="/patience/">🏠 Accueil Patience</a>
+  </div>
+  <div class="main">
+
+    <!-- PLATFORMS -->
+    <div class="page active" id="page-platforms">
+      <h2>🌐 Gestion des Plateformes</h2>
+      <div class="plat-grid">
+        <div class="plat-card">
+          <div class="plat-icon">🎮</div>
+          <h3>Discord</h3>
+          <div class="toggle"><input type="checkbox" id="discord-on" checked><label for="discord-on">Activé</label></div>
+          <div style="margin-top:.75rem;font-size:.75rem;color:#4ade80">● En ligne</div>
+        </div>
+        <div class="plat-card">
+          <div class="plat-icon">🟣</div>
+          <h3>Twitch</h3>
+          <div class="toggle"><input type="checkbox" id="twitch-on"><label for="twitch-on">Activé</label></div>
+          <div style="margin-top:.75rem;font-size:.75rem;color:#f87171">● Inactif</div>
+        </div>
+        <div class="plat-card">
+          <div class="plat-icon">🎵</div>
+          <h3>TikTok</h3>
+          <div class="toggle"><input type="checkbox" id="tiktok-on"><label for="tiktok-on">Activé</label></div>
+          <div style="margin-top:.75rem;font-size:.75rem;color:#f87171">● Inactif</div>
+        </div>
+      </div>
+      <div class="form">
+        <h3>➕ Ajouter une commande personnalisée</h3>
+        <div class="row">
+          <div class="field"><label>Commande</label><input id="cmd-name" placeholder="!macommande"></div>
+          <div class="field"><label>Plateforme</label><select id="cmd-plat"><option value="discord">Discord</option><option value="twitch">Twitch</option><option value="tiktok">TikTok</option></select></div>
+        </div>
+        <div class="field" style="margin-bottom:.75rem"><label>Réponse</label><textarea id="cmd-resp" placeholder="La réponse du bot…"></textarea></div>
+        <button class="btn-p" id="btn-add-cmd">Ajouter la commande</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Commandes configurées</span></div>
+        <div id="cmd-list"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <h2>👥 Utilisateurs</h2>
+      <div class="cards">
+        <div class="card"><div class="card-label">Total</div><div class="card-val" id="nb-u">—</div></div>
+        <div class="card"><div class="card-label">Admins</div><div class="card-val" id="nb-admin">—</div></div>
+        <div class="card"><div class="card-label">Membres actifs</div><div class="card-val" id="nb-active">—</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Comptes</span></div>
+        <div id="users-list"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- BOT SETTINGS -->
+    <div class="page" id="page-bot-settings">
+      <h2>⚙️ Paramètres Globaux Patience Bot</h2>
+      <div class="table-wrap">
+        <div class="table-head"><span>Configuration</span></div>
+        <div id="global-body"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- DISCORD ADMIN ACCESS -->
+    <div class="page" id="page-discord-admin">
+      <h2>🤖 Accès Discord Bot — Super Admins</h2>
+      <div class="form">
+        <h3>Ajouter un super admin Discord</h3>
+        <p style="font-size:.8rem;color:#475569;margin-bottom:1rem">Le Discord ID + code identity permettent d'utiliser <code style="color:#a78bfa">/admin</code> dans Discord pour obtenir un lien de connexion sécurisé.</p>
+        <div class="discord-form">
+          <div class="field"><label>Discord ID</label><input id="sa-id" placeholder="1234567890123456789"></div>
+          <div class="field"><label>Code identity</label><input id="sa-identity" placeholder="MonCode#2024"></div>
+          <button class="btn-p" id="btn-add-sa" style="margin:0;align-self:flex-end;white-space:nowrap">Ajouter</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Super Admins configurés</span></div>
+        <div id="sa-list"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const T=localStorage.getItem('token'),R=localStorage.getItem('role');
+if(!T||R!=='admin'){window.location.href='/patience/login.html';}
+
+function show(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(p==='platforms')loadCmds();
+  if(p==='users')loadUsers();
+  if(p==='bot-settings')loadSettings();
+  if(p==='discord-admin')loadSuperAdmins();
+}
+
+function toast(msg,err=false){const el=document.getElementById('toast');el.textContent=msg;el.style.color=err?'#f87171':'#4ade80';el.style.borderColor=err?'rgba(239,68,68,.3)':'rgba(34,197,94,.3)';el.style.display='block';setTimeout(()=>el.style.display='none',2800);}
+
+async function api(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{'Authorization':'Bearer '+T,'Content-Type':'application/json',...(opts.headers||{})}});
+  return r.json();
+}
+
+api('/api/me').then(d=>{if(!d.success){localStorage.clear();location.href='/patience/login.html';}document.getElementById('uname').textContent=d.user.name||d.user.email;});
+
+let cmds=[];
+async function loadCmds(){
+  const d=await api('/api/admin/bot-global/patience');
+  const s=d.settings||{};
+  cmds=s.commands||[];
+  renderCmds();
+}
+function renderCmds(){
+  if(!cmds.length){document.getElementById('cmd-list').innerHTML='<div class="empty">Aucune commande configurée.</div>';return;}
+  document.getElementById('cmd-list').innerHTML=`<table><thead><tr><th>Commande</th><th>Plateforme</th><th>Réponse</th><th>Action</th></tr></thead><tbody>${
+    cmds.map((c,i)=>`<tr>
+      <td><code style="color:#a78bfa">${c.name||c.cmd||'—'}</code></td>
+      <td><span class="badge badge-p">${c.platform||'—'}</span></td>
+      <td style="color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.response||'—'}</td>
+      <td><button class="btn-del" onclick="delCmd(${i})">Supprimer</button></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+document.getElementById('btn-add-cmd').addEventListener('click',async()=>{
+  const name=document.getElementById('cmd-name').value.trim();
+  const platform=document.getElementById('cmd-plat').value;
+  const response=document.getElementById('cmd-resp').value.trim();
+  if(!name||!response){toast('Commande et réponse requises',true);return;}
+  cmds.push({name,platform,response});
+  const cur=await api('/api/admin/bot-global/patience');
+  const settings={...(cur.settings||{}),commands:cmds};
+  const d=await api('/api/admin/bot-global/patience',{method:'POST',body:JSON.stringify({settings})});
+  if(d.success){toast('Commande ajoutée !');document.getElementById('cmd-name').value='';document.getElementById('cmd-resp').value='';renderCmds();}
+  else toast('Erreur',true);
+});
+
+async function delCmd(i){
+  cmds.splice(i,1);
+  const cur=await api('/api/admin/bot-global/patience');
+  const settings={...(cur.settings||{}),commands:cmds};
+  const d=await api('/api/admin/bot-global/patience',{method:'POST',body:JSON.stringify({settings})});
+  if(d.success){toast('Supprimée');renderCmds();}else toast('Erreur',true);
+}
+
+async function loadUsers(){
+  const d=await api('/api/admin/users');
+  const list=d.users||[];
+  document.getElementById('nb-u').textContent=list.length;
+  document.getElementById('nb-admin').textContent=list.filter(u=>u.role==='admin').length;
+  document.getElementById('nb-active').textContent=list.filter(u=>!u.banned).length;
+  if(!list.length){document.getElementById('users-list').innerHTML='<div class="empty">Aucun utilisateur.</div>';return;}
+  document.getElementById('users-list').innerHTML=`<table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th></tr></thead><tbody>${
+    list.map(u=>`<tr>
+      <td style="font-weight:600">${u.name||'—'}</td>
+      <td style="color:#64748b">${u.email||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-y':'badge-p'}">${u.role||'user'}</span></td>
+      <td><span class="badge ${u.banned?'badge-r':'badge-g'}">${u.banned?'Banni':'Actif'}</span></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+async function loadSettings(){
+  const d=await api('/api/admin/bot-global/patience');
+  const s=d.settings||{};
+  document.getElementById('global-body').innerHTML=Object.keys(s).length
+    ?`<table><thead><tr><th>Clé</th><th>Valeur</th></tr></thead><tbody>${Object.entries(s).filter(([k])=>k!=='commands').map(([k,v])=>`<tr><td style="color:#a78bfa;font-family:monospace">${k}</td><td>${JSON.stringify(v)}</td></tr>`).join('')}</tbody></table>`
+    :'<div class="empty">Aucun paramètre configuré.</div>';
+}
+
+async function loadSuperAdmins(){
+  const d=await api('/api/admin/super-admins');
+  const sa=d.superAdmins||{};
+  const entries=Object.entries(sa).filter(([k])=>k!=='BOT');
+  document.getElementById('sa-list').innerHTML=entries.length
+    ?`<table><thead><tr><th>Discord ID</th><th>Code Identity</th><th>Action</th></tr></thead><tbody>${
+      entries.map(([id,ident])=>`<tr>
+        <td style="font-family:monospace;color:#a78bfa">${id}</td>
+        <td style="color:#64748b">${ident}</td>
+        <td><button class="btn-del" onclick="delSA('${id}')">Supprimer</button></td>
+      </tr>`).join('')
+    }</tbody></table>`
+    :'<div class="empty">Aucun super admin configuré.</div>';
+}
+
+document.getElementById('btn-add-sa').addEventListener('click',async()=>{
+  const discordId=document.getElementById('sa-id').value.trim();
+  const identity=document.getElementById('sa-identity').value.trim();
+  if(!discordId||!identity){toast('Discord ID et identity requis',true);return;}
+  const d=await api('/api/admin/super-admins',{method:'POST',body:JSON.stringify({discordId,identity})});
+  if(d.success){toast('Super admin ajouté !');document.getElementById('sa-id').value='';document.getElementById('sa-identity').value='';loadSuperAdmins();}
+  else toast(d.message||'Erreur',true);
+});
+
+async function delSA(id){
+  const d=await api('/api/admin/super-admins/'+id,{method:'DELETE'});
+  if(d.success){toast('Supprimé');loadSuperAdmins();}else toast('Erreur',true);
+}
+
+document.getElementById('logout').addEventListener('click',()=>{localStorage.clear();window.location.href='/patience/';});
+loadCmds();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

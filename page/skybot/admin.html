@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SkyBot — Panel Admin Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#f59e0b;--g2:#fbbf24;--dark:#0d0a00;--card:rgba(20,15,4,.88);--b:rgba(245,158,11,.16);--sidebar:220px}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(180,83,9,.1) 0%,transparent 55%);pointer-events:none;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(13,10,0,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1rem;gap:.75rem;z-index:100}
+.ham{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:.35rem;border:none;background:none}
+.ham span{display:block;width:20px;height:2px;background:#94a3b8;border-radius:2px;transition:all .25s}
+.ham.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.top-logo{font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:.45rem;color:#f1f5f9}
+.badge-admin{background:rgba(245,158,11,.15);color:#f59e0b;border:1px solid rgba(245,158,11,.25);border-radius:5px;font-size:.65rem;font-weight:700;padding:.12rem .45rem;flex-shrink:0}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:.6rem}
+.btn-logout{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.3rem .65rem;font-size:.72rem;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.btn-logout:hover{background:rgba(239,68,68,.2)}
+.layout{padding-top:56px;min-height:100vh;display:flex}
+.sidebar{width:var(--sidebar);flex-shrink:0;padding:1rem .65rem;position:fixed;top:56px;bottom:0;overflow-y:auto;border-right:1px solid var(--b);background:rgba(13,10,0,.55);z-index:80;transition:transform .25s}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;border-radius:9px;font-size:.82rem;color:#64748b;text-decoration:none;transition:background .15s,color .15s;margin-bottom:2px;cursor:pointer;border:none;width:100%;background:none;font-family:'Inter',sans-serif;text-align:left}
+.nav-item:hover{background:rgba(245,158,11,.07);color:#f59e0b}
+.nav-item.active{background:rgba(245,158,11,.1);color:#f59e0b;font-weight:600}
+.nav-sec{font-size:.62rem;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:.1em;padding:.65rem .8rem .25rem}
+.nav-badge{margin-left:auto;background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:50px;padding:.05rem .4rem;font-size:.6rem;font-weight:700}
+.main{margin-left:var(--sidebar);padding:1.75rem 1.5rem;flex:1;position:relative;z-index:1;min-width:0}
+.page{display:none}.page.active{display:block}
+h2{font-size:1.1rem;font-weight:800;margin-bottom:1.25rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;margin-bottom:1.5rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:13px;padding:1.1rem}
+.card-label{font-size:.65rem;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
+.card-val{font-size:1.5rem;font-weight:800;color:#f59e0b;line-height:1.1}
+.card-sub{font-size:.68rem;color:#475569;margin-top:.15rem}
+.table-wrap{background:var(--card);border:1px solid var(--b);border-radius:13px;overflow:hidden;margin-bottom:1.5rem}
+.table-head{padding:.8rem 1.1rem;border-bottom:1px solid var(--b);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+th{padding:.55rem 1.1rem;text-align:left;font-size:.65rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--b)}
+td{padding:.65rem 1.1rem;font-size:.78rem;border-bottom:1px solid rgba(245,158,11,.06)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:50px;font-size:.63rem;font-weight:600}
+.badge-g{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.badge-y{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.badge-r{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.badge-b{background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.empty{text-align:center;padding:2rem;color:#334155;font-size:.78rem}
+.loading{text-align:center;padding:2rem;color:#475569;font-size:.75rem}
+.btn-primary{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;border-radius:7px;padding:.45rem .9rem;font-size:.78rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-primary:hover{opacity:.88}
+.btn-secondary{background:rgba(245,158,11,.08);color:#f59e0b;border:1px solid rgba(245,158,11,.2);border-radius:7px;padding:.38rem .75rem;font-size:.75rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-secondary:hover{background:rgba(245,158,11,.14)}
+.btn-approve{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);border-radius:6px;padding:.25rem .6rem;font-size:.72rem;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-approve:hover{background:rgba(34,197,94,.2)}
+.btn-reject{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:.25rem .6rem;font-size:.72rem;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-reject:hover{background:rgba(239,68,68,.2)}
+.log-list{background:rgba(2,4,8,.7);border:1px solid var(--b);border-radius:10px;max-height:360px;overflow-y:auto;font-family:monospace}
+.log-line{padding:.3rem .85rem;font-size:.7rem;border-bottom:1px solid rgba(245,158,11,.05);display:flex;gap:.75rem}
+.log-line:last-child{border-bottom:none}
+.log-ts{color:#334155;flex-shrink:0;min-width:50px;font-size:.65rem}
+.log-user{color:#64748b;flex-shrink:0;min-width:80px;font-size:.65rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-text{color:#94a3b8;word-break:break-all;flex:1}
+.log-text.err{color:#f87171}.log-text.ok{color:#4ade80}
+.cmd-response-box{font-size:.72rem;color:#64748b;padding:.4rem .6rem;background:rgba(2,4,8,.5);border-radius:6px;margin-top:.3rem;word-break:break-word;line-height:1.5}
+.search-bar{width:100%;max-width:320px;background:rgba(10,6,0,.7);border:1px solid rgba(120,80,20,.5);border-radius:8px;color:#e2e8f0;padding:.45rem .8rem;font-size:.8rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.search-bar:focus{border-color:var(--g)}
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;background:#1e293b;border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:.65rem 1.1rem;font-size:.8rem;color:#fbbf24;z-index:9999;display:none;animation:fadein .18s}
+.toast.err{border-color:rgba(239,68,68,.3);color:#f87171}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:75}
+.overlay.show{display:block}
+.stat-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .6rem;border-radius:7px;font-size:.7rem;font-weight:600}
+.sc-run{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.sc-stop{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+@media(max-width:768px){
+  .ham{display:flex}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:4px 0 24px rgba(0,0,0,.5)}
+  .main{margin-left:0;padding:1.25rem 1rem}
+  .cards{grid-template-columns:1fr 1fr}
+  table th:nth-child(n+4),table td:nth-child(n+4){display:none}
+}
+</style>
+</head>
+<body>
+<script src="/admin-guard.js" data-guard="trial_moderateur"></script>
+<div class="bg"></div>
+<div class="overlay" id="overlay"></div>
+<script>
+const _T = localStorage.getItem('token');
+const _R = localStorage.getItem('role');
+if (!_T || !['admin','superadmin','builder','moderateur','trial_moderateur'].includes(_R)) {
+  window.location.replace('/skybot/login.html');
+}
+</script>
+
+<div class="top">
+  <button class="ham" id="ham"><span></span><span></span><span></span></button>
+  <div class="top-logo"><span>🏆</span> SkyBot</div>
+  <span class="badge-admin">ADMIN SERVICE</span>
+  <div class="top-right">
+    <button class="btn-logout" id="logout">Déconnexion</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar">
+    <div class="nav-sec">Service SkyBot</div>
+    <button class="nav-item active" id="nav-analytics" onclick="showPage('analytics')">📊 Analytiques</button>
+    <button class="nav-item" id="nav-logs" onclick="showPage('logs')">📋 Logs Service</button>
+    <button class="nav-item" id="nav-users" onclick="showPage('users')">👥 Utilisateurs</button>
+    <button class="nav-item" id="nav-commands" onclick="showPage('commands')"><span style="flex:1;text-align:left">⚡ Commandes</span><span class="nav-badge" id="badge-pending" style="display:none">0</span></button>
+    <div class="nav-sec">Navigation</div>
+    <a class="nav-item" href="/skybot/dashboard.html">📊 Mon Dashboard</a>
+    <a class="nav-item" href="/portal.html">🛡️ Portail Admin</a>
+  </div>
+
+  <div class="main">
+
+    <!-- ANALYTIQUES -->
+    <div class="page active" id="page-analytics">
+      <h2>📊 Analytiques SkyBot</h2>
+      <div class="cards" id="analytics-cards">
+        <div class="card"><div class="card-label">Utilisateurs</div><div class="card-val" id="an-users">—</div><div class="card-sub">Avec SkyBot activé</div></div>
+        <div class="card"><div class="card-label">Bots en ligne</div><div class="card-val" id="an-running">—</div><div class="card-sub">Instances actives</div></div>
+        <div class="card"><div class="card-label">Tournois</div><div class="card-val" id="an-tournois">—</div><div class="card-sub">Total créés</div></div>
+        <div class="card"><div class="card-label">Cmds en attente</div><div class="card-val" id="an-pending">—</div><div class="card-sub">À approuver</div></div>
+        <div class="card"><div class="card-label">Cmds approuvées</div><div class="card-val" id="an-approved">—</div><div class="card-sub">Actives</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>🤖 État des bots par utilisateur</span><button class="btn-secondary" onclick="loadAnalytics()">🔄 Actualiser</button></div>
+        <div id="bots-table"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="page" id="page-logs">
+      <h2>📋 Logs Service</h2>
+      <div style="display:flex;gap:.65rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+        <input class="search-bar" id="log-search" placeholder="🔍 Filtrer les logs…" oninput="filterLogs()">
+        <button class="btn-secondary" onclick="loadServiceLogs()">🔄 Actualiser</button>
+      </div>
+      <div class="log-list" id="service-log-list" style="max-height:480px"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- UTILISATEURS -->
+    <div class="page" id="page-users">
+      <h2>👥 Utilisateurs SkyBot</h2>
+      <div style="margin-bottom:1rem">
+        <input class="search-bar" id="user-search" placeholder="🔍 Rechercher…" oninput="filterUsers()">
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Membres avec SkyBot</span><span id="user-count" style="color:#64748b;font-size:.72rem;font-weight:400"></span></div>
+        <div id="users-table"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- COMMANDES -->
+    <div class="page" id="page-commands">
+      <h2>⚡ Commandes Personnalisées</h2>
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+        <button class="btn-secondary" id="filter-all" onclick="setFilter('all')" style="font-weight:700;color:#f59e0b">Toutes</button>
+        <button class="btn-secondary" id="filter-pending" onclick="setFilter('pending')">En attente</button>
+        <button class="btn-secondary" id="filter-approved" onclick="setFilter('approved')">Approuvées</button>
+        <button class="btn-secondary" id="filter-rejected" onclick="setFilter('rejected')">Rejetées</button>
+        <button class="btn-secondary" onclick="loadCommands()">🔄 Actualiser</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Liste des commandes</span><span id="cmd-count" style="color:#64748b;font-size:.72rem;font-weight:400"></span></div>
+        <div id="commands-table"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const T = () => localStorage.getItem('token');
+const api = (url,opts={}) => fetch(url,{...opts,headers:{'Authorization':'Bearer '+T(),'Content-Type':'application/json',...(opts.headers||{})}}).then(r=>r.json());
+
+function toast(msg,err=false){const el=document.getElementById('toast');el.textContent=msg;el.className='toast'+(err?' err':'');el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+const ham=document.getElementById('ham');const sidebar=document.getElementById('sidebar');const overlay=document.getElementById('overlay');
+ham.addEventListener('click',()=>{const o=sidebar.classList.toggle('open');ham.classList.toggle('open',o);overlay.classList.toggle('show',o);});
+overlay.addEventListener('click',()=>{sidebar.classList.remove('open');ham.classList.remove('open');overlay.classList.remove('show');});
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  sidebar.classList.remove('open');ham.classList.remove('open');overlay.classList.remove('show');
+  if(name==='analytics')loadAnalytics();
+  if(name==='logs')loadServiceLogs();
+  if(name==='users')loadUsers();
+  if(name==='commands')loadCommands();
+}
+
+const ROLE_LABELS={user:'Utilisateur',trial_moderateur:'Trial Modo',moderateur:'Modérateur',admin:'Admin',superadmin:'Super Admin',builder:'Builder'};
+
+async function loadAnalytics(){
+  const el=document.getElementById('bots-table');
+  const d=await api('/api/admin/skybot/analytics');
+  if(!d.success){el.innerHTML='<div class="empty">Erreur de chargement</div>';return;}
+  const a=d.analytics;
+  document.getElementById('an-users').textContent=a.totalUsers??'—';
+  document.getElementById('an-running').textContent=a.botsRunning??'—';
+  document.getElementById('an-tournois').textContent=a.totalTournois??'—';
+  document.getElementById('an-pending').textContent=a.pendingCmds??'—';
+  document.getElementById('an-approved').textContent=a.approvedCmds??'—';
+  const badge=document.getElementById('badge-pending');
+  if(a.pendingCmds>0){badge.textContent=a.pendingCmds;badge.style.display='';}else badge.style.display='none';
+
+  const bots=a.botsStatus||{};
+  if(!Object.keys(bots).length){el.innerHTML='<div class="empty">Aucun bot démarré.</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Utilisateur</th><th>Bot</th><th>Tournois</th><th>Redémarrages</th></tr></thead><tbody>${
+    Object.entries(bots).map(([userId,s])=>`<tr>
+      <td style="font-weight:600;color:#f1f5f9">${esc(s.userId||userId)}</td>
+      <td><span class="stat-chip ${s.status==='running'?'sc-run':'sc-stop'}">${s.status==='running'?'🟢 En ligne':'🔴 Hors ligne'}</span></td>
+      <td style="color:#64748b">—</td>
+      <td style="color:#64748b">${s.restarts||0}</td>
+    </tr>`).join('')
+  }</tbody></table>`;
+
+  const usersD=await api('/api/admin/skybot/service-users');
+  if(usersD.success){
+    el.innerHTML=`<table><thead><tr><th>Nom</th><th>Rôle</th><th>Bot</th><th>Tournois</th><th>Cmds</th></tr></thead><tbody>${
+      usersD.users.map(u=>`<tr>
+        <td style="font-weight:600;color:#f1f5f9">${esc(u.name)}</td>
+        <td><span class="badge badge-y" style="font-size:.6rem">${esc(ROLE_LABELS[u.role]||u.role)}</span></td>
+        <td><span class="stat-chip ${u.botStatus==='running'?'sc-run':'sc-stop'}" style="font-size:.68rem">${u.botStatus==='running'?'🟢':'🔴'} ${esc(u.botStatus)}</span></td>
+        <td style="color:#64748b">${u.tournois}</td>
+        <td style="color:#64748b">${u.customCmds}</td>
+      </tr>`).join('')
+    }</tbody></table>`;
+  }
+}
+
+let allServiceLogs=[];
+async function loadServiceLogs(){
+  const el=document.getElementById('service-log-list');
+  el.innerHTML='<div class="loading">Chargement…</div>';
+  const d=await api('/api/admin/skybot/service-logs?limit=200');
+  allServiceLogs=d.logs||[];
+  renderLogs(allServiceLogs);
+}
+function renderLogs(logs){
+  const el=document.getElementById('service-log-list');
+  if(!logs.length){el.innerHTML='<div class="empty">Aucun log disponible.</div>';return;}
+  el.innerHTML=logs.map(l=>{
+    const cls=l.line?.includes('❌')||l.line?.includes('Error')?'err':l.line?.includes('✅')||l.line?.includes('🟢')?'ok':'';
+    return `<div class="log-line"><span class="log-ts">${new Date(l.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="log-user">${esc((l.userName||l.userId||'').substring(0,12))}</span><span class="log-text ${cls}">${esc(l.line||'')}</span></div>`;
+  }).join('');
+}
+function filterLogs(){
+  const q=document.getElementById('log-search').value.toLowerCase();
+  renderLogs(q?allServiceLogs.filter(l=>(l.line||'').toLowerCase().includes(q)||(l.userName||'').toLowerCase().includes(q)):allServiceLogs);
+}
+
+let allUsers=[];
+async function loadUsers(){
+  const d=await api('/api/admin/skybot/service-users');
+  allUsers=d.users||[];
+  document.getElementById('user-count').textContent=allUsers.length+' utilisateur(s)';
+  renderUsers(allUsers);
+}
+function renderUsers(users){
+  const el=document.getElementById('users-table');
+  if(!users.length){el.innerHTML='<div class="empty">Aucun utilisateur SkyBot.</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Nom</th><th>Rôle</th><th>Bot</th><th>Tournois</th><th>Cmds</th><th>Discord</th></tr></thead><tbody>${
+    users.map(u=>`<tr>
+      <td style="font-weight:600;color:#f1f5f9">${esc(u.name)}</td>
+      <td><span class="badge badge-y" style="font-size:.6rem">${esc(ROLE_LABELS[u.role]||u.role)}</span></td>
+      <td><span class="badge ${u.botStatus==='running'?'badge-g':'badge-r'}">${u.botStatus==='running'?'En ligne':'Hors ligne'}</span></td>
+      <td style="color:#64748b">${u.tournois}</td>
+      <td style="color:#64748b">${u.customCmds}</td>
+      <td style="font-family:monospace;font-size:.7rem;color:#64748b">${u.discordId?esc(u.discordId):'—'}</td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+function filterUsers(){
+  const q=document.getElementById('user-search').value.toLowerCase();
+  renderUsers(q?allUsers.filter(u=>u.name.toLowerCase().includes(q)||u.email?.toLowerCase().includes(q)):allUsers);
+}
+
+let currentFilter='all', allCommands=[];
+function setFilter(f){
+  currentFilter=f;
+  ['all','pending','approved','rejected'].forEach(k=>{
+    const btn=document.getElementById('filter-'+k);
+    if(btn)btn.style.color=k===f?'#f59e0b':'#64748b';
+  });
+  renderCommands();
+}
+async function loadCommands(){
+  const el=document.getElementById('commands-table');
+  el.innerHTML='<div class="loading">Chargement…</div>';
+  const d=await api('/api/admin/skybot/commands');
+  allCommands=d.commands||[];
+  const pending=allCommands.filter(c=>c.status==='pending').length;
+  const badge=document.getElementById('badge-pending');
+  if(pending>0){badge.textContent=pending;badge.style.display='';}else badge.style.display='none';
+  renderCommands();
+}
+function renderCommands(){
+  const el=document.getElementById('commands-table');
+  const cmds=currentFilter==='all'?allCommands:allCommands.filter(c=>c.status===currentFilter);
+  document.getElementById('cmd-count').textContent=cmds.length+' commande(s)';
+  if(!cmds.length){el.innerHTML='<div class="empty">Aucune commande.</div>';return;}
+  el.innerHTML=`<table><thead><tr><th>Commande</th><th>Créateur</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${
+    cmds.map(c=>{
+      const bs={pending:'badge-y',approved:'badge-g',rejected:'badge-r'};
+      const ls={pending:'⏳ En attente',approved:'✅ Approuvée',rejected:'❌ Rejetée'};
+      return `<tr>
+        <td><span style="font-family:monospace;font-size:.78rem;color:#fbbf24">/${esc(c.trigger)}</span><div class="cmd-response-box">${esc(c.response)}</div></td>
+        <td style="color:#94a3b8;font-size:.75rem">${esc(c.userName)}</td>
+        <td><span class="badge ${bs[c.status]||'badge-b'}">${ls[c.status]||c.status}</span></td>
+        <td style="white-space:nowrap">
+          ${c.status==='pending'?`<button class="btn-approve" onclick="approveCmd('${c.id}')">✅ Approuver</button> <button class="btn-reject" onclick="rejectCmd('${c.id}')">❌ Rejeter</button>`:''}
+          ${c.status==='approved'?`<button class="btn-reject" onclick="rejectCmd('${c.id}')">Révoquer</button>`:''}
+          ${c.status==='rejected'?`<button class="btn-approve" onclick="approveCmd('${c.id}')">Réactiver</button>`:''}
+          <button class="btn-reject" style="margin-left:.3rem" onclick="deleteCmd('${c.id}')">🗑️</button>
+        </td>
+      </tr>`;}).join('')
+  }</tbody></table>`;
+}
+async function approveCmd(id){
+  const d=await api('/api/admin/skybot/commands/'+id+'/approve',{method:'PUT'});
+  if(d.success){toast('✅ Commande approuvée — bot redémarré');loadCommands();}else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function rejectCmd(id){
+  const reason=prompt('Raison du rejet (optionnel) :');
+  const d=await api('/api/admin/skybot/commands/'+id+'/reject',{method:'PUT',body:JSON.stringify({reason:reason||''})});
+  if(d.success){toast('Commande rejetée');loadCommands();}else toast('❌ '+(d.message||'Erreur'),true);
+}
+async function deleteCmd(id){
+  if(!confirm('Supprimer définitivement ?'))return;
+  const d=await api('/api/admin/skybot/commands/'+id,{method:'DELETE'});
+  if(d.success){toast('Supprimée');loadCommands();}else toast('❌'+(d.message||'Erreur'),true);
+}
+
+document.getElementById('logout').addEventListener('click',async()=>{
+  const t=T();if(t)await fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{});
+  localStorage.clear();window.location.href='/skybot/';
+});
+
+api('/api/me').then(d=>{if(!d.success){localStorage.clear();location.href='/skybot/login.html';}});
+loadAnalytics();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

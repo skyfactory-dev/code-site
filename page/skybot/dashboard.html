@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SkyBot — Mon Espace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#f59e0b;--g2:#fbbf24;--dark:#0d0a00;--card:rgba(20,15,4,.88);--b:rgba(245,158,11,.16);--sidebar:220px}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(180,83,9,.1) 0%,transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(245,158,11,.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(13,10,0,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1rem;gap:.75rem;z-index:100}
+.ham{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:.35rem;border:none;background:none}
+.ham span{display:block;width:20px;height:2px;background:#94a3b8;border-radius:2px;transition:all .25s}
+.ham.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.top-logo{font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:.45rem;color:#f1f5f9}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:.6rem}
+.avatar{width:30px;height:30px;background:linear-gradient(135deg,#b45309,#f59e0b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.top-name{font-size:.8rem;color:#94a3b8;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.3rem .65rem;font-size:.72rem;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.layout{padding-top:56px;min-height:100vh;display:flex}
+.sidebar{width:var(--sidebar);flex-shrink:0;padding:1rem .65rem;position:fixed;top:56px;bottom:0;overflow-y:auto;border-right:1px solid var(--b);background:rgba(13,10,0,.55);z-index:80;transition:transform .25s}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:rgba(245,158,11,.2);border-radius:2px}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;border-radius:9px;font-size:.82rem;color:#64748b;transition:background .15s,color .15s;margin-bottom:2px;cursor:pointer;border:none;width:100%;background:none;font-family:'Inter',sans-serif;text-align:left}
+.nav-item:hover{background:rgba(245,158,11,.07);color:#f59e0b}
+.nav-item.active{background:rgba(245,158,11,.1);color:#f59e0b;font-weight:600}
+.nav-sec{font-size:.62rem;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:.1em;padding:.65rem .8rem .25rem}
+.nav-badge{margin-left:auto;background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:50px;padding:.05rem .4rem;font-size:.6rem;font-weight:700}
+.main{margin-left:var(--sidebar);padding:1.75rem 1.5rem;flex:1;position:relative;z-index:1;min-width:0}
+.page{display:none}.page.active{display:block}
+h2{font-size:1.1rem;font-weight:800;margin-bottom:1.25rem}
+.page-desc{font-size:.8rem;color:#64748b;margin-bottom:1.5rem;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin-bottom:1.5rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:13px;padding:1.1rem}
+.card-label{font-size:.68rem;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem}
+.card-val{font-size:1.6rem;font-weight:800;color:#f59e0b;line-height:1.1}
+.card-sub{font-size:.7rem;color:#475569;margin-top:.2rem}
+.setup-banner{background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:1rem}
+.setup-icon{font-size:2rem;flex-shrink:0}
+.setup-text h3{font-size:.9rem;font-weight:700;color:#fbbf24;margin-bottom:.35rem}
+.setup-text p{font-size:.78rem;color:#64748b;line-height:1.6}
+.btn-setup{display:inline-flex;align-items:center;gap:.4rem;margin-top:.75rem;padding:.45rem 1rem;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* BOT STATUS */
+.bot-ctrl{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:.85rem 1.1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.status-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.status-dot.running{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.5)}
+.status-dot.stopped{background:#ef4444}
+.status-dot.starting{background:#f59e0b;animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.4}}
+.bot-label{font-size:.82rem;font-weight:600;color:#f1f5f9}
+.bot-uptime{font-size:.72rem;color:#64748b}
+.ctrl-btns{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--b);border-radius:13px;overflow:hidden;margin-bottom:1.5rem}
+.table-head{padding:.8rem 1.1rem;border-bottom:1px solid var(--b);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+th{padding:.55rem 1.1rem;text-align:left;font-size:.65rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--b)}
+td{padding:.65rem 1.1rem;font-size:.8rem;border-bottom:1px solid rgba(245,158,11,.06);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:50px;font-size:.65rem;font-weight:600}
+.badge-g{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.badge-y{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.badge-r{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.badge-b{background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.empty{text-align:center;padding:2rem;color:#334155;font-size:.8rem}
+.loading{text-align:center;padding:2rem;color:#475569;font-size:.78rem}
+
+/* FORMS */
+.form-card{background:var(--card);border:1px solid var(--b);border-radius:13px;padding:1.35rem;margin-bottom:1.5rem}
+.form-card h3{font-size:.85rem;font-weight:700;margin-bottom:1rem;color:#f1f5f9}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
+.field label .hint{font-size:.62rem;color:#334155;text-transform:none;letter-spacing:0;font-weight:400}
+input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{width:100%;background:rgba(10,6,0,.7);border:1px solid rgba(120,80,20,.5);border-radius:8px;color:#e2e8f0;padding:.55rem .8rem;font-size:.83rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+input[type=date]{color-scheme:dark}
+input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,input[type=date]:focus,select:focus,textarea:focus{border-color:var(--g)}
+select option{background:#0d0a00}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.btn-primary{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;border-radius:8px;padding:.6rem 1.2rem;font-size:.83rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-secondary{background:rgba(245,158,11,.08);color:#f59e0b;border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.5rem .9rem;font-size:.8rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-danger{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);border-radius:7px;padding:.3rem .65rem;font-size:.73rem;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-sm{padding:.28rem .6rem;font-size:.72rem;border-radius:6px}
+.btn-green{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);border-radius:7px;padding:.3rem .65rem;font-size:.73rem;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* TOURNAMENTS */
+.tourn-card{background:var(--card);border:1px solid var(--b);border-radius:13px;margin-bottom:.85rem;overflow:hidden}
+.tourn-header{padding:.9rem 1.1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;cursor:pointer}
+.tourn-header:hover{background:rgba(245,158,11,.04)}
+.tourn-name{font-weight:700;color:#f1f5f9;font-size:.88rem;flex:1;min-width:120px}
+.tourn-meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.tourn-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.tourn-body{display:none;border-top:1px solid var(--b);padding:1rem 1.1rem}
+.tourn-body.open{display:block}
+.edit-form{background:rgba(10,6,0,.4);border:1px solid rgba(245,158,11,.1);border-radius:10px;padding:1rem;margin-bottom:1rem}
+.edit-form h4{font-size:.78rem;font-weight:700;color:#f59e0b;margin-bottom:.75rem}
+
+/* TEAMS */
+.team-block{background:rgba(10,6,0,.5);border:1px solid rgba(245,158,11,.08);border-radius:9px;padding:.75rem;margin-bottom:.6rem}
+.team-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap}
+.team-name{font-weight:700;font-size:.82rem;color:#fbbf24}
+.team-spots{font-size:.7rem;color:#64748b}
+.player-row{display:flex;align-items:center;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid rgba(245,158,11,.05);font-size:.78rem;color:#94a3b8;gap:.5rem}
+.player-row:last-child{border-bottom:none}
+
+/* LOGS */
+.log-list{background:rgba(2,4,8,.7);border:1px solid var(--b);border-radius:10px;max-height:320px;overflow-y:auto;font-family:monospace}
+.log-line{padding:.35rem .85rem;font-size:.72rem;border-bottom:1px solid rgba(245,158,11,.05);display:flex;gap:.75rem;line-height:1.4}
+.log-line:last-child{border-bottom:none}
+.log-ts{color:#334155;flex-shrink:0;min-width:60px}
+.log-text{color:#94a3b8;word-break:break-all}
+.log-text.err{color:#f87171}.log-text.warn{color:#f59e0b}.log-text.ok{color:#4ade80}
+
+/* MESSAGES */
+.msg-item{background:var(--card);border:1px solid var(--b);border-radius:11px;padding:1rem;margin-bottom:.75rem}
+.msg-cmd{font-family:monospace;font-size:.78rem;color:#fbbf24;font-weight:700}
+.msg-desc{font-size:.7rem;color:#475569}
+.msg-textarea{width:100%;background:rgba(10,6,0,.7);border:1px solid rgba(120,80,20,.5);border-radius:7px;color:#e2e8f0;padding:.5rem .7rem;font-size:.78rem;font-family:'Inter',sans-serif;outline:none;resize:vertical;min-height:60px;transition:border-color .2s;line-height:1.5}
+.msg-textarea:focus{border-color:var(--g)}
+
+/* COMMANDS */
+.cmd-item{background:var(--card);border:1px solid var(--b);border-radius:11px;padding:.9rem 1.1rem;margin-bottom:.65rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.cmd-trigger{font-family:monospace;font-size:.82rem;color:#fbbf24;font-weight:700;background:rgba(245,158,11,.08);padding:.2rem .5rem;border-radius:5px}
+
+/* INVITE */
+.invite-box{background:rgba(88,28,135,.08);border:1px solid rgba(168,85,247,.2);border-radius:11px;padding:1rem;margin-top:.75rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.btn-invite{background:rgba(88,28,135,.3);color:#c084fc;border:1px solid rgba(168,85,247,.3);border-radius:8px;padding:.45rem .9rem;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.show{display:flex}
+.modal{background:#0d0a00;border:1px solid var(--b);border-radius:16px;padding:1.5rem;max-width:520px;width:100%;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:1rem;font-weight:800;margin-bottom:1rem}
+.modal-foot{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;background:#1e293b;border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:.65rem 1.1rem;font-size:.8rem;color:#fbbf24;z-index:9999;display:none;max-width:300px;word-break:break-word}
+.toast.err{border-color:rgba(239,68,68,.3);color:#f87171}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .ham{display:flex}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:4px 0 24px rgba(0,0,0,.5)}
+  .main{margin-left:0;padding:1.25rem 1rem}
+  .field-row,.field-row-3{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:75}
+  .overlay.show{display:block}
+  .top-name{display:none}
+}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="overlay" id="overlay"></div>
+
+<!-- MODAL ÉDITION TOURNOI -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Modifier le Tournoi</h3>
+    <input type="hidden" id="edit-id">
+    <div class="field"><label>Date</label><input type="date" id="edit-date"></div>
+    <div class="field-row">
+      <div class="field"><label>Lien</label><input type="text" id="edit-lien" placeholder="https://…"></div>
+      <div class="field"><label>Joueurs/équipe</label><input type="number" id="edit-joueurs" min="1"></div>
+    </div>
+    <div class="field"><label>Niveau</label>
+      <select id="edit-niveau">
+        <option>Starter</option><option>Starter +</option><option>Bronze</option><option>Argent</option><option>Or</option>
+      </select>
+    </div>
+    <div class="field"><label>Description <span class="hint">— Optionnel</span></label><textarea id="edit-desc" rows="2" style="resize:vertical;min-height:50px"></textarea></div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeEditModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveEdit()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<div class="top">
+  <button class="ham" id="ham"><span></span><span></span><span></span></button>
+  <div class="top-logo"><span>🏆</span> SkyBot</div>
+  <div class="top-right">
+    <span class="top-name" id="uname">…</span>
+    <div class="avatar" id="avatar">?</div>
+    <button class="btn-logout" id="logout">Déconnexion</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar">
+    <div class="nav-sec">Mon espace</div>
+    <button class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">📊 Dashboard</button>
+    <button class="nav-item" id="nav-config" onclick="showPage('config')">⚙️ Config Bot</button>
+    <button class="nav-item" id="nav-logs" onclick="showPage('logs')">📋 Logs</button>
+    <div class="nav-sec">SkyBot</div>
+    <button class="nav-item" id="nav-tournois" onclick="showPage('tournois')">🏆 Gérer Tournois</button>
+    <button class="nav-item" id="nav-messages" onclick="showPage('messages')">💬 Messages Bot</button>
+    <button class="nav-item" id="nav-commands" onclick="showPage('commands')"><span style="flex:1;text-align:left">⚡ Commandes</span><span class="nav-badge" id="badge-pending" style="display:none">0</span></button>
+  </div>
+
+  <div class="main">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <h2>📊 Mon Espace SkyBot</h2>
+      <div id="setup-banner"></div>
+      <div class="bot-ctrl" id="bot-ctrl">
+        <div class="status-dot stopped" id="ctrl-dot"></div>
+        <span class="bot-label" id="ctrl-label">Chargement…</span>
+        <span class="bot-uptime" id="ctrl-uptime"></span>
+        <div class="ctrl-btns" id="ctrl-btns"></div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="card-label">Tournois</div><div class="card-val" id="nb-tournois">—</div><div class="card-sub">Créés</div></div>
+        <div class="card"><div class="card-label">Cmds approuvées</div><div class="card-val" id="nb-cmds">—</div><div class="card-sub">Actives</div></div>
+        <div class="card"><div class="card-label">Messages perso</div><div class="card-val" id="nb-msgs">—</div><div class="card-sub">Configurés</div></div>
+        <div class="card"><div class="card-label">En attente</div><div class="card-val" id="nb-pending" style="font-size:1.2rem;margin-top:.2rem">—</div><div class="card-sub">Cmds à valider</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>🏆 Derniers Tournois</span><button class="btn-secondary btn-sm" onclick="showPage('tournois')">Gérer →</button></div>
+        <div id="tourn-preview"><div class="loading">Chargement…</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>📋 Derniers Logs</span><button class="btn-secondary btn-sm" onclick="showPage('logs')">Voir tout →</button></div>
+        <div class="log-list" id="log-preview" style="max-height:180px"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ CONFIG BOT ═══ -->
+    <div class="page" id="page-config">
+      <h2>⚙️ Configuration du Bot</h2>
+      <p class="page-desc">Renseignez les identifiants Discord de votre bot. Ces informations sont stockées de façon sécurisée.</p>
+      <div class="form-card">
+        <h3>🔑 Identifiants Discord</h3>
+        <div class="field"><label>Token du Bot</label><input type="password" id="cfg-token" placeholder="Ex: MTAxO…" autocomplete="off"></div>
+        <div class="field-row">
+          <div class="field"><label>Client ID (Application ID)</label><input type="text" id="cfg-clientid" placeholder="Ex: 1234567890123456"></div>
+          <div class="field"><label>Guild ID (Serveur)</label><input type="text" id="cfg-guildid" placeholder="Ex: 9876543210987654"></div>
+        </div>
+        <div class="field"><label>Préfixe texte <span class="hint">— Facultatif</span></label><input type="text" id="cfg-prefix" placeholder="!" maxlength="5" style="max-width:90px"></div>
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <button class="btn-primary" onclick="saveConfig()">💾 Sauvegarder et Redémarrer</button>
+          <span id="cfg-status" style="font-size:.78rem"></span>
+        </div>
+      </div>
+      <div id="invite-section" style="display:none">
+        <div class="invite-box">
+          <div style="font-size:1.5rem;flex-shrink:0">🤖</div>
+          <div style="flex:1;font-size:.78rem;color:#94a3b8;line-height:1.5"><strong style="color:#c084fc">Ajouter le bot à votre serveur</strong><br>Invitez votre bot Discord avec les permissions nécessaires.</div>
+          <a id="invite-link" href="#" target="_blank" class="btn-invite">Inviter le Bot →</a>
+        </div>
+      </div>
+      <div class="form-card" style="margin-top:1rem">
+        <h3>ℹ️ Guide de configuration</h3>
+        <div style="display:flex;flex-direction:column;gap:.55rem;font-size:.78rem;color:#64748b;line-height:1.6">
+          <div>1. <a href="https://discord.com/developers/applications" target="_blank" style="color:#f59e0b">discord.com/developers/applications</a> → Créez une application</div>
+          <div>2. Onglet "Bot" → Créez le bot, copiez le Token</div>
+          <div>3. Activez les Privileged Gateway Intents (Message Content, Server Members)</div>
+          <div>4. Client ID = Application ID (en haut de la page OAuth2)</div>
+          <div>5. Guild ID = clic droit sur votre serveur Discord → Copier l'identifiant</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LOGS ═══ -->
+    <div class="page" id="page-logs">
+      <h2>📋 Logs du Bot</h2>
+      <div style="display:flex;gap:.65rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center">
+        <div class="bot-ctrl" style="flex:1;min-width:200px;margin:0;padding:.65rem .9rem">
+          <div class="status-dot stopped" id="log-dot"></div>
+          <span class="bot-label" id="log-status-label" style="font-size:.78rem">—</span>
+        </div>
+        <button class="btn-secondary" onclick="loadLogs()">🔄 Actualiser</button>
+        <button class="btn-secondary" onclick="document.getElementById('full-log-list').innerHTML='<div class=\'empty\'>Effacé.</div>'">🗑️ Effacer</button>
+      </div>
+      <div class="log-list" id="full-log-list" style="max-height:480px"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <!-- ═══ TOURNOIS ═══ -->
+    <div class="page" id="page-tournois">
+      <h2>🏆 Gérer les Tournois</h2>
+      <div class="form-card">
+        <h3>➕ Nouveau Tournoi</h3>
+        <div class="field-row">
+          <div class="field"><label>Nom du tournoi</label><input type="text" id="t-nom" placeholder="Ex: Tournoi Printemps 2025"></div>
+          <div class="field"><label>Niveau</label>
+            <select id="t-niveau">
+              <option value="Starter">Starter</option><option value="Starter +">Starter +</option>
+              <option value="Bronze">Bronze</option><option value="Argent">Argent</option><option value="Or">Or</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Date 📅</label><input type="date" id="t-date"></div>
+          <div class="field"><label>Lien</label><input type="text" id="t-link" placeholder="https://…"></div>
+          <div class="field"><label>Joueurs / équipe</label><input type="number" id="t-players" min="1" max="10" placeholder="5"></div>
+        </div>
+        <div class="field"><label>Description <span class="hint">— Optionnel</span></label><input type="text" id="t-desc" placeholder="Infos supplémentaires…"></div>
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <button class="btn-primary" onclick="createTournoi()">Créer le Tournoi</button>
+          <span id="t-status" style="font-size:.78rem"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head">
+          <span>Liste des Tournois</span>
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <span id="tourn-count" style="color:#64748b;font-size:.72rem;font-weight:400"></span>
+            <button class="btn-secondary btn-sm" onclick="loadTournois()">🔄</button>
+          </div>
+        </div>
+        <div id="tourn-list" style="padding:.5rem"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ MESSAGES ═══ -->
+    <div class="page" id="page-messages">
+      <h2>💬 Messages Personnalisés</h2>
+      <p class="page-desc">Personnalisez les textes que votre bot envoie. Laissez vide pour utiliser le message par défaut.</p>
+      <div id="messages-container"><div class="loading">Chargement…</div></div>
+      <div id="msg-save-row" style="display:none;margin-top:1rem;display:flex;gap:.75rem;align-items:center">
+        <button class="btn-primary" onclick="saveMessages()">💾 Sauvegarder</button>
+        <span id="msg-status" style="font-size:.78rem"></span>
+      </div>
+    </div>
+
+    <!-- ═══ COMMANDES ═══ -->
+    <div class="page" id="page-commands">
+      <h2>⚡ Commandes Personnalisées</h2>
+      <p class="page-desc">Créez vos propres commandes slash. Chaque commande doit être approuvée par un administrateur avant d'être active sur Discord.</p>
+      <div class="form-card">
+        <h3>➕ Créer une commande</h3>
+        <div class="field-row">
+          <div class="field"><label>Déclencheur <span class="hint">— nom de la commande /…</span></label><input type="text" id="cmd-trigger" placeholder="macommande" maxlength="32" style="font-family:monospace"></div>
+          <div class="field"><label>Description courte</label><input type="text" id="cmd-desc" placeholder="Ex: Message de bienvenue" maxlength="100"></div>
+        </div>
+        <!-- Type de réponse -->
+        <div class="field" style="margin-bottom:.6rem">
+          <label>Type de réponse</label>
+          <div style="display:flex;gap:.5rem;margin-top:.35rem">
+            <button id="rtype-text" onclick="setResponseType('text')" class="btn-secondary btn-sm" style="background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4);color:#60a5fa">💬 Texte</button>
+            <button id="rtype-embed" onclick="setResponseType('embed')" class="btn-secondary btn-sm">📦 Embed</button>
+          </div>
+        </div>
+        <!-- Réponse texte -->
+        <div id="resp-text-block">
+          <div class="field"><label>Réponse du Bot</label><textarea id="cmd-response" rows="3" placeholder="Ce que le bot répondra…" maxlength="500" style="resize:vertical;min-height:60px" oninput="updateEmbedPreview()"></textarea></div>
+        </div>
+        <!-- Builder Embed -->
+        <div id="resp-embed-block" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
+            <div class="field"><label>Titre de l'embed</label><input type="text" id="embed-title" placeholder="Mon Embed Discord" maxlength="256" oninput="updateEmbedPreview()"></div>
+            <div class="field" style="display:flex;flex-direction:column">
+              <label>Couleur</label>
+              <div style="display:flex;gap:.5rem;align-items:center;margin-top:.35rem">
+                <input type="color" id="embed-color" value="#5865F2" onchange="updateEmbedPreview()" style="width:44px;height:36px;padding:2px;border-radius:8px;border:1px solid var(--b);background:transparent;cursor:pointer">
+                <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+                  <div onclick="setEmbedColor('#5865F2')" style="width:18px;height:18px;border-radius:50%;background:#5865F2;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Blurple"></div>
+                  <div onclick="setEmbedColor('#57F287')" style="width:18px;height:18px;border-radius:50%;background:#57F287;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Vert"></div>
+                  <div onclick="setEmbedColor('#FEE75C')" style="width:18px;height:18px;border-radius:50%;background:#FEE75C;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Jaune"></div>
+                  <div onclick="setEmbedColor('#ED4245')" style="width:18px;height:18px;border-radius:50%;background:#ED4245;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Rouge"></div>
+                  <div onclick="setEmbedColor('#EB459E')" style="width:18px;height:18px;border-radius:50%;background:#EB459E;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Rose"></div>
+                  <div onclick="setEmbedColor('#3b82f6')" style="width:18px;height:18px;border-radius:50%;background:#3b82f6;cursor:pointer;border:2px solid rgba(255,255,255,.1)" title="Bleu"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Description</label><textarea id="embed-description" rows="3" placeholder="Contenu de l'embed…" maxlength="4096" style="resize:vertical;min-height:60px" oninput="updateEmbedPreview()"></textarea></div>
+          <div class="field"><label>URL miniature <span class="hint">— optionnel</span></label><input type="text" id="embed-thumbnail" placeholder="https://…/image.png" oninput="updateEmbedPreview()"></div>
+          <!-- Aperçu Discord-style -->
+          <div style="margin-top:.75rem">
+            <label style="font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.5rem">Aperçu Discord</label>
+            <div id="embed-preview" style="background:#313338;border-radius:8px;padding:.75rem 1rem;max-width:440px;font-family:Whitney,Inter,sans-serif;display:flex;gap:.75rem">
+              <div id="ep-bar" style="width:4px;border-radius:3px;background:#5865F2;flex-shrink:0"></div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;gap:.5rem;align-items:flex-start">
+                  <div style="flex:1">
+                    <div id="ep-title" style="color:#f2f3f5;font-size:.92rem;font-weight:700;margin-bottom:.25rem">Titre de l'embed</div>
+                    <div id="ep-desc" style="color:#dbdee1;font-size:.82rem;line-height:1.55;white-space:pre-wrap">Description…</div>
+                  </div>
+                  <img id="ep-thumb" src="" alt="" style="width:60px;height:60px;border-radius:4px;object-fit:cover;display:none;flex-shrink:0">
+                </div>
+                <div style="font-size:.68rem;color:#949ba4;margin-top:.4rem">Bot aujourd'hui à 00:00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:.75rem">
+          <button class="btn-primary" onclick="createCommand()">Soumettre pour approbation</button>
+          <span id="cmd-status" style="font-size:.78rem"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><span>Mes Commandes</span><button class="btn-secondary btn-sm" onclick="loadCommands()">🔄 Actualiser</button></div>
+        <div id="commands-list"><div class="loading">Chargement…</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const T = () => localStorage.getItem('token');
+if (!T()) { window.location.href = '/skybot/login.html'; }
+
+const api = async (url, opts={}) => {
+  const r = await fetch(url, { ...opts, headers: { 'Authorization':'Bearer '+T(), 'Content-Type':'application/json', ...(opts.headers||{}) }});
+  return r.json();
+};
+
+function toast(msg, err=false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast'+(err?' err':'');
+  el.style.display = 'block'; clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.display='none'; }, 3200);
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Sidebar ──
+const ham = document.getElementById('ham'), sidebar = document.getElementById('sidebar'), overlay = document.getElementById('overlay');
+ham.addEventListener('click', () => { const o = sidebar.classList.toggle('open'); ham.classList.toggle('open',o); overlay.classList.toggle('show',o); });
+overlay.addEventListener('click', () => { sidebar.classList.remove('open'); ham.classList.remove('open'); overlay.classList.remove('show'); });
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  sidebar.classList.remove('open'); ham.classList.remove('open'); overlay.classList.remove('show');
+  if (name==='dashboard') loadDashboard();
+  if (name==='logs') loadLogs();
+  if (name==='tournois') loadTournois();
+  if (name==='messages') loadMessages();
+  if (name==='commands') loadCommands();
+}
+
+// ── Auth ──
+let currentUser = null;
+async function initUser() {
+  const me = await api('/api/me');
+  if (!me.success) { localStorage.clear(); window.location.href='/skybot/login.html'; return; }
+  currentUser = me.user;
+  document.getElementById('uname').textContent = me.user.name || me.user.email;
+  const av = document.getElementById('avatar');
+  if (me.user.avatar) av.innerHTML=`<img src="${me.user.avatar}" alt="">`;
+  else av.textContent = (me.user.name||'?')[0].toUpperCase();
+}
+
+// ── Contrôle bot ──
+function renderBotCtrl(status, startedAt, restarts) {
+  const dot = document.getElementById('ctrl-dot');
+  const lbl = document.getElementById('ctrl-label');
+  const up  = document.getElementById('ctrl-uptime');
+  const btns = document.getElementById('ctrl-btns');
+  dot.className = 'status-dot '+(status||'stopped');
+  const labels = { running:'🟢 Bot en ligne', stopped:'🔴 Bot hors ligne', starting:'🟡 Démarrage en cours…', error:'🔴 Erreur' };
+  lbl.textContent = labels[status] || status || 'Inconnu';
+  if (startedAt && status==='running') {
+    const u = Math.floor((Date.now()-startedAt)/1000);
+    const h = Math.floor(u/3600), m = Math.floor((u%3600)/60), s = u%60;
+    up.textContent = `⏱ ${h>0?h+'h ':''}${m>0?m+'m ':''}${s}s`;
+  } else {
+    up.textContent = restarts>0 ? `${restarts} redémarrage(s)` : '';
+  }
+  if (status==='running') {
+    btns.innerHTML = `<button class="btn-danger btn-sm" onclick="controlBot('stop')">⏹ Arrêter</button>
+      <button class="btn-secondary btn-sm" onclick="controlBot('restart')">🔄 Redémarrer</button>`;
+  } else if (status==='starting') {
+    btns.innerHTML = `<span style="font-size:.75rem;color:#f59e0b">⏳ Démarrage…</span>`;
+  } else {
+    btns.innerHTML = `<button class="btn-green btn-sm" onclick="controlBot('start')">▶️ Démarrer</button>`;
+  }
+}
+
+async function controlBot(action) {
+  const d = await api('/api/me/bots/skybot/'+action, { method:'POST' });
+  toast(d.success ? (action==='start'?'✅ Bot démarré':action==='stop'?'✅ Bot arrêté':'✅ Bot redémarré') : '❌ '+(d.message||'Erreur'), !d.success);
+  setTimeout(loadDashboard, 2200);
+}
+
+// ── Dashboard ──
+async function loadDashboard() {
+  try {
+    const [stats, logsData, tournData] = await Promise.all([
+      api('/api/skybot/me/stats'),
+      api('/api/skybot/me/logs?limit=8'),
+      api('/api/me/tournaments')
+    ]);
+    if (stats.success) {
+      const s = stats.stats;
+      document.getElementById('nb-tournois').textContent = s.tournois ?? '—';
+      document.getElementById('nb-cmds').textContent     = s.approvedCmds ?? '—';
+      document.getElementById('nb-msgs').textContent     = s.customMessages ?? '—';
+      document.getElementById('nb-pending').textContent  = s.pendingCmds ?? '—';
+      const pb = document.getElementById('badge-pending');
+      if (s.pendingCmds>0) { pb.textContent=s.pendingCmds; pb.style.display=''; } else pb.style.display='none';
+      renderBotCtrl(s.botStatus, s.startedAt, s.restarts||0);
+      if (!s.configured) document.getElementById('setup-banner').innerHTML=`<div class="setup-banner"><div class="setup-icon">⚙️</div><div class="setup-text"><h3>Configuration requise</h3><p>Renseignez Token, Client ID et Guild ID pour démarrer votre bot.</p><button class="btn-setup" onclick="showPage('config')">Configurer →</button></div></div>`;
+    }
+    // Logs preview
+    const logEl = document.getElementById('log-preview');
+    const logs = logsData.logs||[];
+    if (!logs.length) logEl.innerHTML='<div class="empty">Aucun log. Démarrez votre bot d\'abord.</div>';
+    else logEl.innerHTML = logs.map(l=>logLine(l)).join('');
+    // Tournois preview
+    const tEl = document.getElementById('tourn-preview');
+    const list = (tournData.tournaments||[]).slice(0,5);
+    if (!list.length) tEl.innerHTML='<div class="empty">Aucun tournoi.</div>';
+    else tEl.innerHTML=`<table><thead><tr><th>Nom</th><th>Niveau</th><th>Date</th><th>Joueurs/éq.</th></tr></thead><tbody>${
+      list.map(t=>`<tr><td style="font-weight:600">${esc(t.nom||t.name||'—')}</td><td><span class="badge badge-y">${esc(t.niveau||t.category||'—')}</span></td><td style="color:#64748b;font-size:.76rem">${t.date?fmtDate(t.date):'—'}</td><td style="color:#64748b">${t.maxJoueurs||'—'}</td></tr>`).join('')
+    }</tbody></table>`;
+  } catch(e) { console.error(e); }
+}
+
+function logLine(l) {
+  const cls = l.line?.includes('❌')||l.line?.includes('Error')?'err':l.line?.includes('✅')||l.line?.includes('🟢')?'ok':l.line?.includes('⚠️')?'warn':'';
+  return `<div class="log-line"><span class="log-ts">${new Date(l.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="log-text ${cls}">${esc(l.line||'')}</span></div>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  if (d.includes('-')) { const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+  return d;
+}
+
+// ── Config ──
+async function loadConfig() {
+  const d = await api('/api/me/env/skybot');
+  if (!d.success) return;
+  const v = d.vars||{};
+  document.getElementById('cfg-token').value    = v.BOT_TOKEN||v.DISCORD_TOKEN||'';
+  document.getElementById('cfg-clientid').value = v.CLIENT_ID||'';
+  document.getElementById('cfg-guildid').value  = v.GUILD_ID||'';
+  document.getElementById('cfg-prefix').value   = v.PREFIX||'!';
+  updateInviteLink(v.CLIENT_ID||'');
+}
+function updateInviteLink(id) {
+  const s = document.getElementById('invite-section'), a = document.getElementById('invite-link');
+  if (id && /^\d{17,20}$/.test(id.trim())) {
+    a.href=`https://discord.com/api/oauth2/authorize?client_id=${id.trim()}&permissions=2147502081&scope=bot%20applications.commands`;
+    s.style.display='block';
+  } else s.style.display='none';
+}
+document.getElementById('cfg-clientid')?.addEventListener('input', e=>updateInviteLink(e.target.value));
+async function saveConfig() {
+  const token=document.getElementById('cfg-token').value.trim(), cid=document.getElementById('cfg-clientid').value.trim(), gid=document.getElementById('cfg-guildid').value.trim(), pfx=document.getElementById('cfg-prefix').value.trim()||'!';
+  const st=document.getElementById('cfg-status');
+  if (!token) { toast('Token requis',true); return; }
+  st.textContent='⏳ Sauvegarde…'; st.style.color='#475569';
+  const d = await api('/api/me/env/skybot',{method:'PUT',body:JSON.stringify({raw:`BOT_TOKEN=${token}\nCLIENT_ID=${cid}\nGUILD_ID=${gid}\nPREFIX=${pfx}\n`})});
+  if (d.success) { toast('✅ Config sauvegardée — bot redémarre'); st.textContent='✅'; st.style.color='#4ade80'; setTimeout(()=>st.textContent='',2500); updateInviteLink(cid); }
+  else { toast('❌ '+(d.message||'Erreur'),true); st.textContent='❌'; st.style.color='#f87171'; }
+}
+
+// ── Logs ──
+async function loadLogs() {
+  const el=document.getElementById('full-log-list'); el.innerHTML='<div class="loading">Chargement…</div>';
+  const d = await api('/api/skybot/me/logs?limit=100');
+  const dot=document.getElementById('log-dot'), lbl=document.getElementById('log-status-label');
+  dot.className='status-dot '+(d.status||'stopped');
+  const lab={running:'🟢 En ligne',stopped:'🔴 Hors ligne',starting:'🟡 Démarrage…'};
+  lbl.textContent=lab[d.status]||d.status||'Inconnu';
+  const logs=d.logs||[];
+  if (!logs.length) { el.innerHTML='<div class="empty">Aucun log. Le bot n\'est pas démarré.</div>'; return; }
+  el.innerHTML=logs.map(l=>logLine(l)).join('');
+}
+
+// ── Tournois ──
+let allTournois = [];
+
+async function loadTournois() {
+  const el=document.getElementById('tourn-list'); el.innerHTML='<div class="loading">Chargement…</div>';
+  const d = await api('/api/me/tournaments');
+  allTournois = d.tournaments||[];
+  document.getElementById('tourn-count').textContent=allTournois.length+' tournoi(s)';
+  renderTournois();
+}
+
+function renderTournois() {
+  const el=document.getElementById('tourn-list');
+  if (!allTournois.length) { el.innerHTML='<div class="empty">Aucun tournoi. Créez-en un ci-dessus.</div>'; return; }
+  el.innerHTML = allTournois.map(t => `
+    <div class="tourn-card" id="tc-${esc(t.id)}">
+      <div class="tourn-header" onclick="toggleTourn('${esc(t.id).replace(/'/g,"\\'")}')">
+        <div class="tourn-name">${esc(t.nom||t.name||'—')}</div>
+        <div class="tourn-meta">
+          <span class="badge badge-y">${esc(t.niveau||'—')}</span>
+          ${t.date?`<span style="font-size:.72rem;color:#64748b">📅 ${fmtDate(t.date)}</span>`:''}
+          <span style="font-size:.72rem;color:#64748b">👥 ${t.maxJoueurs||'—'}/éq.</span>
+        </div>
+        <div class="tourn-actions" onclick="event.stopPropagation()">
+          <button class="btn-secondary btn-sm" onclick="openEditModal('${esc(t.id).replace(/'/g,"\\'")}')">✏️ Modifier</button>
+          <button class="btn-danger btn-sm" onclick="deleteTournoi('${esc(t.id).replace(/'/g,"\\'")}')">🗑️ Suppr.</button>
+        </div>
+      </div>
+      <div class="tourn-body" id="tb-${esc(t.id)}">
+        ${t.description?`<p style="font-size:.78rem;color:#64748b;margin-bottom:.75rem">${esc(t.description)}</p>`:''}
+        ${t.lien?`<p style="font-size:.78rem;margin-bottom:.75rem"><a href="${esc(t.lien)}" target="_blank" style="color:#f59e0b">🔗 Lien du tournoi →</a></p>`:''}
+        <div id="teams-${esc(t.id)}"><div class="loading" style="padding:.75rem">Chargement des inscrits…</div></div>
+      </div>
+    </div>`).join('');
+}
+
+async function toggleTourn(id) {
+  const body = document.getElementById('tb-'+id);
+  if (!body) return;
+  const open = body.classList.toggle('open');
+  if (open) await loadTeams(id);
+}
+
+async function loadTeams(tournoiId) {
+  const el = document.getElementById('teams-'+tournoiId);
+  if (!el) return;
+  el.innerHTML='<div class="loading" style="padding:.75rem">Chargement…</div>';
+  const d = await api('/api/me/tournaments/'+encodeURIComponent(tournoiId)+'/teams');
+  if (!d.success) { el.innerHTML='<div class="empty">Erreur de chargement</div>'; return; }
+  const teams = d.teams||[];
+  if (!teams.length) { el.innerHTML='<div class="empty" style="padding:1rem">Aucune équipe inscrite.</div>'; return; }
+  el.innerHTML = `<div style="font-size:.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.6rem">Équipes inscrites (${teams.length})</div>`+teams.map(tm=>`
+    <div class="team-block">
+      <div class="team-header">
+        <span class="team-name">${esc(tm.name)}</span>
+        <span class="team-spots">${tm.joueurs.length}/${tm.maxJoueurs} joueurs</span>
+        <button class="btn-danger btn-sm" style="margin-left:auto" onclick="deleteTeam('${esc(tournoiId).replace(/'/g,"\\'")}','${esc(tm.name).replace(/'/g,"\\'")}')">Suppr. équipe</button>
+      </div>
+      ${!tm.joueurs.length?`<div style="font-size:.75rem;color:#334155;padding:.3rem 0">Aucun joueur inscrit</div>`:''}
+      ${tm.joueurs.map(j=>`
+        <div class="player-row">
+          <span>👤 ${esc(j)}</span>
+          <button class="btn-danger btn-sm" onclick="removePlayer('${esc(tournoiId).replace(/'/g,"\\'")}','${esc(tm.name).replace(/'/g,"\\'")}','${esc(j).replace(/'/g,"\\'")}')">✕</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+async function createTournoi() {
+  const nom = document.getElementById('t-nom').value.trim();
+  const niveau = document.getElementById('t-niveau').value;
+  const date = document.getElementById('t-date').value;
+  const lien = document.getElementById('t-link').value.trim();
+  const joueurs = parseInt(document.getElementById('t-players').value)||2;
+  const desc = document.getElementById('t-desc').value.trim();
+  const st = document.getElementById('t-status');
+  if (!nom) { toast('Nom requis',true); return; }
+  st.textContent='⏳…'; st.style.color='#475569';
+  const d = await api('/api/me/tournaments',{method:'POST',body:JSON.stringify({nom,niveau,date,lien,joueurs,description:desc})});
+  if (d.success) {
+    toast('✅ Tournoi créé !');
+    st.textContent='✅'; st.style.color='#4ade80'; setTimeout(()=>st.textContent='',2000);
+    document.getElementById('t-nom').value=''; document.getElementById('t-date').value=''; document.getElementById('t-link').value=''; document.getElementById('t-desc').value='';
+    loadTournois();
+  } else { toast('❌ '+(d.message||'Erreur'),true); st.textContent='❌ '+(d.message||''); st.style.color='#f87171'; }
+}
+
+async function deleteTournoi(id) {
+  if (!confirm('Supprimer "'+id+'" ?')) return;
+  const d = await api('/api/me/tournaments/'+encodeURIComponent(id),{method:'DELETE'});
+  if (d.success) { toast('Tournoi supprimé'); loadTournois(); } else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+async function deleteTeam(tournoiId, teamName) {
+  if (!confirm('Supprimer l\'équipe "'+teamName+'" ?')) return;
+  const d = await api('/api/me/tournaments/'+encodeURIComponent(tournoiId)+'/teams/'+encodeURIComponent(teamName),{method:'DELETE'});
+  if (d.success) { toast('Équipe supprimée'); loadTeams(tournoiId); } else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+async function removePlayer(tournoiId, teamName, player) {
+  if (!confirm('Retirer "'+player+'" ?')) return;
+  const d = await api('/api/me/tournaments/'+encodeURIComponent(tournoiId)+'/teams/'+encodeURIComponent(teamName)+'/players/'+encodeURIComponent(player),{method:'DELETE'});
+  if (d.success) { toast('Joueur retiré'); loadTeams(tournoiId); } else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── Edit modal ──
+function openEditModal(id) {
+  const t = allTournois.find(x=>x.id===id);
+  if (!t) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-date').value = t.date||'';
+  document.getElementById('edit-lien').value = t.lien||'';
+  document.getElementById('edit-joueurs').value = t.maxJoueurs||2;
+  document.getElementById('edit-niveau').value = t.niveau||'Starter';
+  document.getElementById('edit-desc').value = t.description||'';
+  document.getElementById('edit-modal').classList.add('show');
+}
+function closeEditModal() { document.getElementById('edit-modal').classList.remove('show'); }
+document.getElementById('edit-modal').addEventListener('click', e => { if (e.target===document.getElementById('edit-modal')) closeEditModal(); });
+async function saveEdit() {
+  const id = document.getElementById('edit-id').value;
+  const payload = {
+    date:    document.getElementById('edit-date').value,
+    lien:    document.getElementById('edit-lien').value.trim(),
+    joueurs: parseInt(document.getElementById('edit-joueurs').value)||2,
+    niveau:  document.getElementById('edit-niveau').value,
+    description: document.getElementById('edit-desc').value.trim()
+  };
+  const d = await api('/api/me/tournaments/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(payload)});
+  if (d.success) { toast('✅ Tournoi modifié'); closeEditModal(); loadTournois(); }
+  else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+// ── Messages ──
+const MSG_DEFS=[
+  {key:'annoncedebut',label:'/annoncedebut',desc:'Début d\'un tournoi'},
+  {key:'annoncegagnant',label:'/annoncegagnant',desc:'Annonce du gagnant'},
+  {key:'annoncetournoi',label:'/annoncetournoi',desc:'Nouveau tournoi'},
+  {key:'inscriptionjoueur',label:'/inscriptionjoueur',desc:'Inscription d\'un joueur'},
+  {key:'inscriptionchef',label:'/inscriptionchef',desc:'Inscription du chef'},
+  {key:'listetournois',label:'/listetournois',desc:'Header liste tournois'},
+  {key:'detailtournoi',label:'/detailtournoi',desc:'Détail d\'un tournoi'},
+  {key:'bienvenue',label:'Bienvenue',desc:'Message de bienvenue'},
+];
+async function loadMessages() {
+  const c=document.getElementById('messages-container'); c.innerHTML='<div class="loading">Chargement…</div>';
+  const d = await api('/api/skybot/me/messages');
+  const msgs=d.messages||{};
+  c.innerHTML=MSG_DEFS.map(m=>`<div class="msg-item"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem"><span class="msg-cmd">${m.label}</span><span class="msg-desc">${m.desc}</span></div><textarea class="msg-textarea" id="msg-${m.key}" rows="2" placeholder="Laisser vide = message par défaut…">${esc(msgs[m.key]||'')}</textarea></div>`).join('');
+  document.getElementById('msg-save-row').style.display='flex';
+}
+async function saveMessages() {
+  const messages={};
+  MSG_DEFS.forEach(m=>{const v=document.getElementById('msg-'+m.key)?.value?.trim(); if(v)messages[m.key]=v;});
+  const st=document.getElementById('msg-status'); st.textContent='⏳…'; st.style.color='#475569';
+  const d=await api('/api/skybot/me/messages',{method:'PUT',body:JSON.stringify({messages})});
+  if(d.success){toast('✅ Messages sauvegardés');st.textContent='✅';st.style.color='#4ade80';setTimeout(()=>st.textContent='',2000);}
+  else{toast('❌ '+(d.message||'Erreur'),true);st.textContent='❌';st.style.color='#f87171';}
+}
+
+// ── Commandes ──
+async function loadCommands() {
+  const el=document.getElementById('commands-list'); el.innerHTML='<div class="loading">Chargement…</div>';
+  const d=await api('/api/skybot/me/commands');
+  const cmds=d.commands||[];
+  const pb=document.getElementById('badge-pending');
+  const pend=cmds.filter(c=>c.status==='pending').length;
+  if(pend>0){pb.textContent=pend;pb.style.display='';}else pb.style.display='none';
+  if(!cmds.length){el.innerHTML='<div class="empty">Aucune commande. Soumettez votre première ci-dessus.</div>';return;}
+  const bs={pending:'badge-y',approved:'badge-g',rejected:'badge-r'};
+  const ls={pending:'⏳ En attente',approved:'✅ Approuvée',rejected:'❌ Rejetée'};
+  el.innerHTML=cmds.map(c=>{
+    const isEmbed = c.responseType==='embed' && c.embedData;
+    const embedBadge = isEmbed ? `<span style="font-size:.58rem;padding:.1rem .35rem;border-radius:999px;background:rgba(88,101,242,.15);color:#818cf8;border:1px solid rgba(88,101,242,.3);font-weight:700">📦 Embed</span>` : '';
+    const preview = isEmbed ? `<div style="margin-top:.45rem;padding:.5rem .65rem;border-left:3px solid ${esc(c.embedData.color||'#5865F2')};background:rgba(88,101,242,.06);border-radius:0 6px 6px 0;font-size:.73rem">
+      ${c.embedData.title?`<div style="color:#f2f3f5;font-weight:700;margin-bottom:.15rem">${esc(c.embedData.title)}</div>`:''}
+      ${c.embedData.description?`<div style="color:#94a3b8;white-space:pre-wrap">${esc(c.embedData.description.substring(0,120))}${c.embedData.description.length>120?'…':''}</div>`:''}
+    </div>` : `<div style="font-size:.73rem;color:#475569;width:100%;padding-top:.4rem;border-top:1px solid var(--b);word-break:break-word">💬 ${esc(c.response||'')}</div>`;
+    return `<div class="cmd-item">
+    <span class="cmd-trigger">/${esc(c.trigger)}</span>
+    <span style="font-size:.75rem;color:#64748b;flex:1;min-width:0">${esc(c.description||'—')}</span>
+    ${embedBadge}
+    <span class="badge ${bs[c.status]||'badge-b'}">${ls[c.status]||c.status}</span>
+    <button class="btn-danger btn-sm" onclick="deleteCommand('${c.id}')">✕</button>
+    ${preview}
+    ${c.status==='rejected'&&c.rejectReason?`<div style="font-size:.7rem;color:#f87171;width:100%">❌ ${esc(c.rejectReason)}</div>`:''}
+  </div>`;}).join('');
+}
+let _cmdResponseType = 'text';
+
+function setResponseType(t) {
+  _cmdResponseType = t;
+  document.getElementById('rtype-text').style.cssText = t==='text' ? 'background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4);color:#60a5fa' : '';
+  document.getElementById('rtype-embed').style.cssText = t==='embed' ? 'background:rgba(88,101,242,.18);border-color:rgba(88,101,242,.5);color:#818cf8' : '';
+  document.getElementById('resp-text-block').style.display = t==='text' ? '' : 'none';
+  document.getElementById('resp-embed-block').style.display = t==='embed' ? '' : 'none';
+}
+
+function setEmbedColor(c) {
+  document.getElementById('embed-color').value = c;
+  updateEmbedPreview();
+}
+
+function updateEmbedPreview() {
+  const title = document.getElementById('embed-title')?.value || '';
+  const desc = document.getElementById('embed-description')?.value || '';
+  const color = document.getElementById('embed-color')?.value || '#5865F2';
+  const thumb = document.getElementById('embed-thumbnail')?.value || '';
+  const bar = document.getElementById('ep-bar');
+  const et = document.getElementById('ep-title');
+  const ed = document.getElementById('ep-desc');
+  const img = document.getElementById('ep-thumb');
+  if(bar) bar.style.background = color;
+  if(et) et.textContent = title || 'Titre de l\'embed';
+  if(ed) ed.textContent = desc || 'Description…';
+  if(img) {
+    if(thumb) { img.src = thumb; img.style.display = 'block'; }
+    else img.style.display = 'none';
+  }
+}
+
+async function createCommand() {
+  const trigger=document.getElementById('cmd-trigger').value.trim(), desc=document.getElementById('cmd-desc').value.trim();
+  const st=document.getElementById('cmd-status');
+  if(!trigger){toast('Déclencheur requis',true);return;}
+  let payload = { trigger, description:desc };
+  if (_cmdResponseType === 'embed') {
+    const title = document.getElementById('embed-title').value.trim();
+    const description = document.getElementById('embed-description').value.trim();
+    const color = document.getElementById('embed-color').value;
+    const thumbnail = document.getElementById('embed-thumbnail').value.trim();
+    if(!title && !description){toast('Titre ou description de l\'embed requis',true);return;}
+    payload.responseType = 'embed';
+    payload.embedData = { title, description, color, thumbnail };
+    payload.response = title || description;
+  } else {
+    const response = document.getElementById('cmd-response').value.trim();
+    if(!response){toast('Réponse requise',true);return;}
+    payload.responseType = 'text';
+    payload.response = response;
+  }
+  st.textContent='⏳…'; st.style.color='#475569';
+  const d=await api('/api/skybot/me/commands',{method:'POST',body:JSON.stringify(payload)});
+  if(d.success){
+    toast('✅ Commande soumise');
+    document.getElementById('cmd-trigger').value='';document.getElementById('cmd-desc').value='';
+    document.getElementById('cmd-response').value='';
+    document.getElementById('embed-title').value='';document.getElementById('embed-description').value='';document.getElementById('embed-thumbnail').value='';
+    updateEmbedPreview();
+    st.textContent='✅';st.style.color='#4ade80';setTimeout(()=>st.textContent='',2000);loadCommands();
+  } else{toast('❌ '+(d.message||'Erreur'),true);st.textContent='❌ '+(d.message||'');st.style.color='#f87171';}
+}
+async function deleteCommand(id) {
+  if(!confirm('Supprimer ?'))return;
+  const d=await api('/api/skybot/me/commands/'+id,{method:'DELETE'});
+  if(d.success){toast('Supprimée');loadCommands();}else toast('❌ '+(d.message||'Erreur'),true);
+}
+
+document.getElementById('logout').addEventListener('click', async()=>{
+  const t=T(); if(t) await fetch('/api/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{});
+  localStorage.clear(); window.location.href='/skybot/';
+});
+
+(async()=>{ await initUser(); loadConfig(); loadDashboard(); })();
+</script>
+<script src="/lang.js"></script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

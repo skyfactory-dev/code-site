@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Service — Portail</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dark:#020817;--card:rgba(13,20,40,.85);--b:rgba(51,65,85,.4);--blue:#3b82f6}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh}
+
+/* Nav */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.5rem;background:rgba(2,8,23,.95);border-bottom:1px solid var(--b);backdrop-filter:blur(18px);gap:.75rem;flex-wrap:wrap}
+.topbar-left{display:flex;align-items:center;gap:.6rem}
+.brand{font-weight:800;font-size:.95rem;color:#f1f5f9;text-decoration:none}
+.sep{color:#334155}
+#page-title{font-size:.9rem;font-weight:700;color:#f1f5f9}
+.topbar-right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.btn{padding:.4rem .9rem;border:none;border-radius:8px;font-size:.77rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;color:#94a3b8;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5)}
+.btn:hover{color:#e2e8f0;border-color:rgba(59,130,246,.35)}
+.btn.active{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-color:transparent}
+
+/* Service tabs */
+.service-tabs{display:flex;gap:.3rem;padding:.75rem 1.5rem;border-bottom:1px solid var(--b);overflow-x:auto;background:rgba(2,8,23,.5);flex-shrink:0;scrollbar-width:none}
+.service-tabs::-webkit-scrollbar{display:none}
+.stab{padding:.38rem .9rem;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;color:#475569;transition:all .18s;background:none;border:1px solid transparent;white-space:nowrap;font-family:inherit}
+.stab:hover{color:#94a3b8;border-color:rgba(51,65,85,.5)}
+.stab.active{background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)}
+
+/* Section nav */
+.section-nav{display:flex;gap:.3rem;padding:.75rem 1.5rem;background:rgba(13,20,40,.4)}
+.snav{padding:.32rem .75rem;border-radius:7px;font-size:.76rem;font-weight:600;cursor:pointer;color:#475569;transition:all .15s;background:none;border:none;font-family:inherit}
+.snav:hover{color:#94a3b8;background:rgba(255,255,255,.04)}
+.snav.active{color:#e2e8f0;background:rgba(255,255,255,.08)}
+
+/* Main */
+.main{max-width:1100px;margin:0 auto;padding:1.75rem 1.5rem}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+.data-table th{padding:.6rem 1rem;text-align:left;font-size:.64rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.07em;background:rgba(2,8,23,.4);border-bottom:1px solid var(--b)}
+.data-table td{padding:.65rem 1rem;font-size:.8rem;border-bottom:1px solid rgba(51,65,85,.2);vertical-align:top}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(59,130,246,.03)}
+.wrap-table{overflow-x:auto;border-radius:14px}
+
+/* Badges */
+.badge{display:inline-flex;padding:.12rem .5rem;border-radius:999px;font-size:.63rem;font-weight:700}
+.b-pending {background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.22)}
+.b-accepted{background:rgba(34,197,94,.1); color:#4ade80;border:1px solid rgba(34,197,94,.22)}
+.b-rejected {background:rgba(239,68,68,.1); color:#f87171;border:1px solid rgba(239,68,68,.22)}
+.b-open    {background:rgba(59,130,246,.1); color:#60a5fa;border:1px solid rgba(59,130,246,.22)}
+.b-closed  {background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.22)}
+
+/* Sections */
+.panel-section{display:none}
+.panel-section.active{display:block}
+
+/* Empty */
+.empty{padding:3rem;text-align:center;color:#334155;font-size:.82rem}
+.empty span{font-size:2rem;display:block;margin-bottom:.5rem}
+
+/* Filters */
+.filters{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-input{background:rgba(13,20,40,.8);border:1px solid var(--b);border-radius:9px;color:#e2e8f0;padding:.48rem .85rem;font-size:.8rem;font-family:inherit;outline:none;transition:border-color .2s;flex:1;min-width:180px}
+.filter-input:focus{border-color:rgba(59,130,246,.4)}
+.filter-sel{background:rgba(13,20,40,.8);border:1px solid var(--b);border-radius:8px;color:#e2e8f0;padding:.42rem .7rem;font-size:.78rem;font-family:inherit;outline:none;cursor:pointer}
+
+/* Log entry */
+.log-entry{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem .85rem;border-bottom:1px solid rgba(51,65,85,.15);font-size:.79rem}
+.log-entry:last-child{border-bottom:none}
+.log-time{color:#334155;font-size:.68rem;font-family:monospace;min-width:120px;flex-shrink:0;padding-top:1px}
+.log-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.log-body{flex:1}
+.log-msg{color:#94a3b8;line-height:1.45}
+.log-who{font-size:.68rem;color:#475569;margin-top:.12rem}
+.logs-box{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;max-height:600px;overflow-y:auto}
+
+/* Action buttons */
+.action-btn{padding:.28rem .65rem;border-radius:6px;font-size:.73rem;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:all .18s}
+.ab-accept{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.ab-accept:hover{background:rgba(34,197,94,.2)}
+.ab-reject{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.ab-reject:hover{background:rgba(239,68,68,.2)}
+.ab-reply {background:rgba(59,130,246,.1);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.ab-reply:hover{background:rgba(59,130,246,.2)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem;display:none}
+.modal-bg.open{display:flex}
+.modal{background:#0f172a;border:1px solid rgba(59,130,246,.2);border-radius:18px;padding:1.75rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:.95rem;font-weight:800;margin-bottom:1.1rem;color:#f1f5f9}
+.modal-close{float:right;background:none;border:none;color:#64748b;font-size:1.1rem;cursor:pointer;font-family:inherit;line-height:1}
+.form-group{margin-bottom:.85rem}
+.form-group label{display:block;font-size:.72rem;font-weight:600;color:#64748b;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.06em}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .85rem;font-size:.82rem;font-family:inherit;outline:none;transition:border-color .2s;resize:vertical}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:rgba(59,130,246,.45)}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.2rem}
+.btn-blue{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:none}
+.btn-blue:hover{opacity:.88}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.65rem 1.1rem;font-size:.8rem;color:#f1f5f9;z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.5);display:none}
+.toast.show.ok {display:flex;border-color:rgba(34,197,94,.3);color:#4ade80}
+.toast.show.err{display:flex;border-color:rgba(239,68,68,.3);color:#f87171}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat-card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1rem;text-align:center}
+.stat-val{font-size:1.6rem;font-weight:900;color:#60a5fa;line-height:1}
+.stat-lbl{font-size:.68rem;color:#475569;margin-top:.25rem}
+
+/* Responsive */
+@media(max-width:640px){
+  .topbar{padding:.65rem 1rem}
+  .service-tabs{padding:.6rem 1rem}
+  .section-nav{padding:.6rem 1rem}
+  .main{padding:1.25rem 1rem}
+  .log-time{min-width:85px;font-size:.63rem}
+  .data-table td,.data-table th{padding:.5rem .75rem;font-size:.76rem}
+}
+</style>
+</head>
+<body>
+<script src="/admin-guard.js" data-guard="trial_moderateur"></script>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" href="/portal.html">🏆 Portail</a>
+    <span class="sep">›</span>
+    <span id="page-title">Panel Service</span>
+  </div>
+  <div class="topbar-right">
+    <a class="btn" href="/portal.html">← Retour au portail</a>
+    <button class="btn" id="btn-logout">⎋ Quitter</button>
+  </div>
+</header>
+
+<!-- Service tabs -->
+<div class="service-tabs" id="service-tabs">
+  <button class="stab" data-svc="skybot">🏆 SkyBot</button>
+  <button class="stab" data-svc="patience">🤖 Patience</button>
+  <button class="stab" data-svc="sertourn">🎮 SérTourn</button>
+</div>
+
+<!-- Section nav -->
+<div class="section-nav">
+  <button class="snav" data-sec="logs">📋 Logs</button>
+  <button class="snav" data-sec="support">💬 Support</button>
+  <button class="snav" data-sec="acceptations">📨 Acceptations</button>
+</div>
+
+<main class="main">
+
+  <!-- ── LOGS ── -->
+  <div class="panel-section" id="sec-logs">
+    <div class="filters">
+      <input class="filter-input" id="log-search" type="text" placeholder="🔍 Rechercher dans les logs…">
+      <select class="filter-sel" id="log-limit">
+        <option value="50">50 entrées</option>
+        <option value="100">100 entrées</option>
+        <option value="250">250 entrées</option>
+      </select>
+      <button class="btn" onclick="loadLogs()">🔄 Actualiser</button>
+    </div>
+    <div class="stats" id="log-stats"></div>
+    <div class="logs-box" id="logs-container">
+      <div class="empty"><span>📋</span>Chargement…</div>
+    </div>
+  </div>
+
+  <!-- ── SUPPORT ── -->
+  <div class="panel-section" id="sec-support">
+    <div class="filters">
+      <input class="filter-input" id="ticket-search" type="text" placeholder="🔍 Rechercher un ticket…">
+      <select class="filter-sel" id="ticket-filter">
+        <option value="">Tous</option>
+        <option value="open">Ouverts</option>
+        <option value="closed">Fermés</option>
+      </select>
+      <button class="btn" onclick="loadSupport()">🔄 Actualiser</button>
+    </div>
+    <div class="wrap-table">
+      <table class="data-table" id="tickets-table">
+        <thead><tr><th>Utilisateur</th><th>Sujet</th><th>Message</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="tickets-tbody"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── ACCEPTATIONS ── -->
+  <div class="panel-section" id="sec-acceptations">
+    <div class="filters">
+      <input class="filter-input" id="req-search" type="text" placeholder="🔍 Rechercher une demande…">
+      <select class="filter-sel" id="req-filter">
+        <option value="">Toutes</option>
+        <option value="pending">En attente</option>
+        <option value="accepted">Acceptées</option>
+        <option value="rejected">Refusées</option>
+      </select>
+      <button class="btn" onclick="loadRequests()">🔄 Actualiser</button>
+    </div>
+    <div class="stats" id="req-stats"></div>
+    <div class="wrap-table">
+      <table class="data-table" id="req-table">
+        <thead><tr><th>Nom</th><th>Email</th><th>Discord</th><th>Services</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="req-tbody"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal réponse support -->
+<div class="modal-bg" id="reply-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reply-modal')">✕</button>
+    <h3>💬 Répondre au ticket</h3>
+    <input type="hidden" id="reply-ticket-id">
+    <div class="form-group"><label>Réponse</label><textarea id="reply-msg" rows="4" placeholder="Votre réponse…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('reply-modal')">Annuler</button>
+      <button class="btn btn-blue" onclick="sendReply()">📤 Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const T = () => localStorage.getItem('token');
+const H = () => ({ 'Content-Type':'application/json', Authorization:`Bearer ${T()}` });
+const api = (url, opts={}) => fetch(url, { ...opts, headers:{ ...H(), ...(opts.headers||{}) } }).then(r=>r.json());
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.className = 'toast show ' + type;
+  el.textContent = msg;
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{el.className='toast'},3000);
+}
+function fmt(ts){if(!ts)return'—';return new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openModal(id){document.getElementById(id).classList.add('open')}
+
+// ── URL Routing ──
+const pathParts = window.location.pathname.split('/').filter(Boolean);
+// /portal/:service/:section
+let currentService = pathParts[1] || 'skybot';
+let currentSection = pathParts[2] || 'logs';
+
+const SERVICE_INFO = {
+  skybot:   { icon:'🏆', name:'SkyBot Tournament' },
+  patience: { icon:'🤖', name:'Patience Bot' },
+  sertourn: { icon:'🎮', name:'SérTourn' },
+};
+const SECTION_INFO = {
+  logs:         { icon:'📋', name:'Logs' },
+  support:      { icon:'💬', name:'Support' },
+  acceptations: { icon:'📨', name:'Acceptations' },
+};
+
+function setService(svc) {
+  currentService = svc;
+  document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.svc === svc));
+  const si = SERVICE_INFO[svc] || {};
+  updateTitle();
+  loadSection();
+}
+function setSection(sec) {
+  currentSection = sec;
+  document.querySelectorAll('.snav').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + sec)?.classList.add('active');
+  updateTitle();
+  loadSection();
+}
+function updateTitle() {
+  const si = SERVICE_INFO[currentService] || {};
+  const sc = SECTION_INFO[currentSection] || {};
+  document.title = `${sc.name} — ${si.name} | Portail`;
+  document.getElementById('page-title').textContent = `${si.icon} ${si.name} · ${sc.icon} ${sc.name}`;
+}
+
+// ── Logs ──
+let allLogs = [];
+async function loadLogs() {
+  const limit = document.getElementById('log-limit').value;
+  const data = await api(`/api/activity?limit=${limit}`);
+  allLogs = Array.isArray(data) ? data : [];
+  renderLogs();
+  const stats = document.getElementById('log-stats');
+  const types = [...new Set(allLogs.map(l=>l.action))];
+  stats.innerHTML = [
+    { v:allLogs.length, l:'Entrées' },
+    { v:allLogs.filter(l=>l.action==='login').length, l:'Connexions' },
+    { v:allLogs.filter(l=>l.action.includes('ban')).length, l:'Bans' },
+    { v:types.length, l:'Types distincts' },
+  ].map(s=>`<div class="stat-card"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+}
+
+function renderLogs() {
+  const q = document.getElementById('log-search').value.toLowerCase();
+  const list = q ? allLogs.filter(l => (l.details||l.action||'').toLowerCase().includes(q) || (l.actorName||l.userName||'').toLowerCase().includes(q)) : allLogs;
+  const el = document.getElementById('logs-container');
+  if (!list.length) { el.innerHTML='<div class="empty"><span>📋</span>Aucun log.</div>'; return; }
+  const emoji = { login:'🟢',logout:'🔴',ban:'🚫',unban:'✅',profile_edited:'✏️',role_changed:'🛡️',support_ticket:'💬',support_replied:'💬',appeal_submitted:'📨',appeal_accepted:'✅',appeal_rejected:'❌' };
+  el.innerHTML = list.map(e => {
+    const col = e.action.includes('ban') ? '#f87171' : e.action==='login' ? '#4ade80' : '#60a5fa';
+    return `<div class="log-entry">
+      <span class="log-time">${fmt(e.timestamp||e.createdAt)}</span>
+      <span class="log-dot" style="background:${col}"></span>
+      <div class="log-body">
+        <div class="log-msg">${emoji[e.action]||'•'} ${e.details||e.action}</div>
+        <div class="log-who">${e.actorName||e.userName||'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Support ──
+let allTickets = [];
+async function loadSupport() {
+  const d = await api('/api/support');
+  allTickets = Array.isArray(d) ? d : [];
+  renderTickets();
+}
+function renderTickets() {
+  const q = document.getElementById('ticket-search').value.toLowerCase();
+  const f = document.getElementById('ticket-filter').value;
+  let list = allTickets;
+  if (f) list = list.filter(t => t.status === f);
+  if (q) list = list.filter(t => (t.subject||t.message||'').toLowerCase().includes(q) || (t.userName||'').toLowerCase().includes(q));
+  const tb = document.getElementById('tickets-tbody');
+  if (!list.length) { tb.innerHTML='<tr><td colspan="6" class="empty"><span>💬</span>Aucun ticket.</td></tr>'; return; }
+  tb.innerHTML = list.map(t => `
+    <tr>
+      <td style="font-weight:600">${t.userName||'—'}</td>
+      <td>${t.subject||'—'}</td>
+      <td style="max-width:220px;color:#64748b;font-size:.76rem">${(t.message||'').substring(0,100)}${(t.message||'').length>100?'…':''}</td>
+      <td><span class="badge ${t.status==='open'?'b-open':'b-closed'}">${t.status==='open'?'Ouvert':'Fermé'}</span></td>
+      <td style="color:#475569;font-size:.74rem">${fmt(t.createdAt)}</td>
+      <td>
+        ${t.status==='open'?`<button class="action-btn ab-reply" onclick="openReply('${t.id}')">Répondre</button>`:'<span style="color:#334155;font-size:.73rem">Résolu</span>'}
+      </td>
+    </tr>`).join('');
+}
+
+// ── Acceptations ──
+let allReqs = [];
+async function loadRequests() {
+  const d = await api('/api/requests');
+  allReqs = Array.isArray(d) ? (d.requests||d) : [];
+  if (!Array.isArray(allReqs)) allReqs = [];
+  renderRequests();
+  const stats = document.getElementById('req-stats');
+  stats.innerHTML = [
+    { v:allReqs.length, l:'Total' },
+    { v:allReqs.filter(r=>r.status==='pending').length, l:'En attente' },
+    { v:allReqs.filter(r=>r.status==='accepted').length, l:'Acceptées' },
+    { v:allReqs.filter(r=>r.status==='rejected').length, l:'Refusées' },
+  ].map(s=>`<div class="stat-card"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+}
+function renderRequests() {
+  const q = document.getElementById('req-search').value.toLowerCase();
+  const f = document.getElementById('req-filter').value;
+  let list = allReqs;
+  if (f) list = list.filter(r => r.status===f);
+  if (q) list = list.filter(r => (r.name||r.discordUsername||r.email||'').toLowerCase().includes(q));
+  const tb = document.getElementById('req-tbody');
+  if (!list.length) { tb.innerHTML='<tr><td colspan="7" class="empty"><span>📨</span>Aucune demande.</td></tr>'; return; }
+  tb.innerHTML = list.map(r => `
+    <tr>
+      <td style="font-weight:600">${r.name||'—'}</td>
+      <td style="color:#64748b;font-size:.76rem">${r.email||'—'}</td>
+      <td style="color:#7c3aed;font-size:.75rem">${r.discordUsername||r.discord||'—'}</td>
+      <td style="font-size:.74rem;color:#64748b">${(r.services||[]).join(', ')||'—'}</td>
+      <td><span class="badge ${r.status==='pending'?'b-pending':r.status==='accepted'?'b-accepted':'b-rejected'}">${r.status==='pending'?'En attente':r.status==='accepted'?'Acceptée':'Refusée'}</span></td>
+      <td style="color:#475569;font-size:.74rem">${fmt(r.createdAt)}</td>
+      <td style="display:flex;gap:.35rem;flex-wrap:wrap">
+        ${r.status==='pending'?`
+          <button class="action-btn ab-accept" onclick="handleRequest('${r.id}','accept')">✓</button>
+          <button class="action-btn ab-reject" onclick="handleRequest('${r.id}','reject')">✕</button>
+        `:'-'}
+      </td>
+    </tr>`).join('');
+}
+
+async function handleRequest(id, action) {
+  const d = await api(`/api/requests/${id}/${action}`, { method:'POST' });
+  if (d.success) { toast(action==='accept'?'✅ Demande acceptée':'❌ Demande refusée'); loadRequests(); }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+}
+
+// ── Support reply ──
+function openReply(id) {
+  document.getElementById('reply-ticket-id').value = id;
+  document.getElementById('reply-msg').value = '';
+  openModal('reply-modal');
+}
+async function sendReply() {
+  const id  = document.getElementById('reply-ticket-id').value;
+  const msg = document.getElementById('reply-msg').value.trim();
+  if (!msg) { toast('❌ Message vide', 'err'); return; }
+  const d = await api(`/api/support/reply/${id}`, { method:'POST', body:JSON.stringify({reply:msg}) });
+  if (d.success) { toast('✅ Réponse envoyée'); closeModal('reply-modal'); loadSupport(); }
+  else toast('❌ '+(d.message||'Erreur'), 'err');
+}
+
+function loadSection() {
+  if (currentSection === 'logs') loadLogs();
+  else if (currentSection === 'support') loadSupport();
+  else if (currentSection === 'acceptations') loadRequests();
+}
+
+// ── Init ──
+document.querySelectorAll('.stab').forEach(b => b.addEventListener('click', () => setService(b.dataset.svc)));
+document.querySelectorAll('.snav').forEach(b => b.addEventListener('click', () => setSection(b.dataset.sec)));
+document.getElementById('log-search').addEventListener('input', renderLogs);
+document.getElementById('ticket-search').addEventListener('input', renderTickets);
+document.getElementById('req-search').addEventListener('input', renderRequests);
+document.getElementById('ticket-filter').addEventListener('change', renderTickets);
+document.getElementById('req-filter').addEventListener('change', renderRequests);
+document.getElementById('log-limit').addEventListener('change', loadLogs);
+
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  await fetch('/api/logout',{method:'POST',headers:H()}).catch(()=>{});
+  localStorage.clear();
+  window.location.href='/service.html';
+});
+
+// Init depuis URL
+document.addEventListener('guard:ready', () => {
+  setService(currentService);
+  setSection(currentSection);
+});
+</script>
+</body>
+</html>

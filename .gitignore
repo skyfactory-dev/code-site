@@ -1,5 +1,10 @@
+# Secrets — ne JAMAIS committer
+.env
+.env.*
+!.env.example
+
+# Dépendances
 node_modules/
-npm-debug.log*
-.freebuff/
-screenshots/
+
+# Logs
 *.log

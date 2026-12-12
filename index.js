@@ -1,5 +1,3 @@
-
-require("./vrbl.js") 
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -15,30 +13,6 @@ const roles = require("./services/roles");
 const acttd = require("./services/acttd");
 
 const app = express();
-let workerStartupPromise = null;
-
-// Sur Workers, le serveur écoute dès le chargement du module.
-// Les routes attendent la restauration de la base cloud.
-app.use((req, res, next) => {
-  if (!workerStartupPromise) {
-    return res.status(503).json({
-      success: false,
-      message: "Serveur en cours d'initialisation"
-    });
-  }
-
-  workerStartupPromise
-    .then(() => next())
-    .catch((err) => {
-      console.error("[Startup] Erreur initialisation :", err);
-      if (!res.headersSent) {
-        res.status(503).json({
-          success: false,
-          message: "Initialisation du serveur impossible"
-        });
-      }
-    });
-});
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
 // équipes/membres complets (ex. bracket 256 équipes) → le défaut Express (100 kb)
 // renvoyait 413 PayloadTooLargeError et la sync échouait silencieusement.
@@ -66,9 +40,9 @@ app.use("/api/mail/inbound", (req, res, next) => {
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(
-  cors({ origin: "*splat", methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }),
+  cors({ origin: "*", methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }),
 );
-app.options("*splat", cors());
+app.options("*", cors());
 // Prevent search engines from indexing private panels and API responses.
 // Public marketing pages keep the default index/follow behavior.
 app.use((req, res, next) => {
@@ -112,7 +86,10 @@ app.get('/service.html', (req, res) => {
 });
 app.use(express.static("page"));
 
-// Skweby PW est facultatif : le serveur reste démarrable sans Playwright.
+// Skweby PW — Chromium/Playwright (routes /pw/* : état, onglets, navigation,
+// captures, clics, DOM, CSS, JS, console, réseau). Aucun proxy : Chromium
+// charge les sites directement. Facultatif : le serveur démarre sans Playwright
+// (ex. conteneur SnapDeploy où seul --omit=dev est installé).
 try {
   require("./services/playwright/indexPwBrowser").initPwBrowser(app);
 } catch (err) {
@@ -120,7 +97,7 @@ try {
   console.warn("[Server] Playwright désactivé : dépendance absente.");
 }
 // Logos — servis avec le bon Content-Type SVG (nommés .png pour compatibilité HTML)
-app.get('/logo/*name', (req, res) => {
+app.get('/logo/:name(*)', (req, res) => {
   const name = decodeURIComponent(req.params.name);
   const logoPath = path.join(__dirname, 'logo', name);
   if (fs.existsSync(logoPath)) {
@@ -131,8 +108,8 @@ app.get('/logo/*name', (req, res) => {
   }
 });
 console.log("[Server] 📁 Dossier statique : page/");
-const PORT = Number(process.env.PORT || 3000);
-const USERS_DIR = process.env.USERS_DIR || path.join(__dirname, "users");
+
+const PORT = process.env.PORT || 3000;
 const DB_PATH = "database.json";
 const ACTING_DB_PATH = "acting-database.json";
 const PERSISTENT_STORE_TABLE = "app_json_store";
@@ -277,10 +254,9 @@ async function initializePersistentStorage() {
   }
 }
 
-try {
-  fs.mkdirSync(USERS_DIR, { recursive: true });
-} catch (e) {}
+const USERS_DIR = path.join(__dirname, "users");
 
+if (!fs.existsSync(USERS_DIR)) fs.mkdirSync(USERS_DIR);
 
 // ══════════════════════════════════════════════════════
 //  LOGS (interceptés avant tout pour l'endpoint /api/logs)
@@ -4684,20 +4660,12 @@ app.get("/api/skybot/me/stats", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  DÉMARRAGE
 // ══════════════════════════════════════════════════════
-
-workerStartupPromise = persistenceReadyPromise.then(() => {
+// Démarrer uniquement après restauration des bases depuis PostgreSQL.
+persistenceReadyPromise.then(() => {
+  // Bases restaurées : on retire tout compte banni avant d'ouvrir le serveur.
   purgeBannedAccounts();
-  console.log("✅ Initialisation terminée : serveur prêt");
-});
-
-// URL de base utilisee par le bandeau de demarrage.
-const base = (process.env.SERVER_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log("✅ Express connecté à Cloudflare Workers");
-  console.log(`📡 Port : ${PORT}`);
-  console.log(`👥 Utilisateurs : ${db.users.length}`);
-});
+  app.listen(PORT, "0.0.0.0", () => {
+  const base = (process.env.SERVER_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
 
   console.log("");
   console.log("╔══════════════════════════════════════════════════════╗");
@@ -4763,6 +4731,8 @@ app.listen(PORT, "0.0.0.0", () => {
   );
   console.log("  └──────────────────────────────────────────────────┘");
   console.log("");
+  });
+});
 
 // ══════════════════════════════════════════════════════
 //  BOT DISCORD — Démarrage optionnel
@@ -7503,5 +7473,3 @@ app.get("/api/acting/app-version", (req, res) => {
   });
 });
 
-
-      

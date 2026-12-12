@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Patience Bot — Mon Espace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#8b5cf6;--p2:#a78bfa;--dark:#0d0517;--card:rgba(20,10,40,.88);--b:rgba(139,92,246,.16)}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-height:100vh}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(109,40,217,.1) 0%,transparent 55%);pointer-events:none;z-index:0}
+.top{position:fixed;top:0;left:0;right:0;height:58px;background:rgba(13,5,23,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;z-index:50}
+.top-logo{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#f1f5f9}
+.top-logo span{font-size:1.2rem}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.avatar{width:32px;height:32px;background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
+.top-name{font-size:.82rem;color:#94a3b8}
+.btn-logout{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.18);border-radius:7px;padding:.35rem .75rem;font-size:.75rem;font-family:'Inter',sans-serif;cursor:pointer;transition:background .2s}
+.btn-logout:hover{background:rgba(239,68,68,.18)}
+.layout{padding-top:58px;min-height:100vh;display:flex}
+.sidebar{width:220px;flex-shrink:0;padding:1.25rem .75rem;position:fixed;top:58px;bottom:0;overflow-y:auto;border-right:1px solid var(--b);background:rgba(13,5,23,.5)}
+.nav-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .85rem;border-radius:9px;font-size:.83rem;color:#64748b;text-decoration:none;transition:background .18s,color .18s;margin-bottom:2px}
+.nav-item:hover{background:rgba(139,92,246,.07);color:var(--p2)}
+.nav-item.active{background:rgba(139,92,246,.1);color:var(--p2);font-weight:600}
+.nav-sec{font-size:.68rem;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:.1em;padding:.75rem .85rem .3rem}
+.main{margin-left:220px;padding:2rem 1.75rem;flex:1;position:relative;z-index:1}
+h2{font-size:1.2rem;font-weight:800;margin-bottom:1.5rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem}
+.card-label{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.card-val{font-size:1.8rem;font-weight:800;color:var(--p2)}
+.card-sub{font-size:.75rem;color:#475569;margin-top:.25rem}
+.table-wrap{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden;margin-bottom:2rem}
+.table-head{padding:.9rem 1.25rem;border-bottom:1px solid var(--b);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{padding:.65rem 1.25rem;text-align:left;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--b)}
+td{padding:.75rem 1.25rem;font-size:.82rem;border-bottom:1px solid rgba(139,92,246,.06)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:.2rem .6rem;border-radius:50px;font-size:.68rem;font-weight:600}
+.badge-g{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.badge-p{background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.2)}
+.badge-r{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.plat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.plat{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:1.25rem;text-align:center}
+.plat-icon{font-size:2rem;margin-bottom:.6rem}
+.plat h3{font-size:.88rem;font-weight:700;margin-bottom:.4rem}
+.plat-status{font-size:.75rem}
+.loading{text-align:center;padding:2rem;color:#475569;font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="top">
+  <a href="/patience/" class="top-logo"><span>🤖</span> Patience Bot</a>
+  <div class="top-right">
+    <span class="top-name" id="uname">Chargement…</span>
+    <div class="avatar" id="avatar">?</div>
+    <button class="btn-logout" id="logout">Déconnexion</button>
+  </div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav-sec">Mon espace</div>
+    <a class="nav-item active" href="/patience/dashboard.html">📊 Dashboard</a>
+    <div class="nav-sec">Services</div>
+    <a class="nav-item" href="/skybot/dashboard.html">🏆 SkyBot Tournoi</a>
+    <a class="nav-item" href="/dashboard.html">🎮 Gestion Tournois</a>
+    <div class="nav-sec">Compte</div>
+    <a class="nav-item" href="/patience/">🏠 Accueil Patience</a>
+    <a class="nav-item" href="/services.html">🌐 Services</a>
+  </div>
+  <div class="main">
+    <h2>🤖 Mon Espace Patience Bot</h2>
+
+    <div class="plat-row">
+      <div class="plat">
+        <div class="plat-icon">🎮</div>
+        <h3>Discord</h3>
+        <div class="plat-status" id="discord-status"><span class="badge badge-p">● Actif</span></div>
+      </div>
+      <div class="plat">
+        <div class="plat-icon">🟣</div>
+        <h3>Twitch</h3>
+        <div class="plat-status" id="twitch-status"><span class="badge badge-r">● Inactif</span></div>
+      </div>
+      <div class="plat">
+        <div class="plat-icon">🎵</div>
+        <h3>TikTok</h3>
+        <div class="plat-status" id="tiktok-status"><span class="badge badge-r">● Inactif</span></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="card-label">Rôle</div><div class="card-val" id="my-role" style="font-size:1rem;margin-top:.35rem">—</div><div class="card-sub">Niveau d'accès</div></div>
+      <div class="card"><div class="card-label">Statut compte</div><div class="card-val" style="font-size:1rem;margin-top:.35rem"><span class="badge badge-g">● Actif</span></div><div class="card-sub">Compte opérationnel</div></div>
+      <div class="card"><div class="card-label">Plateformes</div><div class="card-val">1/3</div><div class="card-sub">Activées</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head"><span>⚡ Paramètres du bot</span></div>
+      <div id="settings-body"><div class="loading">Chargement…</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head"><span>🔧 Commandes disponibles</span></div>
+      <table>
+        <thead><tr><th>Commande</th><th>Plateforme</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code style="color:#a78bfa">!commandes</code></td><td><span class="badge badge-p">Discord</span></td><td style="color:#64748b">Voir toutes les commandes</td></tr>
+          <tr><td><code style="color:#a78bfa">!points</code></td><td><span class="badge badge-p">Discord</span></td><td style="color:#64748b">Voir ses points</td></tr>
+          <tr><td><code style="color:#a78bfa">!uptime</code></td><td><span class="badge badge-g">Twitch</span></td><td style="color:#64748b">Durée du stream en cours</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const T=localStorage.getItem('token'),R=localStorage.getItem('role');
+if(!T){window.location.href='/patience/login.html';}
+
+async function api(url,opts={}){
+  return fetch(url,{...opts,headers:{'Authorization':'Bearer '+T,'Content-Type':'application/json',...(opts.headers||{})}}).then(r=>r.json());
+}
+
+async function load(){
+  try{
+    const me=await api('/api/me');
+    if(!me.success){localStorage.clear();window.location.href='/patience/login.html';return;}
+    document.getElementById('uname').textContent=me.user.name||me.user.email;
+    document.getElementById('avatar').textContent=(me.user.name||'?')[0].toUpperCase();
+    document.getElementById('my-role').textContent=me.user.role==='admin'?'⚡ Admin':'👤 Membre';
+
+    const settings=await api('/api/bot-settings/patience');
+    const body=document.getElementById('settings-body');
+    if(settings.success&&settings.settings&&Object.keys(settings.settings).length){
+      const rows=Object.entries(settings.settings).map(([k,v])=>`<tr><td style="color:#a78bfa;font-family:monospace">${k}</td><td style="color:#64748b">${typeof v==='object'?JSON.stringify(v):v}</td></tr>`).join('');
+      body.innerHTML=`<table><thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }else{
+      body.innerHTML='<div class="loading" style="color:#334155">Aucun paramètre configuré.</div>';
+    }
+  }catch(e){console.error(e);}
+}
+document.getElementById('logout').addEventListener('click',()=>{localStorage.clear();window.location.href='/patience/';});
+load();
+</script>
+<script src="/profile-widget.js"></script>
+<script src="/lang.js"></script>
+<script src="/acttd-widget.js" defer></script>
+</body>
+</html>

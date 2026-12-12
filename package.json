@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "server": "node index.js",
+    "browser": "electron browser/main.js",
     "verify-ip": "node scripts/verify-ip.js",
     "replit-db": "node scripts/init-replit-db.js"
   },
@@ -14,7 +15,7 @@
     "cors": "^2.8.5",
     "discord.js": "^14.26.4",
     "dotenv": "^17.4.2",
-    "express": "^5.1.0",
+    "express": "^4.18.2",
     "jszip": "^3.10.1",
     "multer": "^2.2.0",
     "node-fetch": "^3.3.2",
@@ -23,7 +24,8 @@
     "pg": "^8.23.0",
     "uuid": "^9.0.0"
   },
-  "overrides": {
-    "proxy-addr": "2.0.8"
+  "devDependencies": {
+    "electron": "^43.4.0",
+    "playwright": "^1.62.1"
   }
 }

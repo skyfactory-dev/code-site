@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SkyBot Tournament — Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#0d0a00;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 20% 20%,rgba(180,83,9,.13) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(245,158,11,.08) 0%,transparent 60%)}
+.grid{position:fixed;inset:0;background-image:linear-gradient(rgba(245,158,11,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(245,158,11,.04) 1px,transparent 1px);background-size:50px 50px;z-index:0}
+.card{position:relative;z-index:10;width:100%;max-width:440px;margin:1rem;background:rgba(20,15,4,.92);border:1px solid rgba(245,158,11,.2);border-radius:22px;padding:2.5rem;box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(to right,transparent,rgba(251,191,36,.7),transparent)}
+.logo{text-align:center;margin-bottom:1.5rem}
+.logo-icon{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;background:linear-gradient(135deg,#b45309,#f59e0b);border-radius:16px;font-size:1.6rem;margin-bottom:.75rem;box-shadow:0 8px 28px rgba(245,158,11,.4)}
+.logo h1{font-size:1.4rem;font-weight:800;color:#f1f5f9}
+.logo p{color:#475569;font-size:.82rem;margin-top:.25rem}
+.logo a{color:#f59e0b;text-decoration:none;font-size:.75rem}
+.tabs{display:flex;gap:0;background:rgba(10,6,0,.6);border:1px solid rgba(120,80,20,.4);border-radius:10px;padding:.2rem;margin-bottom:1.5rem}
+.tab-btn{flex:1;padding:.5rem;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;background:transparent;color:#475569;transition:all .2s}
+.tab-btn.active{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff}
+.step{display:none}.step.active{display:block}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.72rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.iw{position:relative}.iw .ic{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none}
+input[type=text],input[type=password],input[type=email]{width:100%;background:rgba(10,6,0,.75);border:1px solid rgba(120,80,20,.6);border-radius:10px;color:#e2e8f0;padding:.7rem .85rem .7rem 2.4rem;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.14)}
+.code-row{display:flex;gap:.45rem;justify-content:center;margin:1.5rem 0}
+.code-row input{width:50px;height:56px;text-align:center;font-size:1.5rem;font-weight:700;padding:0;color:#fbbf24;caret-color:#fbbf24;border-radius:10px}
+.btn{width:100%;padding:.8rem;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:none;border-radius:10px;font-size:.92rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;margin-top:.4rem;box-shadow:0 4px 18px rgba(245,158,11,.3);transition:opacity .2s,transform .15s}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.msg{border-radius:8px;padding:.6rem .9rem;font-size:.8rem;margin-top:.65rem;display:none}
+.msg.err{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);display:block}
+.msg.ok{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);display:block}
+.link{text-align:center;margin-top:1rem;font-size:.78rem;color:#475569}
+.link a{color:#f59e0b;text-decoration:none}
+.timer{text-align:center;font-size:.75rem;color:#475569;margin-top:.5rem}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🏆</div>
+    <h1>SkyBot Tournament</h1>
+    <p><a href="/skybot/">← Retour à l'accueil</a></p>
+  </div>
+
+  <div class="tabs" id="main-tabs">
+    <button class="tab-btn active" onclick="setMode('login')">Connexion</button>
+    <button class="tab-btn" onclick="setMode('register')">Inscription</button>
+  </div>
+
+  <div class="step active" id="s-login">
+    <div class="field"><label>Email</label><div class="iw"><span class="ic">📧</span><input type="email" id="email" placeholder="votre@email.com"></div></div>
+    <div class="field"><label>Mot de passe</label><div class="iw"><span class="ic">🔑</span><input type="password" id="pwd" placeholder="••••••••"></div></div>
+    <div class="msg" id="msg-login"></div>
+    <button class="btn" id="btn-login">Connexion →</button>
+  </div>
+
+  <div class="step" id="s-register">
+    <div class="field"><label>Nom / Pseudo</label><div class="iw"><span class="ic">👤</span><input type="text" id="reg-name" placeholder="VotreNom"></div></div>
+    <div class="field"><label>Email</label><div class="iw"><span class="ic">📧</span><input type="email" id="reg-email" placeholder="votre@email.com"></div></div>
+    <div class="field"><label>Mot de passe</label><div class="iw"><span class="ic">🔑</span><input type="password" id="reg-pwd" placeholder="Choisissez un mot de passe"></div></div>
+    <div class="msg" id="msg-register"></div>
+    <div style="background:rgba(120,80,20,.07);border:1px solid rgba(120,80,20,.35);border-radius:10px;padding:.85rem;margin-bottom:.75rem">
+      <div style="font-size:.74rem;color:#b45309;margin-bottom:.45rem;font-weight:600">🤖 Vérification anti-robot</div>
+      <div style="font-size:.82rem;color:#fcd34d;margin-bottom:.5rem" id="captcha-question">Chargement…</div>
+      <input type="text" id="captcha-answer" placeholder="Votre réponse" autocomplete="off" style="width:100%;background:rgba(10,6,0,.75);border:1px solid rgba(120,80,20,.6);border-radius:10px;color:#e2e8f0;padding:.7rem .85rem;font-size:.88rem;font-family:'Inter',sans-serif;outline:none">
+    </div>
+    <input type="text" id="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+    <label style="display:flex;align-items:flex-start;gap:.6rem;font-size:.8rem;color:#94a3b8;cursor:pointer;line-height:1.5;margin-bottom:.75rem">
+      <input type="checkbox" id="chk-terms" style="margin-top:.15rem;accent-color:#6366f1;width:15px;height:15px;flex-shrink:0">
+      J'accepte les <a href="/cgu.html" target="_blank" style="color:#a5b4fc;text-decoration:underline">CGU</a>, le <a href="/reglement.html" target="_blank" style="color:#a5b4fc;text-decoration:underline">règlement</a> et les <a href="/remboursement.html" target="_blank" style="color:#a5b4fc;text-decoration:underline">modalités de remboursement</a>.
+    </label>
+    <button class="btn" id="btn-register">Envoyer la demande →</button>
+  </div>
+
+  <div class="step" id="s-verify">
+    <div style="text-align:center;margin-bottom:1rem">
+      <div style="font-size:.82rem;color:#64748b">Code envoyé à</div>
+      <div style="color:#fbbf24;font-weight:700;font-size:.9rem" id="verify-email-lbl"></div>
+    </div>
+    <div class="code-row" id="code-row"></div>
+    <div class="msg" id="msg-verify"></div>
+    <button class="btn" id="btn-verify">Valider →</button>
+    <div class="timer" id="timer"></div>
+    <div class="link"><a href="#" id="back-btn">← Retour</a></div>
+  </div>
+
+  <div class="link"><a href="/service.html">← Tous les services</a></div>
+</div>
+
+<script>
+console.log('[skybot/login.html] Chargé');
+let uid = '', ti = null, curMode = 'login';
+let captchaNonce = null, regStart = Date.now();
+
+async function loadCaptcha(){
+  const q = document.getElementById('captcha-question');
+  if(!q) return;
+  q.textContent = 'Chargement…';
+  try{
+    const d = await fetch('/api/captcha').then(r=>r.json());
+    if(d.success && d.question && d.nonce){ captchaNonce = d.nonce; q.textContent = d.question; }
+    else q.textContent = 'Vérification indisponible — rechargez la page.';
+  }catch{ q.textContent = 'Vérification indisponible — rechargez la page.'; }
+}
+
+function setMode(mode) {
+  curMode = mode;
+  console.log('[skybot/login] setMode →', mode);
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i===0&&mode==='login')||(i===1&&mode==='register')));
+  document.getElementById('s-login').classList.toggle('active', mode === 'login');
+  document.getElementById('s-register').classList.toggle('active', mode === 'register');
+  document.getElementById('s-verify').classList.remove('active');
+  clearMsg();
+  if(mode === 'register'){ regStart = Date.now(); loadCaptcha(); }
+}
+
+function showMsg(id, text, type) { const el=document.getElementById(id); el.textContent=text; el.className='msg '+type; }
+function clearMsg() { ['msg-login','msg-register','msg-verify'].forEach(id=>{ const el=document.getElementById(id); el.className='msg'; el.textContent=''; }); }
+
+const cr = document.getElementById('code-row');
+for (let i = 0; i < 6; i++) {
+  const inp = document.createElement('input');
+  inp.type='text'; inp.maxLength=1; inp.inputMode='numeric';
+  inp.addEventListener('input', e => { e.target.value=e.target.value.replace(/\D/g,''); if(e.target.value&&inp.nextElementSibling)inp.nextElementSibling.focus(); });
+  inp.addEventListener('keydown', e => { if(e.key==='Backspace'&&!e.target.value&&inp.previousElementSibling)inp.previousElementSibling.focus(); });
+  cr.appendChild(inp);
+}
+const getCode = () => [...cr.querySelectorAll('input')].map(i=>i.value).join('');
+
+function startTimer(s=600) {
+  clearInterval(ti);
+  const el=document.getElementById('timer');
+  ti=setInterval(()=>{ if(s<=0){clearInterval(ti);el.textContent='⏰ Code expiré';return;} const m=Math.floor(s/60),sec=s%60; el.textContent=`⏱ ${m}:${String(sec).padStart(2,'0')}`; s--; },1000);
+}
+
+// ── Vérification statut ACTTD au chargement ──
+(async () => {
+  try {
+    const r = await fetch('/api/acttd');
+    const s = await r.json();
+    const state = s.sites?.['skybot'];
+    if (state && state !== 'active') {
+      const icons = {soon:'⏳',lock:'🔒',maintenance:'🔧'};
+      const labels = {soon:'Bientôt disponible',lock:'Service verrouillé',maintenance:'Maintenance en cours'};
+      const descs  = {soon:'Ce service n\'est pas encore ouvert au public.',lock:'L\'accès est temporairement restreint.',maintenance:'Le service est en cours de maintenance.'};
+      const colors = {soon:'#3b82f6',lock:'#ef4444',maintenance:'#f59e0b'};
+      const c = colors[state]||'#64748b';
+      const ov = document.createElement('div');
+      ov.id='__acttd_confirm';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,sans-serif';
+      ov.innerHTML=`<div style="background:#0a0f1e;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:2rem;max-width:420px;width:100%;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:1rem">${icons[state]||'⚠️'}</div>
+        <h2 style="color:#f1f5f9;font-size:1.05rem;font-weight:800;margin-bottom:.55rem">${labels[state]||state}</h2>
+        <p style="color:#64748b;font-size:.83rem;line-height:1.65;margin-bottom:1.5rem">${descs[state]||''}<br><br>Ce service n'est pas accessible normalement.<br>Voulez-vous quand même vous connecter ?</p>
+        <div style="display:flex;gap:.6rem">
+          <button id="__acttd_back" style="flex:1;padding:.7rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.84rem;font-weight:600;cursor:pointer;font-family:inherit">← Retour</button>
+          <button id="__acttd_ok" style="flex:1;padding:.7rem;background:${c}22;border:1px solid ${c}55;border-radius:9px;color:${c};font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit">Continuer →</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      document.getElementById('__acttd_back').onclick = () => { window.location.href = '/service.html'; };
+      document.getElementById('__acttd_ok').onclick   = () => { ov.remove(); };
+    }
+  } catch {}
+})();
+
+function doRedirectWithActivation(user, destAdmin, destDash, serviceName) {
+  const role = (user&&user.role) || localStorage.getItem('role') || 'user';
+  const dest = (['admin','superadmin','builder'].includes(role)) ? destAdmin : destDash;
+  const svcs = (user&&user.services) || [];
+  if (!svcs.includes(serviceName)) {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,sans-serif';
+    ov.innerHTML = `<div style="background:#0a0f1e;border:1px solid rgba(59,130,246,.2);border-radius:18px;padding:2rem;max-width:400px;width:100%;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:1rem">🔌</div>
+      <h2 style="color:#f1f5f9;font-size:1.1rem;font-weight:800;margin-bottom:.55rem">Activer ce service ?</h2>
+      <p style="color:#64748b;font-size:.83rem;line-height:1.65;margin-bottom:1.5rem">Vous n'avez pas encore activé <strong style="color:#60a5fa">${serviceName}</strong>.<br>Voulez-vous l'activer maintenant ?</p>
+      <div style="display:flex;gap:.6rem">
+        <button id="__act_non" style="flex:1;padding:.7rem;background:rgba(51,65,85,.3);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#94a3b8;font-size:.84rem;font-weight:600;cursor:pointer;font-family:inherit">Non, plus tard</button>
+        <button id="__act_oui" style="flex:1;padding:.7rem;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.4);border-radius:9px;color:#60a5fa;font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit">Oui, activer →</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+    document.getElementById('__act_non').onclick = () => { ov.remove(); window.location.href = dest; };
+    document.getElementById('__act_oui').onclick = async () => {
+      ov.remove();
+      try { await fetch('/api/me/activate-service',{method:'POST',headers:{'Authorization':'Bearer '+localStorage.getItem('token'),'Content-Type':'application/json'},body:JSON.stringify({service:serviceName})}); } catch(e){}
+      window.location.href = dest;
+    };
+  } else { window.location.href = dest; }
+}
+
+document.getElementById('btn-login').addEventListener('click', async ()=>{
+  const email=document.getElementById('email').value.trim(), pwd=document.getElementById('pwd').value;
+  clearMsg(); if(!email||!pwd){showMsg('msg-login','Remplissez tous les champs.','err');return;}
+  const btn=document.getElementById('btn-login'); btn.disabled=true; btn.textContent='…';
+  try{
+    console.log('[skybot/login] Connexion…');
+    const d=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pwd})}).then(r=>r.json());
+    if(!d.success){showMsg('msg-login',d.message||'Identifiants incorrects.','err');return;}
+    // ── Bypass code de vérification si skipVerification activé ──
+    if(d.skipVerification){
+      localStorage.setItem('token',d.token); localStorage.setItem('role',d.role); localStorage.setItem('user',JSON.stringify(d.user));
+      doRedirectWithActivation(d.user,'/skybot/admin.html','/skybot/dashboard.html','skybot');
+      return;
+    }
+    uid=d.userId; document.getElementById('verify-email-lbl').textContent=email;
+    document.getElementById('main-tabs').style.display='none';
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('s-verify').classList.add('active');
+    cr.querySelectorAll('input')[0].focus(); startTimer();
+    if(d.devCode)showMsg('msg-verify','[DEV] Code : '+d.devCode,'ok');
+  }catch(e){console.error('[skybot/login] Erreur:',e);showMsg('msg-login','Erreur réseau.','err');}
+  finally{btn.disabled=false;btn.textContent='Connexion →';}
+});
+
+document.getElementById('btn-verify').addEventListener('click', async ()=>{
+  const code=getCode(); clearMsg();
+  if(code.length!==6){showMsg('msg-verify','Code à 6 chiffres requis.','err');return;}
+  const btn=document.getElementById('btn-verify'); btn.disabled=true; btn.textContent='…';
+  try{
+    const d=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:uid,code})}).then(r=>r.json());
+    if(!d.success){showMsg('msg-verify',d.message||'Code incorrect.','err');return;}
+    clearInterval(ti); localStorage.setItem('token',d.token); localStorage.setItem('role',d.role); localStorage.setItem('user',JSON.stringify(d.user));
+    console.log('[skybot/login] Connexion réussie, rôle=',d.role);
+    doRedirectWithActivation(d.user,'/skybot/admin.html','/skybot/dashboard.html','skybot');
+  }catch(e){console.error('[skybot/login] Erreur verify:',e);showMsg('msg-verify','Erreur réseau.','err');}
+  finally{btn.disabled=false;btn.textContent='Valider →';}
+});
+
+document.getElementById('btn-register').addEventListener('click', async ()=>{
+  const name=document.getElementById('reg-name').value.trim(), email=document.getElementById('reg-email').value.trim(), pwd=document.getElementById('reg-pwd').value;
+  clearMsg(); if(!name||!email||!pwd){showMsg('msg-register','Remplissez tous les champs.','err');return;}
+  const termsChk=document.getElementById('chk-terms');
+  if(!termsChk||!termsChk.checked){showMsg('msg-register','Vous devez accepter les conditions d\'utilisation.','err');return;}
+  const btn=document.getElementById('btn-register'); btn.disabled=true; btn.textContent='…';
+  try{
+    console.log('[skybot/login] Demande inscription…');
+    const captchaAnswer = document.getElementById('captcha-answer').value.trim();
+    if(!captchaAnswer){ showMsg('msg-register','Répondez à la vérification anti-robot.','err'); return; }
+    const botField = document.getElementById('bot-field').value;
+    const formTimeMs = Date.now() - (regStart || Date.now());
+    const d=await fetch('/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pwd,acceptedTerms:true,captchaNonce,captchaAnswer,botField,formTimeMs})}).then(r=>r.json());
+    if(d.success){showMsg('msg-register','✅ Demande envoyée ! Un admin va l\'examiner.','ok'); document.getElementById('reg-name').value=''; document.getElementById('reg-email').value=''; document.getElementById('reg-pwd').value='';}
+    else { showMsg('msg-register',d.message||'Erreur.','err'); loadCaptcha(); }
+  }catch(e){console.error('[skybot/login] Erreur register:',e);showMsg('msg-register','Erreur réseau.','err');}
+  finally{btn.disabled=false;btn.textContent='Envoyer la demande →';}
+});
+
+document.getElementById('back-btn').addEventListener('click',e=>{e.preventDefault();clearInterval(ti);document.getElementById('s-verify').classList.remove('active');document.getElementById('main-tabs').style.display='flex';setMode(curMode);});
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btn-login').click();});
+
+const tok=localStorage.getItem('token');
+if(tok){fetch('/api/me',{headers:{Authorization:'Bearer '+tok}}).then(r=>r.json()).then(d=>{if(d.success)doRedirectWithActivation(d.user,'/skybot/admin.html','/skybot/dashboard.html','skybot');else localStorage.clear();}).catch(()=>{});}
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

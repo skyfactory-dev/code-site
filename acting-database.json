@@ -7,10 +7,10 @@
       "email": "skycatgaming.espore74@gmail.com",
       "password": "Majoly.7473",
       "points": 0,
-      "token": "715db02c-5d7b-45f1-ba23-de1eff1d130f",
+      "token": "3994db1e-3ff7-4af9-bef3-3c2d15c6f507",
       "banned": false,
       "createdAt": 1781995457806,
-      "lastLogin": 1795721619182,
+      "lastLogin": 1797019484929,
       "actorId": "skycat",
       "isAdmin": true
     },
@@ -35,13 +35,14 @@
       "name": "Gabriel Rey",
       "email": null,
       "actorId": "gabriel_rey",
-      "password": "Y8MN-AQE7",
+      "password": "EUKW-DYEP",
       "points": 0,
-      "token": "b2c016c1-a1e1-48a0-89b3-3250bf569da5",
+      "token": "b876beff-6418-4df1-9ae2-85c78a9acec4",
       "banned": false,
       "createdAt": 1795715926787,
       "mustChangePassword": true,
-      "createdBy": "migration-admin"
+      "createdBy": "migration-admin",
+      "lastLogin": 1796055316455
     },
     {
       "id": "0ea664e0-2ea0-4095-ba16-347cd1025725",
@@ -52,20 +53,6 @@
       "password": "A8ZC-PLLR",
       "points": 0,
       "token": "cbe87f5b-a93d-4530-bff9-86a568f73d6d",
-      "banned": false,
-      "createdAt": 1795715926788,
-      "mustChangePassword": true,
-      "createdBy": "migration-admin"
-    },
-    {
-      "id": "73012338-9515-4645-bf2a-15dfa7c54100",
-      "actingRole": "acteur",
-      "name": "Tessia Gex",
-      "email": null,
-      "actorId": "tessia_gex",
-      "password": "JCS9-298M",
-      "points": 0,
-      "token": "8abf6b76-2e9f-42cd-ad9c-76660a041c57",
       "banned": false,
       "createdAt": 1795715926788,
       "mustChangePassword": true,
@@ -87,25 +74,36 @@
       "lastLogin": 1795718631579
     },
     {
-      "id": "f88ef975-a0d0-4dc6-a306-1af6be570dca",
-      "actingRole": "acteur",
-      "name": "Helios",
+      "id": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+      "name": "INVIT 1",
       "email": null,
-      "actorId": "helios",
-      "password": "FAP6-PH62",
+      "actorId": "invit1",
+      "password": "Invit.1",
+      "actingRole": "acteur",
+      "isAdmin": false,
       "points": 0,
-      "token": "6162e23c-891d-4f21-971e-c3124f031a73",
+      "token": "c8f93d2d-00ea-48cf-885d-693d8742f6b6",
       "banned": false,
-      "createdAt": 1795715926788,
-      "mustChangePassword": true,
-      "createdBy": "migration-admin",
-      "lastLogin": 1795715965496
+      "createdAt": 1795764342905,
+      "lastLogin": 1796373215608
+    },
+    {
+      "id": "fd7e7c36-bed4-444e-a368-d550695f8667",
+      "actingRole": "admin",
+      "name": "Gaspard_l’Assassin",
+      "actorId": "gasp7419",
+      "password": "TempActG79",
+      "points": 0,
+      "token": "67665cc0-7be3-4225-bfe0-64ad61fbe503",
+      "banned": false,
+      "createdAt": 1795854976069,
+      "isAdmin": true
     }
   ],
   "actingProjects": [
     {
       "id": "a3fc34e8-d854-4a1a-bad0-0f51effb977d",
-      "title": "Ashes of silence 2",
+      "title": "SF2",
       "genre": "Horreur",
       "synopsis": "",
       "status": "development",
@@ -114,7 +112,7 @@
       "directorName": "Skycat",
       "actors": [],
       "createdAt": 1783028374553,
-      "updatedAt": 1795720233870,
+      "updatedAt": 1796373288323,
       "cast": [
         {
           "id": "f6f4ffc6-2095-4338-85a7-94c6d928ea36",
@@ -147,16 +145,6 @@
           "addedAt": 1795715049239
         },
         {
-          "id": "4a162773-eae5-46a5-abe2-b20cd86bedbe",
-          "actorId": "5072669c-2ab4-4db3-ba1a-4e16aac02f3c",
-          "actingUserId": "73012338-9515-4645-bf2a-15dfa7c54100",
-          "actorName": "Tessia Gex",
-          "characterId": null,
-          "muted": false,
-          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
-          "addedAt": 1795715049247
-        },
-        {
           "id": "901e5df2-11b6-4a06-bcf0-d91c55bc60df",
           "actorId": "a7c12f5c-bc11-4bfe-8c5f-93fbfa722dbd",
           "actingUserId": "3162db7a-e920-4f44-8002-56b2a77787ab",
@@ -167,16 +155,6 @@
           "addedAt": 1795715049254
         },
         {
-          "id": "7c63b0e2-7284-45c9-971a-241d5e2f6eeb",
-          "actorId": "1ae3c41a-84e3-42fa-b817-66bbd163d41c",
-          "actingUserId": "f88ef975-a0d0-4dc6-a306-1af6be570dca",
-          "actorName": "Helios",
-          "characterId": null,
-          "muted": false,
-          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
-          "addedAt": 1795715049263
-        },
-        {
           "id": "144dfc01-0b1d-4f9e-b1f5-3845d5470c72",
           "actorId": "8e71b5fb-1550-4b39-bace-a285a8160c31",
           "actingUserId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
@@ -185,16 +163,37 @@
           "muted": false,
           "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
           "addedAt": 1795716014606
+        },
+        {
+          "id": "c28992ac-c839-4289-a28f-02b637d41f1d",
+          "actorId": "d9f69d63-ada7-4262-b8d0-06ea7e759fdb",
+          "actingUserId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+          "actorName": "INVIT 1",
+          "characterId": null,
+          "muted": false,
+          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+          "addedAt": 1795764388616
+        },
+        {
+          "id": "cb742749-7ddb-49f0-8f7c-6e698f1dcf58",
+          "actorId": "57081463-56c3-4656-9240-e6b72539b4de",
+          "actingUserId": "fd7e7c36-bed4-444e-a368-d550695f8667",
+          "actorName": "Gaspard_l’Assassin",
+          "characterId": null,
+          "muted": false,
+          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+          "addedAt": 1795855222538
         }
       ],
       "applications": [],
       "applicationsOpen": true,
       "crew": [],
-      "videos": []
+      "videos": [],
+      "thumbnail": "/acting/uploads/a44ef2c0ea568282d180b3e88568ade6.jpg"
     },
     {
       "id": "3349cd60-9859-4483-b598-c4985371ad2e",
-      "title": "Ashes of silence",
+      "title": "SF1",
       "genre": "Horreur",
       "synopsis": "",
       "status": "development",
@@ -202,7 +201,7 @@
       "directorName": "Skycat",
       "actors": [],
       "createdAt": 1781995503897,
-      "updatedAt": 1795718323895,
+      "updatedAt": 1796373267642,
       "cast": [
         {
           "id": "f2ed39dc-b803-4ce1-8c05-013914defb67",
@@ -235,16 +234,6 @@
           "addedAt": 1795715049292
         },
         {
-          "id": "f277086a-b5cd-404b-a85f-eadbd76d149a",
-          "actorId": "5072669c-2ab4-4db3-ba1a-4e16aac02f3c",
-          "actingUserId": "73012338-9515-4645-bf2a-15dfa7c54100",
-          "actorName": "Tessia Gex",
-          "characterId": null,
-          "muted": false,
-          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
-          "addedAt": 1795715049298
-        },
-        {
           "id": "1e194b21-74af-4cfa-99bd-29c0d93be967",
           "actorId": "a7c12f5c-bc11-4bfe-8c5f-93fbfa722dbd",
           "actingUserId": "3162db7a-e920-4f44-8002-56b2a77787ab",
@@ -255,16 +244,6 @@
           "addedAt": 1795715049303
         },
         {
-          "id": "41c91ba3-0bf0-4e67-962a-5aaa2eeef568",
-          "actorId": "1ae3c41a-84e3-42fa-b817-66bbd163d41c",
-          "actingUserId": "f88ef975-a0d0-4dc6-a306-1af6be570dca",
-          "actorName": "Helios",
-          "characterId": null,
-          "muted": false,
-          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
-          "addedAt": 1795715049309
-        },
-        {
           "id": "cade1e87-bc52-4ad8-9dcf-49840c71100b",
           "actorId": "8e71b5fb-1550-4b39-bace-a285a8160c31",
           "actingUserId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
@@ -273,6 +252,38 @@
           "muted": false,
           "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
           "addedAt": 1795716014624
+        },
+        {
+          "id": "aedf52b1-2977-4d78-80d0-7ac1a521f374",
+          "actorId": "c1b787ce-6b97-4c97-b33c-ea361003926d",
+          "actingUserId": null,
+          "actorName": "Zhanyar",
+          "characterId": null,
+          "muted": false,
+          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+          "addedAt": 1795763965466,
+          "inviteActorId": "act_zhanyar",
+          "inviteTempPassword": "InvitACTZR"
+        },
+        {
+          "id": "bb3731f7-17c6-449c-9d2c-f30adfeebfe1",
+          "actorId": "d9f69d63-ada7-4262-b8d0-06ea7e759fdb",
+          "actingUserId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+          "actorName": "INVIT 1",
+          "characterId": null,
+          "muted": false,
+          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+          "addedAt": 1795764375982
+        },
+        {
+          "id": "e69bdc4b-b6d3-4966-b456-822832b6785f",
+          "actorId": "57081463-56c3-4656-9240-e6b72539b4de",
+          "actingUserId": "fd7e7c36-bed4-444e-a368-d550695f8667",
+          "actorName": "Gaspard_l’Assassin",
+          "characterId": null,
+          "muted": false,
+          "addedBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+          "addedAt": 1795855242076
         }
       ],
       "visibility": "actors",
@@ -281,7 +292,8 @@
       "tasks": [],
       "announcements": [],
       "applicationsOpen": true,
-      "thumbnail": "/acting/uploads/22e23b2bb73c2cd94a65ed94bf017b9a.jpg"
+      "thumbnail": "/acting/uploads/6fd0f3abee7e35a9de64bc683f139513.jpg",
+      "videos": []
     }
   ],
   "actingScripts": [
@@ -528,6 +540,56 @@
       "updatedAt": 1783962209430,
       "actingUserId": "f88ef975-a0d0-4dc6-a306-1af6be570dca",
       "actorId": "helios"
+    },
+    {
+      "id": "c1b787ce-6b97-4c97-b33c-ea361003926d",
+      "name": "Zhanyar",
+      "bio": "",
+      "actingRole": "acteur",
+      "userId": null,
+      "actingUserId": null,
+      "photo": "",
+      "specialties": [],
+      "age": 13,
+      "createdAt": 1795763965466,
+      "createdBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a"
+    },
+    {
+      "id": "f657fa89-fff2-492f-ad0e-a0b8210646ce",
+      "name": "Gaspard",
+      "bio": "",
+      "actingRole": "acteur",
+      "userId": null,
+      "actingUserId": null,
+      "photo": "",
+      "specialties": [],
+      "age": 13,
+      "createdAt": 1795764215281,
+      "createdBy": "3b458a6d-ec61-4008-b30b-18d22a504b8a"
+    },
+    {
+      "id": "d9f69d63-ada7-4262-b8d0-06ea7e759fdb",
+      "name": "INVIT 1",
+      "bio": "",
+      "actingRole": "acteur",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "actingUserId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+      "photo": "",
+      "specialties": [],
+      "age": null,
+      "createdAt": 1795764375982
+    },
+    {
+      "id": "57081463-56c3-4656-9240-e6b72539b4de",
+      "name": "Gaspard_l’Assassin",
+      "bio": "",
+      "actingRole": "acteur",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "actingUserId": "fd7e7c36-bed4-444e-a368-d550695f8667",
+      "photo": "",
+      "specialties": [],
+      "age": null,
+      "createdAt": 1795855222538
     }
   ],
   "actingPaypalConfig": {
@@ -553,6 +615,249 @@
   ],
   "actingFeedback": [],
   "actingAuditLog": [
+    {
+      "id": "a8f57b16-5020-48a0-a122-9ac877410b71",
+      "at": 1797019484929,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "4e403380-8aa3-425a-afc2-90695d2f68b3",
+      "at": 1797018497044,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "8fc390b6-3e8e-47a8-8e9f-69b32de08499",
+      "at": 1796373230821,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "78.243.32.51"
+    },
+    {
+      "id": "d8df0136-f0db-434d-8937-a2a4419c509d",
+      "at": 1796373215608,
+      "action": "connexion",
+      "userId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+      "userName": "INVIT 1",
+      "details": "rôle acteur",
+      "ip": "78.243.32.51"
+    },
+    {
+      "id": "89f9b43d-e323-4554-8565-988071aee4c5",
+      "at": 1796320718767,
+      "action": "rôle modifié",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gaspard_l’Assassin → admin",
+      "ip": "86.200.92.196"
+    },
+    {
+      "id": "5cd9da2c-54fc-4d0e-98e0-1775b373480c",
+      "at": 1796320707933,
+      "action": "compte supprimé",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Tessia Gex (tessia_gex)",
+      "ip": "86.200.92.196"
+    },
+    {
+      "id": "94d30b2a-c2cf-4ee3-bcb8-5a9cd338cddb",
+      "at": 1796320698658,
+      "action": "casting −",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Tessia Gex → Ashes of silence 2",
+      "ip": "86.200.92.196"
+    },
+    {
+      "id": "cec72534-5d98-4489-b24a-8db1e23ba74c",
+      "at": 1796320571012,
+      "action": "casting −",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Tessia Gex → Ashes of silence",
+      "ip": "86.200.92.196"
+    },
+    {
+      "id": "6442d56f-d644-43bf-8c94-ae7b2a9ce132",
+      "at": 1796055316455,
+      "action": "connexion",
+      "userId": "526dd7a3-6850-4c8f-a874-245e3d9fd4ad",
+      "userName": "Gabriel Rey",
+      "details": "rôle acteur",
+      "ip": "92.184.103.169"
+    },
+    {
+      "id": "16407d23-809e-4a68-8697-42b14ab6dd1c",
+      "at": 1796054108185,
+      "action": "mot de passe réinitialisé",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gabriel Rey (gabriel_rey)",
+      "ip": "78.243.67.101"
+    },
+    {
+      "id": "7723f54b-5689-4bc0-b7d3-e52bf07039b2",
+      "at": 1795855242077,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gaspard_l’Assassin → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "63575e1e-14d8-4e60-af7a-d21a514abe83",
+      "at": 1795855235091,
+      "action": "casting −",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gaspard → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "794c7ec2-5194-4c0e-9373-a7ebc438f8e8",
+      "at": 1795855222538,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gaspard_l’Assassin → Ashes of silence 2",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "586ac727-88a4-40bc-9e63-8f7d4b2df382",
+      "at": 1795855211151,
+      "action": "casting −",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Helios → Ashes of silence 2",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "a8da6eeb-2358-4150-9d28-8c453d5cdcc9",
+      "at": 1795855198779,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "bc2bae6b-83a5-42cc-a8be-6b58dd01ee61",
+      "at": 1795764583656,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "7433a0dd-614a-41f1-b20f-e0748abed227",
+      "at": 1795764566053,
+      "action": "connexion",
+      "userId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+      "userName": "INVIT 1",
+      "details": "rôle acteur",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "ce107730-402d-4da0-9b62-4a2ce807cf79",
+      "at": 1795764548854,
+      "action": "connexion",
+      "userId": "9fc77ccb-452f-491c-9f22-96850abb4b65",
+      "userName": "INVIT 1",
+      "details": "rôle acteur",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "538dc0a4-7694-4502-bfa2-016911a4ea28",
+      "at": 1795764388616,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "INVIT 1 → Ashes of silence 2",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "90c36f51-ae0b-45f3-9c27-36b03b226603",
+      "at": 1795764375982,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "INVIT 1 → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "eb82904a-46cc-4d56-bbc6-983cf69f89ac",
+      "at": 1795764342905,
+      "action": "compte créé",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "INVIT 1 (invit1, acteur)",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "3a49d7ca-5716-459b-8c5e-7266b6120365",
+      "at": 1795764225266,
+      "action": "casting −",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Helios → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "efb22d2a-bd3d-44b9-94e5-8deacc0cc93e",
+      "at": 1795764215281,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Gaspard → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "80363ee9-4b10-4c3f-9d4e-3c9be855f494",
+      "at": 1795764121111,
+      "action": "compte supprimé",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Helios (helios)",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "57412f15-b6c1-4629-ac23-7cde2ab239db",
+      "at": 1795763965466,
+      "action": "casting +",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "Zhanyar → Ashes of silence",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "4b5080f9-1dcd-4e9b-a7fd-0ac984cc76a1",
+      "at": 1795763776087,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "88.184.66.197"
+    },
+    {
+      "id": "ad6658a8-229d-44b4-829b-f5875a7d9c69",
+      "at": 1795722821581,
+      "action": "connexion",
+      "userId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "userName": "Noahm Michels (skycat)",
+      "details": "rôle admin",
+      "ip": "88.184.66.197"
+    },
     {
       "id": "e993b397-bccf-4ee8-9100-72f488fe3887",
       "at": 1795721619183,
@@ -1172,6 +1477,90 @@
       "active": false,
       "startedAt": 1795720962988,
       "endedAt": 1795721004528
+    },
+    {
+      "id": "12c19284-e112-4429-952b-3da127d043e7",
+      "projectId": "3349cd60-9859-4483-b598-c4985371ad2e",
+      "projectTitle": "Ashes of silence",
+      "directorId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "directorName": "Noahm Michels (skycat)",
+      "sourceType": "camera",
+      "cameraOverlay": false,
+      "quality": "1080",
+      "label": "Iriun Webcam",
+      "sceneId": null,
+      "sceneName": null,
+      "description": "",
+      "recordingExt": "webm",
+      "recordingFilename": "live_12c19284-e112-4429-952b-3da127d043e7.webm",
+      "recordingSize": 3235380,
+      "recordingVideoId": "2232dc7e-eaee-4d61-bfe9-472a97a842a3",
+      "active": false,
+      "startedAt": 1795764765123,
+      "endedAt": 1795764777128
+    },
+    {
+      "id": "3a15dd39-4dba-44ba-99ae-f11838d8b63f",
+      "projectId": "3349cd60-9859-4483-b598-c4985371ad2e",
+      "projectTitle": "SF1",
+      "directorId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "directorName": "Noahm Michels (skycat)",
+      "sourceType": "camera",
+      "cameraOverlay": false,
+      "quality": "1080",
+      "label": "Caméra",
+      "sceneId": null,
+      "sceneName": null,
+      "description": "",
+      "recordingExt": "webm",
+      "recordingFilename": "live_3a15dd39-4dba-44ba-99ae-f11838d8b63f.webm",
+      "recordingSize": 787645,
+      "recordingVideoId": "b480b8b8-d0f8-4632-a50f-3b50c288e258",
+      "active": false,
+      "startedAt": 1796373324851,
+      "endedAt": 1796373329732
+    },
+    {
+      "id": "3fe7080d-33c5-47c0-830d-c624d5057ac0",
+      "projectId": "3349cd60-9859-4483-b598-c4985371ad2e",
+      "projectTitle": "SF1",
+      "directorId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "directorName": "Noahm Michels (skycat)",
+      "sourceType": "camera",
+      "cameraOverlay": false,
+      "quality": "1080",
+      "label": "Caméra",
+      "sceneId": null,
+      "sceneName": null,
+      "description": "",
+      "recordingExt": "webm",
+      "recordingFilename": "live_3fe7080d-33c5-47c0-830d-c624d5057ac0.webm",
+      "recordingSize": 10570332,
+      "recordingVideoId": "908cb20d-1e35-4622-8937-ef5d63925bca",
+      "active": false,
+      "startedAt": 1796373337068,
+      "endedAt": 1796373373293
+    },
+    {
+      "id": "8e18b7f6-8fdb-4056-95b1-cfbec56e1937",
+      "projectId": "3349cd60-9859-4483-b598-c4985371ad2e",
+      "projectTitle": "SF1",
+      "directorId": "3b458a6d-ec61-4008-b30b-18d22a504b8a",
+      "directorName": "Noahm Michels (skycat)",
+      "sourceType": "camera",
+      "cameraOverlay": false,
+      "quality": "1080",
+      "label": "Caméra",
+      "sceneId": null,
+      "sceneName": null,
+      "description": "",
+      "recordingExt": "webm",
+      "recordingFilename": "live_8e18b7f6-8fdb-4056-95b1-cfbec56e1937.webm",
+      "recordingSize": 2740387,
+      "recordingVideoId": "e4b7303a-3196-4f1b-9c86-2bc958734b82",
+      "active": false,
+      "startedAt": 1796373413498,
+      "endedAt": 1796373423393
     }
   ]
 }
