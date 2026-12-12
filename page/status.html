@@ -314,8 +314,8 @@ function renderIncidents(containerId, list, isActive) {
 }
 
 // ── Countdown auto-refresh ──
-let counter = 30;
-function refresh() { loadStatus(); loadIncidents(); counter = 30; }
+let counter = 60;
+function refresh() { loadStatus(); loadIncidents(); counter = 60; }
 setInterval(() => {
   counter--;
   document.getElementById('countdown').textContent = counter;

@@ -237,7 +237,7 @@ setInterval(async () => {
     const d = await r.json();
     if (d.banned) { localStorage.clear(); window.location.href = '/login.html'; }
   } catch {}
-}, 15000);
+}, 60000);
 
 const H = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN });
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -696,7 +696,7 @@ function logout() {
 
 load();
 loadMessages();
-setInterval(loadSupportTickets, 20000);
+setInterval(loadSupportTickets, 60000);
 </script>
 <script src="/profile-widget.js"></script>
 <script src="/lang.js"></script>

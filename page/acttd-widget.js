@@ -1,8 +1,8 @@
 /**
- * acttd-widget.js — Statuts de service ACTTD (polling silencieux, 30 s).
+ * acttd-widget.js — Statuts de service ACTTD (polling silencieux, 60 s).
  *
  * Le rythme est lent pour rester sous la limite SnapDeploy (100 req/min/IP) :
- * 30 s, pause quand l'onglet est caché, et recul long après une erreur ou un 429.
+ * 60 s, pause quand l'onglet est caché, et recul long après une erreur ou un 429.
  *
  *  - `status.sites[service]` ≠ active  → overlay plein écran sur tout le service
  *  - `status.buttons[key]` ≠ active    → [data-acttd="key"] verrouillé (popup)
@@ -245,10 +245,10 @@
   }
 
   // ── Boucle de vérification ──
-  // 30 s suffit pour un statut de service. Après une erreur ou un 429, on
-  // attend 2 min : sinon chaque onglet relance la limite de l'hébergeur.
-  const POLL_OK = 30000;
-  const POLL_BACKOFF = 120000;
+  // 60 s suffit pour un statut de service. Après une erreur ou un 429, on
+  // attend 3 min : sinon chaque onglet relance la limite de l'hébergeur.
+  const POLL_OK = 60000;
+  const POLL_BACKOFF = 180000;
   let timer = null;
 
   function schedule(delay) {
