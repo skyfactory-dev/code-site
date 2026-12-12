@@ -132,6 +132,7 @@ app.get('/logo/*name', (req, res) => {
 });
 console.log("[Server] 📁 Dossier statique : page/");
 const PORT = Number(process.env.PORT || 3000);
+const USERS_DIR = process.env.USERS_DIR || path.join(__dirname, "users");
 const DB_PATH = "database.json";
 const ACTING_DB_PATH = "acting-database.json";
 const PERSISTENT_STORE_TABLE = "app_json_store";
@@ -277,7 +278,7 @@ async function initializePersistentStorage() {
 }
 
 try {
-  fs.mkdirSync('/tmp/users', { recursive: true });
+  fs.mkdirSync(USERS_DIR, { recursive: true });
 } catch (e) {}
 
 
@@ -4688,6 +4689,9 @@ workerStartupPromise = persistenceReadyPromise.then(() => {
   purgeBannedAccounts();
   console.log("✅ Initialisation terminée : serveur prêt");
 });
+
+// URL de base utilisee par le bandeau de demarrage.
+const base = (process.env.SERVER_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log("✅ Express connecté à Cloudflare Workers");
