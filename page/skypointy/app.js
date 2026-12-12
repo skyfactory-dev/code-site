@@ -92,7 +92,7 @@ async function init() {
   checkRewardPop();
   refreshSurveys(); // synchro auto des sondages au chargement
   setInterval(refreshLight, 25000);
-  setInterval(refreshSurveys, 5000); // puis toutes les 5 s
+  setInterval(refreshSurveys, 20000); // puis toutes les 20 s (limite SnapDeploy : 100 req/min/IP)
 }
 
 async function refreshLight() {

@@ -2288,7 +2288,7 @@ async function loadLiveStatus(){
 
 function startLivePolling(){
   if(livePollingTimer) clearInterval(livePollingTimer);
-  livePollingTimer=setInterval(loadLiveStatus,5000);
+  livePollingTimer=setInterval(()=>{ if(!document.hidden) loadLiveStatus(); },15000);
 }
 
 setInterval(()=>{

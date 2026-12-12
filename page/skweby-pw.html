@@ -191,7 +191,8 @@ function tickFrame(force) {
 }
 function startFrameLoop() {
   if (frameTimer) return;
-  frameTimer = setInterval(() => tickFrame(false), 800);
+  // 2 s et pause en arrière-plan : reste sous la limite SnapDeploy (100 req/min/IP).
+  frameTimer = setInterval(() => { if (!document.hidden) tickFrame(false); }, 2000);
   tickFrame(true);
 }
 

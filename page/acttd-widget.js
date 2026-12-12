@@ -1,5 +1,8 @@
 /**
- * acttd-widget.js — Statuts de service ACTTD (polling silencieux, 2 s).
+ * acttd-widget.js — Statuts de service ACTTD (polling silencieux, 30 s).
+ *
+ * Le rythme est lent pour rester sous la limite SnapDeploy (100 req/min/IP) :
+ * 30 s, pause quand l'onglet est caché, et recul long après une erreur ou un 429.
  *
  *  - `status.sites[service]` ≠ active  → overlay plein écran sur tout le service
  *  - `status.buttons[key]` ≠ active    → [data-acttd="key"] verrouillé (popup)
@@ -207,7 +210,8 @@
   async function checkStatus() {
     try {
       const r = await fetch('/api/acttd', { cache: 'no-cache' });
-      if (!r.ok) return;
+      if (r.status === 429) return false; // limite de l'hébergeur : recul
+      if (!r.ok) return false;
       const status = await r.json();
 
       service = service || detectService(status);
@@ -233,18 +237,42 @@
       // Si le service n'était pas encore connu, retenter la détection au prochain
       // passage (pages SPA dont l'URL change sans rechargement).
       if (!service) service = detectService(status);
+      return true;
     } catch {
       /* silencieux : le site doit rester utilisable si l'API est indisponible */
+      return false;
     }
   }
 
+  // ── Boucle de vérification ──
+  // 30 s suffit pour un statut de service. Après une erreur ou un 429, on
+  // attend 2 min : sinon chaque onglet relance la limite de l'hébergeur.
+  const POLL_OK = 30000;
+  const POLL_BACKOFF = 120000;
+  let timer = null;
+
+  function schedule(delay) {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (document.hidden) return; // pas d'appel réseau en arrière-plan
+    timer = setTimeout(async () => {
+      const ok = await checkStatus();
+      schedule(ok ? POLL_OK : POLL_BACKOFF);
+    }, delay);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    } else {
+      schedule(0); // un seul appel au retour sur l'onglet
+    }
+  });
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      checkStatus();
-      setInterval(checkStatus, 2000);
-    });
+    document.addEventListener('DOMContentLoaded', () => schedule(0));
   } else {
-    checkStatus();
-    setInterval(checkStatus, 2000);
+    schedule(0);
   }
 })();
