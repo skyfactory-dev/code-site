@@ -113,7 +113,6 @@ async function enterApp() {
   $("mail-app").style.display = "grid";
   $("topbar-user").textContent = `👤 ${esc(state.box.displayName)} <${esc(state.box.address)}>`;
   await loadFolders();
-  renderSmtpBanner();
   await loadMessages(state.folder);
   // Admin visible si le compte du site est admin OU si la boîte est admin (skycat@)
   const adm = await adminApi("/api/mail/admin/stats");
@@ -131,8 +130,6 @@ async function loadFolders() {
   const r = await api("/api/mail/me");
   if (!r.success) return;
   state.box = r.box; state.counts = r.counts;
-  state.smtp = { configured: !!r.smtpConfigured, from: r.smtpFrom || null, receiveActive: !!r.smtpReceiveActive, receivePort: r.smtpReceivePort || null, mx: !!r.mxDelivery };
-  state.mailkite = r.mailkite || null;
   const items = [];
   const order = ["INBOX", "STARRED", "SENT", "DRAFT", "SPAM", "TRASH"];
   for (const f of order) {
@@ -170,9 +167,9 @@ function renderList() {
     return `<div class="msg-item ${m.read ? "" : "unread"} ${state.current === m.id ? "active" : ""} ${sel ? "selected" : ""}" data-id="${m.id}">
       <span class="chk" data-chk="${m.id}">${sel ? "☑" : "☐"}</span>
       <span class="star" data-star="${m.id}">${m.starred ? "⭐" : "☆"}</span>
-      <div class="msg-from">${esc((m.from && (m.from.name || m.from.address)) || "?")}</div>
-      <div class="msg-subj">${m.subject ? esc(m.subject) : "(sans objet)"} <span class="snippet">${esc(m.snippet)}</span></div>
-      <div class="msg-date">${fmtDate(m.date)}${(m.attachments && m.attachments.length) ? " 📎" : ""}</div>
+      <div class="msg-line"><span class="msg-from">${esc((m.from && (m.from.name || m.from.address)) || "?")}</span><span class="msg-date">${fmtDate(m.date)}${(m.attachments && m.attachments.length) ? " 📎" : ""}</span></div>
+      <div class="msg-line"><span class="msg-subj">${m.subject ? esc(m.subject) : "(sans objet)"}</span></div>
+      <div class="msg-snippet">${esc(m.snippet || "")}</div>
     </div>`;
   }).join("") : `<div class="empty-list">Aucun message dans ce dossier.</div>`;
   document.querySelectorAll(".msg-item").forEach((el) => el.onclick = () => openMessage(el.dataset.id));
@@ -226,27 +223,61 @@ async function openMessage(id) {
   renderList();
   renderRead();
   // Mobile : bascule vers le volet de lecture plein écran.
-  if (window.innerWidth <= 900) { document.body.classList.add("mobile-reading"); document.body.classList.remove("sidebar-open"); }
+  if (window.innerWidth <= 900) { document.body.classList.add("mobile-reading"); document.body.classList.remove("sidebar-open"); fitMailFrames(); setTimeout(fitMailFrames, 250); }
 }
 
 // ══════════ LECTURE ══════════
+// Hauteur de l'iframe = hauteur réelle du mail (pas de barre de défilement interne).
+// À rappeler quand le volet de lecture devient visible : caché, il mesure 0.
+function fitMailFrames() {
+  document.querySelectorAll(".mail-frame").forEach((f) => {
+    try {
+      const doc = f.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      const h = doc.documentElement.scrollHeight;
+      if (h) f.style.height = Math.max(120, h + 12) + "px";
+    } catch (e) { /* iframe non lisible : hauteur par défaut */ }
+  });
+}
+window.addEventListener("resize", fitMailFrames);
+
 function renderRead() {
   const m = state.full;
   const mv = $("message-view");
   if (!m) { $("empty-read").style.display = "block"; mv.style.display = "none"; return; }
   $("empty-read").style.display = "none";
   mv.style.display = "block";
-  const atts = (m.attachments || []).map((a) => `<a class="att" href="data:${esc(a.type)};base64,${esc(a.data)}" download="${esc(a.name)}">📎 ${esc(a.name)} (${(a.size / 1024).toFixed(0)} Ko)</a>`).join("");
+  const atts = (m.attachments || []).map((a) => {
+    const type = String(a.type || "");
+    const ico = /^image\//.test(type) ? "🖼️" : (/pdf/i.test(type) ? "📄" : (/(zip|compressed|rar)/i.test(type) ? "🗜️" : "📎"));
+    return `<a class="att" href="data:${esc(type)};base64,${esc(a.data)}" download="${esc(a.name)}"><span>${ico}</span><span class="att-name">${esc(a.name)}</span><span class="att-size">${Math.max(1, Math.round((a.size || 0) / 1024))} Ko</span></a>`;
+  }).join("");
   const toStr = (l) => (l || []).map((r) => esc(r.name ? r.name + " <" + r.address + ">" : r.address)).join(", ");
+  const fromName = (m.from && (m.from.name || m.from.address)) || "?";
+  const fromAddr = (m.from && m.from.address) || "";
+  const initiale = (String(fromName).normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase();
+  const dateLisible = new Date(m.date).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const nbPj = (m.attachments || []).length;
+  // Corps : le HTML du mail s'affiche dans une iframe isolée (scripts bloqués),
+  // sinon le texte brut garde ses retours à la ligne.
+  let corps;
+  if (m.bodyHtml) {
+    const doc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;padding:0;background:#fff;color:#111827;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;line-height:1.55;word-break:break-word}img{max-width:100%!important;height:auto}a{color:#4338ca}table{max-width:100%!important}*{max-width:100%}</style></head><body>${m.bodyHtml}</body></html>`;
+    corps = `<iframe class="mail-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="Contenu du message" srcdoc="${esc(doc)}"></iframe>`;
+  } else {
+    corps = `<div class="msg-body msg-text">${esc(m.bodyText || "").replace(/\n/g, "<br>")}</div>`;
+  }
   mv.innerHTML = `
     <button class="btn ghost small mob-back" id="mob-back-btn">← Retour à la liste</button>
     <div class="msg-head">
       <h3>${m.subject ? esc(m.subject) : "(sans objet)"}</h3>
-      <div class="msg-meta">
-        <div><b>De :</b> ${esc((m.from && (m.from.name || m.from.address)) || "?")} &lt;${esc((m.from && m.from.address) || "")}&gt;</div>
-        <div><b>À :</b> ${toStr(m.to)}</div>
-        ${m.cc && m.cc.length ? `<div><b>Cc :</b> ${toStr(m.cc)}</div>` : ""}
-        <div><b>Date :</b> ${new Date(m.date).toLocaleString("fr-FR")}</div>
+      <div class="msg-sender">
+        <div class="msg-avatar">${esc(initiale)}</div>
+        <div class="msg-who">
+          <div class="who-top"><b>${esc(fromName)}</b> <span class="who-addr">&lt;${esc(fromAddr)}&gt;</span></div>
+          <div class="who-sub">À : ${toStr(m.to)}${m.cc && m.cc.length ? " · Cc : " + toStr(m.cc) : ""}</div>
+          <div class="who-sub">${esc(dateLisible)}${nbPj ? " · " + nbPj + " pièce(s) jointe(s)" : ""}</div>
+        </div>
       </div>
       <div class="msg-actions">
         <button class="btn primary small" id="act-reply">↩️ Répondre</button>
@@ -258,8 +289,11 @@ function renderRead() {
         ${m.folder === "TRASH" || m.folder === "SPAM" ? `<button class="btn ghost small" id="act-restore">♻️ Restaurer</button>` : ""}
       </div>
     </div>
-    <div class="msg-body">${m.bodyHtml || esc(m.bodyText).replace(/\n/g, "<br>")}</div>
+    ${corps}
     ${atts ? `<div class="msg-att">${atts}</div>` : ""}`;
+  fitMailFrames();
+  setTimeout(fitMailFrames, 200);
+  setTimeout(fitMailFrames, 800);
   // Fil de discussion : priorité au threadId MailKite (In-Reply-To / Message-ID),
   // repli sur l'id local pour les emails reçus par le serveur SMTP.
   const threadRef = m.threadId || m.id;
@@ -268,8 +302,10 @@ function renderRead() {
   $("act-reply").onclick = () => openCompose({ to: [m.from.address], subject: "Re: " + (m.subject || ""), body: "\n\n---\n" + quote(m), inReplyTo: threadRef });
   $("act-replyall").onclick = () => openCompose({ to: [m.from.address, ...(m.to || []).map((r) => r.address)], subject: "Re: " + (m.subject || ""), body: "\n\n---\n" + quote(m), inReplyTo: threadRef });
   $("act-forward").onclick = () => openCompose({ to: [], subject: "Fwd: " + (m.subject || ""), body: "Message transféré :\n\n" + quote(m) });
-  $("act-spam").onclick = () => doAction("spam");
-  $("act-unspam").onclick = () => doAction("unspam");
+  // Un seul des deux boutons existe selon le dossier : sans garde, l'autre vaut null
+  // et la suite de renderRead plantait (répondre/transférer ne répondaient plus).
+  if ($("act-spam")) $("act-spam").onclick = () => doAction("spam");
+  if ($("act-unspam")) $("act-unspam").onclick = () => doAction("unspam");
   $("act-trash").onclick = () => doAction(m.folder === "TRASH" ? "delete" : "trash");
   $("act-star").onclick = () => doAction(m.starred ? "unstar" : "star");
   if ($("act-restore")) $("act-restore").onclick = () => doAction("restore");
@@ -356,38 +392,6 @@ $("c-send").onclick = async () => {
     else { state.full = null; loadMessages(state.folder); }
   } else $("c-msg").textContent = r.message || "Erreur";
 };
-
-// ══════════ BANDEAU SMTP ══════════
-function renderSmtpBanner() {
-  const b = $("smtp-banner");
-  const s = state.smtp || {};
-  const mk = state.mailkite || null;
-  const out = [];
-  // Bandeau MailKite (réception + envoi) — domaine, webhook, clé API, DNS réel.
-  if (mk && mk.domain) {
-    const dnsOk = (k) => mk.dns && mk.dns[k] && mk.dns[k].state === "ok";
-    const dnsLine = ["MX", "SPF", "DKIM", "DMARC"].map((k) => `${k}: ${dnsOk(k.toLowerCase()) ? "✅" : "⚠️ NON VÉRIFIÉ"}`).join(" · ");
-    const receive = mk.inboundConfigured ? "📥 Réception MailKite : CONNECTÉE (webhook)" : "📥 Réception MailKite : non configurée (secret manquant)";
-    const send = mk.sendConfigured ? "📤 Envoi MailKite : CONNECTÉ" : "📤 Envoi MailKite : non configuré (clé API manquante)";
-    out.push(`<span style="opacity:.95">📬 <b>MailKite</b> · ${esc(mk.domain)} — ${send} · ${receive} · ${dnsLine}</span>`);
-  }
-  if (s.configured) {
-    out.push(`✅ <b>Envoi externe actif</b> — les emails partent de <b>${esc(s.from || "?")}</b>`);
-  } else if (s.mx) {
-    out.push(`📤 <b>Envoi direct MX actif (sans clé)</b> — SkyMail livre au serveur mail du destinataire. Si un réseau bloque le SMTP sortant (FAI/hébergeur), ajoutez <code>GMAIL_USER</code>/<code>GMAIL_PASS</code> ou <code>MAIL_SMTP_*</code> dans <code>.env</code> pour un relais garanti.`);
-  } else {
-    out.push(`⚠️ <b>Envoi externe : non configuré</b> — ajoutez <code>GMAIL_USER</code>/<code>GMAIL_PASS</code> ou <code>MAIL_SMTP_*</code> dans <code>.env</code>.`);
-  }
-  if (s.receiveActive) {
-    out.push(` · 📥 <b>Réception MX active</b> (port ${esc(String(s.receivePort))} — pointez le MX de votre domaine ici pour recevoir depuis Gmail/Outlook)`);
-  } else {
-    out.push(` · 📥 Réception MX : inactive`);
-  }
-  b.innerHTML = out.join('<br>');
-  b.style.display = "block";
-  const mkReady = mk && mk.sendConfigured && mk.inboundConfigured;
-  b.className = "smtp-banner " + (mkReady ? "ok" : (s.configured ? "ok" : (s.mx ? "mx" : "warn")));
-}
 
 // ══════════ PARAMÈTRES ══════════
 $("settings-btn").onclick = () => { $("s-displayname").value = state.box.displayName || ""; $("s-signature").value = state.box.signature || ""; render2fa(); renderFolders(); renderSessions(); $("settings-modal").style.display = "flex"; };
