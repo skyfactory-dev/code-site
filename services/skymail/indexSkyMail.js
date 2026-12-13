@@ -490,18 +490,24 @@ function initSkyMail(app, deps) {
     if (req.rawBodyTooLarge) return res.status(413).json({ success: false, message: "Payload trop volumineux" });
     const raw = req.rawBody || Buffer.alloc(0);
     if (!raw.length) return res.status(400).json({ success: false, message: "Corps vide" });
-    // 1. Signature HMAC-SHA256 (timing-safe) + fenêtre anti-replay ±5 min.
+    // 1. Signature HMAC-SHA256 (timing-safe). Un retry (jusqu'à 27,5 h) et un
+    //    replay manuel (des mois après) portent la signature d'origine : un `t`
+    //    ancien est donc accepté, sinon MailKite reste « Unhealthy » à vie.
+    //    L'anti-replay vient de l'identifiant d'événement (étape 3).
     const hdr = String(req.headers["x-mailkite-signature"] || "");
     const check = mailkite.verifyWebhookDetailed(hdr, raw, secrets);
     if (!check.ok) {
       audit("mailkite_bad_signature", "x-mailkite-signature refusée : " + check.reason);
       return res.status(401).json({ success: false, message: "Signature invalide : " + check.reason });
     }
+    res.set("x-mailkite-ack", "ok"); // mode d'acquittement « ack » côté MailKite
+    if (check.reason) audit("mailkite_retry", check.reason);
     // 2. JSON validé UNIQUEMENT après la signature.
     let event = null;
     try { event = JSON.parse(raw.toString("utf8")); } catch (e) { return res.status(400).json({ success: false, message: "JSON invalide" }); }
     if (!event || typeof event !== "object") return res.status(400).json({ success: false, message: "Payload invalide" });
     if (event.type !== "email.received") return res.status(200).send("ok"); // autres types (sent/bounced/…) : acquittés, ignorés
+    // Le corps d'acquittement respecte les trois modes de MailKite.
     // 3. Anti-doublon par event.id — idempotence même après redémarrage.
     const eventId = String((event && event.id) || "");
     if (eventId) {

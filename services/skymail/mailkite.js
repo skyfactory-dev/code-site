@@ -1,8 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════════
 //  SKYMAIL ↔ MAILKITE — module d'intégration (doc officielle : mailkite.dev/docs)
 //  • Réception : webhook `email.received` signé (x-mailkite-signature).
-//    Signature = HMAC-SHA256(secret, t + "." + rawBody) en hexadécimal,
-//    fenêtre anti-replay ±5 min (doc /docs/webhook-security).
+//    Signature = HMAC-SHA256(secret, t + "." + rawBody) en hexadécimal.
+//    Le payload d'un retry est IDENTIQUE (même `t`, même signature) : un retry
+//    arrive jusqu'à 27,5 h après, et un replay manuel des mois après. On accepte
+//    donc un `t` ancien (la doc MailKite prévoit toleranceMs=0). L'anti-replay
+//    est assuré par l'identifiant d'événement persisté, pas par l'horloge.
 //  • Envoi : POST https://api.mailkite.dev/v1/send (Authorization: Bearer <key>).
 //    Réponse 202 Accepted { id, status }. from doit être sur un domaine vérifié.
 //  Aucune clé n'est exposée au frontend : tout passe par le backend SkyMail.
@@ -14,7 +17,14 @@ const dns = require("dns").promises;
 const API_BASE = "https://api.mailkite.dev";
 const SEND_PATH = "/v1/send";
 const WEBHOOK_PATH = "/api/mail/inbound";
-const REPLAY_WINDOW_MS = 5 * 60 * 1000; // ±5 min (doc officielle)
+const REPLAY_WINDOW_MS = 5 * 60 * 1000; // fraîcheur « normale » : ±5 min (doc officielle)
+const CLOCK_SKEW_MS = 5 * 60 * 1000;   // marge pour une horloge un peu en avance
+// Âge maximal accepté pour un `t` ancien. Infinity = les retries et les replays
+// MailKite passent (bornés par la rétention du compte). Surchargeable.
+function maxAgeMs() {
+  const v = Number(process.env.MAILKITE_WEBHOOK_MAX_AGE_MS);
+  return Number.isFinite(v) && v >= 0 ? v : Infinity;
+}
 
 // ── Signature du webhook ──
 // Header : `x-mailkite-signature: t=<ms>,v1=<hex>` — v1 = HMAC-SHA256(secret, t + "." + rawBody).
@@ -54,15 +64,22 @@ function verifyWebhookDetailed(header, rawBody, secrets) {
   const t = parts.t, v1 = parts.v1;
   if (!t || !/^\d+$/.test(t)) return { ok: false, reason: "horodatage t illisible" };
   if (!v1) return { ok: false, reason: "signature v1 absente" };
-  const ecart = Math.abs(Date.now() - Number(t));
-  if (ecart > REPLAY_WINDOW_MS) return { ok: false, reason: `horodatage trop ancien (${Math.round(ecart / 1000)} s)` };
+  // `t` = instant de SIGNATURE, figé pour un retry/replay : on refuse un `t`
+  // dans le futur (horloge déréglée) mais on accepte un `t` ancien.
+  const ecart = Date.now() - Number(t);
+  const limite = maxAgeMs();
+  if (ecart < -CLOCK_SKEW_MS) return { ok: false, reason: `horodatage dans le futur (${Math.round(-ecart / 1000)} s)` };
+  if (ecart > limite) return { ok: false, reason: `horodatage trop ancien (${Math.round(ecart / 1000)} s)` };
   const signed = Buffer.concat([Buffer.from(t + "."), Buffer.from(rawBody)]);
   const got = String(v1).toLowerCase();
   for (const secret of list) {
     const expected = crypto.createHmac("sha256", secret).update(signed).digest("hex");
     if (expected.length === got.length) {
       try {
-        if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(got))) return { ok: true, reason: "" };
+        if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(got))) {
+          const age = ecart > REPLAY_WINDOW_MS ? `retry/replay de ${Math.round(ecart / 3600000)} h accepté` : "";
+          return { ok: true, reason: age, ageMs: ecart };
+        }
       } catch (e) { /* longueur différente → secret suivant */ }
     }
   }
@@ -154,4 +171,4 @@ async function dnsStatus(domain) {
   return result;
 }
 
-module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, verifyWebhookSignature, verifyWebhookDetailed, computeSignature, buildSendPayload, sendViaApi, dnsStatus };
+module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, maxAgeMs, verifyWebhookSignature, verifyWebhookDetailed, computeSignature, buildSendPayload, sendViaApi, dnsStatus };
