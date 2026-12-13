@@ -8,3 +8,5 @@ node_modules/
 
 # Logs
 *.log
+# Stockage local (vidéos Acting, uploads) — hors git
+storage/

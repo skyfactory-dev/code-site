@@ -6907,8 +6907,32 @@ app.get("/acting/", (req, res) => {
 // ══════════════════════════════════════════════════════
 
 // Multer pour vidéos (500MB max)
-const actingVideoDir = path.join(__dirname, 'page', 'acting', 'videos');
+// Stockage HORS du dossier page/ : un redéploiement ou un reset git du panel
+// réécrit page/ et les fichiers vidéo disparaissaient, donc les vidéos « ne
+// marchaient plus » après quelques temps. storage/ n'est pas suivi par git.
+const actingVideoDir = path.join(__dirname, 'storage', 'acting-videos');
+const legacyActingVideoDir = path.join(__dirname, 'page', 'acting', 'videos');
 if (!fs.existsSync(actingVideoDir)) fs.mkdirSync(actingVideoDir, { recursive: true });
+// Migration unique : remonte les anciens fichiers de page/acting/videos.
+try {
+  if (fs.existsSync(legacyActingVideoDir)) {
+    for (const f of fs.readdirSync(legacyActingVideoDir)) {
+      const from = path.join(legacyActingVideoDir, f);
+      const to = path.join(actingVideoDir, f);
+      if (fs.statSync(from).isFile() && !fs.existsSync(to)) fs.renameSync(from, to);
+    }
+  }
+} catch (e) {
+  console.warn('[Acting] migration vidéos incomplète :', e.message);
+}
+
+// Sert les vidéos depuis storage/ (Range supporté, donc lecture et seek OK).
+app.get('/acting/videos/:file', (req, res) => {
+  const name = path.basename(req.params.file);
+  const filePath = path.join(actingVideoDir, name);
+  if (!fs.existsSync(filePath)) return res.status(404).send('Vidéo introuvable');
+  res.sendFile(filePath, { headers: { 'Cache-Control': 'public, max-age=604800' } });
+});
 const multerActingVideo = require('multer')({
   dest: actingVideoDir,
   limits: { fileSize: 500 * 1024 * 1024 },
@@ -6930,7 +6954,12 @@ const multerLiveChunk = require('multer')({
 app.get("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
-  res.json({ success: true, videos: p.videos || [] });
+  // missing=true : la fiche existe encore mais le fichier n'est plus sur le disque.
+  const videos = (p.videos || []).map(v => ({
+    ...v,
+    missing: !fs.existsSync(path.join(actingVideoDir, v.filename)),
+  }));
+  res.json({ success: true, videos });
 });
 
 // POST /api/acting/projects/:id/videos — upload vidéo
@@ -6943,6 +6972,20 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
     const au = req.actingUser;
     const isMember = actingIsProjectMember(p, au);
     if (!isMember) { fs.unlinkSync(req.file.path); return res.status(403).json({ success: false }); }
+    // Garde-fou disque : l'hébergement gratuit a peu d'espace. On refuse
+    // proprement au lieu d'écrire un fichier tronqué qui ne se lira pas.
+    try {
+      const st = fs.statfsSync(actingVideoDir);
+      const libre = st.bavail * st.bsize;
+      const reserve = 60 * 1024 * 1024;
+      if (libre - req.file.size < reserve) {
+        fs.unlinkSync(req.file.path);
+        return res.status(507).json({
+          success: false,
+          message: `Espace disque insuffisant : ${Math.round(libre / 1048576)} Mo libres. Supprimez des vidéos ou utilisez un fichier plus petit.`,
+        });
+      }
+    } catch (e) { /* statfs non disponible : on continue */ }
     const ext = path.extname(req.file.originalname).toLowerCase() || '.mp4';
     const newName = req.file.filename + ext;
     const newPath = path.join(actingVideoDir, newName);

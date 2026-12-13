@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Private application areas
+# Zones privées
 Disallow: /api/
 Disallow: /admin.html
 Disallow: /portal.html
@@ -12,6 +12,7 @@ Disallow: /builder.html
 Disallow: /auto-login.html
 Disallow: /choose-service.html
 Disallow: /patience-admin.html
+Disallow: /patience-admin/
 Disallow: /patience/login.html
 Disallow: /patience/dashboard.html
 Disallow: /patience/admin.html
@@ -21,10 +22,14 @@ Disallow: /skybot/admin.html
 Disallow: /sertourn/login.html
 Disallow: /sertourn/dashboard.html
 Disallow: /sertourn/admin.html
+Disallow: /sertourn/panel-organisateur.html
 Disallow: /acting/login.html
 Disallow: /acting/dashboard.html
 Disallow: /acting/panel.html
 Disallow: /acting/panel/
+Disallow: /acting/notes.html
 Disallow: /acting/offline.html
+Disallow: /acting/videos/
+Disallow: /profile-widget.js
 
-Sitemap: https://script-project--interwineSKYDEV.replit.app/sitemap.xml
+Sitemap: https://skyfactory.apps.bot-hosting.cloud/sitemap.xml

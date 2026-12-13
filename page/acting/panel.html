@@ -1790,7 +1790,7 @@ function renderVideos(list){
         </div>
         <div class="video-info">
           <div class="video-name">${esc(v.name||v.originalName)}</div>
-          <div class="video-meta">Par ${esc(v.uploaderName)} · ${date}${size?' · '+size:''}${v.isLiveRecording?' · 🔴 Live'+(v.sourceType==='screen'?' (écran)':' (caméra)'):''}</div>
+          <div class="video-meta">Par ${esc(v.uploaderName)} · ${date}${size?' · '+size:''}${v.isLiveRecording?' · 🔴 Live'+(v.sourceType==='screen'?' (écran)':' (caméra)'):''}${v.missing?' · <span style="color:#f87171">⚠️ fichier introuvable, réimportez la vidéo</span>':''}</div>
           ${v.sceneName?`<span class="video-scene-tag">🎬 ${esc(v.sceneName)}</span>`:''}
         </div>
         <div class="video-actions">
