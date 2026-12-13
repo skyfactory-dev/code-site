@@ -48,8 +48,23 @@ function rowToObject(row, columns) {
 const DEFAULT_TABLE = "app_json_store";
 const TABLE_NAME_RE = /^[a-z_][a-z0-9_]*$/;
 
+// libsql:// ouvre une connexion WebSocket persistante. Sur un hébergement
+// mutualisé, la connexion tombe et les écritures échouent avec « fetch failed ».
+// https:// utilise une requête HTTP par appel : pas d'état, donc plus fiable.
+function httpUrl(u) {
+  const s = String(u || "").trim();
+  if (/^libsql:\/\//i.test(s)) return s.replace(/^libsql:\/\//i, "https://");
+  return s;
+}
+
+// Erreurs réseau passagères : on réessaie (les écritures sont des upserts).
+function estErreurReseau(e) {
+  const m = String((e && e.message) || e || "");
+  return /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|network|timeout/i.test(m);
+}
+
 function createTursoPool(url, token, options = {}) {
-  const client = createClient({ url, authToken: token });
+  const client = createClient({ url: httpUrl(url), authToken: token });
   // Tables JSON supplémentaires (ex. acting_store) créées automatiquement.
   // Même schéma que app_json_store : storage_key / data / updated_at.
   const extraTables = Array.isArray(options.extraTables) ? options.extraTables : [];
@@ -77,13 +92,23 @@ function createTursoPool(url, token, options = {}) {
     label: "Turso",
     async query(sql, params = []) {
       await ensureTables();
-      const result = await client.execute({
-        sql: translateSql(sql),
-        args: params,
-      });
-      const columns = result.columns || [];
-      const rows = (result.rows || []).map((r) => rowToObject(r, columns));
-      return { rows };
+      let derniereErreur = null;
+      for (let essai = 0; essai < 3; essai++) {
+        try {
+          const result = await client.execute({
+            sql: translateSql(sql),
+            args: params,
+          });
+          const columns = result.columns || [];
+          const rows = (result.rows || []).map((r) => rowToObject(r, columns));
+          return { rows };
+        } catch (e) {
+          derniereErreur = e;
+          if (!estErreurReseau(e) || essai === 2) break;
+          await new Promise((r) => setTimeout(r, 500 * Math.pow(3, essai)));
+        }
+      }
+      throw derniereErreur;
     },
     async end() { try { await client.close(); } catch {} },
   };
