@@ -86,6 +86,33 @@ function verifyWebhookDetailed(header, rawBody, secrets) {
   return { ok: false, reason: "signature différente : le secret ne correspond pas à celui de MailKite" };
 }
 
+// ── Secret courant de l'endpoint, lu par l'API MailKite ──
+// Un secret rotationné (bouton « Rotate ») casse la vérification sans prévenir.
+// Quand une signature ne correspond à aucun secret configuré, on demande à l'API
+// le secret actuel de l'endpoint et on réessaie. Résultat gardé 10 minutes.
+let secretEndpointCache = { at: 0, secret: "" };
+async function currentWebhookSecret(apiKey, domaine) {
+  if (!apiKey) return "";
+  if (secretEndpointCache.secret && Date.now() - secretEndpointCache.at < 10 * 60 * 1000) return secretEndpointCache.secret;
+  const entetes = { authorization: "Bearer " + String(apiKey) };
+  try {
+    const r = await fetch(API_BASE + "/api/domains", { headers: entetes, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return "";
+    const liste = await r.json();
+    const d = (Array.isArray(liste) ? liste : []).find((x) => !domaine || x.domain === domaine) || (Array.isArray(liste) ? liste[0] : null);
+    if (!d || !d.id) return "";
+    const r2 = await fetch(API_BASE + "/api/domains/" + d.id + "/webhook/secret", { headers: entetes, signal: AbortSignal.timeout(8000) });
+    if (!r2.ok) return "";
+    const j = await r2.json();
+    const s = (j && j.secret) || "";
+    if (!s) return "";
+    secretEndpointCache = { at: Date.now(), secret: s };
+    return s;
+  } catch (e) {
+    return "";
+  }
+}
+
 // Construit la signature (pour les tests locaux qui simulent MailKite).
 function computeSignature(rawBody, secret, t) {
   const ts = t || Date.now();
@@ -171,4 +198,4 @@ async function dnsStatus(domain) {
   return result;
 }
 
-module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, maxAgeMs, verifyWebhookSignature, verifyWebhookDetailed, computeSignature, buildSendPayload, sendViaApi, dnsStatus };
+module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, maxAgeMs, verifyWebhookSignature, verifyWebhookDetailed, currentWebhookSecret, computeSignature, buildSendPayload, sendViaApi, dnsStatus };

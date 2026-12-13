@@ -539,6 +539,7 @@ function initSkyMail(app, deps) {
     const apres = ["MAILKITE_WEBHOOK_SECRET", "MAILKITE_WEBHOOK_SECRET_ROUTE", "MAILKITE_WEBHOOK_SECRETS"]
       .map((c) => c + "=" + envSource(c)).join(", ");
     dire(`Origine des variables : ${apres}`);
+    dire(`MAILKITE_API_KEY=${envSource("MAILKITE_API_KEY")} · MAILKITE_DOMAIN=${env("MAILKITE_DOMAIN") || "(vide)"} → lecture automatique du secret après rotation : ${env("MAILKITE_API_KEY") ? "possible" : "impossible"}`);
   }
 
   app.post(mailkite.WEBHOOK_PATH, async (req, res) => {
@@ -555,7 +556,20 @@ function initSkyMail(app, deps) {
     //    ancien est donc accepté, sinon MailKite reste « Unhealthy » à vie.
     //    L'anti-replay vient de l'identifiant d'événement (étape 3).
     const hdr = String(req.headers["x-mailkite-signature"] || "");
-    const check = mailkite.verifyWebhookDetailed(hdr, raw, secrets);
+    let check = mailkite.verifyWebhookDetailed(hdr, raw, secrets);
+    // Aucun secret configuré ne correspond ? Le secret a peut-être été rotationné
+    // dans MailKite. On demande le secret actuel à l'API et on réessaie une fois.
+    if (!check.ok) {
+      const auto = await mailkite.currentWebhookSecret(env("MAILKITE_API_KEY"), env("MAILKITE_DOMAIN"));
+      if (auto && !secrets.includes(auto)) {
+        const re = mailkite.verifyWebhookDetailed(hdr, raw, [auto]);
+        if (re.ok) {
+          secrets.push(auto);
+          console.log("[SkyMail] webhook : secret actuel récupéré par l'API MailKite (" + masqueSecret(auto) + ") — signature acceptée");
+          check = re;
+        }
+      }
+    }
     // Une ligne par appel reçu : horodatage signé, verdict, taille du corps.
     const trace = `appel ${new Date().toISOString()} · signature=${hdr ? "oui" : "non"} · ${raw.length} o · ${check.ok ? "OK" + (check.reason ? " (" + check.reason + ")" : "") : "REFUSÉ : " + check.reason} · ${secrets.length} secret(s) chargé(s)`;
     console.log("[SkyMail] webhook reçu : " + trace);
