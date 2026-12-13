@@ -109,7 +109,20 @@ app.get('/logo/:name(*)', (req, res) => {
 });
 console.log("[Server] 📁 Dossier statique : page/");
 
-const PORT = process.env.PORT || 3000;
+// Route de santé : réponse immédiate, sans base de données ni authentification.
+// Sert aux pings des hébergeurs et aux vérifications de disponibilité.
+app.get("/health", (req, res) => {
+  res.type("text/plain").send("ok");
+});
+app.head("/health", (req, res) => res.status(200).end());
+
+// PORT est fourni par la plupart des hébergeurs ; Bot-Hosting utilise SERVER_PORT.
+// Certains postes ont un PORT=0 dans les variables système : on l'ignore.
+function portValide(v) {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+const PORT = portValide(process.env.PORT) || portValide(process.env.SERVER_PORT) || 3000;
 const DB_PATH = "database.json";
 const ACTING_DB_PATH = "acting-database.json";
 const PERSISTENT_STORE_TABLE = "app_json_store";
@@ -981,7 +994,7 @@ const GMAIL_PASS = process.env.GMAIL_PASS || "";
 const SERVER_SECRET =
   process.env.SERVER_SECRET || "tournadmin-super-secret-2025";
 const SERVER_URL =
-  process.env.SERVER_URL || `http://localhost:${process.env.PORT || 3000}`;
+  process.env.SERVER_URL || `http://localhost:${PORT}`;
 
 // ── Logs fichiers ──
 const LOGS_DIR = "logs";
