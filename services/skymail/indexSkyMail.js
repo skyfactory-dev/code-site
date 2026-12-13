@@ -224,6 +224,28 @@ function initSkyMail(app, deps) {
     try { require("fs").writeFileSync(DB_PATH, JSON.stringify(mailDb, null, 2)); } catch (e) { if (log) log("skymail:save", e.message); }
     if (deps && deps.onMailDb && deps.onMailDb.save) { try { deps.onMailDb.save(mailDb); } catch (e) { if (log) log("skymail:save:cloud", e.message); } }
   }
+  // Boîtes admin déclarées par réglage : MAIL_ADMIN_ADDRESSES=adresse1,adresse2
+  // (dans .env ou .env.b2). Idempotent : n'écrit que si un drapeau manque.
+  // Appelé au démarrage, puis toutes les 60 s : la restauration Turso arrive après
+  // l'init et remplace les boîtes, donc un seul passage au démarrage ne suffit pas.
+  function ensureAdminFromEnv() {
+    const liste = String(env("MAIL_ADMIN_ADDRESSES") || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (!liste.length) return;
+    let change = false;
+    const passees = [];
+    for (const b of mailDb.mailboxes || []) {
+      const a = String((b && b.address) || "").toLowerCase();
+      if (liste.includes(a) && !b.isAdmin) { b.isAdmin = true; change = true; passees.push(a); }
+    }
+    if (change) {
+      save();
+      console.log("[SkyMail] admin : boite(s) passee(s) admin via MAIL_ADMIN_ADDRESSES — " + passees.join(", "));
+      if (typeof log === "function") log("skymail:admin", "MAIL_ADMIN_ADDRESSES " + passees.join(", "));
+    }
+  }
+  ensureAdminFromEnv();
+  setInterval(ensureAdminFromEnv, 60 * 1000).unref?.();
+
   function audit(ev, detail) {
     mailDb.audit.push({ ts: nowIso(), event: ev, detail: detail || null });
     if (mailDb.audit.length > 2000) mailDb.audit = mailDb.audit.slice(-1500);
