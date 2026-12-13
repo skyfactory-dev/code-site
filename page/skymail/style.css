@@ -40,8 +40,13 @@ input, textarea, button { font-family: inherit; font-size: inherit; }
 #mail-app { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; }
 .topbar { display: flex; align-items: center; gap: 1rem; padding: .65rem 1.2rem; background: var(--panel); border-bottom: 1px solid var(--border); }
 .brand { font-size: 1.05rem; }
-.topbar-user { flex: 1; color: var(--muted); font-size: .85rem; text-align: right; }
-.layout { display: grid; grid-template-columns: 230px minmax(300px, 420px) 1fr; min-height: 0; }
+.topbar-user { flex: 1; min-width: 0; color: var(--muted); font-size: .85rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand { flex-shrink: 0; }
+.layout { display: grid; grid-template-columns: 230px minmax(300px, 420px) 1fr; min-height: 0; min-width: 0; }
+/* Sans min-width:0, une grille refuse de rétrécir sous la largeur du texte
+   « nowrap » de ses enfants : la page dépasse alors l'écran du téléphone. */
+.topbar, .listpane, .readpane, .list, .list-head { min-width: 0; }
+#mail-app { min-width: 0; }
 
 /* ── Sidebar ── */
 .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: .9rem; display: flex; flex-direction: column; gap: .7rem; overflow-y: auto; }
@@ -68,8 +73,8 @@ input, textarea, button { font-family: inherit; font-size: inherit; }
 .msg-item.selected { background: rgba(139,92,246,.14); box-shadow: inset 3px 0 0 var(--accent2); }
 .msg-item.unread .msg-from, .msg-item.unread .msg-subj { font-weight: 700; }
 .chk { cursor: pointer; color: var(--accent2); user-select: none; }
-.msg-from { color: var(--text); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.msg-subj { color: var(--text); font-size: .82rem; grid-column: 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-from { color: var(--text); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.msg-subj { color: var(--text); font-size: .82rem; grid-column: 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .snippet { color: var(--muted); font-weight: 400; }
 .msg-date { color: var(--muted); font-size: .72rem; text-align: right; white-space: nowrap; }
 .star { cursor: pointer; color: #fbbf24; }
@@ -161,15 +166,19 @@ input, textarea, button { font-family: inherit; font-size: inherit; }
     content: ""; position: fixed; inset: 0; background: rgba(2,6,23,.62); z-index: 40;
   }
 
-  .listpane { border-right: none; }
+  .listpane { border-right: none; min-width: 0; }
   .readpane { display: none; }
+  /* Colonnes qui peuvent rétrécir : le texte long est coupé par les « … ». */
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .msg-item { grid-template-columns: 22px 26px minmax(0, 1fr); }
+  .search { min-width: 0; }
   body.mobile-reading .readpane { display: flex; flex-direction: column; }
   body.mobile-reading .listpane { display: none; }
   body.mobile-reading .empty-read { margin-top: 8vh; }
   .mob-back {
     display: inline-flex; align-self: flex-start; margin-bottom: .4rem;
   }
-  .msg-item { grid-template-columns: 22px 26px 1fr; }
+  .msg-item { grid-template-columns: 22px 26px minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
@@ -179,7 +188,9 @@ input, textarea, button { font-family: inherit; font-size: inherit; }
 
   .list-head { padding: .6rem .7rem; }
   .list-head h2 { font-size: .92rem; }
-  .search { min-width: 90px; }
+  .search { min-width: 0; }
+  .topbar-user { font-size: .78rem; }
+  #logout-btn { padding: .3rem .5rem; font-size: .72rem; }
   .msg-item { padding: .55rem .65rem; }
   .bulkbar { padding: .4rem .6rem; font-size: .76rem; }
   .bulkbar .btn { padding: .3rem .5rem; font-size: .72rem; }
