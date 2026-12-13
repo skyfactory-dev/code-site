@@ -46,6 +46,45 @@ function readEnvFile(key) {
 function env(key) {
   return process.env[key] !== undefined && process.env[key] !== "" ? process.env[key] : readEnvFile(key);
 }
+// Valeur d'une clé dans un fichier, sans passer par process.env.
+function fileValue(key, fichier) {
+  try {
+    const s = require("fs").readFileSync(path.join(process.cwd(), fichier), "utf8");
+    const m = s.match(new RegExp("^" + key + "=(.*)$", "m"));
+    return m ? m[1].trim() : "";
+  } catch (e) { return ""; }
+}
+// D'où vient la valeur réellement utilisée : panel, .env.b2, .env, ou rien.
+// process.env contient aussi ce que le panel a injecté depuis .env : on compare
+// donc avec les fichiers pour nommer la vraie origine.
+function envSource(key) {
+  const pv = process.env[key];
+  const b2 = fileValue(key, ".env.b2"), dot = fileValue(key, ".env");
+  if (pv !== undefined && pv !== "") {
+    if (b2 && b2 === pv) return ".env.b2";
+    if (dot && dot === pv) return ".env";
+    return "panel";
+  }
+  if (b2) return ".env.b2";
+  if (dot) return ".env";
+  return "absent";
+}
+// Secret masqué dans les logs : début + longueur, jamais la valeur complète.
+function masqueSecret(s) {
+  const v = String(s || "");
+  return v.slice(0, 12) + "…" + v.length + "c";
+}
+// Tous les secrets de signature acceptés, avec leur origine.
+function mailkiteSecrets() {
+  const secrets = [], sources = [];
+  for (const cle of ["MAILKITE_WEBHOOK_SECRET", "MAILKITE_WEBHOOK_SECRET_ROUTE", "MAILKITE_WEBHOOK_SECRETS"]) {
+    for (const v of String(env(cle) || "").split(",")) {
+      const s = v.trim();
+      if (s && !secrets.includes(s)) { secrets.push(s); sources.push(cle + "@" + envSource(cle)); }
+    }
+  }
+  return { secrets, sources };
+}
 function uid() { return crypto.randomUUID(); }
 function nowIso() { return new Date().toISOString(); }
 function loadDb() {
@@ -483,17 +522,30 @@ function initSkyMail(app, deps) {
   // Anti-doublon PERSISTÉ par event.id (survit aux redémarrages — les retries
   // MailKite renvoient le MÊME payload ; un même événement ne crée qu'un email).
   if (!Array.isArray(mailDb.mailkiteProcessedIds)) mailDb.mailkiteProcessedIds = [];
-  app.post(mailkite.WEBHOOK_PATH, async (req, res) => {
-    // Plusieurs secrets acceptés : le secret de la route (propre à chaque webhook)
-    // et le secret du compte. MAILKITE_WEBHOOK_SECRETS accepte une liste séparée par
-    // des virgules, pour corriger un secret sans casser l'autre.
-    const secrets = [];
-    for (const cle of ["MAILKITE_WEBHOOK_SECRET", "MAILKITE_WEBHOOK_SECRET_ROUTE", "MAILKITE_WEBHOOK_SECRETS"]) {
-      for (const v of String(env(cle) || "").split(",")) {
-        const s = v.trim();
-        if (s && !secrets.includes(s)) secrets.push(s);
-      }
+
+  // ── Journal de démarrage ──
+  // Affiche une fois, au démarrage, ce que le serveur a réellement lu : nombre de
+  // secrets, origine (panel / .env.b2 / .env) et empreinte masquée. Si MailKite
+  // répond 401, ce bloc dit immédiatement quel secret est chargé.
+  {
+    const { secrets, sources } = mailkiteSecrets();
+    const dire = (msg) => { console.log("[SkyMail] webhook : " + msg); if (typeof log === "function") log("skymail:webhook", msg); };
+    const url = mailkite.WEBHOOK_PATH;
+    if (!secrets.length) {
+      dire(`AUCUN secret de signature (MAILKITE_WEBHOOK_SECRET vide, source ${envSource("MAILKITE_WEBHOOK_SECRET")}) → ${url} répondra 503, puis 401 pour tout envoi signé.`);
+    } else {
+      dire(`${secrets.length} secret(s) chargé(s) pour ${url} : ${secrets.map(masqueSecret).join(", ")} — source : ${sources.join(", ")}`);
     }
+    const apres = ["MAILKITE_WEBHOOK_SECRET", "MAILKITE_WEBHOOK_SECRET_ROUTE", "MAILKITE_WEBHOOK_SECRETS"]
+      .map((c) => c + "=" + envSource(c)).join(", ");
+    dire(`Origine des variables : ${apres}`);
+  }
+
+  app.post(mailkite.WEBHOOK_PATH, async (req, res) => {
+    // Plusieurs secrets acceptés : le secret de l'endpoint, celui de la route et
+    // celui du compte. MAILKITE_WEBHOOK_SECRETS accepte une liste séparée par des
+    // virgules, pour corriger un secret sans casser l'autre.
+    const { secrets } = mailkiteSecrets();
     if (!secrets.length) return res.status(503).json({ success: false, message: "Webhook MailKite non configuré (MAILKITE_WEBHOOK_SECRET vide)" });
     if (req.rawBodyTooLarge) return res.status(413).json({ success: false, message: "Payload trop volumineux" });
     const raw = req.rawBody || Buffer.alloc(0);
@@ -504,6 +556,10 @@ function initSkyMail(app, deps) {
     //    L'anti-replay vient de l'identifiant d'événement (étape 3).
     const hdr = String(req.headers["x-mailkite-signature"] || "");
     const check = mailkite.verifyWebhookDetailed(hdr, raw, secrets);
+    // Une ligne par appel reçu : horodatage signé, verdict, taille du corps.
+    const trace = `appel ${new Date().toISOString()} · signature=${hdr ? "oui" : "non"} · ${raw.length} o · ${check.ok ? "OK" + (check.reason ? " (" + check.reason + ")" : "") : "REFUSÉ : " + check.reason} · ${secrets.length} secret(s) chargé(s)`;
+    console.log("[SkyMail] webhook reçu : " + trace);
+    if (typeof log === "function") log("skymail:webhook", trace);
     if (!check.ok) {
       audit("mailkite_bad_signature", "x-mailkite-signature refusée : " + check.reason);
       return res.status(401).json({ success: false, message: "Signature invalide : " + check.reason });
