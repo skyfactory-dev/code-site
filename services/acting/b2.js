@@ -14,15 +14,20 @@ const path = require("path");
 let s3 = null;
 let sdk = null;
 
+// Ordre de lecture : variable du panel, puis .env.b2, puis .env.
+// .env.b2 n'est pas suivi par git (ignoré par .env.*) : un `git reset` du panel
+// ne l'efface pas, contrairement à .env qui fait partie du dépôt.
 function readEnvFile(key) {
   if (process.env[key]) return process.env[key];
-  try {
-    const raw = fs.readFileSync(path.join(__dirname, "..", "..", ".env"), "utf8");
-    const m = raw.match(new RegExp("^" + key + "=(.*)$", "m"));
-    return m ? m[1].trim() : "";
-  } catch (e) {
-    return "";
+  const racine = path.join(__dirname, "..", "..");
+  for (const fichier of [".env.b2", ".env"]) {
+    try {
+      const raw = fs.readFileSync(path.join(racine, fichier), "utf8");
+      const m = raw.match(new RegExp("^" + key + "=(.*)$", "m"));
+      if (m && m[1].trim()) return m[1].trim();
+    } catch (e) { /* fichier absent → suivant */ }
   }
+  return "";
 }
 
 function config() {
