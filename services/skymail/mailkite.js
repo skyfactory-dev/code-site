@@ -38,6 +38,37 @@ function verifyWebhookSignature(header, rawBody, secret) {
   try { return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(got)); } catch (e) { return false; }
 }
 
+// Version détaillée : teste plusieurs secrets (secret de la route ET secret du compte)
+// et renvoie la raison exacte d'un refus — utile quand le tableau de bord affiche
+// « Unhealthy » sans dire pourquoi.
+function verifyWebhookDetailed(header, rawBody, secrets) {
+  const list = (Array.isArray(secrets) ? secrets : [secrets]).filter(Boolean).map(String);
+  if (!header) return { ok: false, reason: "en-tête x-mailkite-signature absent" };
+  if (!rawBody || !rawBody.length) return { ok: false, reason: "corps vide" };
+  if (!list.length) return { ok: false, reason: "aucun secret configuré" };
+  const parts = {};
+  for (const p of String(header).split(",")) {
+    const i = p.indexOf("=");
+    if (i > 0) parts[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+  }
+  const t = parts.t, v1 = parts.v1;
+  if (!t || !/^\d+$/.test(t)) return { ok: false, reason: "horodatage t illisible" };
+  if (!v1) return { ok: false, reason: "signature v1 absente" };
+  const ecart = Math.abs(Date.now() - Number(t));
+  if (ecart > REPLAY_WINDOW_MS) return { ok: false, reason: `horodatage trop ancien (${Math.round(ecart / 1000)} s)` };
+  const signed = Buffer.concat([Buffer.from(t + "."), Buffer.from(rawBody)]);
+  const got = String(v1).toLowerCase();
+  for (const secret of list) {
+    const expected = crypto.createHmac("sha256", secret).update(signed).digest("hex");
+    if (expected.length === got.length) {
+      try {
+        if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(got))) return { ok: true, reason: "" };
+      } catch (e) { /* longueur différente → secret suivant */ }
+    }
+  }
+  return { ok: false, reason: "signature différente : le secret ne correspond pas à celui de MailKite" };
+}
+
 // Construit la signature (pour les tests locaux qui simulent MailKite).
 function computeSignature(rawBody, secret, t) {
   const ts = t || Date.now();
@@ -123,4 +154,4 @@ async function dnsStatus(domain) {
   return result;
 }
 
-module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, verifyWebhookSignature, computeSignature, buildSendPayload, sendViaApi, dnsStatus };
+module.exports = { API_BASE, SEND_PATH, WEBHOOK_PATH, REPLAY_WINDOW_MS, verifyWebhookSignature, verifyWebhookDetailed, computeSignature, buildSendPayload, sendViaApi, dnsStatus };

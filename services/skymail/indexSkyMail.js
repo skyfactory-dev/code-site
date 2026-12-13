@@ -476,16 +476,26 @@ function initSkyMail(app, deps) {
   // MailKite renvoient le MÊME payload ; un même événement ne crée qu'un email).
   if (!Array.isArray(mailDb.mailkiteProcessedIds)) mailDb.mailkiteProcessedIds = [];
   app.post(mailkite.WEBHOOK_PATH, async (req, res) => {
-    const secret = env("MAILKITE_WEBHOOK_SECRET");
-    if (!secret) return res.status(503).json({ success: false, message: "Webhook MailKite non configuré (MAILKITE_WEBHOOK_SECRET vide)" });
+    // Plusieurs secrets acceptés : le secret de la route (propre à chaque webhook)
+    // et le secret du compte. MAILKITE_WEBHOOK_SECRETS accepte une liste séparée par
+    // des virgules, pour corriger un secret sans casser l'autre.
+    const secrets = [];
+    for (const cle of ["MAILKITE_WEBHOOK_SECRET", "MAILKITE_WEBHOOK_SECRET_ROUTE", "MAILKITE_WEBHOOK_SECRETS"]) {
+      for (const v of String(env(cle) || "").split(",")) {
+        const s = v.trim();
+        if (s && !secrets.includes(s)) secrets.push(s);
+      }
+    }
+    if (!secrets.length) return res.status(503).json({ success: false, message: "Webhook MailKite non configuré (MAILKITE_WEBHOOK_SECRET vide)" });
     if (req.rawBodyTooLarge) return res.status(413).json({ success: false, message: "Payload trop volumineux" });
     const raw = req.rawBody || Buffer.alloc(0);
     if (!raw.length) return res.status(400).json({ success: false, message: "Corps vide" });
     // 1. Signature HMAC-SHA256 (timing-safe) + fenêtre anti-replay ±5 min.
     const hdr = String(req.headers["x-mailkite-signature"] || "");
-    if (!mailkite.verifyWebhookSignature(hdr, raw, secret)) {
-      audit("mailkite_bad_signature", "x-mailkite-signature refusée");
-      return res.status(401).json({ success: false, message: "Signature invalide" });
+    const check = mailkite.verifyWebhookDetailed(hdr, raw, secrets);
+    if (!check.ok) {
+      audit("mailkite_bad_signature", "x-mailkite-signature refusée : " + check.reason);
+      return res.status(401).json({ success: false, message: "Signature invalide : " + check.reason });
     }
     // 2. JSON validé UNIQUEMENT après la signature.
     let event = null;
