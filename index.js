@@ -6912,6 +6912,8 @@ app.get("/acting/", (req, res) => {
 // marchaient plus » après quelques temps. storage/ n'est pas suivi par git.
 const actingVideoDir = path.join(__dirname, 'storage', 'acting-videos');
 const legacyActingVideoDir = path.join(__dirname, 'page', 'acting', 'videos');
+// Stockage cloud B2 (bucket actingvod1) : les vidéos n'occupent plus le disque.
+const actingB2 = require('./services/acting/b2');
 if (!fs.existsSync(actingVideoDir)) fs.mkdirSync(actingVideoDir, { recursive: true });
 // Migration unique : remonte les anciens fichiers de page/acting/videos.
 try {
@@ -6927,11 +6929,31 @@ try {
 }
 
 // Sert les vidéos depuis storage/ (Range supporté, donc lecture et seek OK).
-app.get('/acting/videos/:file', (req, res) => {
+app.get('/acting/videos/:file', async (req, res) => {
   const name = path.basename(req.params.file);
   const filePath = path.join(actingVideoDir, name);
-  if (!fs.existsSync(filePath)) return res.status(404).send('Vidéo introuvable');
-  res.sendFile(filePath, { headers: { 'Cache-Control': 'public, max-age=604800' } });
+  if (fs.existsSync(filePath)) {
+    return res.sendFile(filePath, { headers: { 'Cache-Control': 'public, max-age=604800' } });
+  }
+  // Absent du disque : la vidéo est peut-être chez Backblaze B2.
+  // Le bucket est privé, donc ce relais sert le fichier avec le support du Range
+  // (lecture, pause, avance dans la vidéo).
+  if (actingB2.isConfigured()) {
+    try {
+      const obj = await actingB2.openVideo('videos/' + name, req.headers.range);
+      res.status(obj.contentRange ? 206 : 200);
+      res.setHeader('Content-Type', obj.contentType || 'video/mp4');
+      res.setHeader('Accept-Ranges', 'bytes');
+      if (obj.contentRange) res.setHeader('Content-Range', obj.contentRange);
+      if (obj.contentLength != null) res.setHeader('Content-Length', String(obj.contentLength));
+      res.setHeader('Cache-Control', 'private, max-age=3600');
+      obj.stream.on('error', () => { try { res.destroy(); } catch (e) {} });
+      return obj.stream.pipe(res);
+    } catch (e) {
+      console.warn('[Acting] lecture B2 impossible pour', name, ':', e.message);
+    }
+  }
+  return res.status(404).send('Vidéo introuvable');
 });
 const multerActingVideo = require('multer')({
   dest: actingVideoDir,
@@ -6957,14 +6979,15 @@ app.get("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
   // missing=true : la fiche existe encore mais le fichier n'est plus sur le disque.
   const videos = (p.videos || []).map(v => ({
     ...v,
-    missing: !fs.existsSync(path.join(actingVideoDir, v.filename)),
+    // Les vidéos en cloud (storage 'b2') ne dépendent pas du disque local.
+    missing: v.storage === 'b2' ? false : !fs.existsSync(path.join(actingVideoDir, v.filename)),
   }));
   res.json({ success: true, videos });
 });
 
 // POST /api/acting/projects/:id/videos — upload vidéo
 app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
-  multerActingVideo.single('file')(req, res, (err) => {
+  multerActingVideo.single('file')(req, res, async (err) => {
     if (err) return res.status(400).json({ success: false, message: err.message });
     if (!req.file) return res.status(400).json({ success: false, message: 'Aucun fichier' });
     const p = actingDB.actingProjects.find(x => x.id === req.params.id);
@@ -6990,6 +7013,22 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
     const newName = req.file.filename + ext;
     const newPath = path.join(actingVideoDir, newName);
     fs.renameSync(req.file.path, newPath);
+    // Envoi vers Backblaze B2. En cas d'échec, le fichier reste sur le disque :
+    // la vidéo fonctionne quand même, elle n'est simplement pas sauvegardée en cloud.
+    let storage = 'disk';
+    let b2Key = null;
+    let videoUrl = '/acting/videos/' + newName;
+    if (actingB2.isConfigured()) {
+      try {
+        const up = await actingB2.uploadVideo(newPath, 'videos/' + newName, req.file.mimetype);
+        storage = 'b2';
+        b2Key = up.key;
+        if (up.url) videoUrl = up.url; // bucket public : adresse directe
+        try { fs.unlinkSync(newPath); } catch (e) { /* ignore */ }
+      } catch (e) {
+        console.error('[Acting] envoi B2 échoué, fichier gardé sur le disque :', e.message);
+      }
+    }
     const { sceneId, sceneName, description } = req.body;
     if (!p.videos) p.videos = [];
     const video = {
@@ -6997,7 +7036,9 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
       filename: newName,
       originalName: req.file.originalname,
       name: path.basename(req.file.originalname, path.extname(req.file.originalname)),
-      url: '/acting/videos/' + newName,
+      url: videoUrl,
+      storage,
+      b2Key,
       size: req.file.size,
       mimetype: req.file.mimetype,
       sceneId: sceneId || null,
@@ -7033,7 +7074,7 @@ app.put("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res
 });
 
 // DELETE /api/acting/projects/:id/videos/:videoId
-app.delete("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res) => {
+app.delete("/api/acting/projects/:id/videos/:videoId", requireActingAuth, async (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
   const au = req.actingUser;
@@ -7042,9 +7083,13 @@ app.delete("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, 
   const video = p.videos[idx];
   if (p.directorId !== au.id && video.uploadedBy !== au.id && !au.isMainAdmin)
     return res.status(403).json({ success: false });
-  // Supprimer le fichier physique
+  // Supprimer le fichier physique (disque) et/ou l'objet cloud (B2)
   const filePath = path.join(actingVideoDir, video.filename);
   if (fs.existsSync(filePath)) { try { fs.unlinkSync(filePath); } catch(e){} }
+  if (video.b2Key && actingB2.isConfigured()) {
+    try { await actingB2.deleteVideo(video.b2Key); }
+    catch (e) { console.warn('[Acting] suppression B2 impossible :', e.message); }
+  }
   p.videos.splice(idx, 1);
   saveActingDB();
   res.json({ success: true });
