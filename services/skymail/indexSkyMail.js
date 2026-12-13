@@ -28,12 +28,20 @@ const SESSION_TTL = 24 * 60 * 60 * 1000;
 const ADMIN_ROLES = ["admin", "superadmin", "builder"];
 
 // ── Helpers ──
+// Ordre : variable du panel (process.env), puis .env.b2, puis .env.
+// .env fait partie du dépôt : un `git reset` du panel le réécrit. .env.b2 n'est
+// pas suivi par git, donc une valeur ajoutée à la main y survit aux déploiements
+// (même usage que pour les clés B2).
 function readEnvFile(key) {
-  try {
-    const s = require("fs").readFileSync(path.join(process.cwd(), ".env"), "utf8");
-    const m = s.match(new RegExp("^" + key + "=(.*)$", "m"));
-    return m ? m[1].trim() : "";
-  } catch (e) { return ""; }
+  const fs = require("fs");
+  for (const fichier of [".env.b2", ".env"]) {
+    try {
+      const s = fs.readFileSync(path.join(process.cwd(), fichier), "utf8");
+      const m = s.match(new RegExp("^" + key + "=(.*)$", "m"));
+      if (m && m[1].trim()) return m[1].trim();
+    } catch (e) { /* fichier absent → suivant */ }
+  }
+  return "";
 }
 function env(key) {
   return process.env[key] !== undefined && process.env[key] !== "" ? process.env[key] : readEnvFile(key);
