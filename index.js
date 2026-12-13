@@ -11,6 +11,8 @@ const skybotManager = require("./services/skybot/manager.cjs");
 // Catalogue des rôles (niveau, libellés, onglets, permissions) — source unique.
 const roles = require("./services/roles");
 const acttd = require("./services/acttd");
+// Pause du site (plage horaire gérée depuis le portail super admin).
+const sitePause = require("./services/pause");
 
 const app = express();
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
@@ -74,6 +76,10 @@ app.use((req, res, next) => {
   if (privatePath) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   next();
 });
+// Pause du site : pendant la plage configurée, TOUTE requête (page existante ou
+// non, y compris les 404) reçoit la page de pause avec le compte à rebours.
+// Exceptions : /health, /api/pause/*, requêtes locales et jeton de déblocage.
+app.use(sitePause.middleware);
 // Page d'accueil du site (http://localhost:3000). Le navigateur Chromium
 // Playwright reste accessible via /skweby-pw.html et les routes /pw/*.
 app.get('/', (req, res) => {
@@ -392,6 +398,10 @@ function loadDB() {
     saveDB();
   }
 }
+
+// Pause : lit son réglage dans la base principale (db.pause) et le réécrit avec saveDB.
+// Après restauration Turso, la valeur du cloud reprend la main (voir services/pause.js).
+sitePause.init({ getDb: () => db, saveDb: () => saveDB() });
 
 function saveDB() {
   try {
@@ -854,6 +864,15 @@ function getSession(req) {
   return token ? sessions.get(token) : null;
 }
 
+// Pause du site : un super admin connecté garde l'accès pendant la pause
+// (le reste du public voit la page de pause ou débloque avec le code).
+sitePause.setAdminCheck((req) => {
+  const sess = getSession(req);
+  if (!sess) return false;
+  const u = db.users.find((x) => x.id === sess.userId);
+  return !!u && SUPERADMIN_ROLES.includes(u.role);
+});
+
 // Invalider TOUTES les sessions d'un utilisateur (ban, etc.)
 function invalidateUserSessions(userId) {
   const tokens = userSessions.get(userId);
@@ -1212,6 +1231,9 @@ function makeRoleMiddleware(allowed, label) {
 
 const requireAdmin = makeRoleMiddleware(ADMIN_ROLES, "administrateurs");
 const requireModerator = makeRoleMiddleware(MODERATOR_ROLES, "modérateurs");
+// Routes de la pause du site (état, déblocage par code, réglage super admin).
+sitePause.initRoutes(app, { requireSuperAdmin: makeRoleMiddleware(SUPERADMIN_ROLES, "super administrateurs") });
+
 const requireSuperAdmin = makeRoleMiddleware(
   SUPERADMIN_ROLES,
   "super administrateurs",

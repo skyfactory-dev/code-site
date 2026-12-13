@@ -530,6 +530,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
       <div class="sc" onclick="openEnvManager()"><div class="sc-icon">⚙️</div><div class="sc-name">ENV par utilisateur</div><div class="sc-desc">Gérer les fichiers de configuration ENV de chaque utilisateur pour chaque service.</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc" onclick="openCreateUserModal()"><div class="sc-icon">👤</div><div class="sc-name">Créer un utilisateur</div><div class="sc-desc">Créer un compte directement avec un lien d'invitation sécurisé (24 chars, valable 7 jours).</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc" onclick="triggerGitPush()"><div class="sc-icon">🔁</div><div class="sc-name">Git Push Manuel</div><div class="sc-desc">Déclencher un backup immédiat vers le dépôt GitHub (auto-push toutes les 5 min au démarrage).</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc" onclick="openPauseModal()"><div class="sc-icon">🌙</div><div class="sc-name">Pause du site</div><div class="sc-desc">Plage horaire où le site est fermé (page de nuit + compte à rebours). Code de déblocage par personne.</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc">
         <div class="sc-icon">📧</div>
         <div class="sc-name">SkyMail — Boîte principale</div>
@@ -883,6 +884,93 @@ if (typeof window.esc !== 'function') {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// ══════════════════════════════════════════════════════
+//  PAUSE DU SITE — plage horaire + code de déblocage
+// ══════════════════════════════════════════════════════
+let pauseModal = null;
+async function openPauseModal() {
+  if (!pauseModal) {
+    pauseModal = document.createElement('div');
+    pauseModal.id = 'pause-modal';
+    pauseModal.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(2,8,23,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem';
+    pauseModal.innerHTML =
+      '<div style="width:100%;max-width:470px;background:#0d1428;border:1px solid rgba(129,140,248,.28);border-radius:16px;padding:1.5rem;color:#e2e8f0">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">' +
+          '<div style="font-size:.95rem;font-weight:800">🌙☁️ Pause du site</div>' +
+          '<button onclick="closePauseModal()" style="background:none;border:0;color:#64748b;font-size:1.1rem;cursor:pointer">✕</button>' +
+        '</div>' +
+        '<p style="font-size:.76rem;color:#94a3b8;line-height:1.6;margin-bottom:1.1rem">Pendant cette plage, toute page du site affiche la page de nuit avec le temps restant. Un super admin connecté garde l\'accès ; les autres peuvent se débloquer avec le code.</p>' +
+        '<label style="display:flex;align-items:center;gap:.6rem;font-size:.84rem;font-weight:700;margin-bottom:1rem;cursor:pointer">' +
+          '<input id="pause-enabled" type="checkbox" style="width:16px;height:16px;accent-color:#6366f1"> Activer la pause automatique' +
+        '</label>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem">' +
+          '<div><label style="display:block;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Début</label>' +
+          '<input id="pause-start" type="time" value="22:00" style="width:100%;background:#020817;border:1px solid rgba(51,65,85,.6);border-radius:9px;color:#e2e8f0;padding:.5rem .7rem;font-size:.85rem;font-family:inherit"></div>' +
+          '<div><label style="display:block;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Fin</label>' +
+          '<input id="pause-end" type="time" value="06:30" style="width:100%;background:#020817;border:1px solid rgba(51,65,85,.6);border-radius:9px;color:#e2e8f0;padding:.5rem .7rem;font-size:.85rem;font-family:inherit"></div>' +
+        '</div>' +
+        '<div style="margin-bottom:1rem"><label style="display:block;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem">Code de déblocage (laisser vide pour ne pas changer)</label>' +
+        '<input id="pause-code" type="text" autocomplete="off" placeholder="••••••••" style="width:100%;background:#020817;border:1px solid rgba(51,65,85,.6);border-radius:9px;color:#e2e8f0;padding:.5rem .7rem;font-size:.85rem;font-family:inherit"></div>' +
+        '<div id="pause-info" style="font-size:.73rem;color:#64748b;line-height:1.6;margin-bottom:1rem">—</div>' +
+        '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+          '<button id="pause-save" onclick="enregistrePause()" style="flex:1;padding:.55rem 1rem;background:linear-gradient(135deg,#1d4ed8,#6366f1);border:0;border-radius:9px;color:#fff;font-size:.83rem;font-weight:700;cursor:pointer;font-family:inherit">💾 Enregistrer</button>' +
+          '<button onclick="revoquePauseBypass()" style="padding:.55rem .9rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:9px;color:#f87171;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">Révoquer les accès</button>' +
+        '</div>' +
+        '<div id="pause-msg" style="font-size:.75rem;margin-top:.7rem;min-height:1.1rem"></div>' +
+      '</div>';
+    document.body.appendChild(pauseModal);
+    pauseModal.addEventListener('click', (e) => { if (e.target === pauseModal) closePauseModal(); });
+  } else {
+    pauseModal.style.display = 'flex';
+  }
+  await chargePause();
+}
+function closePauseModal(){ if (pauseModal) pauseModal.style.display = 'none'; }
+async function chargePause(){
+  try {
+    const r = await api('/api/pause/config');
+    if (!r || !r.config) return;
+    document.getElementById('pause-enabled').checked = !!r.config.enabled;
+    document.getElementById('pause-start').value = r.config.start || '22:00';
+    document.getElementById('pause-end').value = r.config.end || '06:30';
+    const snap = r.config.snapshot;
+    document.getElementById('pause-info').innerHTML =
+      'Réglage : ' + (r.config.enabled ? '<b style="color:#4ade80">actif</b>' : '<b style="color:#f87171">inactif</b>') +
+      ' · plage ' + r.config.start + ' → ' + r.config.end + ' (heure de Paris)<br>' +
+      'Accès débloqués en cours : ' + (r.config.bypass || 0) +
+      (snap && snap.at ? '<br>Dernière sauvegarde avant pause : ' + new Date(snap.at).toLocaleString('fr-FR') + ' · ' + ((snap.activites || []).length) + ' activité(s)' : '');
+  } catch (e) {}
+}
+async function enregistrePause(){
+  const msg = document.getElementById('pause-msg');
+  const body = {
+    enabled: document.getElementById('pause-enabled').checked,
+    start: document.getElementById('pause-start').value,
+    end: document.getElementById('pause-end').value,
+  };
+  const code = document.getElementById('pause-code').value.trim();
+  if (code) body.code = code;
+  msg.style.color = '#94a3b8';
+  msg.textContent = 'Enregistrement…';
+  const r = await api('/api/pause/config', { method: 'PUT', body: JSON.stringify(body) }).catch(() => null);
+  if (r && r.success) {
+    msg.style.color = '#4ade80';
+    msg.textContent = 'Enregistré.';
+    document.getElementById('pause-code').value = '';
+    await chargePause();
+  } else {
+    msg.style.color = '#f87171';
+    msg.textContent = (r && r.message) || 'Erreur d\'enregistrement.';
+  }
+}
+async function revoquePauseBypass(){
+  const msg = document.getElementById('pause-msg');
+  const r = await api('/api/pause/bypass', { method: 'DELETE' }).catch(() => null);
+  msg.style.color = (r && r.success) ? '#4ade80' : '#f87171';
+  msg.textContent = (r && r.success) ? 'Accès débloqués révoqués.' : 'Erreur.';
+  await chargePause();
 }
 
 const T = () => localStorage.getItem('token');
