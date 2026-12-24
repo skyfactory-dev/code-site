@@ -4,6 +4,13 @@ Allow: /
 # Seules zones privées bloquées : l'API et les dashboards / panneaux.
 # Tout le reste (pages publiques, pages de connexion, films, services) est indexable.
 Disallow: /api/
+Disallow: /auto-login.html
+Disallow: /choose-service.html
+Disallow: /cpx-postback-urls.html
+Disallow: /skweby.html
+Disallow: /skweby-live.html
+Disallow: /skweby-pw.html
+Disallow: /skweby-start.html
 Disallow: /dashboard.html
 Disallow: /admin.html
 Disallow: /portal.html

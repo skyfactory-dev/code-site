@@ -333,15 +333,25 @@ function renderPage(q, cat, opts) {
 <meta name="description" content="Moteur de recherche interne SkyFactory : trouvez une page, un service, un film ou une aide (SkyBot Tournament, SkyMail, Skypointy, Acting Studio).">
 <meta name="robots" content="${query ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 <link rel="canonical" href="${BASE_URL}/service.html">
+<link rel="alternate" hreflang="fr" href="${BASE_URL}/service.html">
+<link rel="alternate" hreflang="x-default" href="${BASE_URL}/service.html">
+<meta name="geo.region" content="FR">
+<meta name="geo.placename" content="France">
+<meta name="ICBM" content="46.603354, 1.888334">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="SkyFactory">
 <meta property="og:title" content="Recherche — Moteur de recherche SkyFactory">
 <meta property="og:description" content="Trouvez une page, un service, un film ou une aide sur SkyFactory.">
 <meta property="og:url" content="${BASE_URL}/service.html">
-<meta property="og:image" content="${BASE_URL}/acting/icon-512.png">
-<meta property="og:image:alt" content="SkyFactory">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${BASE_URL}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkyFactory — moteur de recherche">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recherche — Moteur de recherche SkyFactory">
+<meta name="twitter:description" content="Trouvez une page, un service, un film ou une aide sur SkyFactory.">
+<meta name="twitter:image" content="${BASE_URL}/og-image.png">
 <meta name="theme-color" content="#020817">
 <script type="application/ld+json">${jsonLd}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">

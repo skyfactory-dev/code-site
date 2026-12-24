@@ -8,6 +8,7 @@
     "server": "node index.js",
     "browser": "electron tools/browser/main.js",
     "verify-ip": "node scripts/verify-ip.js",
+    "indexnow": "node scripts/indexnow.js",
     "replit-db": "node scripts/init-replit-db.js"
   },
   "dependencies": {
