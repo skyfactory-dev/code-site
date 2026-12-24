@@ -12,6 +12,10 @@ RUN npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund \
 
 COPY . .
 
+# Chromium système pour Skweby Chromium (Playwright) — facultatif : le serveur
+# démarre sans, /pw/* répond alors un message clair (503).
+RUN apk add --no-cache chromium || true
+
 ENV PORT=3000
 EXPOSE 3000
 

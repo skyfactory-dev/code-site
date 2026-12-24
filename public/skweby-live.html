@@ -49,7 +49,7 @@
       if (r.ok) { fails = 0; down.hidden = true; }
       else fails++;
     } catch (e) { fails++; }
-    if (fails >= 15) down.hidden = false;
+    if (fails >= 3) down.hidden = false;
     setTimeout(check, 4000);
   }
   setTimeout(check, 1500);

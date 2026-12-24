@@ -177,6 +177,15 @@ try {
 } catch (err) {
   if (err.code !== "MODULE_NOT_FOUND" || !String(err.message).includes("playwright")) throw err;
   console.warn("[Server] Playwright désactivé : dépendance absente.");
+  // Routes /pw/* de secours : l'interface Skweby Chromium reçoit un message
+  // clair (JSON) au lieu d'une page 404, et n'affiche plus d'erreur serveur.
+  app.use("/pw", (req, res) => {
+    res.status(503).json({
+      ok: false,
+      unavailable: true,
+      error: "Skweby Chromium n'est pas disponible sur ce serveur (Playwright n'est pas installé).",
+    });
+  });
 }
 // Logos — servis avec le bon Content-Type SVG (nommés .png pour compatibilité HTML)
 app.get('/logo/:name(*)', (req, res) => {

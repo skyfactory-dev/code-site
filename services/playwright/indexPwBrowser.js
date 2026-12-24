@@ -26,7 +26,80 @@
 // ══════════════════════════════════════════════════════════════
 "use strict";
 
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const { chromium } = require("playwright");
+
+// ── Recherche d'un Chromium utilisable ──
+// Le paquet Playwright et le navigateur installé ne sont pas toujours de la même
+// révision (ex. Playwright 1.66 attend chromium-1259, le cache contient 1234) :
+// chromium.launch() échoue alors avec « Executable doesn't exist ». On cherche
+// donc un exécutable existant : variables d'environnement, cache Playwright
+// (toute révision), puis Chromium / Chrome / Edge du système.
+const SYSTEM_CHROMIUM = {
+  win32: [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  ],
+  darwin: [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  ],
+  linux: [
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/snap/bin/chromium",
+    "/usr/lib/chromium/chromium",
+  ],
+};
+const CACHE_LAYOUTS = [
+  ["chrome-linux/chrome", "chrome-linux64/chrome", "chrome-win/chrome.exe", "chrome-win64/chrome.exe", "chrome-mac/Chromium.app/Contents/MacOS/Chromium"],
+  ["chrome-headless-shell-linux64/chrome-headless-shell", "chrome-headless-shell-win64/chrome-headless-shell.exe", "chrome-headless-shell-mac-x64/chrome-headless-shell", "chrome-headless-shell-mac-arm64/chrome-headless-shell"],
+];
+function pwCacheDirs() {
+  const dirs = [];
+  if (process.env.PLAYWRIGHT_BROWSERS_PATH) dirs.push(process.env.PLAYWRIGHT_BROWSERS_PATH);
+  dirs.push("/ms-playwright");
+  const home = os.homedir();
+  if (process.platform === "win32" && process.env.LOCALAPPDATA) dirs.push(path.join(process.env.LOCALAPPDATA, "ms-playwright"));
+  else if (process.platform === "darwin") dirs.push(path.join(home, "Library", "Caches", "ms-playwright"));
+  else dirs.push(path.join(home, ".cache", "ms-playwright"));
+  return dirs;
+}
+function isFile(p) {
+  try { return !!p && fs.statSync(p).isFile(); } catch (e) { return false; }
+}
+function resolveChromiumExecutable() {
+  for (const key of ["PW_CHROMIUM_EXECUTABLE", "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "CHROMIUM_PATH"]) {
+    if (process.env[key] && isFile(process.env[key])) return process.env[key];
+  }
+  for (const root of pwCacheDirs()) {
+    let entries;
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { continue; }
+    const revs = entries
+      .filter((d) => d.isDirectory() && /^chromium/.test(d.name))
+      .map((d) => d.name)
+      .sort()
+      .reverse();
+    for (const dir of revs) {
+      const layouts = /^chromium_headless_shell/.test(dir) ? CACHE_LAYOUTS[1] : CACHE_LAYOUTS[0];
+      for (const rel of layouts) {
+        const p = path.join(root, dir, rel);
+        if (isFile(p)) return p;
+      }
+    }
+  }
+  for (const p of SYSTEM_CHROMIUM[process.platform] || []) {
+    if (isFile(p)) return p;
+  }
+  return null;
+}
 
 const HOME = "https://www.matcherino.com/";
 const VIEWPORT = { width: 1280, height: 800 };
@@ -45,6 +118,12 @@ let visibleMode = false; // true = Chromium visible (fenêtre réelle) — néce
 const knownPages = new Set(); // pages déjà suivies (évite les doublons via context.on('page'))
 
 // ── Helpers ──
+// Réponse d'erreur uniforme : 503 si Chromium est absent du serveur (message
+// clair pour l'interface), 500 pour les autres erreurs.
+function pwFail(res, e) {
+  const unavailable = !!(e && e.code === "PW_UNAVAILABLE");
+  res.status(unavailable ? 503 : 500).json({ ok: false, unavailable, error: (e && e.message) || String(e) });
+}
 function active() {
   return tabs[activeIdx] || null;
 }
@@ -61,7 +140,20 @@ async function ensureBrowser() {
     // comme le ferait une vraie extension Chrome avec ses host_permissions.
     // En mode visible (headless:false), une vraie fenêtre Chromium s'ouvre : Supercell
     // accepte la connexion (le headless est détecté et bloqué).
-    browser = await chromium.launch({ headless: !visibleMode, args: ["--no-sandbox", "--allow-running-insecure-content"] });
+    const exe = resolveChromiumExecutable();
+    const launchOpts = { headless: !visibleMode, args: ["--no-sandbox", "--allow-running-insecure-content"] };
+    if (exe) launchOpts.executablePath = exe;
+    try {
+      browser = await chromium.launch(launchOpts);
+    } catch (e) {
+      const m = String((e && e.message) || e);
+      if (/Executable doesn't exist|browserType\.launch|Failed to launch|ENOENT/i.test(m)) {
+        const err = new Error("Chromium n'est pas installé sur ce serveur. Installe Chromium (ou lance « npx playwright install chromium »), puis redémarre le serveur.");
+        err.code = "PW_UNAVAILABLE";
+        throw err;
+      }
+      throw e;
+    }
     context = await browser.newContext({ viewport: VIEWPORT, userAgent: UA });
     // Fenêtres/popups ouvertes par le site → nouvel onglet
     context.on("page", (p) => {
@@ -399,7 +491,7 @@ function initPwBrowser(app) {
       const scroll = act ? await scrollApply(act, 0, null) : null;
       res.json({ ok: true, tabs: list, active: activeIdx, url: act ? act.url : "", title: act ? act.title : "", loading: act ? act.loading : false, viewport: VIEWPORT, scroll });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -410,7 +502,7 @@ function initPwBrowser(app) {
       const tab = await newTab(url);
       res.json({ ok: true, id: tab.id, url });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -429,7 +521,7 @@ function initPwBrowser(app) {
       await ensureInitialTab();
       res.json({ ok: true, mode: "visible", url: HOME });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -464,7 +556,7 @@ function initPwBrowser(app) {
       goto(tab, url);
       res.json({ ok: true, url });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -493,7 +585,7 @@ function initPwBrowser(app) {
       }
       res.json({ ok: true, action });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -507,7 +599,7 @@ function initPwBrowser(app) {
       const s = await scrollApply(tab, delta, to);
       res.json({ ok: true, scroll: s });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -533,7 +625,7 @@ function initPwBrowser(app) {
       if (!tab || x == null || y == null) return res.status(400).json({ ok: false, error: "x/y requis" });
       res.json(await clickAt(tab, x, y));
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -566,7 +658,7 @@ function initPwBrowser(app) {
       }
       res.json({ ok: true, typed });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -577,7 +669,7 @@ function initPwBrowser(app) {
       if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
       res.json(await domTree(tab));
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -588,7 +680,7 @@ function initPwBrowser(app) {
       if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
       res.json(await cssInfo(tab));
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -599,19 +691,19 @@ function initPwBrowser(app) {
       if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
       res.json(await jsInfo(tab));
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
   app.get("/pw/console", async (req, res) => {
-    try { await ensureInitialTab(); } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
+    try { await ensureInitialTab(); } catch (e) { return pwFail(res, e); }
     const tab = active();
     if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
     res.json({ ok: true, logs: tab.console.slice(-300) });
   });
 
   app.get("/pw/network", async (req, res) => {
-    try { await ensureInitialTab(); } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
+    try { await ensureInitialTab(); } catch (e) { return pwFail(res, e); }
     const tab = active();
     if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
     res.json({ ok: true, entries: tab.network.slice(-300) });
@@ -645,7 +737,7 @@ function initPwBrowser(app) {
       }
       res.json({ ok: true, hooked: true, count: tab.wsframes.length });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -656,7 +748,7 @@ function initPwBrowser(app) {
       if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
       res.json({ ok: true, hooked: !!tab.wsHooked, frames: tab.wsframes.slice(-300) });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -690,7 +782,7 @@ function initPwBrowser(app) {
       }
       res.json({ ok: true, hooked: true });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -701,7 +793,7 @@ function initPwBrowser(app) {
       if (!tab) return res.status(404).json({ ok: false, error: "Aucun onglet" });
       res.json({ ok: true, hooked: !!tab.reqHooked, bodies: tab.reqBodies.slice(-200) });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
@@ -714,7 +806,7 @@ function initPwBrowser(app) {
       const r = await tab.page.evaluate(js).catch((e) => ({ __error: String(e && e.message ? e.message : e).slice(0, 300) }));
       res.json({ ok: true, result: r });
     } catch (e) {
-      res.status(500).json({ ok: false, error: e.message });
+      pwFail(res, e);
     }
   });
 
