@@ -272,7 +272,7 @@ function search(q, opts) {
 }
 
 // ── Page HTML ──
-const SUGGESTIONS = ["bot discord", "tournoi", "matcherino", "film", "sondage", "statut", "connexion"];
+const SUGGESTIONS = ["site", "bot discord", "service", "hébergement", "film", "sondage", "statut"];
 
 function renderPage(q, cat, opts) {
   const o = opts || {};
@@ -296,7 +296,7 @@ function renderPage(q, cat, opts) {
 
   const resultsBlock = query
     ? `<div id="sf-info" class="info">${results.length ? results.length + " résultat(s) pour « " + esc(query) + " »" : "Aucun résultat pour « " + esc(query) + " »"}</div>
-       <div id="sf-results" class="results">${results.length ? resCards : '<div class="empty">Essayez : bot discord, tournoi, matcherino, film, sondage, statut, connexion…</div>'}</div>`
+       <div id="sf-results" class="results">${results.length ? resCards : '<div class="empty">Essayez : site, bot discord, service, hébergement, film, sondage…</div>'}</div>`
     : "";
 
   const byService = {};
@@ -337,8 +337,8 @@ function renderPage(q, cat, opts) {
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/favicon-192.png">
-<title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "Recherche — Moteur de recherche SkyFactory"}</title>
-<meta name="description" content="Moteur de recherche interne SkyFactory : trouvez une page, un service, un film ou une aide (SkyBot Tournament, SkyMail, Skypointy, Acting Studio).">
+<title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "SkyFactory — Services et moteur de recherche"}</title>
+<meta name="description" content="SkyFactory, des services pour vos besoins : site web, bot, service et hébergement. Trouvez une page, un service, un film ou une aide (SkyBot Tournament, SkyMail, Skypointy, Acting Studio).">
 <meta name="robots" content="${query ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 <link rel="canonical" href="${BASE_URL}/service.html">
 <link rel="alternate" hreflang="fr" href="${BASE_URL}/service.html">
@@ -349,16 +349,16 @@ function renderPage(q, cat, opts) {
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="SkyFactory">
-<meta property="og:title" content="Recherche — Moteur de recherche SkyFactory">
-<meta property="og:description" content="Trouvez une page, un service, un film ou une aide sur SkyFactory.">
+<meta property="og:title" content="SkyFactory — Services et moteur de recherche">
+<meta property="og:description" content="Trouvez un service pour vos besoins — site, bot, service, hébergement — sur SkyFactory.">
 <meta property="og:url" content="${BASE_URL}/service.html">
 <meta property="og:image" content="${BASE_URL}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SkyFactory — moteur de recherche">
+<meta property="og:image:alt" content="SkyFactory — services et moteur de recherche">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Recherche — Moteur de recherche SkyFactory">
-<meta name="twitter:description" content="Trouvez une page, un service, un film ou une aide sur SkyFactory.">
+<meta name="twitter:title" content="SkyFactory — Services et moteur de recherche">
+<meta name="twitter:description" content="Trouvez un service pour vos besoins — site, bot, service, hébergement — sur SkyFactory.">
 <meta name="twitter:image" content="${BASE_URL}/og-image.png">
 <meta name="theme-color" content="#020817">
 <script type="application/ld+json">${jsonLd}</script>
@@ -417,17 +417,17 @@ footer a{color:#94a3b8}
 <body>
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="/">🏆 Sky<em>Factory</em></a>
+    <a class="brand" href="/">✨ Sky<em>Factory</em></a>
     <nav aria-label="Accès rapide">
       <a href="/">Accueil</a>
       <a href="/status.html">Statut</a>
       <a href="/login.html">Connexion</a>
     </nav>
   </header>
-  <h1>Recherche SkyFactory</h1>
-  <p class="lead">Le moteur de recherche interne de SkyFactory : services, pages, films et aide.</p>
+  <h1>SkyFactory</h1>
+  <p class="lead">Des services pour vos besoins : site web, bot, service et hébergement. Le moteur de recherche SkyFactory trouve aussi les pages, les films et l'aide.</p>
   <form id="sf-form" method="get" action="/service.html" role="search">
-    <input id="sf-q" name="q" type="search" value="${esc(query)}" placeholder="Rechercher : bot discord, tournoi, film, sondage…" aria-label="Rechercher sur SkyFactory" autocomplete="off" maxlength="100">
+    <input id="sf-q" name="q" type="search" value="${esc(query)}" placeholder="Rechercher : site, bot, service, hébergement, film, sondage…" aria-label="Rechercher sur SkyFactory" autocomplete="off" maxlength="100">
     ${selected ? `<input type="hidden" name="cat" value="${esc(selected)}">` : ""}
     <button class="go" type="submit">Rechercher</button>
   </form>
@@ -460,7 +460,7 @@ footer a{color:#94a3b8}
           if(info) info.textContent=list.length?(list.length+' résultat(s) pour « '+q+' »'):('Aucun résultat pour « '+q+' »');
           box.innerHTML=list.length?list.map(function(r){
             return '<a class="res" href="'+esc(r.url)+'"><div class="res-top"><span class="badge b-'+esc(r.service)+'">'+esc(r.serviceLabel)+'</span><span class="res-url">'+esc(location.origin+r.url)+'</span></div><div class="res-title">'+esc(r.title)+'</div><div class="res-desc">'+esc(r.snippet||r.description||'')+'</div></a>';
-          }).join(''):'<div class="empty">Essayez : bot discord, tournoi, matcherino, film, sondage, statut, connexion…</div>';
+          }).join(''):'<div class="empty">Essayez : site, bot discord, service, hébergement, film, sondage…</div>';
         }).catch(function(){});
     },220);
   }
@@ -599,7 +599,7 @@ footer{margin-top:2.2rem;text-align:center;color:#64748b;font-size:.76rem}
 <body>
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="/">🏆 Sky<em>Factory</em></a>
+    <a class="brand" href="/">✨ Sky<em>Factory</em></a>
     <nav aria-label="Accès rapide"><a href="/">Accueil</a><a href="/service.html">Recherche</a></nav>
   </header>
   <div class="code">404</div>
