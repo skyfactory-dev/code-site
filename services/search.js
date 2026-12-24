@@ -26,10 +26,11 @@ const SERVICES = {
   skybot: { label: "SkyBot Tournament", icon: "🏆", desc: "Bot Discord de gestion de tournois gaming." },
   sertourn: { label: "Tournely", icon: "🧩", desc: "Extension et panel de gestion de tournois Matcherino." },
   patience: { label: "Patience Bot", icon: "🤖", desc: "Bot multi-plateformes pour Discord, Twitch et TikTok." },
+  skymail: { label: "SkyMail", icon: "📧", desc: "Webmail gratuit : créez votre adresse @skyfactory.mailk.us et gérez votre boîte." },
   skypointy: { label: "Skypointy", icon: "🪙", desc: "Sondages rémunérés et récompenses en points virtuels." },
   skyfactory: { label: "SkyFactory", icon: "✨", desc: "Accueil, statut, pages légales et informations du site." },
 };
-const SERVICE_ORDER = ["acting", "skybot", "sertourn", "patience", "skypointy", "skyfactory"];
+const SERVICE_ORDER = ["acting", "skybot", "sertourn", "patience", "skymail", "skypointy", "skyfactory"];
 
 // Pages qui ne viennent pas d'un fichier de public/ (routes dynamiques).
 const SPECIAL_PAGES = [
@@ -48,6 +49,7 @@ const EXTRA_KEYWORDS = {
   skybot: "tournoi tournois discord bot slash commande commandes équipe equipe joueur joueurs compétition competition classement",
   sertourn: "tournoi tournois matcherino extension tournely équipe equipe bracket panel organisateur arbitre",
   patience: "discord twitch tiktok bot communauté communaute animation modération moderation panel",
+  skymail: "mail mails email emails e-mail webmail messagerie boîte boite de réception message messages envoyer recevoir adresse mailkite créer creer compte inscription @skyfactory.mailk.us",
   skypointy: "sondage sondages récompense recompense points virtuel rémunéré remunere offre offres contributeur partenaire",
   skyfactory: "service services skyfactory statut status légal legal cgu règlement reglement confidentialité confidentialite remboursement connexion login sécurité securite",
 };
@@ -116,11 +118,13 @@ function fileToUrl(rel) {
   const normRel = rel.split(path.sep).join("/");
   if (normRel === "index.html") return "/";
   if (normRel === "service.html") return null; // page du moteur de recherche (route dynamique)
+  if (normRel === "skymail/index.html") return "/mail/"; // SkyMail est servi sur /mail/
   if (normRel.endsWith("/index.html")) return "/" + normRel.slice(0, -"index.html".length);
   return "/" + normRel;
 }
 function serviceOf(url) {
   const first = String(url || "").split("/")[1] || "";
+  if (first === "mail") return "skymail";
   return SERVICES[first] ? first : "skyfactory";
 }
 function readDoc(file, dis) {
@@ -363,6 +367,7 @@ button.go:hover{filter:brightness(1.1)}
 .b-skybot{color:#fbbf24;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
 .b-sertourn{color:#a5b4fc;background:rgba(76,110,245,.1);border-color:rgba(76,110,245,.35)}
 .b-patience{color:#c4b5fd;background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)}
+.b-skymail{color:#a5b4fc;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
 .b-skypointy{color:#c7d2fe;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
 .res-url{font-size:.7rem;color:#64748b;word-break:break-all}
 .res-title{font-size:.98rem;font-weight:700;color:#e2e8f0;margin-bottom:.2rem}

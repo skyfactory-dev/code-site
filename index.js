@@ -92,6 +92,7 @@ app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const p = req.path;
   if (p === "/index.html") return res.redirect(301, "/");
+  if (p === "/mail" || p === "/skymail" || p === "/skymail/" || p === "/skymail/index.html") return res.redirect(301, "/mail/");
   for (const d of ["/acting", "/skybot", "/sertourn", "/patience", "/skypointy"]) {
     if (p === d) return res.redirect(301, d + "/");
     if (p === d + "/index.html") return res.redirect(301, d + "/");
