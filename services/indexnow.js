@@ -43,10 +43,25 @@ function keyInfo() {
 }
 
 function sitemapUrls() {
+  const urls = [];
   try {
     const xml = fs.readFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), "utf8");
-    return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()).filter(Boolean);
-  } catch (e) { return []; }
+    for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const u = m[1].trim();
+      if (u && !urls.includes(u)) urls.push(u);
+    }
+  } catch (e) { /* sitemap absent */ }
+  // Pages générées automatiquement (films publics, partenaires, récompenses,
+  // pages légales par service) fournies par services/autopages.js.
+  try {
+    if (typeof deps.getExtraUrls === "function") {
+      for (const u of deps.getExtraUrls() || []) {
+        const s = String(u || "").trim();
+        if (s && !urls.includes(s)) urls.push(s);
+      }
+    }
+  } catch (e) { /* non bloquant */ }
+  return urls;
 }
 
 function state() {

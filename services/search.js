@@ -58,6 +58,7 @@ const EXTRA_KEYWORDS = {
 };
 
 let cache = { at: 0, docs: null };
+let extraDocsProvider = null; // docs des pages générées auto (services/autopages.js)
 
 // ── Utilitaires texte ──
 function norm(s) {
@@ -163,7 +164,7 @@ function filmDocs(getProjects) {
   let list = [];
   try { list = (getProjects ? getProjects() : []) || []; } catch (e) { list = []; }
   return list.filter((p) => p && p.visibility === "public").map((p) => ({
-    url: "/acting/films#film-" + p.id,
+    url: require("./autopages").filmUrl(p),
     title: (p.title || "Film") + " — Film Acting Studio",
     description: String(p.synopsis || "").slice(0, 200),
     keywords: [p.genre, p.directorName, EXTRA_KEYWORDS.acting].filter(Boolean).join(" "),
@@ -186,6 +187,13 @@ function buildDocs(getProjects, force) {
   }
   for (const fd of filmDocs(getProjects)) {
     if (!HIDDEN_SERVICES.has(fd.service)) docs.push(fd);
+  }
+  if (extraDocsProvider) {
+    try {
+      for (const d of extraDocsProvider() || []) {
+        if (d && d.url && !HIDDEN_SERVICES.has(d.service)) docs.push(d);
+      }
+    } catch (e) { /* pages auto indisponibles : on garde le reste */ }
   }
   cache = { at: now, docs };
   return docs;
@@ -643,6 +651,7 @@ footer{margin-top:2.2rem;text-align:center;color:#64748b;font-size:.76rem}
 
 function initSearch(app, opts) {
   const getProjects = opts && typeof opts.getActingProjects === "function" ? opts.getActingProjects : () => [];
+  extraDocsProvider = opts && typeof opts.getExtraDocs === "function" ? opts.getExtraDocs : null;
   const cleanCat = (raw) => {
     const c = String(raw || "");
     if (HIDDEN_SERVICES.has(c)) return "__hidden__";

@@ -91,7 +91,18 @@ app.get('/', (req, res) => {
 // /service.html = moteur de recherche interne SkyFactory (voir services/search.js).
 // L'ancienne URL /services.html (404 dans Search Console) redirige vers le moteur.
 app.get('/services.html', (req, res) => res.redirect(301, '/service.html'));
-require('./services/search').initSearch(app, { getActingProjects: () => actingDB.actingProjects || [] });
+// Pages publiques générées automatiquement : films publics Acting Studio,
+// partenaires et récompenses Skypointy, pages légales par service + sitemap
+// dynamique (/sitemap.xml = sitemap statique + pages auto).
+const autoPages = require("./services/autopages");
+autoPages.initAutoPages(app, {
+  getActingProjects: () => actingDB.actingProjects || [],
+  getSkp: () => skypointyDB,
+});
+require('./services/search').initSearch(app, {
+  getActingProjects: () => actingDB.actingProjects || [],
+  getExtraDocs: () => autoPages.searchDocs(),
+});
 // Tournely et Patience Bot ne sont pas encore publics : leurs pages publiques
 // redirigent vers la page « Bientôt disponible » (les accès équipe/login/dashboard
 // restent fonctionnels).
@@ -1285,6 +1296,9 @@ require("./services/indexnow").init(app, {
   getDb: () => db,
   saveDb: () => saveDB(),
   requireSuperAdmin,
+  // Inclut les pages générées automatiquement (films, partenaires, récompenses,
+  // pages légales par service) dans les URL envoyées à IndexNow.
+  getExtraUrls: () => autoPages.sitemapUrls(),
 });
 
 // ══════════════════════════════════════════════════════
@@ -6991,10 +7005,12 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
     const synopsis = _escPub(String(p.synopsis || "").slice(0, 240));
     const realisateur = p.directorName ? `<span>Réalisation : ${_escPub(p.directorName)}</span>` : "";
     const cast = Array.isArray(p.actors) ? p.actors.length : Array.isArray(p.cast) ? p.cast.length : 0;
+    const fUrl = autoPages.filmUrl(p);
     return `<article class="film" id="film-${id}">
       <div class="film-thumb">🎬</div>
       <div class="film-body">
-        <h2>${_escPub(p.title || "Film sans titre")}</h2>
+        <h2><a href="${_escPub(fUrl)}" style="color:inherit;text-decoration:none">${_escPub(p.title || "Film sans titre")}</a></h2>
+        <div style="margin-top:.45rem"><a href="${_escPub(fUrl)}" style="font-size:.82rem;font-weight:700;color:#f5d58a;text-decoration:none">Voir la page du film →</a></div>
         <div class="film-meta"><span>${genre}</span><span class="badge">${statut}</span>${realisateur}${cast ? `<span>${cast} acteur(s)</span>` : ""}</div>
         ${synopsis ? `<p>${synopsis}</p>` : ""}
       </div>
@@ -7003,7 +7019,7 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
   const contenu = films.length
     ? `<div class="films">${cards}</div>`
     : `<div class="vide"><div style="font-size:2.4rem">🎬</div><h2>Aucun film public pour le moment</h2><p>Créez votre film sur Acting Studio et rendez-le public pour qu'il apparaisse ici.</p></div>`;
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Films disponibles — Acting Studio", url: BASE + "/acting/films", inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, mainEntity: { "@type": "ItemList", numberOfItems: films.length, itemListElement: films.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: String(p.title || "Film"), url: BASE + "/acting/films#film-" + p.id })) } }).replace(/</g, "\\u003c");
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Films disponibles — Acting Studio", url: BASE + "/acting/films", inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, mainEntity: { "@type": "ItemList", numberOfItems: films.length, itemListElement: films.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: String(p.title || "Film"), url: BASE + autoPages.filmUrl(p) })) } }).replace(/</g, "\\u003c");
   const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
