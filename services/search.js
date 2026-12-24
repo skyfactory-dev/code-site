@@ -463,6 +463,176 @@ footer a{color:#94a3b8}
 </html>`;
 }
 
+// ── Page 404 : suggestions du moteur de recherche pour l'URL demandée ──
+function keywordsFromUrl(urlPath) {
+  let p = String(urlPath || "").split("?")[0].split("#")[0];
+  try { p = decodeURIComponent(p); } catch (e) { /* garde brut */ }
+  p = p.replace(/\.(html?|php|aspx?|jsp)$/i, "");
+  const stop = new Set(["index", "page", "pages", "html", "htm", "www", "skyfactory"]);
+  return p.split(/[\/\-_.+]+/).map((s) => s.trim()).filter((s) => s.length >= 2 && !stop.has(s.toLowerCase())).join(" ").slice(0, 80);
+}
+function defaultSuggestions(getProjects) {
+  const docs = buildDocs(getProjects);
+  const map = new Map(docs.map((d) => [d.url, d]));
+  const out = [];
+  for (const u of ["/", "/service.html", "/acting/", "/skybot/", "/mail/", "/skypointy/"]) {
+    const d = map.get(u);
+    const svc = d ? d.service : serviceOf(u);
+    out.push({
+      url: u,
+      title: d ? d.title : u,
+      service: svc,
+      serviceLabel: (SERVICES[svc] || SERVICES.skyfactory).label,
+      snippet: d ? String(d.description || "").slice(0, 160) : "",
+    });
+  }
+  return out;
+}
+function suggestionsForUrl(urlPath, getProjects) {
+  const q = keywordsFromUrl(urlPath);
+  let results = [];
+  let mode = "search";
+  if (q) {
+    results = search(q, { limit: 6, getProjects });
+    if (!results.length) {
+      // Tolérance aux fautes simples : essai avec le début des mots ("servies" → "serv")
+      const trimmed = tokens(q).map((t) => (t.length > 4 ? t.slice(0, 4) : t)).join(" ");
+      if (trimmed && trimmed !== norm(q)) results = search(trimmed, { limit: 6, getProjects });
+      if (results.length) mode = "approx";
+    }
+  }
+  if (!results.length) {
+    results = defaultSuggestions(getProjects);
+    mode = "default";
+  }
+  return {
+    q,
+    mode,
+    results: results.map((r) => ({
+      url: r.url,
+      title: r.title,
+      service: r.service,
+      serviceLabel: r.serviceLabel,
+      snippet: r.snippet || r.description || "",
+    })),
+  };
+}
+function renderNotFound(urlPath, opts) {
+  const o = opts || {};
+  const safePath = String(urlPath || "/").slice(0, 160);
+  const info = suggestionsForUrl(safePath, o.getProjects);
+  const q = info.q;
+  const cards = info.results.map((r) => `<a class="res" href="${esc(r.url)}">
+      <div class="res-top"><span class="badge b-${esc(r.service)}">${esc(r.serviceLabel)}</span><span class="res-url">${esc(BASE_URL + r.url)}</span></div>
+      <div class="res-title">${esc(r.title)}</div>
+      <div class="res-desc">${esc(r.snippet || "")}</div>
+    </a>`).join("\n");
+  const intro = info.mode === "search"
+    ? `Le moteur de recherche SkyFactory a cherché des pages qui correspondent à votre demande :`
+    : info.mode === "approx"
+      ? `Aucune correspondance exacte. Le moteur de recherche SkyFactory propose des pages proches de votre demande :`
+      : `Le moteur de recherche SkyFactory n'a rien trouvé pour cette adresse. Voici les pages principales du site :`;
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/favicon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Page introuvable (404) — SkyFactory</title>
+<meta name="theme-color" content="#020817">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,rgba(239,68,68,.10),transparent 60%),#020817;color:#e2e8f0;min-height:100vh;line-height:1.6}
+a{color:#93c5fd;text-decoration:none}
+.wrap{max-width:820px;margin:0 auto;padding:1.4rem 1.1rem 3.5rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
+.brand{font-weight:900;font-size:1.15rem;color:#f1f5f9}.brand em{font-style:normal;color:#60a5fa}
+.top nav a{font-size:.8rem;font-weight:600;padding:.4rem .75rem;border-radius:8px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.08);color:#93c5fd;margin-left:.35rem}
+.code{font-size:clamp(3.2rem,12vw,5rem);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(135deg,#f87171,#60a5fa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.35rem}
+h1{font-size:clamp(1.3rem,4vw,1.72rem);font-weight:900;margin-bottom:.4rem}
+.lead{color:#94a3b8;font-size:.93rem;margin-bottom:.35rem}
+.path{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:.15rem .5rem;margin-bottom:1.1rem;word-break:break-all}
+form{display:flex;gap:.55rem;margin:1rem 0 .9rem}
+#nf-q{flex:1;min-width:0;background:rgba(15,23,42,.9);border:1px solid rgba(96,165,250,.3);border-radius:13px;color:#e2e8f0;padding:.8rem 1rem;font-size:.95rem;font-family:inherit;outline:none}
+#nf-q:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+button.go{padding:.8rem 1.25rem;border:none;border-radius:13px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit}
+.info{font-size:.82rem;color:#94a3b8;margin:0 0 .7rem}
+.results{display:grid;gap:.65rem}
+.res{display:block;padding:.85rem 1rem;border:1px solid rgba(148,163,184,.14);border-radius:13px;background:rgba(15,23,42,.55);transition:border-color .15s}
+.res:hover{border-color:rgba(96,165,250,.45)}
+.res-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.2rem;flex-wrap:wrap}
+.badge{font-size:.66rem;font-weight:800;padding:.1rem .5rem;border-radius:999px;border:1px solid rgba(96,165,250,.35);background:rgba(59,130,246,.1);color:#bfdbfe;white-space:nowrap}
+.b-acting{color:#f5d58a;background:rgba(220,160,30,.1);border-color:rgba(220,160,30,.35)}
+.b-skybot{color:#fbbf24;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+.b-skymail{color:#a5b4fc;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
+.b-skypointy{color:#c7d2fe;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
+.res-url{font-size:.68rem;color:#64748b;word-break:break-all}
+.res-title{font-size:.96rem;font-weight:700;color:#e2e8f0;margin-bottom:.15rem}
+.res-desc{font-size:.8rem;color:#94a3b8}
+.btns{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1.3rem}
+.btn{padding:.7rem 1.1rem;border-radius:11px;font-weight:800;font-size:.84rem}
+.btn.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.btn.ghost{border:1px solid rgba(96,165,250,.35);color:#93c5fd;background:rgba(59,130,246,.08)}
+footer{margin-top:2.2rem;text-align:center;color:#64748b;font-size:.76rem}
+@media (max-width:560px){form{flex-direction:column}button.go{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a class="brand" href="/">🏆 Sky<em>Factory</em></a>
+    <nav aria-label="Accès rapide"><a href="/">Accueil</a><a href="/service.html">Recherche</a></nav>
+  </header>
+  <div class="code">404</div>
+  <h1>Cette page n'existe pas</h1>
+  <p class="lead">L'adresse demandée est introuvable :</p>
+  <span class="path">${esc(safePath)}</span>
+  <form id="nf-form" method="get" action="/service.html" role="search">
+    <input id="nf-q" name="q" type="search" value="${esc(q)}" placeholder="Rechercher sur SkyFactory…" aria-label="Rechercher sur SkyFactory" autocomplete="off" maxlength="100">
+    <button class="go" type="submit">Rechercher</button>
+  </form>
+  <div id="nf-info" class="info">${esc(intro)}</div>
+  <div id="nf-results" class="results">${cards}</div>
+  <div class="btns">
+    <a class="btn primary" href="/">Retour à l'accueil</a>
+    <a class="btn ghost" href="/service.html${q ? "?q=" + encodeURIComponent(q) : ""}">Ouvrir le moteur de recherche</a>
+  </div>
+  <footer>SkyFactory · <a href="/sitemap.xml">Plan du site</a></footer>
+</main>
+<script>
+(function(){
+  var form=document.getElementById('nf-form'), input=document.getElementById('nf-q');
+  var box=document.getElementById('nf-results'), info=document.getElementById('nf-info');
+  if(!form||!input||!box) return;
+  var timer=null, last='';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function run(){
+    var q=input.value.trim();
+    if(q.length<2 || q===last) return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      fetch('/api/search?q='+encodeURIComponent(q)+'&limit=6').then(function(r){return r.json();}).then(function(d){
+        if(!d||!d.success) return;
+        last=q;
+        var list=d.results||[];
+        if(info) info.textContent=list.length?('Le moteur de recherche SkyFactory a trouvé '+list.length+' page(s) pour « '+q+' » :'):('Aucune page trouvée pour « '+q+' ».');
+        box.innerHTML=list.length?list.map(function(r){
+          return '<a class="res" href="'+esc(r.url)+'"><div class="res-top"><span class="badge b-'+esc(r.service)+'">'+esc(r.serviceLabel)+'</span><span class="res-url">'+esc(location.origin+r.url)+'</span></div><div class="res-title">'+esc(r.title)+'</div><div class="res-desc">'+esc(r.snippet||r.description||'')+'</div></a>';
+        }).join(''):'<div class="res-desc">Essayez un autre mot-clé ou ouvrez le moteur de recherche.</div>';
+      }).catch(function(){});
+    },220);
+  }
+  input.addEventListener('input',run);
+  form.addEventListener('submit',function(e){ e.preventDefault(); input.value=input.value.trim(); last=''; run(); });
+})();
+</script>
+</body>
+</html>`;
+}
+
 function initSearch(app, opts) {
   const getProjects = opts && typeof opts.getActingProjects === "function" ? opts.getActingProjects : () => [];
   const cleanCat = (raw) => {
@@ -488,4 +658,4 @@ function initSearch(app, opts) {
   });
 }
 
-module.exports = { initSearch, search, buildDocs, SERVICES };
+module.exports = { initSearch, search, buildDocs, renderNotFound, suggestionsForUrl, keywordsFromUrl, SERVICES };

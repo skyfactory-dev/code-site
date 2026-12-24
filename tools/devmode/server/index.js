@@ -7913,3 +7913,24 @@ app.get("/api/acting/app-version", (req, res) => {
   });
 });
 
+// ══════════════════════════════════════════════════════
+//  404 — page introuvable avec suggestions du moteur de recherche SkyFactory
+//  L'URL demandée est analysée par services/search.js pour proposer des pages
+//  qui existent (l'utilisateur clique sur le résultat). Les routes /api/*
+//  inconnues restent en JSON.
+// ══════════════════════════════════════════════════════
+app.use((req, res) => {
+  if (String(req.path || "").startsWith("/api/")) {
+    return res.status(404).json({ success: false, message: "Route API introuvable" });
+  }
+  try {
+    const html = require(require('path').join(ROOT_DIR, "services/search")).renderNotFound(req.path, {
+      getProjects: () => actingDB.actingProjects || [],
+    });
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    return res.status(404).type("html").send(html);
+  } catch (e) {
+    return res.status(404).type("text").send("404 — Page introuvable");
+  }
+});
+
