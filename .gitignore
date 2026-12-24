@@ -21,3 +21,6 @@ storage/
 
 # État runtime du builder
 /data/builder-data/
+
+# Téléchargements de logiciels (APK, extensions) — jamais dans git
+/downloads/

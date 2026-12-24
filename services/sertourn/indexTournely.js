@@ -3028,24 +3028,11 @@ setInterval(() => {
   } catch (e) { /* silencieux — ne casse jamais le serveur */ }
 }, 30 * 1000);
 
-// Extension Tournament Manager
-app.get("/api/sertourn/extension/download", (req, res) => {
-  const browser = req.query.browser || 'chrome';
-  const files = { chrome: 'tm-extension-chrome.zip', firefox: 'tm-extension-firefox.zip', edge: 'tm-extension-edge.zip' };
-  const filename = files[browser] || files.chrome;
-  const filepath = path.join(DOWNLOADS_DIR, filename);
-  if (!fs.existsSync(filepath)) return res.status(404).json({ message: "Fichier non disponible" });
-  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-  res.setHeader('Content-Type', 'application/zip');
-  res.sendFile(filepath);
-});
-
-app.get("/download/tm-extension", (req, res) => {
-  const filepath = path.join(DOWNLOADS_DIR, 'tm-extension-chrome.zip');
-  if (!fs.existsSync(filepath)) return res.status(404).send("Fichier non disponible");
-  res.setHeader('Content-Disposition', 'attachment; filename="tm-extension.zip"');
-  res.setHeader('Content-Type', 'application/zip');
-  res.sendFile(filepath);
+// Extension Tournament Manager — téléchargement retiré définitivement du site
+// (Google Safe Browsing « Téléchargements nuisibles »). 410 Gone.
+app.get(["/api/sertourn/extension/download", "/download/tm-extension"], (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.status(410).json({ message: "Téléchargement retiré définitivement." });
 });
 
 // Fichiers individuels de l'extension (preview dans le portail : le dashboard charge

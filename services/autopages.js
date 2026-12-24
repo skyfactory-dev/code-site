@@ -336,7 +336,6 @@ ${names.length ? `<h2>Casting</h2><p>${names.map((n) => esc(n)).join(" · ")}</p
     nav: [
       { url: "/acting/", label: "Accueil" },
       { url: "/acting/films", label: "Films" },
-      { url: "/acting/download.html", label: "Télécharger" },
       { url: "/acting/login.html", label: "Connexion" },
     ],
     body,

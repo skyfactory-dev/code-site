@@ -1,11 +1,10 @@
 // Acting Studio — Service Worker v1.1
-const CACHE_VERSION = 'acting-v1.1';
+const CACHE_VERSION = 'acting-v1.2';
 const CACHE = `acting-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = '/acting/offline.html';
 const PRECACHE = [
   '/acting/dashboard.html',
   '/acting/login.html',
-  '/acting/download.html',
   '/acting/offline.html',
   '/acting/manifest.json',
 ];
