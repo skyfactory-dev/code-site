@@ -82,11 +82,10 @@ app.use(sitePause.middleware);
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
-// service.html unifié avec la page d'accueil : redirige vers /
-// (les liens existants vers /service.html continuent de fonctionner).
-app.get('/service.html', (req, res) => {
-  res.redirect(301, '/');
-});
+// /service.html = moteur de recherche interne SkyFactory (voir services/search.js).
+// L'ancienne URL /services.html (404 dans Search Console) redirige vers le moteur.
+app.get('/services.html', (req, res) => res.redirect(301, '/service.html'));
+require('./services/search').initSearch(app, { getActingProjects: () => actingDB.actingProjects || [] });
 // Canonicalisation : une seule URL par page (évite les doublons dans Google).
 // /acting → /acting/ · /acting/index.html → /acting/ · /index.html → /
 app.use((req, res, next) => {
@@ -2693,7 +2692,7 @@ const VALID_SECTIONS = ["logs", "support", "acceptations"];
 app.get("/portal/:service/:section", (req, res) => {
   const { service, section } = req.params;
   if (!VALID_SERVICES.includes(service) || !VALID_SECTIONS.includes(section))
-    return res.status(404).sendFile(path.resolve("public", "service.html"));
+    return res.redirect("/service.html");
   res.sendFile(path.resolve("public", "portal", "panel.html"));
 });
 
@@ -4730,7 +4729,7 @@ persistenceReadyPromise.then(() => {
   console.log("  │  🌐  PAGES PUBLIQUES                             │");
   console.log("  ├──────────────────────────────────────────────────┤");
   console.log(`  │  🏠  Accueil         → ${base}/`);
-  console.log(`  │  🌐  Services        → ${base}/service.html`);
+  console.log(`  │  🔎  Recherche       → ${base}/service.html`);
   console.log(`  │  🔑  Login général   → ${base}/login.html`);
   console.log("  ├──────────────────────────────────────────────────┤");
   console.log("  │  🤖  PATIENCE BOT                                │");

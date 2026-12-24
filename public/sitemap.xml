@@ -109,6 +109,12 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://skyfactory.apps.bot-hosting.cloud/service.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://skyfactory.apps.bot-hosting.cloud/acting/films</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>

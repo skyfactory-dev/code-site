@@ -19,7 +19,7 @@ du dépôt `skyfactory-dev/code-site`, puis faire **Pull + Restart** dans le pan
 |---|---|
 | `index.js` | Serveur principal (Express) : toutes les routes et l'API. |
 | `public/` | Pages web servies par le site (HTML, CSS, JS, images). Un sous-dossier par service : `skybot/`, `sertourn/`, `skymail/`, `skypointy/`, `acting/`, `patience/`, `portal/`. |
-| `services/` | Code serveur des services : `skybot/`, `sertourn/`, `skymail/`, `skypointy/`, `acting/`, `patiencenaw/`, `playwright/`. Modules partagés à la racine : `pause.js` (pause du site), `roles.js`, `acttd.js`, `turso-store.js`. |
+| `services/` | Code serveur des services : `skybot/`, `sertourn/`, `skymail/`, `skypointy/`, `acting/`, `patiencenaw/`, `playwright/`. Modules partagés à la racine : `pause.js` (pause du site), `search.js` (moteur de recherche interne de `/service.html`), `roles.js`, `acttd.js`, `turso-store.js`. |
 | `data/` | Bases et fichiers d'état (JSON) : `database.json`, `acting-database.json`, `tourn-database.json`, `mail-database.json`, `skypointy-database.json`, `botaccess.json`, `services-staff.json`, `devmode.json`, `acttd/`, `incidents/`, `builder-data/`. En production, ces bases sont aussi sauvegardées dans Turso (table `app_json_store`) et restaurées au démarrage. |
 | `users/` | Fichiers des utilisateurs : `profile.json`, `images/`, `database/`, `env/`. |
 | `downloads/` | Fichiers à télécharger : APK Acting et extension Matcherino. |
