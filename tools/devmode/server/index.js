@@ -7748,7 +7748,7 @@ app.post("/api/acting/projects/:id/multilive/signal", requireActingAuth, (req, r
 // Server config / canonical URL for Android app
 app.get("/api/acting/server-config", (req, res) => {
   const host = process.env.SERVER_URL || `https://${req.headers.host}`;
-  const canonical = 'https://2fb50396-c1a3-4799-aa57-615305abf925-00-e7gjcb67wpla.worf.replit.dev:3000';
+  const canonical = host.replace(/\/$/, '');
   res.json({
     serverUrl: canonical,
     actingUrl: canonical + '/acting/',

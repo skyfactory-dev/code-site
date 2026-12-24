@@ -23,6 +23,7 @@ Disallow: /sertourn/login.html
 Disallow: /sertourn/dashboard.html
 Disallow: /sertourn/admin.html
 Disallow: /sertourn/panel-organisateur.html
+Disallow: /sertourn/payment.html
 Disallow: /acting/login.html
 Disallow: /acting/dashboard.html
 Disallow: /acting/panel.html
@@ -31,5 +32,9 @@ Disallow: /acting/notes.html
 Disallow: /acting/offline.html
 Disallow: /acting/videos/
 Disallow: /profile-widget.js
+Disallow: /skymail/
+Disallow: /skypointy/oauth.html
+Disallow: /skypointy/postbacks.html
+Disallow: /skypointy/mise-en-service.html
 
 Sitemap: https://skyfactory.apps.bot-hosting.cloud/sitemap.xml

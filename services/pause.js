@@ -226,6 +226,13 @@ function pagePause(infos) {
 </body></html>`;
 }
 
+// Robots des moteurs de recherche : pendant la pause, ils gardent l'accès au
+// site normal (sinon Google/Bing voient le site comme indisponible).
+const ROBOTS_MOTEURS = /googlebot|google-inspectiontool|storebot-google|bingbot|msnbot|adidxbot|slurp|duckduckbot|baiduspider|yandexbot|applebot|sogou|exabot|qwantify/i;
+function estRobotMoteur(req) {
+  return ROBOTS_MOTEURS.test(String(req.headers["user-agent"] || ""));
+}
+
 // ── Middleware : bloque tout pendant la pause ──
 function middleware(req, res, next) {
   const maintenant = Date.now();
@@ -234,6 +241,7 @@ function middleware(req, res, next) {
   const c = creneau(new Date());
   if (!c.actif) return next();
   if (req.path === "/health" || req.path.startsWith("/api/pause")) return next();
+  if (estRobotMoteur(req)) return next();
   if (estLocal(req)) return next();
   if (jetonValide(req, maintenant)) return next();
   try { if (estAdminSession(req)) return next(); } catch (e) { /* session illisible : on bloque */ }
