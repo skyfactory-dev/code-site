@@ -602,7 +602,7 @@ ${tiles ? `<div class="grid">${tiles}</div>` : `<div class="card"><p>Aucune réc
 const LEGAL_TYPES = {
   cgu: { file: "cgu.html", nav: "CGU", h1: "Conditions Générales d'Utilisation", short: "CGU", lead: "Les règles générales d'accès et d'utilisation du service." },
   reglement: { file: "reglement.html", nav: "Règlement", h1: "Règlement", short: "règlement", lead: "Les règles de conduite à respecter et les sanctions possibles." },
-  conditions: { file: "conditions.html", nav: "Conditions d'utilisation", h1: "Conditions d'utilisation", short: "conditions d'utilisation", lead: "Les conditions pratiques d'utilisation du service au quotidien." },
+  conditions: { file: "conditions.html", nav: "Conditions d'utilisation", h1: "Conditions d’utilisation", short: "conditions d'utilisation", lead: "Les conditions pratiques d'utilisation du service au quotidien." },
 };
 const SERVICE_LEGAL = {
   acting: {

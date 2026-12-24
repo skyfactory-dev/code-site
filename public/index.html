@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#020817">
 <meta name="author" content="SkyFactory">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","logo":"https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png","description":"Plateforme indépendante : bots Discord, tournois gaming, sondages rémunérés et outils créatifs.","areaServed":{"@type":"Country","name":"France"},"availableLanguage":["fr"],"knowsLanguage":["fr"]},{"@type":"WebSite","@id":"https://skyfactory.apps.bot-hosting.cloud/#site","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","inLanguage":"fr-FR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://skyfactory.apps.bot-hosting.cloud/service.html?q={search_term_string}"},"query-input":"required name=search_term_string"},"publisher":{"@id":"https://skyfactory.apps.bot-hosting.cloud/#org"}},{"@type":"ItemList","name":"Services SkyFactory","itemListElement":[{"@type":"ListItem","position":1,"name":"Acting Studio — création cinématographique","url":"https://skyfactory.apps.bot-hosting.cloud/acting/"},{"@type":"ListItem","position":2,"name":"SkyBot Tournament — tournois Discord","url":"https://skyfactory.apps.bot-hosting.cloud/skybot/"},{"@type":"ListItem","position":3,"name":"Tournely — gestion Matcherino","url":"https://skyfactory.apps.bot-hosting.cloud/tournely/"},{"@type":"ListItem","position":4,"name":"Patience Bot — Discord, Twitch, TikTok","url":"https://skyfactory.apps.bot-hosting.cloud/patience/"},{"@type":"ListItem","position":5,"name":"SkyPointy — sondages rémunérés","url":"https://skyfactory.apps.bot-hosting.cloud/skypointy/"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","logo":"https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png","description":"Plateforme indépendante : bots Discord, tournois gaming, sondages rémunérés et outils créatifs.","areaServed":{"@type":"Country","name":"France"},"availableLanguage":["fr"],"knowsLanguage":["fr"]},{"@type":"WebSite","@id":"https://skyfactory.apps.bot-hosting.cloud/#site","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","inLanguage":"fr-FR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://skyfactory.apps.bot-hosting.cloud/service.html?q={search_term_string}"},"query-input":"required name=search_term_string"},"publisher":{"@id":"https://skyfactory.apps.bot-hosting.cloud/#org"}},{"@type":"ItemList","name":"Services SkyFactory","itemListElement":[{"@type":"ListItem","position":1,"name":"Acting Studio — création cinématographique","url":"https://skyfactory.apps.bot-hosting.cloud/acting/"},{"@type":"ListItem","position":2,"name":"SkyBot Tournament — tournois Discord","url":"https://skyfactory.apps.bot-hosting.cloud/skybot/"},{"@type":"ListItem","position":3,"name":"SkyMail — webmail gratuit","url":"https://skyfactory.apps.bot-hosting.cloud/mail/"},{"@type":"ListItem","position":4,"name":"Skypointy — sondages rémunérés","url":"https://skyfactory.apps.bot-hosting.cloud/skypointy/"}]}]}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -150,9 +150,9 @@ footer a:hover{color:#60a5fa}
   </button>
   <div class="nav-links" id="nav-links">
     <a href="/service.html">Services</a>
-    <a href="/patience/">Patience Bot</a>
     <a href="/skybot/">SkyBot</a>
-    <a href="/tournely/">Tournely</a>
+    <a href="/acting/">Acting Studio</a>
+    <a href="/mail/">SkyMail</a>
     <a href="/skypointy/" onclick="goSkypointy(event)">Skypointy</a>
     <div class="nav-sep"></div>
     <a class="nav-btn btn-ghost-sm" href="/status.html">Statut</a>
@@ -168,7 +168,7 @@ footer a:hover{color:#60a5fa}
     <span id="srv-label">Vérification…</span>
   </div>
   <h1>Des bots puissants<br>pour votre <span class="grad">communauté</span></h1>
-  <p>Patience Bot, SkyBot Tournament, Tournely, Skypointy — gérez vos streams, vos tournois, vos sondages rémunérés et votre communauté depuis une interface unique.</p>
+  <p>Acting Studio, SkyBot Tournament, SkyMail, Skypointy — gérez vos films, vos tournois, vos adresses e-mail et vos sondages rémunérés depuis une interface unique.</p>
   <div class="hero-btns">
     <button class="btn btn-blue" id="btn-hero-espace" onclick="goAccueil()">🚀 Accéder à mon espace</button>
     <a class="btn btn-ghost" href="/service.html">⚙️ Voir les services</a>
@@ -178,7 +178,7 @@ footer a:hover{color:#60a5fa}
 <!-- ══════════ STATS ══════════ -->
 <div class="stats-bar">
   <div class="stat"><strong id="s-users">—</strong><span>Utilisateurs actifs</span></div>
-  <div class="stat"><strong>6</strong><span>Services disponibles</span></div>
+  <div class="stat"><strong>4</strong><span>Services disponibles</span></div>
   <div class="stat"><strong>4</strong><span>Plateformes supportées</span></div>
   <div class="stat"><strong>24/7</strong><span>Disponibilité</span></div>
 </div>
@@ -190,15 +190,6 @@ footer a:hover{color:#60a5fa}
     <p>Chaque service est personnalisable, prêt à l'emploi et gérable depuis votre tableau de bord.</p>
   </div>
   <div class="cards3">
-    <div class="scard" data-acttd="card_patience" onclick="goService('patience')">
-      <div class="scard-icon"><img src="/logo/patience%20bot.png" alt="Patience Bot" style="width:34px;height:34px;object-fit:contain" onerror="this.outerHTML='🤖'"></div>
-      <div class="scard-name">Patience Bot</div>
-      <div class="scard-desc">Bot multi-plateforme de fidélisation. Points, classements, défis et interactions automatiques sur Discord, Twitch et TikTok.</div>
-      <div class="tags">
-        <span class="tag purple">Discord</span><span class="tag purple">Twitch</span><span class="tag purple">TikTok</span><span class="tag purple">YouTube</span>
-      </div>
-      <button class="scard-btn">Accéder au service →</button>
-    </div>
     <div class="scard" data-acttd="card_skybot" onclick="goService('skybot')">
       <div class="scard-icon"><img src="/logo/skybot%20tournament.png" alt="SkyBot Tournament" style="width:34px;height:34px;object-fit:contain" onerror="this.outerHTML='🏆'"></div>
       <div class="scard-name">SkyBot Tournament</div>
@@ -208,12 +199,12 @@ footer a:hover{color:#60a5fa}
       </div>
       <button class="scard-btn">Accéder au service →</button>
     </div>
-    <div class="scard" data-acttd="card_sertourn" onclick="goService('sertourn')">
-      <div class="scard-icon"><img src="/logo/tournely.png" alt="Tournely" style="width:34px;height:34px;object-fit:contain" onerror="this.outerHTML='🎮'"></div>
-      <div class="scard-name">Tournely</div>
-      <div class="scard-desc">Panel web de gestion Matcherino &amp; Supercell. Demandes, validations, suivi des équipes et gestion complète des tournois compétitifs.</div>
+    <div class="scard" data-acttd="card_skymail" onclick="goService('skymail')">
+      <div class="scard-icon">📧</div>
+      <div class="scard-name">SkyMail</div>
+      <div class="scard-desc">Webmail gratuit : créez votre adresse @skyfactory.mailk.us, envoyez et recevez vos e-mails et rangez-les dans vos dossiers.</div>
       <div class="tags">
-        <span class="tag green">Web</span><span class="tag green">Matcherino</span><span class="tag green">Gestion</span>
+        <span class="tag green">Webmail</span><span class="tag green">E-mail</span><span class="tag green">Gratuit</span>
       </div>
       <button class="scard-btn">Accéder au service →</button>
     </div>
@@ -261,7 +252,7 @@ footer a:hover{color:#60a5fa}
   </div>
   <div class="steps">
     <div class="step-c"><div class="step-n">1</div><h4>Demander l'accès</h4><p>Soumettez votre demande d'inscription. Un administrateur valide votre compte sous 24h.</p></div>
-    <div class="step-c"><div class="step-n">2</div><h4>Choisir un service</h4><p>Sélectionnez le service adapté à votre communauté : Patience Bot, SkyBot, Tournely ou Skypointy.</p></div>
+    <div class="step-c"><div class="step-n">2</div><h4>Choisir un service</h4><p>Sélectionnez le service adapté à votre besoin : Acting Studio, SkyBot, SkyMail ou Skypointy.</p></div>
     <div class="step-c"><div class="step-n">3</div><h4>Configurer</h4><p>Renseignez vos tokens, canaux et préférences depuis votre tableau de bord personnalisé.</p></div>
     <div class="step-c"><div class="step-n">4</div><h4>C'est parti !</h4><p>Vos services sont actifs. Gérez tout depuis votre espace en temps réel, 24h/24.</p></div>
   </div>
@@ -275,7 +266,7 @@ footer a:hover{color:#60a5fa}
   </div>
 </section>
 
-<footer>© 2025 SkyFactory · <a href="mailto:noahmmichelspariez@gmail.com">Contact</a> · <a href="/status.html">Statut</a> · <a href="/login.html">Connexion</a> · <a href="/service.html">Services</a> · <a href="/cgu.html">CGU</a> · <a href="/reglement.html">Règlement</a> · <a href="/remboursement.html">Remboursement</a> · <a href="/privacy.html">Confidentialité</a></footer>
+<footer>© 2025 SkyFactory · <a href="mailto:noahmmichelspariez@gmail.com">Contact</a> · <a href="/status.html">Statut</a> · <a href="/login.html">Connexion</a> · <a href="/service.html">Services</a> · <a href="/cgu.html">CGU</a> · <a href="/reglement.html">Règlement</a> · <a href="/conditions.html">Conditions d'utilisation</a> · <a href="/remboursement.html">Remboursement</a> · <a href="/privacy.html">Confidentialité</a></footer>
 <script src="/lang.js"></script>
 
 <script>
@@ -307,7 +298,7 @@ function goAccueil() {
 }
 
 function goService(s) {
-  const map = { patience: '/patience/', skybot: '/skybot/', sertourn: '/tournely/', acting: '/acting/', skweby: '/skweby.html' };
+  const map = { skybot: '/skybot/', skymail: '/mail/', acting: '/acting/', skweby: '/skweby.html' };
   window.location.href = map[s] || '/service.html';
 }
 

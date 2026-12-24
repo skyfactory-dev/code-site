@@ -16,6 +16,7 @@ Disallow: /admin.html
 Disallow: /portal.html
 Disallow: /portal/
 Disallow: /builder.html
+Disallow: /_style-test.html
 Disallow: /patience-admin.html
 Disallow: /patience/dashboard.html
 Disallow: /patience/admin.html
