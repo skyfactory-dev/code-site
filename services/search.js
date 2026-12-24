@@ -385,8 +385,6 @@ button.go:hover{filter:brightness(1.1)}
 .badge{font-size:.66rem;font-weight:800;padding:.1rem .5rem;border-radius:999px;border:1px solid rgba(96,165,250,.35);background:rgba(59,130,246,.1);color:#bfdbfe;white-space:nowrap}
 .b-acting{color:#f5d58a;background:rgba(220,160,30,.1);border-color:rgba(220,160,30,.35)}
 .b-skybot{color:#fbbf24;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
-.b-sertourn{color:#a5b4fc;background:rgba(76,110,245,.1);border-color:rgba(76,110,245,.35)}
-.b-patience{color:#c4b5fd;background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)}
 .b-skymail{color:#a5b4fc;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
 .b-skypointy{color:#c7d2fe;background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.35)}
 .res-url{font-size:.7rem;color:#64748b;word-break:break-all}

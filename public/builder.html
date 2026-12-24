@@ -508,7 +508,7 @@ async function initDefaultPage(name){
     }
   }catch{}
   currentConfig = {
-    html: `<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<title>${page?.label||name}</title>\n<style>\nbody { background: #020817; color: #e2e8f0; font-family: Inter, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Page : ${page?.label||name}</h1>\n<script src="/lang.js"></script>
+    html: `<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<title>${page?.label||name}</title>\n<style>\nbody { background: #020817; color: #e2e8f0; font-family: Inter, sans-serif; }\n</style>\n</head>\n<body>\n<h1>Page : ${page?.label||name}</h1>\n<script src="/lang.js"><\/script>
 </body>\n</html>`,
     css:'', title: page?.label||name, description:'', bg:'#020817', textColor:'#e2e8f0', accent:'#3b82f6', font:'Inter', sections:[]
   };
@@ -616,9 +616,7 @@ function buildPageContent(){
 <\/script>` : '';
   if(cfg.html && cfg.html.includes('<!DOCTYPE')) {
     if(!staticMode) return cfg.html;
-    return cfg.html.replace('<script src="/lang.js"></script>
-</body>', staticScript+'<script src="/lang.js"></script>
-</body>');
+    return cfg.html.replace('<script src="/lang.js"><\/script>\n</body>', staticScript+'<script src="/lang.js"><\/script>\n</body>');
   }
   const sections = (cfg.sections||[]).map(s=>s.html||'').join('\n');
   const fontImport = cfg.font && cfg.font !== 'Inter' ? `@import url('https://fonts.googleapis.com/css2?family=${cfg.font}:wght@400;600;700;900&display=swap');` : '';
@@ -639,7 +637,7 @@ ${cfg.css||''}
 <body>
 ${sections}
 ${staticScript}
-<script src="/lang.js"></script>
+<script src="/lang.js"><\/script>
 </body>
 </html>`;
 }
