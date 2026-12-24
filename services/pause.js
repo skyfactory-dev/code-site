@@ -115,6 +115,8 @@ function pagePause(infos) {
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <title>Skyfactory — pause</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}

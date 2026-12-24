@@ -6973,6 +6973,9 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="48x48" href="/acting/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/acting/icon-192.png">
+<link rel="apple-touch-icon" href="/acting/icon-192.png">
 <title>Films disponibles — Acting Studio | SkyFactory</title>
 <meta name="description" content="Découvrez les films et projets publics créés avec Acting Studio, la plateforme de création cinématographique de SkyFactory.">
 <meta name="robots" content="index, follow, max-image-preview:large">

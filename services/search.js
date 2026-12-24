@@ -319,6 +319,9 @@ function renderPage(q, cat, opts) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/favicon-192.png">
 <title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "Recherche — Moteur de recherche SkyFactory"}</title>
 <meta name="description" content="Moteur de recherche interne SkyFactory : trouvez une page, un service, un film ou une aide (SkyBot Tournament, Tournely, Patience Bot, Skypointy, Acting Studio).">
 <meta name="robots" content="${query ? "noindex, follow" : "index, follow, max-image-preview:large"}">
