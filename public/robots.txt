@@ -20,5 +20,8 @@ Disallow: /sertourn/panel-organisateur.html
 Disallow: /acting/dashboard.html
 Disallow: /acting/panel.html
 Disallow: /acting/offline.html
+# Services pas encore publics (redirigés vers « Bientôt disponible »).
+Disallow: /sertourn/
+Disallow: /patience/
 
 Sitemap: https://skyfactory.apps.bot-hosting.cloud/sitemap.xml

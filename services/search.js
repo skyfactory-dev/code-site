@@ -30,7 +30,10 @@ const SERVICES = {
   skypointy: { label: "Skypointy", icon: "🪙", desc: "Sondages rémunérés et récompenses en points virtuels." },
   skyfactory: { label: "SkyFactory", icon: "✨", desc: "Accueil, statut, pages légales et informations du site." },
 };
-const SERVICE_ORDER = ["acting", "skybot", "sertourn", "patience", "skymail", "skypointy", "skyfactory"];
+// Tournely (sertourn) et Patience Bot (patience) ne sont pas encore publics :
+// exclus du moteur de recherche et des filtres.
+const HIDDEN_SERVICES = new Set(["sertourn", "patience"]);
+const SERVICE_ORDER = ["acting", "skybot", "skymail", "skypointy", "skyfactory"];
 
 // Pages qui ne viennent pas d'un fichier de public/ (routes dynamiques).
 const SPECIAL_PAGES = [
@@ -176,12 +179,14 @@ function buildDocs(getProjects, force) {
   const docs = [];
   for (const f of walkHtml(PUBLIC_DIR, []).sort()) {
     const d = readDoc(f, dis);
-    if (d) docs.push(d);
+    if (d && !HIDDEN_SERVICES.has(d.service)) docs.push(d);
   }
   for (const sp of SPECIAL_PAGES) {
-    if (!isBlocked(sp.url, dis)) docs.push(Object.assign({}, sp));
+    if (!isBlocked(sp.url, dis) && !HIDDEN_SERVICES.has(sp.service)) docs.push(Object.assign({}, sp));
   }
-  for (const fd of filmDocs(getProjects)) docs.push(fd);
+  for (const fd of filmDocs(getProjects)) {
+    if (!HIDDEN_SERVICES.has(fd.service)) docs.push(fd);
+  }
   cache = { at: now, docs };
   return docs;
 }
@@ -237,7 +242,9 @@ function search(q, opts) {
   if (!terms.length) return [];
   const docs = buildDocs(o.getProjects);
   const phrase = norm(query);
-  const cat = o.cat && SERVICES[o.cat] ? o.cat : "";
+  const rawCat = String(o.cat || "");
+  if (rawCat === "__hidden__" || HIDDEN_SERVICES.has(rawCat)) return [];
+  const cat = rawCat && SERVICES[rawCat] ? rawCat : "";
   const scored = [];
   for (const doc of docs) {
     if (cat && doc.service !== cat) continue;
@@ -323,7 +330,7 @@ function renderPage(q, cat, opts) {
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/favicon-192.png">
 <title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "Recherche — Moteur de recherche SkyFactory"}</title>
-<meta name="description" content="Moteur de recherche interne SkyFactory : trouvez une page, un service, un film ou une aide (SkyBot Tournament, Tournely, Patience Bot, Skypointy, Acting Studio).">
+<meta name="description" content="Moteur de recherche interne SkyFactory : trouvez une page, un service, un film ou une aide (SkyBot Tournament, SkyMail, Skypointy, Acting Studio).">
 <meta name="robots" content="${query ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 <link rel="canonical" href="${BASE_URL}/service.html">
 <meta property="og:type" content="website">
@@ -458,17 +465,20 @@ footer a{color:#94a3b8}
 
 function initSearch(app, opts) {
   const getProjects = opts && typeof opts.getActingProjects === "function" ? opts.getActingProjects : () => [];
+  const cleanCat = (raw) => {
+    const c = String(raw || "");
+    if (HIDDEN_SERVICES.has(c)) return "__hidden__";
+    return Object.prototype.hasOwnProperty.call(SERVICES, c) ? c : "";
+  };
   app.get("/service.html", (req, res) => {
     const q = String(req.query.q || "").trim().slice(0, 100);
-    const catRaw = String(req.query.cat || "");
-    const cat = Object.prototype.hasOwnProperty.call(SERVICES, catRaw) ? catRaw : "";
+    const cat = cleanCat(req.query.cat);
     if (q) res.setHeader("X-Robots-Tag", "noindex, follow");
-    res.status(200).type("html").send(renderPage(q, cat, { getProjects }));
+    res.status(200).type("html").send(renderPage(q, cat === "__hidden__" ? "" : cat, { getProjects }));
   });
   app.get("/api/search", (req, res) => {
     const q = String(req.query.q || "").trim().slice(0, 100);
-    const catRaw = String(req.query.cat || "");
-    const cat = Object.prototype.hasOwnProperty.call(SERVICES, catRaw) ? catRaw : "";
+    const cat = cleanCat(req.query.cat);
     try {
       const results = search(q, { cat, limit: req.query.limit, getProjects });
       res.json({ success: true, q, count: results.length, results });

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/favicon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Bientôt disponible — SkyFactory</title>
+<meta name="theme-color" content="#020817">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh;background:radial-gradient(900px 480px at 50% -10%,rgba(59,130,246,.16),transparent 60%),#020817;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.4rem;text-align:center;line-height:1.6}
+.card{max-width:520px;width:100%;padding:2.4rem 1.6rem;border:1px solid rgba(96,165,250,.22);border-radius:22px;background:rgba(15,23,42,.62);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.ic{width:92px;height:92px;margin:0 auto 1.1rem;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:3rem;line-height:1;background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 12px 34px rgba(59,130,246,.28)}
+.tag{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.35);border-radius:999px;padding:.28rem .8rem;margin-bottom:.9rem}
+h1{font-size:clamp(1.5rem,4.6vw,2.1rem);font-weight:900;margin-bottom:.5rem;background:linear-gradient(135deg,#e2e8f0,#60a5fa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+p{color:#94a3b8;font-size:.94rem;margin-bottom:1.4rem}
+.btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+a.btn{display:inline-block;padding:.78rem 1.25rem;border-radius:12px;font-weight:800;font-size:.86rem;text-decoration:none}
+a.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+a.ghost{border:1px solid rgba(96,165,250,.35);color:#93c5fd;background:rgba(59,130,246,.08)}
+.brand{margin-top:1.6rem;font-size:.8rem;color:#64748b}
+.brand a{color:#94a3b8;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="ic" id="cs-ic">🚧</div>
+  <div class="tag">Bientôt disponible</div>
+  <h1 id="cs-title">Ce service arrive bientôt</h1>
+  <p id="cs-text">Ce service de SkyFactory n'est pas encore ouvert au public. Reviens vite, il sera disponible prochainement.</p>
+  <div class="btns">
+    <a class="btn primary" href="/">Retour à l'accueil</a>
+    <a class="btn ghost" href="/service.html">Voir les services disponibles</a>
+  </div>
+  <div class="brand">🏆 <a href="/">SkyFactory</a></div>
+</main>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var key = (params.get('s') || '').toLowerCase();
+  var services = {
+    tournely: { name: 'Tournely', icon: '🧩', text: "Tournely (gestion de tournois Matcherino) n'est pas encore ouvert au public. Reviens vite, l'extension et le panel arrivent prochainement." },
+    patience: { name: 'Patience Bot', icon: '🤖', text: "Patience Bot (Discord, Twitch, TikTok) n'est pas encore ouvert au public. Reviens vite, le bot arrive prochainement." }
+  };
+  var s = services[key];
+  if (!s) return;
+  document.getElementById('cs-ic').textContent = s.icon;
+  document.getElementById('cs-title').textContent = s.name + ' arrive bientôt';
+  document.getElementById('cs-text').textContent = s.text;
+  document.title = s.name + ' — Bientôt disponible | SkyFactory';
+})();
+</script>
+</body>
+</html>

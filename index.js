@@ -69,7 +69,8 @@ app.use((req, res, next) => {
     pathname.startsWith("/sertourn/panel-organisateur") ||
     pathname.startsWith("/acting/dashboard") ||
     pathname.startsWith("/acting/panel") ||
-    pathname === "/acting/offline.html";
+    pathname === "/acting/offline.html" ||
+    pathname === "/coming-soon.html";
   if (privatePath) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   next();
 });
@@ -86,6 +87,17 @@ app.get('/', (req, res) => {
 // L'ancienne URL /services.html (404 dans Search Console) redirige vers le moteur.
 app.get('/services.html', (req, res) => res.redirect(301, '/service.html'));
 require('./services/search').initSearch(app, { getActingProjects: () => actingDB.actingProjects || [] });
+// Tournely et Patience Bot ne sont pas encore publics : leurs pages publiques
+// redirigent vers la page « Bientôt disponible » (les accès équipe/login/dashboard
+// restent fonctionnels).
+app.get(
+  ["/sertourn", "/sertourn/", "/sertourn/index.html", "/sertourn/extension.html", "/sertourn/payment.html"],
+  (req, res) => res.redirect(302, "/coming-soon.html?s=tournely")
+);
+app.get(
+  ["/patience", "/patience/", "/patience/index.html"],
+  (req, res) => res.redirect(302, "/coming-soon.html?s=patience")
+);
 // Canonicalisation : une seule URL par page (évite les doublons dans Google).
 // /acting → /acting/ · /acting/index.html → /acting/ · /index.html → /
 app.use((req, res, next) => {
