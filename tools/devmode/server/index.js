@@ -67,27 +67,24 @@ app.options("*", cors());
 // Public marketing pages keep the default index/follow behavior.
 app.use((req, res, next) => {
   const pathname = req.path;
+  // Les pages de connexion (/login.html et /<service>/login.html) restent indexables.
   const privatePath =
     pathname.startsWith("/api/") ||
     pathname === "/admin.html" ||
     pathname === "/portal.html" ||
     pathname.startsWith("/portal/") ||
     pathname === "/dashboard.html" ||
-    pathname === "/login.html" ||
     pathname === "/builder.html" ||
     pathname === "/auto-login.html" ||
     pathname === "/choose-service.html" ||
     pathname === "/patience-admin.html" ||
-    pathname.startsWith("/patience/login") ||
     pathname.startsWith("/patience/dashboard") ||
     pathname.startsWith("/patience/admin") ||
-    pathname.startsWith("/skybot/login") ||
     pathname.startsWith("/skybot/dashboard") ||
     pathname.startsWith("/skybot/admin") ||
-    pathname.startsWith("/sertourn/login") ||
     pathname.startsWith("/sertourn/dashboard") ||
     pathname.startsWith("/sertourn/admin") ||
-    pathname.startsWith("/acting/login") ||
+    pathname.startsWith("/sertourn/panel-organisateur") ||
     pathname.startsWith("/acting/dashboard") ||
     pathname.startsWith("/acting/panel") ||
     pathname === "/acting/offline.html";
@@ -133,6 +130,18 @@ app.get('/', (req, res) => {
 // (les liens existants vers /service.html continuent de fonctionner).
 app.get('/service.html', (req, res) => {
   res.redirect(301, '/');
+});
+// Canonicalisation : une seule URL par page (évite les doublons dans Google).
+// /acting → /acting/ · /acting/index.html → /acting/ · /index.html → /
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const p = req.path;
+  if (p === "/index.html") return res.redirect(301, "/");
+  for (const d of ["/acting", "/skybot", "/sertourn", "/patience", "/skypointy"]) {
+    if (p === d) return res.redirect(301, d + "/");
+    if (p === d + "/index.html") return res.redirect(301, d + "/");
+  }
+  next();
 });
 app.use(express.static("public"));
 // Barre devmode : CSS/JS servis depuis devmode/public (chemin Windows-safe)
@@ -7105,6 +7114,113 @@ app.get("/acting", (req, res) => {
 });
 app.get("/acting/", (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'public/acting/index.html'));
+});
+
+// ══════════════════════════════════════════════════════
+//  ACTING — PAGE PUBLIQUE « FILMS DISPONIBLES »
+//  Seuls les projets rendus publics par leur réalisateur (visibility === "public")
+//  sont affichés. Page rendue côté serveur pour être lisible par Google.
+// ══════════════════════════════════════════════════════
+const ACTING_FILM_STATUS_LABEL = { development: "En développement", preproduction: "Pré-production", production: "En tournage", filming: "En tournage", postproduction: "En post-production", "post-production": "En post-production", finished: "Terminé", terminé: "Terminé" };
+function _escPub(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+app.get(["/acting/films", "/acting/films.html"], (req, res) => {
+  const BASE = "https://skyfactory.apps.bot-hosting.cloud";
+  const films = (actingDB.actingProjects || []).filter((p) => p && p.visibility === "public");
+  const cards = films.map((p) => {
+    const id = _escPub(p.id);
+    const genre = p.genre ? _escPub(p.genre) : "Film";
+    const statut = ACTING_FILM_STATUS_LABEL[p.status] || _escPub(p.status || "En développement");
+    const synopsis = _escPub(String(p.synopsis || "").slice(0, 240));
+    const realisateur = p.directorName ? `<span>Réalisation : ${_escPub(p.directorName)}</span>` : "";
+    const cast = Array.isArray(p.actors) ? p.actors.length : Array.isArray(p.cast) ? p.cast.length : 0;
+    return `<article class="film" id="film-${id}">
+      <div class="film-thumb">🎬</div>
+      <div class="film-body">
+        <h2>${_escPub(p.title || "Film sans titre")}</h2>
+        <div class="film-meta"><span>${genre}</span><span class="badge">${statut}</span>${realisateur}${cast ? `<span>${cast} acteur(s)</span>` : ""}</div>
+        ${synopsis ? `<p>${synopsis}</p>` : ""}
+      </div>
+    </article>`;
+  }).join("\n");
+  const contenu = films.length
+    ? `<div class="films">${cards}</div>`
+    : `<div class="vide"><div style="font-size:2.4rem">🎬</div><h2>Aucun film public pour le moment</h2><p>Créez votre film sur Acting Studio et rendez-le public pour qu'il apparaisse ici.</p></div>`;
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Films disponibles — Acting Studio", url: BASE + "/acting/films", inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, mainEntity: { "@type": "ItemList", numberOfItems: films.length, itemListElement: films.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: String(p.title || "Film"), url: BASE + "/acting/films#film-" + p.id })) } }).replace(/</g, "\\u003c");
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Films disponibles — Acting Studio | SkyFactory</title>
+<meta name="description" content="Découvrez les films et projets publics créés avec Acting Studio, la plateforme de création cinématographique de SkyFactory.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="${BASE}/acting/films">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="SkyFactory">
+<meta property="og:title" content="Films disponibles — Acting Studio | SkyFactory">
+<meta property="og:description" content="Découvrez les films et projets publics créés avec Acting Studio.">
+<meta property="og:url" content="${BASE}/acting/films">
+<meta property="og:image" content="${BASE}/acting/icon-512.png">
+<meta property="og:image:alt" content="Acting Studio — SkyFactory">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${BASE}/acting/icon-512.png">
+<meta name="theme-color" content="#06030a">
+<script type="application/ld+json">${jsonLd}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#06030a;color:#e2e8f0;min-height:100vh;line-height:1.6}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.4rem;background:rgba(6,3,10,.92);border-bottom:1px solid rgba(220,160,30,.2);backdrop-filter:blur(14px)}
+.top a{color:#e2e8f0;text-decoration:none;font-weight:800}
+.top .links{display:flex;gap:.6rem;flex-wrap:wrap}
+.top .links a{font-size:.82rem;font-weight:600;padding:.42rem .85rem;border-radius:9px;border:1px solid rgba(220,160,30,.35);background:rgba(220,160,30,.08);color:#f5d58a}
+.wrap{max-width:920px;margin:0 auto;padding:2rem 1.2rem 3rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900;background:linear-gradient(135deg,#f5d58a,#dca01e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.4rem}
+.lead{color:#94a3b8;font-size:.95rem;margin-bottom:1.6rem}
+.films{display:grid;gap:1rem}
+.film{display:flex;gap:1rem;align-items:flex-start;padding:1.1rem;border:1px solid rgba(220,160,30,.18);border-radius:16px;background:rgba(255,255,255,.03)}
+.film-thumb{flex:0 0 auto;width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.25)}
+.film h2{font-size:1.08rem;margin-bottom:.3rem}
+.film-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.76rem;color:#94a3b8;margin-bottom:.4rem}
+.badge{padding:.12rem .55rem;border-radius:999px;border:1px solid rgba(220,160,30,.35);color:#f5d58a;font-weight:700}
+.film p{color:#94a3b8;font-size:.88rem}
+.vide{text-align:center;padding:3rem 1rem;border:1px dashed rgba(220,160,30,.25);border-radius:16px}
+.vide h2{font-size:1.15rem;margin:.6rem 0 .4rem}
+.vide p{color:#94a3b8;font-size:.9rem}
+.cta{margin-top:2rem;display:flex;gap:.7rem;flex-wrap:wrap}
+.cta a{display:inline-block;padding:.75rem 1.3rem;border-radius:11px;font-weight:700;font-size:.9rem;text-decoration:none}
+.cta .or{background:linear-gradient(135deg,#b8841a,#dca01e);color:#1a1206}
+.cta .gh{border:1px solid rgba(220,160,30,.35);color:#f5d58a;background:rgba(220,160,30,.06)}
+footer{margin-top:2.5rem;text-align:center;color:#64748b;font-size:.78rem}
+footer a{color:#94a3b8}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/acting/">🎬 Acting Studio <span style="font-weight:500;font-size:.75rem;color:#94a3b8">· SkyFactory</span></a>
+  <nav class="links" aria-label="Accès rapide">
+    <a href="/acting/#features">Découvrir</a>
+    <a href="/acting/films">Films disponibles</a>
+    <a href="/acting/login.html">Connexion</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Films disponibles</h1>
+  <p class="lead">Les films et projets publics créés sur Acting Studio${films.length ? ` (${films.length})` : ""}.</p>
+  ${contenu}
+  <div class="cta">
+    <a class="or" href="/acting/login.html">Créer mon film</a>
+    <a class="gh" href="/acting/#features">Découvrir Acting Studio</a>
+    <a class="gh" href="/acting/download.html">Télécharger l'app Android</a>
+  </div>
+  <footer>Acting Studio · <a href="/">SkyFactory</a> · <a href="/acting/">Accueil Acting Studio</a> · <a href="/acting/login.html">Connexion</a></footer>
+</main>
+</body>
+</html>`;
+  res.status(200).type("html").send(html);
 });
 
 // ══════════════════════════════════════════════════════
