@@ -83,14 +83,14 @@ app.use(sitePause.middleware);
 // Page d'accueil du site (http://localhost:3000). Le navigateur Chromium
 // Playwright reste accessible via /skweby-pw.html et les routes /pw/*.
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'page', 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 // service.html unifié avec la page d'accueil : redirige vers /
 // (les liens existants vers /service.html continuent de fonctionner).
 app.get('/service.html', (req, res) => {
   res.redirect(301, '/');
 });
-app.use(express.static("page"));
+app.use(express.static("public"));
 
 // Skweby PW — Chromium/Playwright (routes /pw/* : état, onglets, navigation,
 // captures, clics, DOM, CSS, JS, console, réseau). Aucun proxy : Chromium
@@ -113,7 +113,7 @@ app.get('/logo/:name(*)', (req, res) => {
     res.status(404).end();
   }
 });
-console.log("[Server] 📁 Dossier statique : page/");
+console.log("[Server] 📁 Dossier statique : public/");
 
 // Route de santé : réponse immédiate, sans base de données ni authentification.
 // Sert aux pings des hébergeurs et aux vérifications de disponibilité.
@@ -129,8 +129,11 @@ function portValide(v) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 const PORT = portValide(process.env.PORT) || portValide(process.env.SERVER_PORT) || 3000;
-const DB_PATH = "database.json";
-const ACTING_DB_PATH = "acting-database.json";
+// Toutes les bases JSON et fichiers d'état vivent dans data/.
+const DATA_DIR = path.join(__dirname, "data");
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+const DB_PATH = path.join(DATA_DIR, "database.json");
+const ACTING_DB_PATH = path.join(DATA_DIR, "acting-database.json");
 const PERSISTENT_STORE_TABLE = "app_json_store";
 // Table Turso dédiée à Acting : la clé « acting » de app_json_store restait
 // périmée (utilisateurs/acteurs absents au chargement). Acting lit et écrit
@@ -492,7 +495,7 @@ function saveActingDB() {
 // ══════════════════════════════════════════════════════
 //  TOURNAMENT MANAGER (Matcherino Extension) DB
 // ══════════════════════════════════════════════════════
-const TOURN_DB_PATH = "tourn-database.json";
+const TOURN_DB_PATH = path.join(DATA_DIR, "tourn-database.json");
 let tournDB = { users: [], requests: [], tournaments: [], actionLogs: [], settings: {}, matcherinoEvents: [], tournamentRequests: [], discordRequests: [], discordServers: [], tournamentSettings: [], bracketEvents: [], discordMessages: [], payments: [], acceptedUsers: [], tickets: [], announcements: [] };
 
 function loadTournDB() {
@@ -634,7 +637,7 @@ function deleteUserFile(userId) {
 // ── Comptes bannis : suppression définitive de la base ──
 // Un compte banni ne doit plus exister dans la DB. Avant suppression, on conserve
 // une trace HORS base (banned-archive.json) pour investigation — sans le mot de passe.
-const BANNED_ARCHIVE_PATH = path.join(__dirname, "banned-archive.json");
+const BANNED_ARCHIVE_PATH = path.join(DATA_DIR, "banned-archive.json");
 // Rempli plus bas par initSkypointy() : permet de purger l'état Skypointy d'un compte supprimé.
 let skypointyApi = null;
 function archiveRemovedAccount(user) {
@@ -785,7 +788,7 @@ persistenceReadyPromise = initializePersistentStorage().catch((e) => {
   const { GITHUB_USER, GITHUB_TOKEN } = process.env;
   if (GITHUB_USER && GITHUB_TOKEN) {
     const { spawn } = require("child_process");
-    const gp = spawn("node", ["gitpush.js"], { stdio: "inherit" });
+    const gp = spawn("node", ["scripts/gitpush.js"], { stdio: "inherit" });
     gp.on("error", (e) => console.warn("[GitPush] ⚠️ Erreur:", e.message));
     gp.on("exit", (code) => { if (code !== 0) console.warn("[GitPush] process terminé (code", code + ")"); });
     console.log("[GitPush] ✅ Backup automatique démarré (toutes les 5 min)");
@@ -900,11 +903,11 @@ const PRIVILEGED_CODE_ROLES = roles.PRIVILEGED_CODE_ROLES;
 const VERIFY_POLICY_KEYS = ["portal", "patience", "skybot", "sertourn"];
 const VERIFY_POLICY_VALUES = ["off", "auto", "forced"];
 
-// ── MODE DÉVELOPPEMENT (devmode.json) ──
-// Fichier à la racine : { "devmode": "yes" } → le code de vérification est renvoyé
+// ── MODE DÉVELOPPEMENT (data/devmode.json) ──
+// Fichier data/devmode.json : { "devmode": "yes" } → le code de vérification est renvoyé
 // dans la réponse de login (devCode) et affiché sur la page, même si l'email n'est
 // pas délivrable. { "devmode": "no" } → code par email uniquement.
-const DEV_MODE_FILE = "devmode.json";
+const DEV_MODE_FILE = path.join(DATA_DIR, "devmode.json");
 function isDevMode() {
   try {
     const j = JSON.parse(fs.readFileSync(DEV_MODE_FILE, "utf8"));
@@ -2362,7 +2365,7 @@ app.get("/api/logs", requireModerator, (req, res) => res.json(serverLogs));
 // ══════════════════════════════════════════════════════
 //  ACTTD — Système de statuts (active|lock|soon|maintenance)
 // ══════════════════════════════════════════════════════
-const ACTTD_FILE = path.join(__dirname, "acttd", "status.json");
+const ACTTD_FILE = path.join(DATA_DIR, "acttd", "status.json");
 
 // Catalogue partagé (services/acttd.js) : il définit la liste des services
 // verrouillables, les statuts valides et les boutons individuels.
@@ -2386,7 +2389,7 @@ function loadActtd() {
   }
 }
 function saveActtd(data) {
-  fs.mkdirSync(path.join(__dirname, "acttd"), { recursive: true });
+  fs.mkdirSync(path.join(DATA_DIR, "acttd"), { recursive: true });
   fs.writeFileSync(ACTTD_FILE, JSON.stringify(data, null, 2));
 }
 
@@ -2479,7 +2482,7 @@ app.delete("/api/acttd", requireSuperAdmin, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  INCIDENTS — Historique des incidents/maintenances
 // ══════════════════════════════════════════════════════
-const INCIDENTS_FILE = path.join(__dirname, "incidents", "incidents.json");
+const INCIDENTS_FILE = path.join(DATA_DIR, "incidents", "incidents.json");
 
 function loadIncidents() {
   try {
@@ -2489,7 +2492,7 @@ function loadIncidents() {
   }
 }
 function saveIncidents(data) {
-  fs.mkdirSync(path.join(__dirname, "incidents"), { recursive: true });
+  fs.mkdirSync(path.join(DATA_DIR, "incidents"), { recursive: true });
   fs.writeFileSync(INCIDENTS_FILE, JSON.stringify(data, null, 2));
 }
 
@@ -2633,7 +2636,7 @@ app.put("/api/admin/user/:id/role", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  T012 — GESTION DES SERVICES PAR PERSONNEL
 // ══════════════════════════════════════════════════════
-const STAFF_FILE = path.join(__dirname, "services-staff.json");
+const STAFF_FILE = path.join(DATA_DIR, "services-staff.json");
 function readStaff() {
   try {
     return JSON.parse(fs.readFileSync(STAFF_FILE, "utf8"));
@@ -2681,8 +2684,8 @@ const VALID_SECTIONS = ["logs", "support", "acceptations"];
 app.get("/portal/:service/:section", (req, res) => {
   const { service, section } = req.params;
   if (!VALID_SERVICES.includes(service) || !VALID_SECTIONS.includes(section))
-    return res.status(404).sendFile(path.resolve("page", "service.html"));
-  res.sendFile(path.resolve("page", "portal", "panel.html"));
+    return res.status(404).sendFile(path.resolve("public", "service.html"));
+  res.sendFile(path.resolve("public", "portal", "panel.html"));
 });
 
 // ══════════════════════════════════════════════════════
@@ -2774,7 +2777,7 @@ app.get("/api/sso/status", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 
 // Fichier de sauvegarde dédié — indépendant de database.json
-const BA_BACKUP_PATH = "botaccess.json";
+const BA_BACKUP_PATH = path.join(DATA_DIR, "botaccess.json");
 
 function saveBotAccessBackup() {
   try {
@@ -4121,7 +4124,7 @@ app.get("/api/admin/db-snapshot", requireSuperAdmin, (req, res) => {
 //  T014 — BUILDER — API SAUVEGARDE / HISTORIQUE
 // ══════════════════════════════════════════════════════
 
-const BUILDER_DIR = path.join(__dirname, "builder-data");
+const BUILDER_DIR = path.join(DATA_DIR, "builder-data");
 if (!fs.existsSync(BUILDER_DIR)) fs.mkdirSync(BUILDER_DIR, { recursive: true });
 
 function getBuilderFile(name) {
@@ -4262,7 +4265,7 @@ app.post("/api/builder/page/:name/publish", requireSuperAdmin, (req, res) => {
       .status(400)
       .json({ success: false, message: "Page vide ou inexistante" });
 
-  const targetPath = path.join(__dirname, "page", `${name}.html`);
+  const targetPath = path.join(__dirname, "public", `${name}.html`);
   const { html } = data.config;
   if (!html)
     return res
@@ -4708,7 +4711,7 @@ persistenceReadyPromise.then(() => {
   console.log("╚══════════════════════════════════════════════════════╝");
   console.log("");
   console.log(`  📡 Port        : ${PORT}`);
-  console.log(`  📁 Static dir  : page/`);
+  console.log(`  📁 Static dir  : public/`);
   console.log(`  📧 Email       : ${GMAIL_USER}`);
   console.log(
     `  👥 Users       : ${db.users.length}  |  📋 Requêtes : ${db.requests.length}  |  📢 Appels : ${db.appeals.length}`,
@@ -4740,7 +4743,7 @@ persistenceReadyPromise.then(() => {
   console.log(`  │  🏠  Accueil         → ${base}/sertourn/`);
   console.log(`  │  🔐  Admin Login     → ${base}/sertourn/login.html`);
   console.log(`  │  📊  Admin Panel     → ${base}/sertourn/dashboard.html`);
-  console.log(`  │  🧩  Extension       → cht/ (Firefox/Chrome)`);
+  console.log(`  │  🧩  Extension       → tools/extension-matcherino/ (Firefox/Chrome)`);
   console.log(`  │  🔌  API             → ${base}/api/tourn/`);
   console.log("  ├──────────────────────────────────────────────────┤");
   console.log("  │  🏛️   TOURNADMIN (portail principal)              │");
@@ -5515,7 +5518,7 @@ app.delete("/api/acting/projects/:id", requireActingAuth, (req, res) => {
 });
 
 // ── Upload thumbnail image ──
-const actingUploadDir = path.join(__dirname, 'page', 'acting', 'uploads');
+const actingUploadDir = path.join(__dirname, 'public', 'acting', 'uploads');
 if (!fs.existsSync(actingUploadDir)) fs.mkdirSync(actingUploadDir, { recursive: true });
 const multerActing = require('multer')({
   dest: actingUploadDir,
@@ -5844,7 +5847,7 @@ app.post("/api/admin/gitpush", requireAuth, (req, res) => {
     return res.status(400).json({ success: false, message: "GITHUB_USER/GITHUB_TOKEN manquants" });
   try {
     const { spawn } = require("child_process");
-    const gp = spawn("node", ["gitpush.js"], { stdio: "inherit", detached: true });
+    const gp = spawn("node", ["scripts/gitpush.js"], { stdio: "inherit", detached: true });
     gp.unref();
     res.json({ success: true, message: "Git push lancé en arrière-plan" });
   } catch (e) {
@@ -6590,7 +6593,7 @@ function purgeBannedAccounts() {
 // l'onglet Contributeur et vérifie la session). Le <id> peut être un code
 // CTR-XXXXXX, un userId, ou « me » (utilisateur connecté).
 app.get("/skypointy/ctr/:id", (req, res) => {
-  res.sendFile(path.join(__dirname, "page", "skypointy", "index.html"));
+  res.sendFile(path.join(__dirname, "public", "skypointy", "index.html"));
 });
 
 // ══════════════════════════════════════════════════════
@@ -6628,7 +6631,7 @@ skyMailApi = require("./services/skymail/indexSkyMail").initSkyMail(app, {
 
 // Sert panel.html pour les URLs /acting/panel/:slug
 app.get("/acting/panel/:slug", (req, res) => {
-  res.sendFile(path.join(__dirname, 'page/acting/panel.html'));
+  res.sendFile(path.join(__dirname, 'public/acting/panel.html'));
 });
 
 // Lookup par slug
@@ -6918,10 +6921,10 @@ app.post("/api/acting/notifications/read-all", requireActingAuth, (req, res) => 
 //  ACTING — LANDING PAGE
 // ══════════════════════════════════════════════════════
 app.get("/acting", (req, res) => {
-  res.sendFile(path.join(__dirname, 'page/acting/index.html'));
+  res.sendFile(path.join(__dirname, 'public/acting/index.html'));
 });
 app.get("/acting/", (req, res) => {
-  res.sendFile(path.join(__dirname, 'page/acting/index.html'));
+  res.sendFile(path.join(__dirname, 'public/acting/index.html'));
 });
 
 // ══════════════════════════════════════════════════════
@@ -6933,7 +6936,7 @@ app.get("/acting/", (req, res) => {
 // réécrit page/ et les fichiers vidéo disparaissaient, donc les vidéos « ne
 // marchaient plus » après quelques temps. storage/ n'est pas suivi par git.
 const actingVideoDir = path.join(__dirname, 'storage', 'acting-videos');
-const legacyActingVideoDir = path.join(__dirname, 'page', 'acting', 'videos');
+const legacyActingVideoDir = path.join(__dirname, 'public', 'acting', 'videos');
 // Stockage cloud B2 (bucket actingvod1) : les vidéos n'occupent plus le disque.
 const actingB2 = require('./services/acting/b2');
 if (!fs.existsSync(actingVideoDir)) fs.mkdirSync(actingVideoDir, { recursive: true });
@@ -7175,7 +7178,7 @@ app.get("/api/acting/projects/:id/live/debug", requireActingAuth, (req, res) => 
         broadcasters: Object.keys(room.broadcasters || {}),
         viewers: Object.keys(room.viewers || {}).length
       },
-      storage: { directory: "page/acting/videos", writable: storageWritable }
+      storage: { directory: "public/acting/videos", writable: storageWritable }
     }
   });
 });

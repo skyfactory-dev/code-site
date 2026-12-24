@@ -65,7 +65,7 @@ function splitRawSections(buffer) {
 }
 
 (async () => {
-  const apkPath = path.join('downloads', 'acting-android.apk');
+  const apkPath = path.join(path.resolve(__dirname, '..', '..'), 'downloads', 'acting-android.apk');
   if (!fs.existsSync(apkPath)) {
     console.error('APK not found:', apkPath);
     process.exit(1);

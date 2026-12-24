@@ -10,8 +10,8 @@
 //    node scripts/turso-admin.js purge <key> --yes        → SUPPRIME une clé (confirmation obligatoire)
 //
 //  Clés par défaut dérivées du nom de fichier :
-//    database.json → main · acting-database.json → acting · tourn-database.json → tournament
-//    skypointy-database.json → skypointy · mail-database.json → mail
+//    data/database.json → main · data/acting-database.json → acting · data/tourn-database.json → tournament
+//    data/skypointy-database.json → skypointy · data/mail-database.json → mail
 //
 //  ⚠️ Le serveur en cours garde sa copie en mémoire : une modification directe de
 //  Turso ne sera vue par le serveur qu'après redémarrage, et une écriture serveur

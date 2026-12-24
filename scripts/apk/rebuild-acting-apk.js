@@ -102,11 +102,11 @@ function createDetachedSignature(sfBytes, p12, password) {
 }
 
 async function rebuildApk() {
-  const root = process.cwd();
+  const root = path.resolve(__dirname, '..', '..');
   const downloads = path.join(root, 'downloads');
   const apkPath = path.join(downloads, 'acting-android.apk');
   const keystorePath = path.join(downloads, 'acting-release.jks');
-  const assetDir = path.join(root, 'page', 'acting');
+  const assetDir = path.join(root, 'public', 'acting');
   const outputPath = path.join(downloads, 'acting-android-rebuilt.apk');
 
   if (!fs.existsSync(apkPath)) throw new Error(`APK not found: ${apkPath}`);

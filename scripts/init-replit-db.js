@@ -2,10 +2,10 @@
 //
 // Table : app_json_store (storage_key text PRIMARY KEY, data jsonb, updated_at timestamptz)
 // Contenu attendu (une ligne par base JSON) :
-//   database.json              → storage key "main"        → data → updated_at
-//   acting-database.json       → storage key "acting"      → data → updated_at
-//   tourn-database.json        → storage key "tournament"  → data → updated_at
-//   skypointy-database.json    → storage key "skypointy"   → data → updated_at
+//   data/database.json              → storage key "main"        → data → updated_at
+//   data/acting-database.json       → storage key "acting"      → data → updated_at
+//   data/tourn-database.json        → storage key "tournament"  → data → updated_at
+//   data/skypointy-database.json    → storage key "skypointy"   → data → updated_at
 //
 // Usage :
 //   npm run replit-db            (lit DATABASE_URL depuis l'environnement ou .env)
@@ -20,10 +20,10 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const STORES = [
-  { file: "database.json", key: "main" },
-  { file: "acting-database.json", key: "acting" },
-  { file: "tourn-database.json", key: "tournament" },
-  { file: path.join("services", "skypointy", "skypointy-database.json"), key: "skypointy" },
+  { file: path.join("data", "database.json"), key: "main" },
+  { file: path.join("data", "acting-database.json"), key: "acting" },
+  { file: path.join("data", "tourn-database.json"), key: "tournament" },
+  { file: path.join("data", "skypointy-database.json"), key: "skypointy" },
 ];
 
 async function main() {

@@ -20,8 +20,9 @@ const { startSmtpServer } = require("./smtp-server");
 const { deliverViaMx, buildRawMessage } = require("./mx-delivery");
 const mailkite = require("./mailkite");
 
-const DB_PATH = path.join(__dirname, "mail-database.json");
-const PAGE_DIR = path.join(__dirname, "..", "..", "page", "skymail");
+const DATA_DIR = path.join(__dirname, "..", "..", "data");
+const DB_PATH = path.join(DATA_DIR, "mail-database.json");
+const PAGE_DIR = path.join(__dirname, "..", "..", "public", "skymail");
 const DEFAULT_QUOTA = 100 * 1024 * 1024; // 100 Mo par boîte
 const MAX_ATTACHMENT_TOTAL = 10 * 1024 * 1024; // 10 Mo max par message
 const SESSION_TTL = 24 * 60 * 60 * 1000;

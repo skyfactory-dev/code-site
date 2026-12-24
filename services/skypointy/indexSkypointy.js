@@ -24,8 +24,8 @@ const { requestIp, isPrivateIp, serverPublicIp, theoremIp } = require("./ip");
 // base de production.
 const DB_PATH = process.env.SKYPOINTY_DB_PATH
   ? path.resolve(process.env.SKYPOINTY_DB_PATH)
-  : path.join(__dirname, "skypointy-database.json");
-const PAGE_DIR = path.join(__dirname, "..", "..", "page", "skypointy");
+  : path.join(__dirname, "..", "..", "data", "skypointy-database.json");
+const PAGE_DIR = path.join(__dirname, "..", "..", "public", "skypointy");
 
 const ADMIN_ROLES = ["admin", "superadmin", "builder"];
 const RATE_LIMIT = { start: {}, exchange: {}, group: {}, cpxSummary: {} };

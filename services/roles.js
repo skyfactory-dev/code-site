@@ -1,5 +1,5 @@
 // Hiérarchie des rôles — SOURCE UNIQUE côté serveur.
-// Le portail (page/portal.html), la garde des panels (page/admin-guard.js) et les
+// Le portail (public/portal.html), la garde des panels (public/admin-guard.js) et les
 // pages de service lisent ce catalogue via /api/me (roleMeta) : plus de table de
 // niveaux dupliquée et divergente.
 //

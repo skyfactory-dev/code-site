@@ -1,12 +1,12 @@
 {
   "name": "tournadmin",
   "version": "1.0.0",
-  "description": "TournAdmin gaming panel",
+  "description": "SkyFactory — portail de services (SkyBot, Sertourn, SkyMail, Skypointy, Acting)",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "server": "node index.js",
-    "browser": "electron browser/main.js",
+    "browser": "electron tools/browser/main.js",
     "verify-ip": "node scripts/verify-ip.js",
     "replit-db": "node scripts/init-replit-db.js"
   },

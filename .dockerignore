@@ -3,8 +3,8 @@ npm-debug.log*
 .git
 .gitignore
 .freebuff
-acting-studio-android
-attached_assets
-builder-data
-screenshots
+docs
+tools
 logs
+storage
+data/builder-data

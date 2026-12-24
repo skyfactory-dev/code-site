@@ -8,5 +8,16 @@ node_modules/
 
 # Logs
 *.log
+/logs/
+
 # Stockage local (vidéos Acting, uploads) — hors git
 storage/
+
+# Dossier de travail local de l'agent
+/.freebuff/
+
+# Sources Android locales (l'APK distribué est dans downloads/)
+/tools/acting-studio-android/
+
+# État runtime du builder
+/data/builder-data/

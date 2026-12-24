@@ -3064,7 +3064,7 @@ app.get("/api/sertourn/extension/file", (req, res) => {
 // ── Portail membre (panel organisateur) séparé du portail admin ──
 // URL : /sertourn/panel/:matcherinoId/:userId — se termine par l'ID Matcherino + l'ID extension.
 app.get("/sertourn/panel/:matcherinoId/:userId", (req, res) => {
-  const filepath = path.join(__dirname, "..", "..", "page", "sertourn", "panel-organisateur.html");
+  const filepath = path.join(__dirname, "..", "..", "public", "sertourn", "panel-organisateur.html");
   if (!fs.existsSync(filepath)) return res.status(404).send("Page non disponible");
   // Contrôle serveur : si un token est fourni (header ou query), l'identité doit correspondre à l'URL.
   // Le bouton « Accéder au panel » ouvre la page avec un TOKEN TEMPORAIRE (60 s, panelTokens)

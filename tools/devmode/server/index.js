@@ -1,11 +1,11 @@
 // ⚠️ DEVMODE — généré automatiquement par devmode/sync.cjs
 // NE PAS ÉDITER MANUELLEMENT — relancer sync.cjs pour régénérer
 // Source : index.js (racine du projet)
-// DB sandbox : devmode/server/devdb.json
+// DB sandbox : tools/devmode/server/devdb.json
 // Port : 3001
 process.env.DEVMODE = 'true';
 
-const ROOT_DIR = require('path').resolve(__dirname, '../..');
+const ROOT_DIR = require('path').resolve(__dirname, '../../..');
 process.chdir(ROOT_DIR);
 require('dotenv').config({ path: require('path').join(ROOT_DIR, '.env') });
 
@@ -29,6 +29,8 @@ const skybotManager = require(require('path').join(ROOT_DIR, "services/skybot/ma
 // Catalogue des rôles (niveau, libellés, onglets, permissions) — source unique.
 const roles = require(require('path').join(ROOT_DIR, "services/roles"));
 const acttd = require(require('path').join(ROOT_DIR, "services/acttd"));
+// Pause du site (plage horaire gérée depuis le portail super admin).
+const sitePause = require(require('path').join(ROOT_DIR, "services/pause"));
 
 const app = express();
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
@@ -92,6 +94,10 @@ app.use((req, res, next) => {
   if (privatePath) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   next();
 });
+// Pause du site : pendant la plage configurée, TOUTE requête (page existante ou
+// non, y compris les 404) reçoit la page de pause avec le compte à rebours.
+// Exceptions : /health, /api/pause/*, requêtes locales et jeton de déblocage.
+app.use(sitePause.middleware);
 // Page d'accueil du site (http://localhost:3000). Le navigateur Chromium
 // Playwright reste accessible via /skweby-pw.html et les routes /pw/*.
 
@@ -102,8 +108,8 @@ app.use((req, res, next) => {
   const ext = path.extname(req.path);
   if (ext && ext !== '.html') return next();
   const tryPaths = req.path === '/'
-    ? [path.join('page','index.html')]
-    : [path.join('page', req.path), path.join('page', req.path, 'index.html')];
+    ? [path.join('public','index.html')]
+    : [path.join('public', req.path), path.join('public', req.path, 'index.html')];
   const found = tryPaths.find(p => fs.existsSync(p) && fs.statSync(p).isFile());
   if (!found) return next();
   let html = fs.readFileSync(found, 'utf8');
@@ -121,22 +127,28 @@ app.use((req, res, next) => {
   res.send(html);
 });
 app.get('/', (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'page', 'index.html'));
+  res.sendFile(path.join(ROOT_DIR, 'public', 'index.html'));
 });
 // service.html unifié avec la page d'accueil : redirige vers /
 // (les liens existants vers /service.html continuent de fonctionner).
 app.get('/service.html', (req, res) => {
   res.redirect(301, '/');
 });
-app.use(express.static("page"));
+app.use(express.static("public"));
 // Barre devmode : CSS/JS servis depuis devmode/public (chemin Windows-safe)
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 
 // Skweby PW — Chromium/Playwright (routes /pw/* : état, onglets, navigation,
 // captures, clics, DOM, CSS, JS, console, réseau). Aucun proxy : Chromium
-// charge les sites directement.
-require(require('path').join(ROOT_DIR, "services/playwright/indexPwBrowser")).initPwBrowser(app);
+// charge les sites directement. Facultatif : le serveur démarre sans Playwright
+// (ex. conteneur SnapDeploy où seul --omit=dev est installé).
+try {
+  require(require('path').join(ROOT_DIR, "services/playwright/indexPwBrowser")).initPwBrowser(app);
+} catch (err) {
+  if (err.code !== "MODULE_NOT_FOUND" || !String(err.message).includes("playwright")) throw err;
+  console.warn("[Server] Playwright désactivé : dépendance absente.");
+}
 // Logos — servis avec le bon Content-Type SVG (nommés .png pour compatibilité HTML)
 app.get('/logo/:name(*)', (req, res) => {
   const name = decodeURIComponent(req.params.name);
@@ -148,12 +160,33 @@ app.get('/logo/:name(*)', (req, res) => {
     res.status(404).end();
   }
 });
-console.log("[Server] 📁 Dossier statique : page/");
+console.log("[Server] 📁 Dossier statique : public/");
 
+// Route de santé : réponse immédiate, sans base de données ni authentification.
+// Sert aux pings des hébergeurs et aux vérifications de disponibilité.
+app.get("/health", (req, res) => {
+  res.type("text/plain").send("ok");
+});
+app.head("/health", (req, res) => res.status(200).end());
+
+// PORT est fourni par la plupart des hébergeurs ; Bot-Hosting utilise SERVER_PORT.
+// Certains postes ont un PORT=0 dans les variables système : on l'ignore.
+function portValide(v) {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
 const PORT = process.env.DEVMODE_PORT || 3001;
-const DB_PATH = "devmode/server/devdb.json";
-const ACTING_DB_PATH = "acting-database.json";
+// Toutes les bases JSON et fichiers d'état vivent dans data/.
+const DATA_DIR = path.join(ROOT_DIR, "data");
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+const DB_PATH = path.join(ROOT_DIR, "tools", "devmode", "server", "devdb.json");
+const ACTING_DB_PATH = path.join(DATA_DIR, "acting-database.json");
 const PERSISTENT_STORE_TABLE = "app_json_store";
+// Table Turso dédiée à Acting : la clé « acting » de app_json_store restait
+// périmée (utilisateurs/acteurs absents au chargement). Acting lit et écrit
+// désormais sa propre table, restaurée en priorité au démarrage.
+const ACTING_STORE_TABLE = "acting_store";
+const STORE_TABLES = new Set([PERSISTENT_STORE_TABLE, ACTING_STORE_TABLE]);
 // Stockage persistant cloud : Turso (libsql) en priorité, sinon PostgreSQL (Replit),
 // sinon null → base JSON locale (le serveur démarre quand même).
 // Lecture directe du fichier .env : les variables ne sont pas encore injectées
@@ -166,7 +199,7 @@ const envFileGet = (k) => {
 };
 const persistentPool =
   envFileGet("TURSO_DATABASE_URL") && envFileGet("TURSO_AUTH_TOKEN")
-    ? createTursoPool(envFileGet("TURSO_DATABASE_URL"), envFileGet("TURSO_AUTH_TOKEN"))
+    ? createTursoPool(envFileGet("TURSO_DATABASE_URL"), envFileGet("TURSO_AUTH_TOKEN"), { extraTables: [ACTING_STORE_TABLE] })
     : envFileGet("DATABASE_URL")
       ? new Pool({ connectionString: envFileGet("DATABASE_URL"), max: 5 })
       : null;
@@ -210,7 +243,8 @@ function recordCloudWriteEnd(storageKey, ms, ok, errMsg) {
   }
 }
 
-function schedulePersistentWrite(storageKey, getValue) {
+function schedulePersistentWrite(storageKey, getValue, table = PERSISTENT_STORE_TABLE) {
+  const targetTable = STORE_TABLES.has(table) ? table : PERSISTENT_STORE_TABLE;
   if (!persistentPool || !persistenceReadyPromise) return;
   const previous = persistentWriteQueues.get(storageKey) || Promise.resolve();
   const next = previous
@@ -222,7 +256,7 @@ function schedulePersistentWrite(storageKey, getValue) {
       const t0 = Date.now();
       try {
         await persistentPool.query(
-          `INSERT INTO ${PERSISTENT_STORE_TABLE} (storage_key, data, updated_at)
+          `INSERT INTO ${targetTable} (storage_key, data, updated_at)
            VALUES ($1, $2::jsonb, NOW())
            ON CONFLICT (storage_key)
            DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
@@ -244,7 +278,7 @@ async function initializePersistentStorage() {
 
   const stores = [
     { key: "main", get: () => db, apply: (value) => Object.assign(db, value || {}) },
-    { key: "acting", get: () => actingDB, apply: (value) => Object.assign(actingDB, value || {}) },
+    { key: "acting", table: ACTING_STORE_TABLE, get: () => actingDB, apply: (value) => Object.assign(actingDB, value || {}) },
     { key: "tournament", get: () => tournDB, apply: (value) => Object.assign(tournDB, value || {}) },
     { key: "skypointy", get: () => skypointyDB, apply: (value) => Object.assign(skypointyDB, value || {}) },
     { key: "mail", get: () => mailDbHandle.current || {}, apply: (value) => {
@@ -257,23 +291,24 @@ async function initializePersistentStorage() {
     cloudSyncStats.lastRestoreAt = new Date().toISOString();
     for (const store of stores) {
       const t0 = Date.now();
+      const storeTable = store.table || PERSISTENT_STORE_TABLE;
       const result = await persistentPool.query(
-        `SELECT data FROM ${PERSISTENT_STORE_TABLE} WHERE storage_key = $1`,
+        `SELECT data FROM ${storeTable} WHERE storage_key = $1`,
         [store.key],
       );
       if (result.rows.length > 0) {
         store.apply(result.rows[0].data);
-        console.log(`✅ ${STORE_LABEL} : base ${store.key} restaurée`);
+        console.log(`✅ ${STORE_LABEL} : base ${store.key} restaurée (${storeTable})`);
         cloudSyncStats.restore[store.key] = { ok: true, mode: "restored", ms: Date.now() - t0, at: new Date().toISOString() };
         cloudSyncStats.lastSync[store.key] = new Date().toISOString();
       } else {
         await persistentPool.query(
-          `INSERT INTO ${PERSISTENT_STORE_TABLE} (storage_key, data, updated_at)
+          `INSERT INTO ${storeTable} (storage_key, data, updated_at)
            VALUES ($1, $2::jsonb, NOW())
            ON CONFLICT (storage_key) DO NOTHING`,
           [store.key, JSON.stringify(store.get())],
         );
-        console.log(`✅ ${STORE_LABEL} : base ${store.key} importée depuis le fichier existant`);
+        console.log(`✅ ${STORE_LABEL} : base ${store.key} importée depuis le fichier existant (${storeTable})`);
         cloudSyncStats.restore[store.key] = { ok: true, mode: "imported", ms: Date.now() - t0, at: new Date().toISOString() };
       }
     }
@@ -288,7 +323,7 @@ async function initializePersistentStorage() {
   }
 }
 
-const USERS_DIR = "users";
+const USERS_DIR = path.join(ROOT_DIR, "users");
 
 if (!fs.existsSync(USERS_DIR)) fs.mkdirSync(USERS_DIR);
 
@@ -414,6 +449,10 @@ function loadDB() {
   }
 }
 
+// Pause : lit son réglage dans la base principale (db.pause) et le réécrit avec saveDB.
+// Après restauration Turso, la valeur du cloud reprend la main (voir services/pause.js).
+sitePause.init({ getDb: () => db, saveDb: () => saveDB() });
+
 function saveDB() {
   try {
     fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
@@ -440,6 +479,8 @@ let actingDB = {
   actingApplications: [],
   actingDirectorRequests: [],
   actingNotifications: [],
+  actingFeedback: [],
+  actingAuditLog: [],
 };
 
 function loadActingDB() {
@@ -463,6 +504,8 @@ function loadActingDB() {
     actingDB.actingApplications = Array.isArray(parsed.actingApplications) ? parsed.actingApplications : [];
     actingDB.actingDirectorRequests = Array.isArray(parsed.actingDirectorRequests) ? parsed.actingDirectorRequests : [];
     actingDB.actingNotifications = Array.isArray(parsed.actingNotifications) ? parsed.actingNotifications : [];
+    actingDB.actingFeedback = Array.isArray(parsed.actingFeedback) ? parsed.actingFeedback : [];
+    actingDB.actingAuditLog = Array.isArray(parsed.actingAuditLog) ? parsed.actingAuditLog : [];
     console.log(`✅ ActingDB chargée : ${actingDB.actingUsers.length} actingUsers, ${actingDB.actingProjects.length} projets`);
   } catch (e) {
     console.error("❌ Erreur chargement ActingDB:", e.message);
@@ -490,7 +533,7 @@ function pushActingNotification(userIds, title, body, type = "info") {
 function saveActingDB() {
   try {
     fs.writeFileSync(ACTING_DB_PATH, JSON.stringify(actingDB, null, 2));
-    schedulePersistentWrite("acting", () => actingDB);
+    schedulePersistentWrite("acting", () => actingDB, ACTING_STORE_TABLE);
   } catch (e) {
     console.error("❌ Erreur écriture ActingDB:", e.message);
   }
@@ -499,7 +542,7 @@ function saveActingDB() {
 // ══════════════════════════════════════════════════════
 //  TOURNAMENT MANAGER (Matcherino Extension) DB
 // ══════════════════════════════════════════════════════
-const TOURN_DB_PATH = "tourn-database.json";
+const TOURN_DB_PATH = path.join(DATA_DIR, "tourn-database.json");
 let tournDB = { users: [], requests: [], tournaments: [], actionLogs: [], settings: {}, matcherinoEvents: [], tournamentRequests: [], discordRequests: [], discordServers: [], tournamentSettings: [], bracketEvents: [], discordMessages: [], payments: [], acceptedUsers: [], tickets: [], announcements: [] };
 
 function loadTournDB() {
@@ -641,7 +684,7 @@ function deleteUserFile(userId) {
 // ── Comptes bannis : suppression définitive de la base ──
 // Un compte banni ne doit plus exister dans la DB. Avant suppression, on conserve
 // une trace HORS base (banned-archive.json) pour investigation — sans le mot de passe.
-const BANNED_ARCHIVE_PATH = path.join(ROOT_DIR, "devmode", "server", "banned-archive.json");
+const BANNED_ARCHIVE_PATH = path.join(ROOT_DIR, "tools", "devmode", "server", "banned-archive.json");
 // Rempli plus bas par initSkypointy() : permet de purger l'état Skypointy d'un compte supprimé.
 let skypointyApi = null;
 function archiveRemovedAccount(user) {
@@ -792,7 +835,7 @@ persistenceReadyPromise = Promise.resolve(/* DEVMODE : stockage cloud désactiv�
   const { GITHUB_USER, GITHUB_TOKEN } = process.env;
   if (GITHUB_USER && GITHUB_TOKEN) {
     const { spawn } = require("child_process");
-    const gp = spawn("node", ["gitpush.js"], { stdio: "inherit" });
+    const gp = spawn("node", ["scripts/gitpush.js"], { stdio: "inherit" });
     gp.on("error", (e) => console.warn("[GitPush] ⚠️ Erreur:", e.message));
     gp.on("exit", (code) => { if (code !== 0) console.warn("[GitPush] process terminé (code", code + ")"); });
     console.log("[GitPush] ✅ Backup automatique démarré (toutes les 5 min)");
@@ -871,6 +914,15 @@ function getSession(req) {
   return token ? sessions.get(token) : null;
 }
 
+// Pause du site : un super admin connecté garde l'accès pendant la pause
+// (le reste du public voit la page de pause ou débloque avec le code).
+sitePause.setAdminCheck((req) => {
+  const sess = getSession(req);
+  if (!sess) return false;
+  const u = db.users.find((x) => x.id === sess.userId);
+  return !!u && SUPERADMIN_ROLES.includes(u.role);
+});
+
 // Invalider TOUTES les sessions d'un utilisateur (ban, etc.)
 function invalidateUserSessions(userId) {
   const tokens = userSessions.get(userId);
@@ -898,11 +950,11 @@ const PRIVILEGED_CODE_ROLES = roles.PRIVILEGED_CODE_ROLES;
 const VERIFY_POLICY_KEYS = ["portal", "patience", "skybot", "sertourn"];
 const VERIFY_POLICY_VALUES = ["off", "auto", "forced"];
 
-// ── MODE DÉVELOPPEMENT (devmode.json) ──
-// Fichier à la racine : { "devmode": "yes" } → le code de vérification est renvoyé
+// ── MODE DÉVELOPPEMENT (data/devmode.json) ──
+// Fichier data/devmode.json : { "devmode": "yes" } → le code de vérification est renvoyé
 // dans la réponse de login (devCode) et affiché sur la page, même si l'email n'est
 // pas délivrable. { "devmode": "no" } → code par email uniquement.
-const DEV_MODE_FILE = "devmode.json";
+const DEV_MODE_FILE = path.join(ROOT_DIR, "tools", "devmode", "server", "devmode.json");
 function isDevMode() {
   try {
     const j = JSON.parse(fs.readFileSync(DEV_MODE_FILE, "utf8"));
@@ -1011,7 +1063,7 @@ const GMAIL_PASS = process.env.GMAIL_PASS || "";
 const SERVER_SECRET =
   process.env.SERVER_SECRET || "tournadmin-super-secret-2025";
 const SERVER_URL =
-  process.env.SERVER_URL || `http://localhost:${process.env.PORT || 3000}`;
+  process.env.SERVER_URL || `http://localhost:${PORT}`;
 
 // ── Logs fichiers ──
 const LOGS_DIR = "logs";
@@ -1229,6 +1281,9 @@ function makeRoleMiddleware(allowed, label) {
 
 const requireAdmin = makeRoleMiddleware(ADMIN_ROLES, "administrateurs");
 const requireModerator = makeRoleMiddleware(MODERATOR_ROLES, "modérateurs");
+// Routes de la pause du site (état, déblocage par code, réglage super admin).
+sitePause.initRoutes(app, { requireSuperAdmin: makeRoleMiddleware(SUPERADMIN_ROLES, "super administrateurs") });
+
 const requireSuperAdmin = makeRoleMiddleware(
   SUPERADMIN_ROLES,
   "super administrateurs",
@@ -2357,7 +2412,7 @@ app.get("/api/logs", requireModerator, (req, res) => res.json(serverLogs));
 // ══════════════════════════════════════════════════════
 //  ACTTD — Système de statuts (active|lock|soon|maintenance)
 // ══════════════════════════════════════════════════════
-const ACTTD_FILE = path.join(ROOT_DIR, "devmode", "server", "acttd", "status.json");
+const ACTTD_FILE = path.join(ROOT_DIR, "tools", "devmode", "server", "acttd", "status.json");
 
 // Catalogue partagé (services/acttd.js) : il définit la liste des services
 // verrouillables, les statuts valides et les boutons individuels.
@@ -2474,7 +2529,7 @@ app.delete("/api/acttd", requireSuperAdmin, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  INCIDENTS — Historique des incidents/maintenances
 // ══════════════════════════════════════════════════════
-const INCIDENTS_FILE = path.join(ROOT_DIR, "devmode", "server", "incidents", "incidents.json");
+const INCIDENTS_FILE = path.join(ROOT_DIR, "tools", "devmode", "server", "incidents", "incidents.json");
 
 function loadIncidents() {
   try {
@@ -2628,7 +2683,7 @@ app.put("/api/admin/user/:id/role", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  T012 — GESTION DES SERVICES PAR PERSONNEL
 // ══════════════════════════════════════════════════════
-const STAFF_FILE = path.join(ROOT_DIR, "devmode", "server", "services-staff.json");
+const STAFF_FILE = path.join(ROOT_DIR, "tools", "devmode", "server", "services-staff.json");
 function readStaff() {
   try {
     return JSON.parse(fs.readFileSync(STAFF_FILE, "utf8"));
@@ -2676,8 +2731,8 @@ const VALID_SECTIONS = ["logs", "support", "acceptations"];
 app.get("/portal/:service/:section", (req, res) => {
   const { service, section } = req.params;
   if (!VALID_SERVICES.includes(service) || !VALID_SECTIONS.includes(section))
-    return res.status(404).sendFile(path.resolve("page", "service.html"));
-  res.sendFile(path.resolve("page", "portal", "panel.html"));
+    return res.status(404).sendFile(path.resolve("public", "service.html"));
+  res.sendFile(path.resolve("public", "portal", "panel.html"));
 });
 
 // ══════════════════════════════════════════════════════
@@ -2769,7 +2824,7 @@ app.get("/api/sso/status", requireAuth, (req, res) => {
 // ══════════════════════════════════════════════════════
 
 // Fichier de sauvegarde dédié — indépendant de database.json
-const BA_BACKUP_PATH = "botaccess.json";
+const BA_BACKUP_PATH = path.join(DATA_DIR, "botaccess.json");
 
 function saveBotAccessBackup() {
   try {
@@ -4116,7 +4171,7 @@ app.get("/api/admin/db-snapshot", requireSuperAdmin, (req, res) => {
 //  T014 — BUILDER — API SAUVEGARDE / HISTORIQUE
 // ══════════════════════════════════════════════════════
 
-const BUILDER_DIR = path.join(ROOT_DIR, "devmode", "server", "builder-data");
+const BUILDER_DIR = path.join(ROOT_DIR, "tools", "devmode", "server", "builder-data");
 if (!fs.existsSync(BUILDER_DIR)) fs.mkdirSync(BUILDER_DIR, { recursive: true });
 
 function getBuilderFile(name) {
@@ -4257,7 +4312,7 @@ app.post("/api/builder/page/:name/publish", requireSuperAdmin, (req, res) => {
       .status(400)
       .json({ success: false, message: "Page vide ou inexistante" });
 
-  const targetPath = path.join(ROOT_DIR, "page", `${name}.html`);
+  const targetPath = path.join(ROOT_DIR, "public", `${name}.html`);
   const { html } = data.config;
   if (!html)
     return res
@@ -4759,11 +4814,11 @@ app.post('/devmode/reject-all', (req, res) => {
 
 app.post('/devmode/reset-db', (req, res) => {
   try {
-    const mainData = fs.readFileSync('database.json', 'utf8');
-    fs.writeFileSync('devmode/server/devdb.json', mainData);
+    const mainData = fs.readFileSync(path.join(ROOT_DIR, 'data', 'database.json'), 'utf8');
+    fs.writeFileSync(path.join(ROOT_DIR, 'tools', 'devmode', 'server', 'devdb.json'), mainData);
     loadDB();
-    console.log('[DEVMODE] 🔄 DB sandbox réinitialisée depuis database.json');
-    res.json({ ok: true, msg: 'DB sandbox réinitialisée depuis database.json' });
+    console.log('[DEVMODE] 🔄 DB sandbox réinitialisée depuis data/database.json');
+    res.json({ ok: true, msg: 'DB sandbox réinitialisée depuis data/database.json' });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -4808,7 +4863,7 @@ app.post('/devmode/login-as-role', (req, res) => {
 
 app.post('/devmode/resync', (req, res) => {
   try {
-    require('child_process').execSync('node devmode/sync.cjs', { stdio: 'pipe', cwd: ROOT_DIR });
+    require('child_process').execSync('node tools/devmode/sync.cjs', { stdio: 'pipe', cwd: ROOT_DIR });
     res.json({ ok: true, msg: 'Resync effectué — relancez le serveur devmode' });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -4836,7 +4891,7 @@ persistenceReadyPromise.then(() => {
   console.log("╚══════════════════════════════════════════════════════╝");
   console.log("");
   console.log(`  📡 Port        : ${PORT}`);
-  console.log(`  📁 Static dir  : page/`);
+  console.log(`  📁 Static dir  : public/`);
   console.log(`  📧 Email       : ${GMAIL_USER}`);
   console.log(
     `  👥 Users       : ${db.users.length}  |  📋 Requêtes : ${db.requests.length}  |  📢 Appels : ${db.appeals.length}`,
@@ -4868,7 +4923,7 @@ persistenceReadyPromise.then(() => {
   console.log(`  │  🏠  Accueil         → ${base}/sertourn/`);
   console.log(`  │  🔐  Admin Login     → ${base}/sertourn/login.html`);
   console.log(`  │  📊  Admin Panel     → ${base}/sertourn/dashboard.html`);
-  console.log(`  │  🧩  Extension       → cht/ (Firefox/Chrome)`);
+  console.log(`  │  🧩  Extension       → tools/extension-matcherino/ (Firefox/Chrome)`);
   console.log(`  │  🔌  API             → ${base}/api/tourn/`);
   console.log("  ├──────────────────────────────────────────────────┤");
   console.log("  │  🏛️   TOURNADMIN (portail principal)              │");
@@ -5026,13 +5081,54 @@ app.post("/api/admin/grant-points", requireSuperAdmin, (req, res) => {
 // ══════════════════════════════════════════════════════
 
 // ── Middleware acting auth (token dans actingDB) ──
+function actingRoleIsAdmin(u) {
+  return !!(u && (u.isMainAdmin === true || u.isAdmin === true || u.actingRole === "admin"));
+}
+
+// Membre d'un film : réalisateur, acteur du casting, ou membre de l'équipe technique.
+function actingIsProjectMember(p, au) {
+  if (!p || !au) return false;
+  if (p.directorId === au.id || au.isMainAdmin) return true;
+  if ((p.cast || []).some((c) => c.actingUserId === au.id || c.userId === au.id)) return true;
+  if ((p.crew || []).some((m) => m.userId === au.id)) return true;
+  return false;
+}
+
+const ACTING_CREW_ROLES = [
+  "Réalisateur", "Producteur", "Scénariste", "Scripteur", "Cameraman", "Chef opérateur",
+  "Assistant réalisateur", "Scripte", "Ingénieur du son", "Perchman", "Éclairagiste",
+  "Monteur", "Compositeur", "Décorateur", "Costumier", "Maquilleur", "Régisseur", "Photographe",
+];
+
+// ── Journal d'activité Acting (visible admins) ──
+function actingAudit(action, details, user, req) {
+  try {
+    if (!Array.isArray(actingDB.actingAuditLog)) actingDB.actingAuditLog = [];
+    const ip = req ? String((String(req.headers["x-forwarded-for"] || "").split(",")[0] || req.ip || "")).trim() : "";
+    actingDB.actingAuditLog.unshift({
+      id: uuidv4(),
+      at: Date.now(),
+      action,
+      userId: (user && user.id) || null,
+      userName: (user && (user.name || user.actorId)) || "?",
+      details: details ? String(details).slice(0, 300) : "",
+      ip: ip.replace(/^::ffff:/, ""),
+    });
+    if (actingDB.actingAuditLog.length > 500) actingDB.actingAuditLog.length = 500;
+  } catch (e) {}
+}
+
 function requireActingAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.replace("Bearer ", "").trim();
   if (!token) return res.status(401).json({ success: false, message: "Token requis" });
   // Chercher dans actingUsers
   const au = actingDB.actingUsers.find((u) => u.token === token && !u.banned);
-  if (au) { req.actingUser = au; return next(); }
+  if (au) {
+    // Rôle admin Acting : mêmes pouvoirs que l'admin principal, sans restriction.
+    req.actingUser = actingRoleIsAdmin(au) ? Object.assign({}, au, { isMainAdmin: true, isAdmin: true }) : au;
+    return next();
+  }
   // Fallback : admin/superadmin/builder du système principal peuvent accéder
   const sess = sessions && sessions.get(token);
   if (sess) {
@@ -5057,6 +5153,8 @@ app.post("/api/acting/auth/register", (req, res) => {
     return res.status(400).json({ success: false, message: "Nom et mot de passe requis" });
 
   if (actingRole === "realisateur") {
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email).trim()))
+      return res.status(400).json({ success: false, message: "Email obligatoire pour un compte réalisateur" });
     // Crée un compte acteur avec directorPending:true + soumet une candidature
     const autoId = generateActorId(name, actingDB.actingUsers);
     const newUser = {
@@ -5171,6 +5269,7 @@ app.post("/api/acting/auth/login", (req, res) => {
   // Renouveler le token
   user.token = uuidv4();
   user.lastLogin = Date.now();
+  actingAudit("connexion", `rôle ${user.actingRole}`, user, req);
   saveActingDB();
   res.json({ success: true, token: user.token, user: sanitizeActingUser(user) });
 });
@@ -5194,9 +5293,189 @@ function sanitizeActingUser(u) {
     actorId: u.actorId || null,
     points: u.points || 0,
     createdAt: u.createdAt,
+    isAdmin: actingRoleIsAdmin(u),
     banned: u.banned || false,
   };
 }
+
+// ── Email du compte (récupération de mot de passe ; obligatoire pour les réalisateurs) ──
+app.put("/api/acting/me/email", requireActingAuth, (req, res) => {
+  const au = actingDB.actingUsers.find((u) => u.id === req.actingUser.id);
+  if (!au) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  const email = String(req.body.email || "").trim().toLowerCase();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+    return res.status(400).json({ success: false, message: "Email invalide" });
+  if (actingDB.actingUsers.some((u) => u.id !== au.id && u.email === email))
+    return res.status(409).json({ success: false, message: "Cet email est déjà utilisé" });
+  au.email = email;
+  actingAudit("email mis à jour", email, au, req);
+  saveActingDB();
+  res.json({ success: true, email });
+});
+
+// Mot de passe oublié : ID acteur + email enregistré → mot de passe temporaire affiché.
+app.post("/api/acting/auth/forgot-password", (req, res) => {
+  const cleanId = String(req.body.actorId || "").trim().toLowerCase();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  if (!cleanId || !email)
+    return res.status(400).json({ success: false, message: "ID acteur et email requis" });
+  const user = actingDB.actingUsers.find(
+    (u) => u.actorId === cleanId && (u.email || "").toLowerCase() === email,
+  );
+  if (!user)
+    return res.status(404).json({ success: false, message: "Aucun compte ne correspond à cet ID et cet email" });
+  if (user.isAdmin || user.actingRole === "admin")
+    return res.status(403).json({ success: false, message: "Réinitialisation par email indisponible pour les admins" });
+  const password = genActingTempPassword();
+  user.password = password;
+  actingAudit("mot de passe oublié", `${user.name} (${user.actorId})`, user, req);
+  saveActingDB();
+  res.json({ success: true, password, actorId: user.actorId });
+});
+
+// ── ID acteur du compte connecté (obligatoire pour participer à un film) ──
+app.put("/api/acting/me/actor-id", requireActingAuth, (req, res) => {
+  const au = actingDB.actingUsers.find((u) => u.id === req.actingUser.id);
+  if (!au) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  const clean = String(req.body.actorId || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (clean.length < 3)
+    return res.status(400).json({ success: false, message: "ID acteur invalide (3 caractères min, lettres/chiffres/-/\_)" });
+  if (actingDB.actingUsers.some((u) => u.id !== au.id && u.actorId === clean))
+    return res.status(409).json({ success: false, message: "Cet ID acteur est déjà pris" });
+  au.actorId = clean;
+  saveActingDB();
+  res.json({ success: true, actorId: clean });
+});
+
+// ── Le réalisateur participe au casting de son propre film ──
+app.post("/api/acting/projects/:id/cast/me", requireActingAuth, (req, res) => {
+  const au = actingDB.actingUsers.find((u) => u.id === req.actingUser.id);
+  if (!au) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  const project = actingDB.actingProjects.find((p) => p.id === req.params.id);
+  if (!project) return res.status(404).json({ success: false, message: "Film introuvable" });
+  if (project.directorId !== au.id && !actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé au réalisateur du film" });
+  if (!au.actorId)
+    return res.status(400).json({ success: false, code: "actorIdRequired", message: "Renseignez d'abord votre ID acteur" });
+  if (!project.cast) project.cast = [];
+  if (project.cast.some((c) => c.actingUserId === au.id))
+    return res.status(409).json({ success: false, message: "Vous êtes déjà dans le casting" });
+  let profile = actingDB.actingActors.find((a) => a.actingUserId === au.id);
+  if (!profile) {
+    profile = {
+      id: uuidv4(), name: au.name, bio: "", age: null, specialties: [], photo: "",
+      actingRole: "acteur", userId: au.id, actingUserId: au.id, actorId: au.actorId,
+      createdAt: Date.now(),
+    };
+    actingDB.actingActors.push(profile);
+  }
+  if (!profile.actorId) profile.actorId = au.actorId;
+  const entry = { id: uuidv4(), actorId: profile.id, actingUserId: au.id, actorName: au.name, characterId: null, muted: false, addedBy: au.id, addedAt: Date.now() };
+  project.cast.push(entry);
+  actingAudit("participation casting", `${au.name} → ${project.title || project.id}`, au, req);
+  saveActingDB();
+  res.json({ success: true, entry });
+});
+
+// ── Réinitialisation du mot de passe d'un acteur (réalisateur du casting ou admin) ──
+function genActingTempPassword() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 8; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return out.slice(0, 4) + "-" + out.slice(4);
+}
+app.post("/api/acting/users/:id/reset-password", requireActingAuth, (req, res) => {
+  const requestUser = req.actingUser;
+  const target = actingDB.actingUsers.find((u) => u.id === req.params.id);
+  if (!target) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  if (!actingRoleIsAdmin(requestUser)) {
+    if (!["realisateur", "directeur"].includes(requestUser.actingRole))
+      return res.status(403).json({ success: false, message: "Réservé aux réalisateurs" });
+    const shares = actingDB.actingProjects.some((p) =>
+      p.directorId === requestUser.id && (p.cast || []).some((c) => c.actingUserId === target.id));
+    if (!shares)
+      return res.status(403).json({ success: false, message: "Cet acteur n'est pas dans votre casting" });
+  }
+  const password = genActingTempPassword();
+  target.password = password;
+  actingAudit("mot de passe réinitialisé", `${target.name} (${target.actorId || target.id})`, requestUser, req);
+  saveActingDB();
+  res.json({ success: true, password, user: { id: target.id, name: target.name, actorId: target.actorId || null } });
+});
+
+// ── Admin Acting : comptes (liste, création, rôle, suppression) ──
+app.get("/api/acting/users", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  const users = actingDB.actingUsers.map((u) => ({
+    id: u.id, name: u.name, email: u.email || null, actorId: u.actorId || null,
+    actingRole: u.actingRole, isAdmin: actingRoleIsAdmin(u), banned: !!u.banned,
+    points: u.points || 0, lastLogin: u.lastLogin || null, createdAt: u.createdAt,
+  }));
+  res.json({ success: true, users });
+});
+
+app.post("/api/acting/users", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  const { name, email, password, actingRole = "acteur", actorId } = req.body;
+  if (!name || !password)
+    return res.status(400).json({ success: false, message: "Nom et mot de passe requis" });
+  if (!["acteur", "realisateur", "admin"].includes(actingRole))
+    return res.status(400).json({ success: false, message: "Rôle invalide" });
+  if (actingRole !== "acteur" && !email)
+    return res.status(400).json({ success: false, message: "Email obligatoire pour un réalisateur/admin" });
+  const cleanId = actorId
+    ? String(actorId).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "")
+    : generateActorId(name, actingDB.actingUsers);
+  if (cleanId.length < 3)
+    return res.status(400).json({ success: false, message: "ID acteur invalide" });
+  if (actingDB.actingUsers.some((u) => u.actorId === cleanId))
+    return res.status(409).json({ success: false, message: "Cet ID acteur est déjà pris" });
+  const user = {
+    id: uuidv4(), name: String(name).trim(), email: email ? String(email).toLowerCase().trim() : null,
+    actorId: cleanId, password, actingRole, isAdmin: actingRole === "admin", points: 0,
+    token: uuidv4(), banned: false, createdAt: Date.now(),
+  };
+  actingDB.actingUsers.push(user);
+  actingAudit("compte créé", `${user.name} (${cleanId}, ${actingRole})`, req.actingUser, req);
+  saveActingDB();
+  res.json({ success: true, user: sanitizeActingUser(user) });
+});
+
+app.put("/api/acting/users/:id/role", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  const target = actingDB.actingUsers.find((u) => u.id === req.params.id);
+  if (!target) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  const role = String(req.body.actingRole || "").trim();
+  if (!["acteur", "realisateur", "admin"].includes(role))
+    return res.status(400).json({ success: false, message: "Rôle invalide" });
+  // Empêche un admin de se retirer lui-même le rôle admin (verrouillage total).
+  if (target.id === req.actingUser.id && actingRoleIsAdmin(target) && role !== "admin")
+    return res.status(400).json({ success: false, message: "Impossible de retirer votre propre rôle admin" });
+  target.actingRole = role;
+  target.isAdmin = role === "admin";
+  actingAudit("rôle modifié", `${target.name} → ${role}`, req.actingUser, req);
+  saveActingDB();
+  res.json({ success: true, user: { id: target.id, actingRole: target.actingRole, isAdmin: target.isAdmin } });
+});
+
+app.delete("/api/acting/users/:id", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  const target = actingDB.actingUsers.find((u) => u.id === req.params.id);
+  if (!target) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  if (target.id === req.actingUser.id)
+    return res.status(400).json({ success: false, message: "Impossible de supprimer votre propre compte" });
+  actingAudit("compte supprimé", `${target.name} (${target.actorId || target.id})`, req.actingUser, req);
+  actingDB.actingUsers = actingDB.actingUsers.filter((u) => u.id !== target.id);
+  for (const p of actingDB.actingProjects) {
+    for (const c of p.cast || []) if (c.actingUserId === target.id) c.actingUserId = null;
+  }
+  saveActingDB();
+  res.json({ success: true });
+});
 
 function generateActorId(name, users) {
   let base = (name || "user").toLowerCase()
@@ -5314,13 +5593,49 @@ app.get("/api/acting/paypal-config/public", (req, res) => {
 
 // ── Projets (Films) — actingDB ──
 app.get("/api/acting/projects", requireActingAuth, (req, res) => {
-  res.json({ success: true, projects: actingDB.actingProjects || [] });
+  let list = actingDB.actingProjects || [];
+  if (req.query.mine === "true" && !actingRoleIsAdmin(req.actingUser)) {
+    list = list.filter((p) => actingIsProjectMember(p, req.actingUser));
+  }
+  res.json({ success: true, projects: list });
 });
 app.get("/api/acting/projects/:id", requireActingAuth, (req, res) => {
   const p = actingDB.actingProjects.find((x) => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false, message: "Film introuvable" });
   res.json({ success: true, project: p });
 });
+// ── Avis / idées bêta + journal admin ──
+app.post("/api/acting/feedback", requireActingAuth, (req, res) => {
+  const message = String(req.body.message || "").trim();
+  if (message.length < 3)
+    return res.status(400).json({ success: false, message: "Message trop court" });
+  const fb = {
+    id: uuidv4(),
+    userId: req.actingUser.id,
+    userName: req.actingUser.name || req.actingUser.actorId || "?",
+    email: String(req.body.email || req.actingUser.email || "").trim(),
+    message: message.slice(0, 2000),
+    status: "new",
+    createdAt: Date.now(),
+  };
+  if (!Array.isArray(actingDB.actingFeedback)) actingDB.actingFeedback = [];
+  actingDB.actingFeedback.unshift(fb);
+  actingAudit("avis/idée bêta", message.slice(0, 140), req.actingUser, req);
+  saveActingDB();
+  res.json({ success: true, feedback: { id: fb.id } });
+});
+app.get("/api/acting/feedback", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  res.json({ success: true, feedback: actingDB.actingFeedback || [] });
+});
+app.get("/api/acting/logs", requireActingAuth, (req, res) => {
+  if (!actingRoleIsAdmin(req.actingUser))
+    return res.status(403).json({ success: false, message: "Réservé aux admins" });
+  const limit = Math.min(250, Math.max(10, parseInt(req.query.limit, 10) || 100));
+  res.json({ success: true, logs: (actingDB.actingAuditLog || []).slice(0, limit) });
+});
+
 app.post("/api/acting/projects", requireActingAuth, (req, res) => {
   const { title, genre, synopsis, status, visibility } = req.body;
   if (!title)
@@ -5347,6 +5662,7 @@ app.post("/api/acting/projects", requireActingAuth, (req, res) => {
     createdAt: Date.now(),
   };
   actingDB.actingProjects.unshift(p);
+  actingAudit("film créé", `${p.title} (${p.visibility})`, req.actingUser, req);
   saveActingDB();
   res.json({ success: true, project: p });
 });
@@ -5375,13 +5691,14 @@ app.delete("/api/acting/projects/:id", requireActingAuth, (req, res) => {
   if (!p) return res.status(404).json({ success: false });
   if (p.directorId !== au.id && !au.isMainAdmin)
     return res.status(403).json({ success: false, message: "Non autorisé" });
+  actingAudit("film supprimé", p.title, au, req);
   actingDB.actingProjects = actingDB.actingProjects.filter((x) => x.id !== req.params.id);
   saveActingDB();
   res.json({ success: true });
 });
 
 // ── Upload thumbnail image ──
-const actingUploadDir = path.join(ROOT_DIR, 'page', 'acting', 'uploads');
+const actingUploadDir = path.join(ROOT_DIR, 'public', 'acting', 'uploads');
 if (!fs.existsSync(actingUploadDir)) fs.mkdirSync(actingUploadDir, { recursive: true });
 const multerActing = require('multer')({
   dest: actingUploadDir,
@@ -5407,28 +5724,34 @@ app.post("/api/acting/upload/thumbnail", requireActingAuth, (req, res, next) => 
 // ── Scripts — actingDB ──
 app.get("/api/acting/scripts", requireActingAuth, (req, res) => {
   let s = actingDB.actingScripts || [];
+  const au = req.actingUser;
   if (req.query.projectId) s = s.filter((x) => x.projectId === req.query.projectId);
-  if (req.query.mine === "true") {
-    const au = req.actingUser;
-    const myProjectIds = new Set();
-    for (const p of actingDB.actingProjects) {
-      if (p.directorId === au.id) myProjectIds.add(p.id);
-      if ((p.cast || []).some(c => c.actingUserId === au.id)) myProjectIds.add(p.id);
-    }
-    s = s.filter(x => !x.projectId || myProjectIds.has(x.projectId));
+  if (req.query.mine === "true" && !actingRoleIsAdmin(au)) {
+    const directed = new Set(
+      (actingDB.actingProjects || []).filter((p) => p.directorId === au.id).map((p) => p.id),
+    );
+    s = s.filter((x) =>
+      (x.assignedUserIds || []).includes(au.id) ||
+      x.authorId === au.id ||
+      (x.projectId && directed.has(x.projectId))
+    );
   }
   res.json({ success: true, scripts: s });
 });
 app.post("/api/acting/scripts", requireActingAuth, (req, res) => {
-  const { title, content, projectId, scenes } = req.body;
+  const { title, content, projectId, scenes, assignedUserIds = [], schedule = "" } = req.body;
   if (!title)
     return res.status(400).json({ success: false, message: "Titre requis" });
+  const assigned = Array.isArray(assignedUserIds) ? assignedUserIds : [];
   const s = {
     id: uuidv4(),
     title,
     content: content || "",
     projectId: projectId || null,
     scenes: scenes || [],
+    assignedUserIds: assigned,
+    assignedNames: assigned.map((id) => (actingDB.actingUsers.find((u) => u.id === id) || {}).name).filter(Boolean),
+    schedule: schedule || "",
     authorId: req.actingUser.id,
     authorName: req.actingUser.name,
     createdAt: Date.now(),
@@ -5440,11 +5763,23 @@ app.post("/api/acting/scripts", requireActingAuth, (req, res) => {
 app.put("/api/acting/scripts/:id", requireActingAuth, (req, res) => {
   const s = actingDB.actingScripts.find((x) => x.id === req.params.id);
   if (!s) return res.status(404).json({ success: false });
-  const { title, content, scenes, projectId } = req.body;
+  const { title, content, scenes, projectId, assignedUserIds, schedule } = req.body;
   if (title) s.title = title;
   if (content !== undefined) s.content = content;
   if (scenes) s.scenes = scenes;
   if (projectId !== undefined) s.projectId = projectId;
+  if (assignedUserIds !== undefined || schedule !== undefined) {
+    const project = s.projectId ? actingDB.actingProjects.find((p) => p.id === s.projectId) : null;
+    if (project && project.directorId !== req.actingUser.id && !req.actingUser.isMainAdmin)
+      return res.status(403).json({ success: false, message: "Seul le réalisateur peut assigner ce script" });
+    if (assignedUserIds !== undefined) {
+      s.assignedUserIds = Array.isArray(assignedUserIds) ? assignedUserIds : [];
+      s.assignedNames = s.assignedUserIds
+        .map((id) => (actingDB.actingUsers.find((u) => u.id === id) || {}).name)
+        .filter(Boolean);
+    }
+    if (schedule !== undefined) s.schedule = schedule;
+  }
   s.updatedAt = Date.now();
   saveActingDB();
   res.json({ success: true, script: s });
@@ -5486,7 +5821,8 @@ app.put("/api/acting/scripts/reorder", requireActingAuth, (req, res) => {
 app.get("/api/acting/characters", requireActingAuth, (req, res) => {
   let c = actingDB.actingCharacters || [];
   if (req.query.scriptId) c = c.filter((x) => x.scriptId === req.query.scriptId);
-  if (req.query.projectId) c = c.filter((x) => x.projectId === req.query.projectId);
+  // Personnages du compte = partagés entre tous les films (projectId null) + ceux du film.
+  if (req.query.projectId) c = c.filter((x) => !x.projectId || x.projectId === req.query.projectId);
   res.json({ success: true, characters: c });
 });
 app.post("/api/acting/characters", requireActingAuth, (req, res) => {
@@ -5499,13 +5835,14 @@ app.post("/api/acting/characters", requireActingAuth, (req, res) => {
     description: description || "",
     role: role || "",
     scriptId: scriptId || null,
-    projectId: projectId || null,
+    projectId: null,
     actorId: actorId || null,
     actorName: actorName || "",
     notes: notes || "",
     createdAt: Date.now(),
   };
   actingDB.actingCharacters.push(c);
+  actingAudit("personnage créé", c.name, req.actingUser, req);
   saveActingDB();
   res.json({ success: true, character: c });
 });
@@ -5522,11 +5859,14 @@ app.put("/api/acting/characters/:id", requireActingAuth, (req, res) => {
   if (scriptId !== undefined) c.scriptId = scriptId;
   if (projectId !== undefined) c.projectId = projectId;
   c.updatedAt = Date.now();
+  actingAudit("personnage modifié", c.name, req.actingUser, req);
   saveActingDB();
   res.json({ success: true, character: c });
 });
 app.delete("/api/acting/characters/:id", requireActingAuth, (req, res) => {
+  const gone = (actingDB.actingCharacters || []).find((x) => x.id === req.params.id);
   actingDB.actingCharacters = actingDB.actingCharacters.filter((x) => x.id !== req.params.id);
+  actingAudit("personnage supprimé", gone ? gone.name : req.params.id, req.actingUser, req);
   saveActingDB();
   res.json({ success: true });
 });
@@ -5554,11 +5894,35 @@ app.post("/api/acting/actors", requireActingAuth, (req, res) => {
   saveActingDB();
   res.json({ success: true, actor: a });
 });
+// Fiche acteur du compte connecté (self-service, comme la page Acteurs mais pour soi)
+app.put("/api/acting/actors/me", requireActingAuth, (req, res) => {
+  const au = req.actingUser;
+  const a = (actingDB.actingActors || []).find((x) => x.actingUserId === au.id || x.userId === au.id);
+  if (!a) return res.status(404).json({ success: false, message: "Aucune fiche acteur liée à votre compte" });
+  const { name, bio, age, specialties, photo } = req.body;
+  if (name) a.name = String(name).trim();
+  if (bio !== undefined) a.bio = bio;
+  if (age !== undefined) a.age = age;
+  if (specialties !== undefined)
+    a.specialties = Array.isArray(specialties) ? specialties : String(specialties || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (photo !== undefined) a.photo = photo;
+  a.updatedAt = Date.now();
+  if (name) {
+    for (const p of actingDB.actingProjects || [])
+      for (const c of p.cast || []) if (c.actingUserId === au.id || c.actorId === a.id) c.actorName = a.name;
+    for (const ch of actingDB.actingCharacters || []) if (ch.actorId === a.id) ch.actorName = a.name;
+    const u = actingDB.actingUsers.find((x) => x.id === au.id);
+    if (u) u.name = a.name;
+  }
+  actingAudit("fiche acteur modifiée", a.name, au, req);
+  saveActingDB();
+  res.json({ success: true, actor: a });
+});
 app.put("/api/acting/actors/:id", requireActingAuth, (req, res) => {
   const a = actingDB.actingActors.find((x) => x.id === req.params.id);
   if (!a) return res.status(404).json({ success: false });
   const au = req.actingUser;
-  if (a.userId !== au.id && !au.isMainAdmin)
+  if (a.userId !== au.id && a.actingUserId !== au.id && !au.isMainAdmin)
     return res.status(403).json({ success: false, message: "Non autorisé" });
   const { name, bio, age, specialties, photo, actingRole } = req.body;
   if (name) a.name = name;
@@ -5568,6 +5932,7 @@ app.put("/api/acting/actors/:id", requireActingAuth, (req, res) => {
   if (photo !== undefined) a.photo = photo;
   if (actingRole) a.actingRole = actingRole;
   a.updatedAt = Date.now();
+  actingAudit("acteur modifié", a.name, au, req);
   saveActingDB();
   res.json({ success: true, actor: a });
 });
@@ -5662,7 +6027,7 @@ app.post("/api/admin/gitpush", requireAuth, (req, res) => {
     return res.status(400).json({ success: false, message: "GITHUB_USER/GITHUB_TOKEN manquants" });
   try {
     const { spawn } = require("child_process");
-    const gp = spawn("node", ["gitpush.js"], { stdio: "inherit", detached: true });
+    const gp = spawn("node", ["scripts/gitpush.js"], { stdio: "inherit", detached: true });
     gp.unref();
     res.json({ success: true, message: "Git push lancé en arrière-plan" });
   } catch (e) {
@@ -5841,6 +6206,7 @@ app.get("/api/acting/votes", requireActingAuth, (req, res) => {
   for (const p of actingDB.actingProjects) {
     if (p.directorId === au.id) myProjectIds.add(p.id);
     if ((p.cast || []).some(c => c.actingUserId === au.id)) myProjectIds.add(p.id);
+    if ((p.crew || []).some(m => m.userId === au.id)) myProjectIds.add(p.id);
   }
   // Afficher les votes sans projectId (globaux) + ceux des films où la personne est impliquée
   const votes = (actingDB.actingVotes || []).filter(v => !v.projectId || myProjectIds.has(v.projectId));
@@ -5855,6 +6221,12 @@ app.post("/api/acting/votes", requireActingAuth, (req, res) => {
   const { title, type = "general", options = [], projectId = null } = req.body;
   if (!title || !Array.isArray(options) || options.length < 2)
     return res.status(400).json({ success: false, message: "Titre et au moins 2 options requis" });
+  if (projectId) {
+    const proj = (actingDB.actingProjects || []).find(p => p.id === projectId);
+    if (!proj) return res.status(404).json({ success: false, message: "Film introuvable" });
+    if (proj.directorId !== au.id && !au.isMainAdmin)
+      return res.status(403).json({ success: false, message: "Réservé au réalisateur du film" });
+  }
   const vote = {
     id: uuidv4(), title, type, projectId,
     options: options.map((label, i) => ({ id: uuidv4(), label: String(label), votes: [] })),
@@ -5925,6 +6297,7 @@ app.get("/api/acting/appointments", requireActingAuth, (req, res) => {
     for (const p of actingDB.actingProjects) {
       if (p.directorId === au.id) myProjectIds.add(p.id);
       if ((p.cast || []).some(c => c.actingUserId === au.id)) myProjectIds.add(p.id);
+      if ((p.crew || []).some(m => m.userId === au.id)) myProjectIds.add(p.id);
     }
     appts = appts.filter(a => !a.projectId || myProjectIds.has(a.projectId));
   }
@@ -5939,6 +6312,12 @@ app.post("/api/acting/appointments", requireActingAuth, (req, res) => {
   const { title, date, location = "", participants = [], notes = "", projectId = null } = req.body;
   if (!title || !date)
     return res.status(400).json({ success: false, message: "Titre et date requis" });
+  if (projectId) {
+    const proj = (actingDB.actingProjects || []).find(p => p.id === projectId);
+    if (!proj) return res.status(404).json({ success: false, message: "Film introuvable" });
+    if (proj.directorId !== au.id && !au.isMainAdmin)
+      return res.status(403).json({ success: false, message: "Réservé au réalisateur du film" });
+  }
   const appt = {
     id: uuidv4(), title,
     date: new Date(date).getTime(),
@@ -6037,7 +6416,7 @@ app.post("/api/acting/projects/:id/cast", requireActingAuth, (req, res) => {
   if (!project) return res.status(404).json({ success: false, message: "Projet introuvable" });
   if (!project.cast) project.cast = [];
 
-  const { actorId, actingUserId, characterId = null, name, bio = "", actingRole = "acteur" } = req.body;
+  const { actorId, actingUserId, characterId = null, name, bio = "", actingRole = "acteur", age = null, specialties = [], photo = "" } = req.body;
   let entry;
 
   if (actingUserId) {
@@ -6069,7 +6448,9 @@ app.post("/api/acting/projects/:id/cast", requireActingAuth, (req, res) => {
     const { inviteActorId, inviteTempPassword } = req.body;
     const newActor = {
       id: uuidv4(), name, bio, actingRole,
-      userId: null, actingUserId: null, photo: "", specialties: [], age: null,
+      userId: null, actingUserId: null, photo: photo || "",
+      specialties: Array.isArray(specialties) ? specialties : String(specialties || "").split(",").map((s) => s.trim()).filter(Boolean),
+      age: age || null,
       createdAt: Date.now(), createdBy: au.id,
     };
     actingDB.actingActors.push(newActor);
@@ -6083,6 +6464,7 @@ app.post("/api/acting/projects/:id/cast", requireActingAuth, (req, res) => {
     return res.status(400).json({ success: false, message: "actorId, actingUserId ou name requis" });
   }
   project.cast.push(entry);
+  actingAudit("casting +", `${entry.actorName} → ${project.title || project.id}`, au, req);
   saveActingDB();
   res.json({ success: true, entry });
 });
@@ -6092,9 +6474,13 @@ app.delete("/api/acting/projects/:id/cast/:castId", requireActingAuth, (req, res
   const au = req.actingUser;
   const project = actingDB.actingProjects.find(p => p.id === req.params.id);
   if (!project) return res.status(404).json({ success: false });
+  // Trace : toute suppression de casting est attribuable (compte + IP).
+  console.log(`[Acting] retrait casting — par ${au.name || au.id} — film "${project.title || project.id}" — entrée ${req.params.castId} — ip ${req.ip}`);
   if (!["realisateur", "directeur"].includes(au.actingRole) && !au.isMainAdmin)
     return res.status(403).json({ success: false, message: "Non autorisé" });
+  const removed = (project.cast || []).find((c) => c.id === req.params.castId);
   project.cast = (project.cast || []).filter(c => c.id !== req.params.castId);
+  actingAudit("casting −", `${removed ? removed.actorName : req.params.castId} → ${project.title || project.id}`, au, req);
   saveActingDB();
   res.json({ success: true });
 });
@@ -6111,6 +6497,60 @@ app.put("/api/acting/projects/:id/cast/:castId/mute", requireActingAuth, (req, r
   entry.muted = !entry.muted;
   saveActingDB();
   res.json({ success: true, muted: entry.muted });
+});
+
+// ── Équipe de production (rôles gérés par le réalisateur) ──
+app.get("/api/acting/projects/:id/crew", requireActingAuth, (req, res) => {
+  const p = actingDB.actingProjects.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false });
+  res.json({ success: true, crew: p.crew || [], roles: ACTING_CREW_ROLES });
+});
+app.get("/api/acting/projects/:id/crew/candidates", requireActingAuth, (req, res) => {
+  const p = actingDB.actingProjects.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false });
+  const users = (actingDB.actingUsers || [])
+    .filter((u) => !u.banned)
+    .map((u) => ({
+      id: u.id, name: u.name, actorId: u.actorId || null, actingRole: u.actingRole,
+      inCast: (p.cast || []).some((c) => c.actingUserId === u.id),
+      inCrew: (p.crew || []).some((m) => m.userId === u.id),
+    }));
+  res.json({ success: true, users, roles: ACTING_CREW_ROLES });
+});
+app.post("/api/acting/projects/:id/crew", requireActingAuth, (req, res) => {
+  const au = req.actingUser;
+  const p = actingDB.actingProjects.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false });
+  if (p.directorId !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false, message: "Seul le réalisateur gère l'équipe" });
+  const { userId, role } = req.body;
+  if (!userId || !role) return res.status(400).json({ success: false, message: "Membre et rôle requis" });
+  if (!ACTING_CREW_ROLES.includes(role))
+    return res.status(400).json({ success: false, message: "Rôle de production invalide" });
+  const user = (actingDB.actingUsers || []).find((u) => u.id === userId);
+  if (!user) return res.status(404).json({ success: false, message: "Compte introuvable" });
+  if (!p.crew) p.crew = [];
+  if (p.crew.some((m) => m.userId === userId && m.role === role))
+    return res.status(409).json({ success: false, message: "Ce membre a déjà ce rôle" });
+  const member = { id: uuidv4(), userId, name: user.name, actorId: user.actorId || null, role, addedBy: au.id, addedAt: Date.now() };
+  p.crew.push(member);
+  actingAudit("équipe +", `${user.name} — ${role} → ${p.title}`, au, req);
+  p.updatedAt = Date.now();
+  saveActingDB();
+  res.json({ success: true, member, crew: p.crew });
+});
+app.delete("/api/acting/projects/:id/crew/:crewId", requireActingAuth, (req, res) => {
+  const au = req.actingUser;
+  const p = actingDB.actingProjects.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false });
+  if (p.directorId !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false, message: "Seul le réalisateur gère l'équipe" });
+  const member = (p.crew || []).find((m) => m.id === req.params.crewId);
+  p.crew = (p.crew || []).filter((m) => m.id !== req.params.crewId);
+  if (member) actingAudit("équipe −", `${member.name} — ${member.role} → ${p.title}`, au, req);
+  p.updatedAt = Date.now();
+  saveActingDB();
+  res.json({ success: true });
 });
 
 // GET /api/acting/users/search?q= — chercher des comptes acting pour assigner au casting
@@ -6147,6 +6587,7 @@ app.get("/api/acting/films/available", requireActingAuth, (req, res) => {
         castCount: (p.cast || []).length,
         myApplication: myApp ? { status: myApp.status, message: myApp.message } : null,
         inCast,
+        applicationsOpen: p.applicationsOpen !== false,
       };
     });
   res.json({ success: true, films });
@@ -6161,6 +6602,10 @@ app.post("/api/acting/films/:id/apply", requireActingAuth, (req, res) => {
   if (!project) return res.status(404).json({ success: false, message: "Film introuvable" });
   if (project.visibility === "private")
     return res.status(403).json({ success: false, message: "Ce film est privé" });
+  if (project.applicationsOpen === false)
+    return res.status(403).json({ success: false, message: "Les candidatures sont fermées pour ce film" });
+  if ((project.cast || []).some(c => c.actingUserId === au.id))
+    return res.status(400).json({ success: false, message: "Vous êtes déjà dans le casting de ce film" });
   const existing = (actingDB.actingApplications || []).find(a => a.userId === au.id && a.projectId === project.id);
   if (existing) return res.status(400).json({ success: false, message: "Vous avez déjà postulé pour ce film" });
   const { motivation, availability } = req.body;
@@ -6181,14 +6626,15 @@ app.post("/api/acting/films/:id/apply", requireActingAuth, (req, res) => {
   res.json({ success: true, application: app_entry });
 });
 
-// GET /api/acting/films/:id/applications — candidatures reçues pour un film (réalisateur)
+// GET /api/acting/films/:id/applications — candidatures du film
+// Réalisateur/admin : toutes les candidatures. Acteur : uniquement la sienne.
 app.get("/api/acting/films/:id/applications", requireActingAuth, (req, res) => {
   const au = req.actingUser;
   const project = actingDB.actingProjects.find(p => p.id === req.params.id);
   if (!project) return res.status(404).json({ success: false });
-  if (project.directorId !== au.id && !["admin","superadmin","builder"].includes(au.actingRole) && !au.isMainAdmin)
-    return res.status(403).json({ success: false, message: "Non autorisé" });
-  const apps = (actingDB.actingApplications || []).filter(a => a.projectId === req.params.id);
+  const isDir = project.directorId === au.id || au.isMainAdmin || ["admin","superadmin","builder"].includes(au.actingRole);
+  let apps = (actingDB.actingApplications || []).filter(a => a.projectId === req.params.id);
+  if (!isDir) apps = apps.filter(a => a.userId === au.id);
   res.json({ success: true, applications: apps });
 });
 
@@ -6215,6 +6661,7 @@ app.put("/api/acting/projects/:id/toggle-applications", requireActingAuth, (req,
     return res.status(403).json({ success: false, message: "Non autorisé" });
   p.applicationsOpen = req.body.open !== undefined ? !!req.body.open : !p.applicationsOpen;
   p.updatedAt = Date.now();
+  actingAudit(p.applicationsOpen ? "candidatures ouvertes" : "candidatures fermées", p.title, au, req);
   saveActingDB();
   res.json({ success: true, applicationsOpen: p.applicationsOpen });
 });
@@ -6303,6 +6750,15 @@ skypointyApi = require(require('path').join(ROOT_DIR, "services/skypointy/indexS
   skypOAuthBridge,
 });
 
+// Identifiants partenaires : la liste des comptes historiques est figée APRÈS la
+// restauration cloud, pour que les comptes déjà existants gardent leur id dans le
+// panel partenaire et que seuls les comptes créés ensuite reçoivent un alias.
+if (skypointyApi && typeof skypointyApi.ensureExtIdSnapshot === "function" && persistenceReadyPromise) {
+  persistenceReadyPromise
+    .then(() => { try { skypointyApi.ensureExtIdSnapshot(); } catch (e) { /* non bloquant */ } })
+    .catch(() => {});
+}
+
 // Purge des comptes bannis — appelée APRÈS la restauration cloud (sinon elle serait
 // annulée par les données restaurées), juste avant l'ouverture du serveur.
 function purgeBannedAccounts() {
@@ -6317,7 +6773,7 @@ function purgeBannedAccounts() {
 // l'onglet Contributeur et vérifie la session). Le <id> peut être un code
 // CTR-XXXXXX, un userId, ou « me » (utilisateur connecté).
 app.get("/skypointy/ctr/:id", (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, "page", "skypointy", "index.html"));
+  res.sendFile(path.join(ROOT_DIR, "public", "skypointy", "index.html"));
 });
 
 // ══════════════════════════════════════════════════════
@@ -6355,7 +6811,7 @@ skyMailApi = require(require('path').join(ROOT_DIR, "services/skymail/indexSkyMa
 
 // Sert panel.html pour les URLs /acting/panel/:slug
 app.get("/acting/panel/:slug", (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'page/acting/panel.html'));
+  res.sendFile(path.join(ROOT_DIR, 'public/acting/panel.html'));
 });
 
 // Lookup par slug
@@ -6600,7 +7056,7 @@ app.put("/api/acting/director-requests/:id/reject", requireActingAuth, (req, res
 // ══════════════════════════════════════════════════════
 //  ROUTES DE TÉLÉCHARGEMENT
 // ══════════════════════════════════════════════════════
-const DOWNLOADS_DIR = path.join(ROOT_DIR, "devmode", "server", 'downloads');
+const DOWNLOADS_DIR = path.join(ROOT_DIR, "tools", "devmode", "server", 'downloads');
 
 
 // Application Android Acting Studio
@@ -6645,10 +7101,10 @@ app.post("/api/acting/notifications/read-all", requireActingAuth, (req, res) => 
 //  ACTING — LANDING PAGE
 // ══════════════════════════════════════════════════════
 app.get("/acting", (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'page/acting/index.html'));
+  res.sendFile(path.join(ROOT_DIR, 'public/acting/index.html'));
 });
 app.get("/acting/", (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'page/acting/index.html'));
+  res.sendFile(path.join(ROOT_DIR, 'public/acting/index.html'));
 });
 
 // ══════════════════════════════════════════════════════
@@ -6656,8 +7112,54 @@ app.get("/acting/", (req, res) => {
 // ══════════════════════════════════════════════════════
 
 // Multer pour vidéos (500MB max)
-const actingVideoDir = path.join(ROOT_DIR, 'page', 'acting', 'videos');
+// Stockage HORS du dossier page/ : un redéploiement ou un reset git du panel
+// réécrit page/ et les fichiers vidéo disparaissaient, donc les vidéos « ne
+// marchaient plus » après quelques temps. storage/ n'est pas suivi par git.
+const actingVideoDir = path.join(ROOT_DIR, 'storage', 'acting-videos');
+const legacyActingVideoDir = path.join(ROOT_DIR, 'public', 'acting', 'videos');
+// Stockage cloud B2 (bucket actingvod1) : les vidéos n'occupent plus le disque.
+const actingB2 = require(require('path').join(ROOT_DIR, "services/acting/b2"));
 if (!fs.existsSync(actingVideoDir)) fs.mkdirSync(actingVideoDir, { recursive: true });
+// Migration unique : remonte les anciens fichiers de page/acting/videos.
+try {
+  if (fs.existsSync(legacyActingVideoDir)) {
+    for (const f of fs.readdirSync(legacyActingVideoDir)) {
+      const from = path.join(legacyActingVideoDir, f);
+      const to = path.join(actingVideoDir, f);
+      if (fs.statSync(from).isFile() && !fs.existsSync(to)) fs.renameSync(from, to);
+    }
+  }
+} catch (e) {
+  console.warn('[Acting] migration vidéos incomplète :', e.message);
+}
+
+// Sert les vidéos depuis storage/ (Range supporté, donc lecture et seek OK).
+app.get('/acting/videos/:file', async (req, res) => {
+  const name = path.basename(req.params.file);
+  const filePath = path.join(actingVideoDir, name);
+  if (fs.existsSync(filePath)) {
+    return res.sendFile(filePath, { headers: { 'Cache-Control': 'public, max-age=604800' } });
+  }
+  // Absent du disque : la vidéo est peut-être chez Backblaze B2.
+  // Le bucket est privé, donc ce relais sert le fichier avec le support du Range
+  // (lecture, pause, avance dans la vidéo).
+  if (actingB2.isConfigured()) {
+    try {
+      const obj = await actingB2.openVideo('videos/' + name, req.headers.range);
+      res.status(obj.contentRange ? 206 : 200);
+      res.setHeader('Content-Type', obj.contentType || 'video/mp4');
+      res.setHeader('Accept-Ranges', 'bytes');
+      if (obj.contentRange) res.setHeader('Content-Range', obj.contentRange);
+      if (obj.contentLength != null) res.setHeader('Content-Length', String(obj.contentLength));
+      res.setHeader('Cache-Control', 'private, max-age=3600');
+      obj.stream.on('error', () => { try { res.destroy(); } catch (e) {} });
+      return obj.stream.pipe(res);
+    } catch (e) {
+      console.warn('[Acting] lecture B2 impossible pour', name, ':', e.message);
+    }
+  }
+  return res.status(404).send('Vidéo introuvable');
+});
 const multerActingVideo = require('multer')({
   dest: actingVideoDir,
   limits: { fileSize: 500 * 1024 * 1024 },
@@ -6669,28 +7171,69 @@ const multerActingVideo = require('multer')({
   }
 });
 
+// Réception des segments d'enregistrement live (mémoire, 16 Mo par segment)
+const multerLiveChunk = require('multer')({
+  storage: require('multer').memoryStorage(),
+  limits: { fileSize: 16 * 1024 * 1024 },
+});
+
 // GET /api/acting/projects/:id/videos
 app.get("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
-  res.json({ success: true, videos: p.videos || [] });
+  // missing=true : la fiche existe encore mais le fichier n'est plus sur le disque.
+  const videos = (p.videos || []).map(v => ({
+    ...v,
+    // Les vidéos en cloud (storage 'b2') ne dépendent pas du disque local.
+    missing: v.storage === 'b2' ? false : !fs.existsSync(path.join(actingVideoDir, v.filename)),
+  }));
+  res.json({ success: true, videos });
 });
 
 // POST /api/acting/projects/:id/videos — upload vidéo
 app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
-  multerActingVideo.single('file')(req, res, (err) => {
+  multerActingVideo.single('file')(req, res, async (err) => {
     if (err) return res.status(400).json({ success: false, message: err.message });
     if (!req.file) return res.status(400).json({ success: false, message: 'Aucun fichier' });
     const p = actingDB.actingProjects.find(x => x.id === req.params.id);
     if (!p) { fs.unlinkSync(req.file.path); return res.status(404).json({ success: false }); }
     const au = req.actingUser;
-    const isMember = p.directorId === au.id || au.isMainAdmin ||
-      (p.cast||[]).some(c => c.actingUserId === au.id || c.userId === au.id);
+    const isMember = actingIsProjectMember(p, au);
     if (!isMember) { fs.unlinkSync(req.file.path); return res.status(403).json({ success: false }); }
+    // Garde-fou disque : l'hébergement gratuit a peu d'espace. On refuse
+    // proprement au lieu d'écrire un fichier tronqué qui ne se lira pas.
+    try {
+      const st = fs.statfsSync(actingVideoDir);
+      const libre = st.bavail * st.bsize;
+      const reserve = 60 * 1024 * 1024;
+      if (libre - req.file.size < reserve) {
+        fs.unlinkSync(req.file.path);
+        return res.status(507).json({
+          success: false,
+          message: `Espace disque insuffisant : ${Math.round(libre / 1048576)} Mo libres. Supprimez des vidéos ou utilisez un fichier plus petit.`,
+        });
+      }
+    } catch (e) { /* statfs non disponible : on continue */ }
     const ext = path.extname(req.file.originalname).toLowerCase() || '.mp4';
     const newName = req.file.filename + ext;
     const newPath = path.join(actingVideoDir, newName);
     fs.renameSync(req.file.path, newPath);
+    // Envoi vers Backblaze B2. En cas d'échec, le fichier reste sur le disque :
+    // la vidéo fonctionne quand même, elle n'est simplement pas sauvegardée en cloud.
+    let storage = 'disk';
+    let b2Key = null;
+    let videoUrl = '/acting/videos/' + newName;
+    if (actingB2.isConfigured()) {
+      try {
+        const up = await actingB2.uploadVideo(newPath, 'videos/' + newName, req.file.mimetype);
+        storage = 'b2';
+        b2Key = up.key;
+        if (up.url) videoUrl = up.url; // bucket public : adresse directe
+        try { fs.unlinkSync(newPath); } catch (e) { /* ignore */ }
+      } catch (e) {
+        console.error('[Acting] envoi B2 échoué, fichier gardé sur le disque :', e.message);
+      }
+    }
     const { sceneId, sceneName, description } = req.body;
     if (!p.videos) p.videos = [];
     const video = {
@@ -6698,7 +7241,9 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
       filename: newName,
       originalName: req.file.originalname,
       name: path.basename(req.file.originalname, path.extname(req.file.originalname)),
-      url: '/acting/videos/' + newName,
+      url: videoUrl,
+      storage,
+      b2Key,
       size: req.file.size,
       mimetype: req.file.mimetype,
       sceneId: sceneId || null,
@@ -6719,9 +7264,10 @@ app.put("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
   const au = req.actingUser;
-  if (p.directorId !== au.id && !au.isMainAdmin) return res.status(403).json({ success: false });
   const video = (p.videos || []).find(v => v.id === req.params.videoId);
   if (!video) return res.status(404).json({ success: false });
+  if (p.directorId !== au.id && video.uploadedBy !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false });
   const { name, sceneId, sceneName, description } = req.body;
   if (name !== undefined) video.name = name;
   if (sceneId !== undefined) video.sceneId = sceneId;
@@ -6733,17 +7279,22 @@ app.put("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res
 });
 
 // DELETE /api/acting/projects/:id/videos/:videoId
-app.delete("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res) => {
+app.delete("/api/acting/projects/:id/videos/:videoId", requireActingAuth, async (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
   const au = req.actingUser;
-  if (p.directorId !== au.id && !au.isMainAdmin) return res.status(403).json({ success: false });
   const idx = (p.videos || []).findIndex(v => v.id === req.params.videoId);
   if (idx === -1) return res.status(404).json({ success: false });
   const video = p.videos[idx];
-  // Supprimer le fichier physique
+  if (p.directorId !== au.id && video.uploadedBy !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false });
+  // Supprimer le fichier physique (disque) et/ou l'objet cloud (B2)
   const filePath = path.join(actingVideoDir, video.filename);
   if (fs.existsSync(filePath)) { try { fs.unlinkSync(filePath); } catch(e){} }
+  if (video.b2Key && actingB2.isConfigured()) {
+    try { await actingB2.deleteVideo(video.b2Key); }
+    catch (e) { console.warn('[Acting] suppression B2 impossible :', e.message); }
+  }
   p.videos.splice(idx, 1);
   saveActingDB();
   res.json({ success: true });
@@ -6757,34 +7308,93 @@ app.use('/acting/videos', require('express').static(actingVideoDir));
 // ══════════════════════════════════════════════════════
 if (!actingDB.actingLiveSessions) actingDB.actingLiveSessions = [];
 
-// GET /api/acting/projects/:id/live — état du live
+// GET /api/acting/projects/:id/live — tous les lives actifs du film
 app.get("/api/acting/projects/:id/live", requireActingAuth, (req, res) => {
-  const session = (actingDB.actingLiveSessions || []).find(s => s.projectId === req.params.id && s.active);
-  if (!session) return res.json({ success: true, live: null });
-  const elapsed = Math.floor((Date.now() - session.startedAt) / 1000);
-  res.json({ success: true, live: { ...session, elapsed } });
+  const lives = (actingDB.actingLiveSessions || [])
+    .filter(s => s.projectId === req.params.id && s.active)
+    .map(s => ({ ...s, elapsed: Math.floor((Date.now() - s.startedAt) / 1000) }))
+    .sort((a, b) => a.startedAt - b.startedAt);
+  res.json({ success: true, lives, live: lives[0] || null });
 });
 
-// POST /api/acting/projects/:id/live/start — démarrer un live
+// GET /api/acting/projects/:id/live/debug — diagnostic live/Iriun (réalisateur/admin)
+app.get("/api/acting/projects/:id/live/debug", requireActingAuth, (req, res) => {
+  const p = actingDB.actingProjects.find(x => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false, message: "Film introuvable" });
+  const au = req.actingUser;
+  if (p.directorId !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false, message: "Diagnostic réservé au réalisateur/admin" });
+  const sessions = (actingDB.actingLiveSessions || [])
+    .filter(s => s.projectId === p.id)
+    .map(s => {
+      let fileSize = null;
+      if (s.recordingFilename) {
+        try {
+          const fp = path.join(actingVideoDir, s.recordingFilename);
+          if (fs.existsSync(fp)) fileSize = fs.statSync(fp).size;
+        } catch (e) {}
+      }
+      return {
+        id: s.id, label: s.label, sourceType: s.sourceType, cameraOverlay: !!s.cameraOverlay,
+        quality: s.quality, active: !!s.active, startedAt: s.startedAt,
+        elapsed: s.active ? Math.floor((Date.now() - s.startedAt) / 1000) : null,
+        directorId: s.directorId, directorName: s.directorName,
+        recordingExt: s.recordingExt, recordingFilename: s.recordingFilename || null,
+        recordingSize: s.recordingSize || 0, fileSize, recordingVideoId: s.recordingVideoId || null
+      };
+    });
+  const room = multiLiveRooms[p.id] || { broadcasters: {}, viewers: {} };
+  let storageWritable = true;
+  try { fs.accessSync(actingVideoDir, fs.constants.W_OK); } catch (e) { storageWritable = false; }
+  res.json({
+    success: true,
+    debug: {
+      version: "0.65", at: new Date().toISOString(), now: Date.now(),
+      projectId: p.id, projectTitle: p.title,
+      uptime: Math.round(process.uptime()),
+      memoryMB: Math.round(process.memoryUsage().rss / 1048576),
+      sessions,
+      signaling: {
+        broadcasters: Object.keys(room.broadcasters || {}),
+        viewers: Object.keys(room.viewers || {}).length
+      },
+      storage: { directory: "public/acting/videos", writable: storageWritable }
+    }
+  });
+});
+
+// POST /api/acting/projects/:id/live/start — démarrer un flux (caméra ou écran)
 app.post("/api/acting/projects/:id/live/start", requireActingAuth, (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
   const au = req.actingUser;
-  if (p.directorId !== au.id && !au.isMainAdmin) return res.status(403).json({ success: false, message: "Seul le réalisateur peut démarrer un live" });
-  // Arrêter un live existant sur ce projet
-  actingDB.actingLiveSessions = (actingDB.actingLiveSessions || []).map(s =>
-    s.projectId === req.params.id ? { ...s, active: false, endedAt: Date.now() } : s
-  );
+  if (!actingIsProjectMember(p, au)) return res.status(403).json({ success: false, message: "Membre du film requis pour lancer un live" });
+  const activeCount = (actingDB.actingLiveSessions || []).filter(s => s.projectId === p.id && s.active).length;
+  if (activeCount >= 8) return res.status(400).json({ success: false, message: "8 flux maximum en même temps sur ce film" });
   const { sceneId, sceneName, description } = req.body;
+  const sourceType = req.body.sourceType === "screen" ? "screen" : "camera";
+  const cameraOverlay = !!req.body.cameraOverlay;
+  const quality = req.body.quality === "720" ? "720" : "1080";
+  const ext = ["webm", "mp4", "ogg"].includes(req.body.recordingExt) ? req.body.recordingExt : "webm";
+  const label = String(req.body.label || "").trim().slice(0, 80) ||
+    (sourceType === "screen" ? "Partage d'écran" : "Caméra");
   const session = {
     id: uuidv4(),
     projectId: p.id,
     projectTitle: p.title,
     directorId: au.id,
     directorName: au.name,
+    sourceType,
+    cameraOverlay,
+    quality,
+    label,
     sceneId: sceneId || null,
     sceneName: sceneName || null,
     description: description || '',
+    recordingExt: ext,
+    recordingFilename: null,
+    recordingSize: 0,
+    recordingVideoId: null,
     active: true,
     startedAt: Date.now(),
     endedAt: null
@@ -6794,19 +7404,108 @@ app.post("/api/acting/projects/:id/live/start", requireActingAuth, (req, res) =>
   res.json({ success: true, session });
 });
 
-// DELETE /api/acting/projects/:id/live/stop — arrêter le live
+// DELETE /api/acting/projects/:id/live/stop?sessionId=... — arrêter un flux
 app.delete("/api/acting/projects/:id/live/stop", requireActingAuth, (req, res) => {
   const p = actingDB.actingProjects.find(x => x.id === req.params.id);
   if (!p) return res.status(404).json({ success: false });
   const au = req.actingUser;
-  if (p.directorId !== au.id && !au.isMainAdmin) return res.status(403).json({ success: false });
-  let stopped = false;
-  actingDB.actingLiveSessions = (actingDB.actingLiveSessions || []).map(s => {
-    if (s.projectId === req.params.id && s.active) { stopped = true; return { ...s, active: false, endedAt: Date.now() }; }
-    return s;
-  });
+  if (!actingIsProjectMember(p, au)) return res.status(403).json({ success: false });
+  const sessionId = String(req.query.sessionId || (req.body && req.body.sessionId) || "");
+  let targets;
+  if (sessionId) {
+    const s = (actingDB.actingLiveSessions || []).find(x => x.id === sessionId && x.projectId === p.id);
+    if (!s) return res.status(404).json({ success: false, message: "Flux introuvable" });
+    if (s.directorId !== au.id && p.directorId !== au.id && !au.isMainAdmin)
+      return res.status(403).json({ success: false, message: "Vous ne pouvez pas arrêter ce flux" });
+    targets = [s];
+  } else {
+    // Compatibilité : arrête uniquement ses propres flux (pas ceux des autres)
+    targets = (actingDB.actingLiveSessions || []).filter(x => x.projectId === p.id && x.active && (x.directorId === au.id || au.isMainAdmin));
+  }
+  let stopped = 0;
+  targets.forEach(s => { if (s.active) { s.active = false; s.endedAt = Date.now(); stopped++; } });
   saveActingDB();
   res.json({ success: true, stopped });
+});
+
+// POST /api/acting/projects/:id/live/:sessionId/chunk — segment d'enregistrement
+app.post("/api/acting/projects/:id/live/:sessionId/chunk", requireActingAuth, (req, res) => {
+  multerLiveChunk.single("chunk")(req, res, (err) => {
+    if (err) return res.status(400).json({ success: false, message: err.message });
+    const p = actingDB.actingProjects.find(x => x.id === req.params.id);
+    if (!p) return res.status(404).json({ success: false });
+    const session = (actingDB.actingLiveSessions || []).find(s => s.id === req.params.sessionId && s.projectId === p.id);
+    if (!session) return res.status(404).json({ success: false, message: "Flux introuvable" });
+    const au = req.actingUser;
+    if (session.directorId !== au.id && !au.isMainAdmin)
+      return res.status(403).json({ success: false, message: "Non autorisé" });
+    if (!req.file || !req.file.buffer || !req.file.buffer.length)
+      return res.status(400).json({ success: false, message: "Segment vide" });
+    try {
+      const ext = session.recordingExt || "webm";
+      const filename = `live_${session.id}.${ext}`;
+      fs.appendFileSync(path.join(actingVideoDir, filename), req.file.buffer);
+      session.recordingFilename = filename;
+      session.recordingSize = (session.recordingSize || 0) + req.file.size;
+      res.json({ success: true, size: session.recordingSize });
+    } catch (e) {
+      console.error("[Acting] live chunk", e.message);
+      res.status(500).json({ success: false, message: "Écriture impossible" });
+    }
+  });
+});
+
+// POST /api/acting/projects/:id/live/:sessionId/recording/finish — finalise la vidéo
+app.post("/api/acting/projects/:id/live/:sessionId/recording/finish", requireActingAuth, (req, res) => {
+  const p = actingDB.actingProjects.find(x => x.id === req.params.id);
+  if (!p) return res.status(404).json({ success: false });
+  const session = (actingDB.actingLiveSessions || []).find(s => s.id === req.params.sessionId && s.projectId === p.id);
+  if (!session) return res.status(404).json({ success: false, message: "Flux introuvable" });
+  const au = req.actingUser;
+  if (session.directorId !== au.id && p.directorId !== au.id && !au.isMainAdmin)
+    return res.status(403).json({ success: false, message: "Non autorisé" });
+  if (!p.videos) p.videos = [];
+  if (session.recordingVideoId) {
+    const existing = p.videos.find(v => v.id === session.recordingVideoId);
+    if (existing) return res.json({ success: true, video: existing, alreadySaved: true });
+  }
+  const filename = session.recordingFilename;
+  const filePath = filename ? path.join(actingVideoDir, filename) : null;
+  if (!filename || !filePath || !fs.existsSync(filePath))
+    return res.status(404).json({ success: false, message: "Aucun enregistrement" });
+  const size = fs.statSync(filePath).size;
+  if (size < 200) {
+    try { fs.unlinkSync(filePath); } catch (e) {}
+    return res.status(400).json({ success: false, message: "Enregistrement trop court" });
+  }
+  const ext = session.recordingExt || "webm";
+  const now = new Date();
+  const stamp = now.toLocaleDateString("fr-FR") + " " + now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const video = {
+    id: uuidv4(),
+    filename,
+    originalName: filename,
+    name: `${session.label || "Live"} — ${stamp}`,
+    url: "/acting/videos/" + filename,
+    size,
+    mimetype: ext === "mp4" ? "video/mp4" : "video/webm",
+    sceneId: session.sceneId || null,
+    sceneName: session.sceneName || null,
+    description: session.description || "Enregistrement automatique du live",
+    uploadedBy: session.directorId,
+    uploaderName: session.directorName,
+    sourceType: session.sourceType,
+    cameraOverlay: !!session.cameraOverlay,
+    isLiveRecording: true,
+    liveSessionId: session.id,
+    duration: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
+    createdAt: Date.now(),
+  };
+  p.videos.push(video);
+  session.recordingVideoId = video.id;
+  session.recordingSize = size;
+  saveActingDB();
+  res.json({ success: true, video });
 });
 
 // GET /api/acting/live/all — tous les lives actifs (pour l'accueil)
@@ -6837,7 +7536,7 @@ function requireActingAuthQuery(req, res, next) {
   const token = (req.query.token || (req.headers.authorization || '').replace('Bearer ', '')).trim();
   if (!token) return res.status(401).end();
   const au = (actingDB.actingUsers || []).find(u => u.token === token && !u.banned);
-  if (au) { req.actingUser = au; return next(); }
+  if (au) { req.actingUser = actingRoleIsAdmin(au) ? Object.assign({}, au, { isMainAdmin: true, isAdmin: true }) : au; return next(); }
   const sess = sessions && sessions.get(token);
   if (sess) {
     const u = db.users.find(x => x.id === sess.userId);
@@ -6861,7 +7560,11 @@ app.get("/api/acting/projects/:id/live/signal", requireActingAuthQuery, (req, re
   res.flushHeaders();
 
   const room = getSignalingRoom(projectId);
-  const isDirector = au.actingRole === 'realisateur' || au.isMainAdmin;
+  const liveProject = (actingDB.actingProjects || []).find((x) => x.id === projectId);
+  const activeSession = (actingDB.actingLiveSessions || []).find((s) => s.projectId === projectId && s.active);
+  const isDirector = activeSession
+    ? activeSession.directorId === au.id
+    : (liveProject && liveProject.directorId === au.id) || au.isMainAdmin;
 
   if (isDirector) {
     if (room.directorSse) { try { room.directorSse.end(); } catch(e) {} }
@@ -6931,6 +7634,115 @@ app.post("/api/acting/projects/:id/live/signal", requireActingAuth, (req, res) =
   } else {
     res.json({ success: false, message: 'Unknown signal type' });
   }
+});
+
+// ══════════════════════════════════════════════════════
+//  ACTING — MULTI-LIVE SIGNALING (plusieurs caméras/écrans)
+// ══════════════════════════════════════════════════════
+const multiLiveRooms = {};
+// { projectId: { broadcasters: { sessionId: {res,userId} }, viewers: { viewerKey: {res,userId,sessionId} } } }
+function getMultiLiveRoom(projectId) {
+  if (!multiLiveRooms[projectId]) multiLiveRooms[projectId] = { broadcasters: {}, viewers: {} };
+  return multiLiveRooms[projectId];
+}
+
+app.get("/api/acting/projects/:id/multilive/signal", requireActingAuthQuery, (req, res) => {
+  const au = req.actingUser;
+  const projectId = req.params.id;
+  const project = (actingDB.actingProjects || []).find(x => x.id === projectId);
+  if (!project) return res.status(404).end();
+  if (!actingIsProjectMember(project, au)) return res.status(403).end();
+  const role = req.query.role === "viewer" ? "viewer" : "broadcaster";
+  const sessionId = String(req.query.sessionId || "");
+  const session = (actingDB.actingLiveSessions || []).find(s => s.id === sessionId && s.projectId === projectId && s.active);
+  if (!session) return res.status(404).end();
+  if (role === "broadcaster" && session.directorId !== au.id && !au.isMainAdmin)
+    return res.status(403).end();
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  const room = getMultiLiveRoom(projectId);
+  let viewerKey = null;
+  if (role === "broadcaster") {
+    const prev = room.broadcasters[sessionId];
+    if (prev && prev.res !== res) { try { prev.res.end(); } catch (e) {} }
+    room.broadcasters[sessionId] = { res, userId: au.id };
+    sseSend(res, { type: "connected", role: "broadcaster", sessionId });
+    Object.entries(room.viewers).forEach(([vid, v]) => {
+      if (v.sessionId === sessionId) sseSend(v.res, { type: "broadcaster_ready", sessionId });
+    });
+  } else {
+    viewerKey = `${sessionId}:${au.id}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    room.viewers[viewerKey] = { res, userId: au.id, sessionId };
+    sseSend(res, { type: "connected", role: "viewer", viewerId: viewerKey, sessionId });
+    const b = room.broadcasters[sessionId];
+    if (b) sseSend(b.res, { type: "viewer_joined", viewerId: viewerKey, viewerName: au.name, sessionId });
+  }
+
+  const hb = setInterval(() => {
+    try { res.write(": ping\n\n"); } catch (e) { clearInterval(hb); }
+  }, 20000);
+
+  req.on("close", () => {
+    clearInterval(hb);
+    if (role === "broadcaster") {
+      if (room.broadcasters[sessionId] && room.broadcasters[sessionId].res === res) {
+        delete room.broadcasters[sessionId];
+        Object.entries(room.viewers).forEach(([vid, v]) => {
+          if (v.sessionId === sessionId) sseSend(v.res, { type: "broadcaster_gone", sessionId });
+        });
+      }
+    } else if (viewerKey && room.viewers[viewerKey]) {
+      delete room.viewers[viewerKey];
+      const b = room.broadcasters[sessionId];
+      if (b) sseSend(b.res, { type: "viewer_left", viewerId: viewerKey, sessionId });
+    }
+  });
+});
+
+app.post("/api/acting/projects/:id/multilive/signal", requireActingAuth, (req, res) => {
+  const au = req.actingUser;
+  const projectId = req.params.id;
+  const project = (actingDB.actingProjects || []).find(x => x.id === projectId);
+  if (!project) return res.status(404).json({ success: false });
+  if (!actingIsProjectMember(project, au)) return res.status(403).json({ success: false });
+  const { type, sdp, candidate, targetId, sessionId } = req.body;
+  if (!sessionId) return res.status(400).json({ success: false, message: "sessionId requis" });
+  const session = (actingDB.actingLiveSessions || []).find(s => s.id === sessionId && s.projectId === projectId);
+  if (!session) return res.status(404).json({ success: false });
+  const room = getMultiLiveRoom(projectId);
+  const isBroadcaster = session.directorId === au.id;
+
+  if (type === "offer") {
+    if (!isBroadcaster) return res.status(403).json({ success: false });
+    const v = room.viewers[targetId];
+    if (v && v.sessionId === sessionId) sseSend(v.res, { type: "offer", sdp, sessionId, broadcasterId: session.directorId });
+  } else if (type === "answer") {
+    const b = room.broadcasters[sessionId];
+    if (b) sseSend(b.res, { type: "answer", sdp, viewerId: req.body.viewerId || null, sessionId });
+  } else if (type === "ice") {
+    if (isBroadcaster) {
+      const v = room.viewers[targetId];
+      if (v && v.sessionId === sessionId) sseSend(v.res, { type: "ice", candidate, from: "broadcaster", sessionId });
+    } else {
+      const b = room.broadcasters[sessionId];
+      if (b) sseSend(b.res, { type: "ice", candidate, from: req.body.viewerId || "viewer", sessionId });
+    }
+  } else if (type === "broadcaster_ready") {
+    Object.entries(room.viewers).forEach(([vid, v]) => {
+      if (v.sessionId === sessionId) sseSend(v.res, { type: "broadcaster_ready", sessionId });
+    });
+  } else if (type === "viewer_request") {
+    const b = room.broadcasters[sessionId];
+    if (b) sseSend(b.res, { type: "viewer_joined", viewerId: req.body.viewerId || `${sessionId}:${au.id}`, viewerName: au.name, sessionId });
+  } else {
+    return res.json({ success: false, message: "Unknown signal type" });
+  }
+  res.json({ success: true });
 });
 
 // Server config / canonical URL for Android app

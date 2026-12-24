@@ -1,8 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const JSZip = require('jszip');
-const apkPath = path.join('downloads', 'acting-android.apk');
-const sourceDir = path.join('page','acting');
+const root = path.resolve(__dirname, '..', '..');
+const apkPath = path.join(root, 'downloads', 'acting-android.apk');
+const sourceDir = path.join(root, 'public','acting');
 const assetFiles = ['login.html','dashboard.html','panel.html','offline.html'];
 (async () => {
   const data = fs.readFileSync(apkPath);

@@ -1,8 +1,8 @@
 // ══════════════════════════════════════════════════════
 //  DEVMODE — sync.cjs
-//  Recopie et patche index.js → devmode/server/index.js
+//  Recopie et patche index.js → tools/devmode/server/index.js
 //  Lance ce script depuis la racine du projet:
-//    node devmode/sync.cjs
+//    node tools/devmode/sync.cjs
 //
 //  Le serveur dev est une SANDBOX : base devdb.json, port 3001,
 //  stockage cloud désactivé. Chaque patch est vérifié — si index.js
@@ -12,14 +12,14 @@
 const fs   = require('fs');
 const path = require('path');
 
-const ROOT       = path.join(__dirname, '..');
+const ROOT       = path.join(__dirname, '..', '..');
 const SERVER_DIR = path.join(__dirname, 'server');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 [SERVER_DIR, PUBLIC_DIR].forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 
 // ── 1. Copier la DB sandbox (ne pas écraser si elle existe déjà) ──
-const mainDb = path.join(ROOT, 'database.json');
+const mainDb = path.join(ROOT, 'data', 'database.json');
 const devDb  = path.join(SERVER_DIR, 'devdb.json');
 if (!fs.existsSync(devDb)) {
   fs.copyFileSync(mainDb, devDb);
@@ -54,11 +54,11 @@ code = code.replace(/\b__dirname\b/g, 'ROOT_DIR');
 code = `// ⚠️ DEVMODE — généré automatiquement par devmode/sync.cjs
 // NE PAS ÉDITER MANUELLEMENT — relancer sync.cjs pour régénérer
 // Source : index.js (racine du projet)
-// DB sandbox : devmode/server/devdb.json
+// DB sandbox : tools/devmode/server/devdb.json
 // Port : 3001
 process.env.DEVMODE = 'true';
 
-const ROOT_DIR = require('path').resolve(__dirname, '../..');
+const ROOT_DIR = require('path').resolve(__dirname, '../../..');
 process.chdir(ROOT_DIR);
 require('dotenv').config({ path: require('path').join(ROOT_DIR, '.env') });
 
@@ -72,34 +72,36 @@ for (const k of Object.keys(process.env)) {
 ` + code;
 
 // ── 4. Port + base sandbox ──
-replaceOnce('PORT', /const PORT\s*=\s*process\.env\.PORT \|\| 3000;/, 'const PORT = process.env.DEVMODE_PORT || 3001;');
-replaceOnce('DB_PATH', /const DB_PATH\s*=\s*["']database\.json["'];/, 'const DB_PATH = "devmode/server/devdb.json";');
+replaceOnce('PORT', /const PORT\s*=\s*portValide\(process\.env\.PORT\) \|\| portValide\(process\.env\.SERVER_PORT\) \|\| 3000;/, 'const PORT = process.env.DEVMODE_PORT || 3001;');
+replaceOnce('DB_PATH', /const DB_PATH\s*=\s*path\.join\(DATA_DIR,\s*"database\.json"\);/, 'const DB_PATH = path.join(ROOT_DIR, "tools", "devmode", "server", "devdb.json");');
 
 // ── 5. require() relatifs → chemins absolus depuis la racine ──
 code = code.replace(/require\((["'])\.\/([^"']+)\1\)/g, (m, q, rel) =>
   `require(require('path').join(ROOT_DIR, ${JSON.stringify(rel)}))`);
 
 // ── 5b. Données modifiables → sandbox (jamais les fichiers de production) ──
-// Les assets (page/, logo/) restent lus à la racine, mais tout ce que le
+// Les assets (public/, logo/) restent lus à la racine, mais tout ce que le
 // serveur dev écrit (ACTTD, incidents, staff, archive, builder, downloads)
-// doit rester dans devmode/server pour ne pas polluer la prod.
-const SANDBOX = 'ROOT_DIR, "devmode", "server"';
-replaceOnce('ACTTD sandbox', 'const ACTTD_FILE = path.join(ROOT_DIR, "acttd", "status.json");',
+// doit rester dans tools/devmode/server pour ne pas polluer la prod.
+const SANDBOX = 'ROOT_DIR, "tools", "devmode", "server"';
+replaceOnce('ACTTD sandbox', 'const ACTTD_FILE = path.join(DATA_DIR, "acttd", "status.json");',
   `const ACTTD_FILE = path.join(${SANDBOX}, "acttd", "status.json");`);
-replaceOnce('incidents sandbox', 'const INCIDENTS_FILE = path.join(ROOT_DIR, "incidents", "incidents.json");',
+replaceOnce('incidents sandbox', 'const INCIDENTS_FILE = path.join(DATA_DIR, "incidents", "incidents.json");',
   `const INCIDENTS_FILE = path.join(${SANDBOX}, "incidents", "incidents.json");`);
-replaceOnce('staff sandbox', 'const STAFF_FILE = path.join(ROOT_DIR, "services-staff.json");',
+replaceOnce('staff sandbox', 'const STAFF_FILE = path.join(DATA_DIR, "services-staff.json");',
   `const STAFF_FILE = path.join(${SANDBOX}, "services-staff.json");`);
-replaceOnce('archive sandbox', 'const BANNED_ARCHIVE_PATH = path.join(ROOT_DIR, "banned-archive.json");',
+replaceOnce('archive sandbox', 'const BANNED_ARCHIVE_PATH = path.join(DATA_DIR, "banned-archive.json");',
   `const BANNED_ARCHIVE_PATH = path.join(${SANDBOX}, "banned-archive.json");`);
-replaceOnce('builder sandbox', 'const BUILDER_DIR = path.join(ROOT_DIR, "builder-data");',
+replaceOnce('builder sandbox', 'const BUILDER_DIR = path.join(DATA_DIR, "builder-data");',
   `const BUILDER_DIR = path.join(${SANDBOX}, "builder-data");`);
 replaceOnce('downloads sandbox', "const DOWNLOADS_DIR = path.join(ROOT_DIR, 'downloads');",
   `const DOWNLOADS_DIR = path.join(${SANDBOX}, 'downloads');`);
-replaceOnce('mkdir acttd', 'fs.mkdirSync(path.join(ROOT_DIR, "acttd"), { recursive: true });',
+replaceOnce('mkdir acttd', 'fs.mkdirSync(path.join(DATA_DIR, "acttd"), { recursive: true });',
   'fs.mkdirSync(path.dirname(ACTTD_FILE), { recursive: true });');
-replaceOnce('mkdir incidents', 'fs.mkdirSync(path.join(ROOT_DIR, "incidents"), { recursive: true });',
+replaceOnce('mkdir incidents', 'fs.mkdirSync(path.join(DATA_DIR, "incidents"), { recursive: true });',
   'fs.mkdirSync(path.dirname(INCIDENTS_FILE), { recursive: true });');
+replaceOnce('devmode file sandbox', 'const DEV_MODE_FILE = path.join(DATA_DIR, "devmode.json");',
+  `const DEV_MODE_FILE = path.join(${SANDBOX}, "devmode.json");`);
 
 // ── 5c. Pas d'auto-démarrage des bots SkyBot (jetons lus dans users/*/env) ──
 replaceOnce('autostart bots skybot', 'skybotManager.initAll(db.users);',
@@ -120,8 +122,8 @@ app.use((req, res, next) => {
   const ext = path.extname(req.path);
   if (ext && ext !== '.html') return next();
   const tryPaths = req.path === '/'
-    ? [path.join('page','index.html')]
-    : [path.join('page', req.path), path.join('page', req.path, 'index.html')];
+    ? [path.join('public','index.html')]
+    : [path.join('public', req.path), path.join('public', req.path, 'index.html')];
   const found = tryPaths.find(p => fs.existsSync(p) && fs.statSync(p).isFile());
   if (!found) return next();
   let html = fs.readFileSync(found, 'utf8');
@@ -144,8 +146,8 @@ app.use((req, res, next) => {
 replaceOnce('middleware devbar', "app.get('/', (req, res) => {",
   DEVBAR_MIDDLEWARE + "app.get('/', (req, res) => {");
 // CSS/JS de la barre : servis depuis devmode/public, après les pages statiques.
-replaceOnce('static devmode', 'app.use(express.static("page"));',
-  'app.use(express.static("page"));\n' +
+replaceOnce('static devmode', 'app.use(express.static("public"));',
+  'app.use(express.static("public"));\n' +
   '// Barre devmode : CSS/JS servis depuis devmode/public (chemin Windows-safe)\n' +
   'app.use(express.static(path.join(__dirname, "..", "public")));\n');
 
@@ -218,11 +220,11 @@ app.post('/devmode/reject-all', (req, res) => {
 
 app.post('/devmode/reset-db', (req, res) => {
   try {
-    const mainData = fs.readFileSync('database.json', 'utf8');
-    fs.writeFileSync('devmode/server/devdb.json', mainData);
+    const mainData = fs.readFileSync(path.join(ROOT_DIR, 'data', 'database.json'), 'utf8');
+    fs.writeFileSync(path.join(ROOT_DIR, 'tools', 'devmode', 'server', 'devdb.json'), mainData);
     loadDB();
-    console.log('[DEVMODE] 🔄 DB sandbox réinitialisée depuis database.json');
-    res.json({ ok: true, msg: 'DB sandbox réinitialisée depuis database.json' });
+    console.log('[DEVMODE] 🔄 DB sandbox réinitialisée depuis data/database.json');
+    res.json({ ok: true, msg: 'DB sandbox réinitialisée depuis data/database.json' });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -267,7 +269,7 @@ app.post('/devmode/login-as-role', (req, res) => {
 
 app.post('/devmode/resync', (req, res) => {
   try {
-    require('child_process').execSync('node devmode/sync.cjs', { stdio: 'pipe', cwd: ROOT_DIR });
+    require('child_process').execSync('node tools/devmode/sync.cjs', { stdio: 'pipe', cwd: ROOT_DIR });
     res.json({ ok: true, msg: 'Resync effectué — relancez le serveur devmode' });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -290,16 +292,16 @@ replaceOnce('routes devmode', 'persistenceReadyPromise.then(() => {',
 // ── 9. Vérifications : rien de destructif ne doit subsister ──
 const problems = [];
 if (!/process\.env\.DEVMODE_PORT \|\| 3001/.test(code)) problems.push('port 3001 non appliqué');
-if (!/const DB_PATH = "devmode\/server\/devdb\.json"/.test(code)) problems.push('base sandbox non appliquée');
-if (/const PORT = process\.env\.PORT \|\| 3000;/.test(code)) problems.push('port de production encore présent');
-if (/const DB_PATH = "database\.json";/.test(code)) problems.push('base de production encore présente');
+if (!/const DB_PATH = path\.join\(ROOT_DIR, "tools", "devmode", "server", "devdb\.json"\)/.test(code)) problems.push('base sandbox non appliquée');
+if (/const PORT = portValide\(process\.env\.PORT\)/.test(code)) problems.push('port de production encore présent');
+if (/const DB_PATH = path\.join\(DATA_DIR, "database\.json"\)/.test(code)) problems.push('base de production encore présente');
 if (!/DEVMODE : stockage cloud désactivé/.test(code)) problems.push('stockage cloud encore actif');
 if (!/Injection barre développeur/.test(code)) problems.push('barre devmode non injectée');
 if (!/path\.join\(__dirname, "\.\.", "public"\)/.test(code)) problems.push('assets de la barre non servis');
 if (!/devmode\/login-as-role/.test(code)) problems.push('route login-as-role absente');
 if (/require\((["'])\.\//.test(code)) problems.push('require() relatif restant (cassé depuis devmode/server)');
-if (!/const ACTTD_FILE = path\.join\(ROOT_DIR, "devmode", "server"/.test(code)) problems.push('ACTTD non isolé dans la sandbox');
-if (!/const STAFF_FILE = path\.join\(ROOT_DIR, "devmode", "server"/.test(code)) problems.push('staff non isolé dans la sandbox');
+if (!/const ACTTD_FILE = path\.join\(ROOT_DIR, "tools", "devmode", "server"/.test(code)) problems.push('ACTTD non isolé dans la sandbox');
+if (!/const STAFF_FILE = path\.join\(ROOT_DIR, "tools", "devmode", "server"/.test(code)) problems.push('staff non isolé dans la sandbox');
 const dirnameLeft = code.match(/__dirname/g) || [];
 if (dirnameLeft.length !== 3) problems.push('__dirname inattendu : ' + dirnameLeft.length + ' (chemins de données à raciner via ROOT_DIR)');
 if (!/if \(!process\.env\.DEVMODE\) skybotManager\.initAll/.test(code)) problems.push('auto-démarrage des bots non désactivé');
@@ -314,7 +316,7 @@ if (problems.length) {
 const devActtd = path.join(SERVER_DIR, 'acttd', 'status.json');
 if (!fs.existsSync(devActtd)) {
   fs.mkdirSync(path.dirname(devActtd), { recursive: true });
-  try { fs.copyFileSync(path.join(ROOT, 'acttd', 'status.json'), devActtd); } catch {}
+  try { fs.copyFileSync(path.join(ROOT, 'data', 'acttd', 'status.json'), devActtd); } catch {}
 }
 
 // ── 11. Écrire le fichier patché ──
@@ -322,7 +324,7 @@ fs.writeFileSync(path.join(SERVER_DIR, 'index.js'), code);
 console.log('✅ devmode/server/index.js généré avec succès');
 console.log('');
 console.log('📋 Pour démarrer le serveur devmode:');
-console.log('   node devmode/server/index.js');
+console.log('   node tools/devmode/server/index.js');
 console.log('');
 console.log('🔧 Accéder au panel devmode:');
 console.log('   http://localhost:3001/devmode/panel');
