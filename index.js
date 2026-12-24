@@ -88,9 +88,9 @@ app.use(sitePause.middleware);
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
-// /service.html = moteur de recherche interne SkyFactory (voir services/search.js).
-// L'ancienne URL /services.html (404 dans Search Console) redirige vers le moteur.
-app.get('/services.html', (req, res) => res.redirect(301, '/service.html'));
+// /service.html = recherche SkyFactory (barre de recherche seule, voir services/search.js).
+// /services.html = page des services (étiquettes / cartes de service, fichier public/services.html).
+app.get('/services', (req, res) => res.redirect(301, '/services.html'));
 // Sécurité — Google Safe Browsing « Téléchargements nuisibles » : les
 // téléchargements de logiciels (APK Acting Studio, extension Tournely) ne sont
 // plus distribués par le site. Les anciennes URL répondent 410 Gone pour que

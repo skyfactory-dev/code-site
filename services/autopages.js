@@ -211,7 +211,7 @@ li{margin-bottom:.35rem}
 `;
   const navLinks = (o.nav || []).map((n) => `<a href="${n.url}">${esc(n.label)}</a>`).join("");
   const nav = o.isGlobal
-    ? `<a class="brand" href="/"><img src="${svc.fav48}" alt="SkyFactory">SkyFactory</a><nav><a href="/">Accueil</a><a href="/service.html">Services</a><a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions</a></nav>`
+    ? `<a class="brand" href="/"><img src="${svc.fav48}" alt="SkyFactory">SkyFactory</a><nav><a href="/">Accueil</a><a href="/services.html">Services</a><a href="/service.html">Recherche</a><a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions</a></nav>`
     : `<a class="brand" href="${svc.home}"><img src="${svc.fav192}" alt="${esc(svc.name)}">${esc(svc.name)}</a><nav>${navLinks}</nav>`;
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -741,7 +741,7 @@ ${crumbsHtml(bc)}
 </nav>
 <p>${intro}</p>
 ${sections.map((s) => `<h2>${esc(s.h)}</h2>${s.html}`).join("\n")}
-<div class="cta"><a class="primary" href="${svc.home}">Accueil ${esc(svc.name)}</a><a href="/service.html">Tous les services</a><a href="/cgu.html">CGU générale</a></div>`;
+<div class="cta"><a class="primary" href="${svc.home}">Accueil ${esc(svc.name)}</a><a href="/services.html">Tous les services</a><a href="/cgu.html">CGU générale</a></div>`;
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebPage",

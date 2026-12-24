@@ -279,42 +279,17 @@ function renderPage(q, cat, opts) {
   const query = String(q || "").trim();
   const selected = cat && SERVICES[cat] ? cat : "";
   const results = query ? search(query, { cat: selected, limit: 20, getProjects: o.getProjects }) : [];
-  const docs = buildDocs(o.getProjects);
-
-  const chips = [];
-  chips.push(`<a class="chip${selected ? "" : " on"}" href="/service.html${query ? "?q=" + encodeURIComponent(query) : ""}">Tous</a>`);
-  for (const k of SERVICE_ORDER) {
-    const qs = "?cat=" + encodeURIComponent(k) + (query ? "&q=" + encodeURIComponent(query) : "");
-    chips.push(`<a class="chip chip-${k}${selected === k ? " on" : ""}" href="/service.html${qs}">${esc(SERVICES[k].icon + " " + SERVICES[k].label)}</a>`);
-  }
-
   const resCards = results.map((r) => `<a class="res" href="${esc(r.url)}">
       <div class="res-top"><span class="badge b-${esc(r.service)}">${esc(r.serviceLabel)}</span><span class="res-url">${esc(BASE_URL + r.url)}</span></div>
       <div class="res-title">${esc(r.title)}</div>
       <div class="res-desc">${esc(r.snippet || r.description || "")}</div>
     </a>`).join("\n");
 
-  const resultsBlock = query
-    ? `<div id="sf-info" class="info">${results.length ? results.length + " résultat(s) pour « " + esc(query) + " »" : "Aucun résultat pour « " + esc(query) + " »"}</div>
-       <div id="sf-results" class="results">${results.length ? resCards : '<div class="empty">Essayez : site, bot discord, service, hébergement, film, sondage…</div>'}</div>`
-    : "";
-
-  const byService = {};
-  for (const d of docs) {
-    if (d.url.includes("#film-")) continue;
-    (byService[d.service] = byService[d.service] || []).push(d);
-  }
-  const browse = SERVICE_ORDER.filter((k) => byService[k] && byService[k].length).map((k) => {
-    const items = byService[k].sort((a, b) => a.url.localeCompare(b.url)).map((d) =>
-      `<li><a href="${esc(d.url)}">${esc(d.title)}</a> <span class="path">${esc(d.url)}</span></li>`).join("\n");
-    return `<section class="group"><h2>${esc(SERVICES[k].icon + " " + SERVICES[k].label)}</h2><p class="gdesc">${esc(SERVICES[k].desc)}</p><ul class="plist">${items}</ul></section>`;
-  }).join("\n");
-
-  const browseBlock = query ? "" : `<div id="sf-results" class="results"></div>
-    <div class="browse">
-      <h2 class="bh">Parcourir toutes les pages</h2>
-      ${browse}
-    </div>`;
+  // Page de recherche épurée : une barre de recherche SkyFactory, rien d'autre
+  // (pas d'étiquettes ni de filtres de service — la liste des services est sur
+  // /services.html). Les résultats s'affichent uniquement après une recherche.
+  const resultsBlock = `<div id="sf-info" class="info">${query ? (results.length ? results.length + " résultat(s) pour « " + esc(query) + " »" : "Aucun résultat pour « " + esc(query) + " »") : ""}</div>
+    <div id="sf-results" class="results">${query ? (results.length ? resCards : '<div class="empty">Aucun résultat. Essayez : site, bot discord, service, hébergement, film, sondage…</div>') : ""}</div>`;
 
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -337,8 +312,8 @@ function renderPage(q, cat, opts) {
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/favicon-192.png">
-<title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "SkyFactory — Services et moteur de recherche"}</title>
-<meta name="description" content="SkyFactory, des services pour vos besoins : site web, bot, service et hébergement. Trouvez une page, un service, un film ou une aide (SkyBot Tournament, SkyMail, Skypointy, Acting Studio).">
+<title>${query ? "Recherche « " + esc(query) + " » — SkyFactory" : "SkyFactory — Recherche"}</title>
+<meta name="description" content="Recherche SkyFactory : trouvez un service, une page, un film ou une aide. Des services pour vos besoins : site web, bot, service et hébergement.">
 <meta name="robots" content="${query ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 <link rel="canonical" href="${BASE_URL}/service.html">
 <link rel="alternate" hreflang="fr" href="${BASE_URL}/service.html">
@@ -349,16 +324,16 @@ function renderPage(q, cat, opts) {
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="SkyFactory">
-<meta property="og:title" content="SkyFactory — Services et moteur de recherche">
-<meta property="og:description" content="Trouvez un service pour vos besoins — site, bot, service, hébergement — sur SkyFactory.">
+<meta property="og:title" content="SkyFactory — Recherche">
+<meta property="og:description" content="Recherche SkyFactory : services, pages, films et aide.">
 <meta property="og:url" content="${BASE_URL}/service.html">
 <meta property="og:image" content="${BASE_URL}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SkyFactory — services et moteur de recherche">
+<meta property="og:image:alt" content="SkyFactory — recherche">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SkyFactory — Services et moteur de recherche">
-<meta name="twitter:description" content="Trouvez un service pour vos besoins — site, bot, service, hébergement — sur SkyFactory.">
+<meta name="twitter:title" content="SkyFactory — Recherche">
+<meta name="twitter:description" content="Recherche SkyFactory : services, pages, films et aide.">
 <meta name="twitter:image" content="${BASE_URL}/og-image.png">
 <meta name="theme-color" content="#020817">
 <script type="application/ld+json">${jsonLd}</script>
@@ -420,22 +395,20 @@ footer a{color:#94a3b8}
     <a class="brand" href="/">✨ Sky<em>Factory</em></a>
     <nav aria-label="Accès rapide">
       <a href="/">Accueil</a>
+      <a href="/services.html">Services</a>
       <a href="/status.html">Statut</a>
       <a href="/login.html">Connexion</a>
     </nav>
   </header>
   <h1>SkyFactory</h1>
-  <p class="lead">Des services pour vos besoins : site web, bot, service et hébergement. Le moteur de recherche SkyFactory trouve aussi les pages, les films et l'aide.</p>
+  <p class="lead">Recherche SkyFactory : tapez un mot-clé pour trouver un service, une page, un film ou une aide.</p>
   <form id="sf-form" method="get" action="/service.html" role="search">
-    <input id="sf-q" name="q" type="search" value="${esc(query)}" placeholder="Rechercher : site, bot, service, hébergement, film, sondage…" aria-label="Rechercher sur SkyFactory" autocomplete="off" maxlength="100">
+    <input id="sf-q" name="q" type="search" value="${esc(query)}" placeholder="Rechercher sur SkyFactory…" aria-label="Rechercher sur SkyFactory" autocomplete="off" maxlength="100">
     ${selected ? `<input type="hidden" name="cat" value="${esc(selected)}">` : ""}
     <button class="go" type="submit">Rechercher</button>
   </form>
-  <div class="chips" aria-label="Filtrer par service">${chips.join("")}</div>
-  <div class="sugg">Suggestions : ${SUGGESTIONS.map((s) => `<a href="/service.html?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join(" ")}</div>
   ${resultsBlock}
-  ${browseBlock}
-  <footer>SkyFactory · <a href="/">Accueil</a> · <a href="/sitemap.xml">Plan du site</a> · <a href="/robots.txt">robots.txt</a></footer>
+  <footer>SkyFactory · <a href="/">Accueil</a> · <a href="/services.html">Services</a> · <a href="/sitemap.xml">Plan du site</a> · <a href="/robots.txt">robots.txt</a></footer>
 </main>
 <script>
 (function(){
@@ -491,7 +464,7 @@ function defaultSuggestions(getProjects) {
   const docs = buildDocs(getProjects);
   const map = new Map(docs.map((d) => [d.url, d]));
   const out = [];
-  for (const u of ["/", "/service.html", "/acting/", "/skybot/", "/mail/", "/skypointy/"]) {
+  for (const u of ["/", "/services.html", "/service.html", "/acting/", "/skybot/", "/mail/", "/skypointy/"]) {
     const d = map.get(u);
     const svc = d ? d.service : serviceOf(u);
     out.push({
