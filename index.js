@@ -1270,6 +1270,13 @@ const requireSuperAdmin = makeRoleMiddleware(
   SUPERADMIN_ROLES,
   "super administrateurs",
 );
+// IndexNow (Bing, Yandex, Seznam, Naver) : statut, analytics et envoi manuel
+// depuis le portail super admin (voir services/indexnow.js).
+require("./services/indexnow").init(app, {
+  getDb: () => db,
+  saveDb: () => saveDB(),
+  requireSuperAdmin,
+});
 
 // ══════════════════════════════════════════════════════
 //  REQUEST LOGGER

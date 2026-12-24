@@ -534,6 +534,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
       <div class="sc" onclick="openCreateUserModal()"><div class="sc-icon">👤</div><div class="sc-name">Créer un utilisateur</div><div class="sc-desc">Créer un compte directement avec un lien d'invitation sécurisé (24 chars, valable 7 jours).</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc" onclick="triggerGitPush()"><div class="sc-icon">🔁</div><div class="sc-name">Git Push Manuel</div><div class="sc-desc">Déclencher un backup immédiat vers le dépôt GitHub (auto-push toutes les 5 min au démarrage).</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc" onclick="openPauseModal()"><div class="sc-icon">🌙</div><div class="sc-name">Pause du site</div><div class="sc-desc">Plage horaire où le site est fermé (page de nuit + compte à rebours). Code de déblocage par personne.</div><span class="sc-tag t-build">Super Admin</span></div>
+      <div class="sc" onclick="openIndexNowModal()"><div class="sc-icon">🌐</div><div class="sc-name">IndexNow (Bing / Yandex)</div><div class="sc-desc">Statut de la clé IndexNow, analytics des soumissions et envoi manuel des URL du sitemap à Bing, Yandex, Seznam et Naver.</div><span class="sc-tag t-build">Super Admin</span></div>
       <div class="sc">
         <div class="sc-icon">📧</div>
         <div class="sc-name">SkyMail — Boîte principale</div>
@@ -974,6 +975,77 @@ async function revoquePauseBypass(){
   msg.style.color = (r && r.success) ? '#4ade80' : '#f87171';
   msg.textContent = (r && r.success) ? 'Accès débloqués révoqués.' : 'Erreur.';
   await chargePause();
+}
+
+// ══════════════════════════════════════════════════════
+//  INDEXNOW — statut, analytics et envoi manuel (Super Admin)
+// ══════════════════════════════════════════════════════
+let indexNowModal = null;
+function inEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+async function openIndexNowModal() {
+  if (!indexNowModal) {
+    indexNowModal = document.createElement('div');
+    indexNowModal.id = 'indexnow-modal';
+    indexNowModal.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(2,8,23,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem';
+    indexNowModal.innerHTML =
+      '<div style="width:100%;max-width:640px;max-height:88vh;overflow-y:auto;background:#0d1428;border:1px solid rgba(129,140,248,.28);border-radius:16px;padding:1.5rem;color:#e2e8f0">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">' +
+          '<div style="font-size:.95rem;font-weight:800">🌐 IndexNow — Bing / Yandex / Seznam / Naver</div>' +
+          '<button onclick="closeIndexNowModal()" style="background:none;border:0;color:#64748b;font-size:1.1rem;cursor:pointer">✕</button>' +
+        '</div>' +
+        '<p style="font-size:.75rem;color:#94a3b8;line-height:1.6;margin-bottom:.9rem">IndexNow prévient les moteurs (surtout Bing) qu\'une URL a été créée ou modifiée. La clé est un fichier texte public à la racine du site.</p>' +
+        '<div id="in-status" style="font-size:.76rem;color:#94a3b8;line-height:1.75;background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.5);border-radius:10px;padding:.7rem .8rem;margin-bottom:.9rem">Chargement…</div>' +
+        '<div id="in-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.9rem"></div>' +
+        '<div id="in-last" style="font-size:.73rem;color:#64748b;margin-bottom:.5rem">—</div>' +
+        '<div style="font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin:.8rem 0 .3rem">Historique des envois</div>' +
+        '<div id="in-hist" style="max-height:190px;overflow-y:auto;margin-bottom:.9rem"></div>' +
+        '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+          '<button onclick="envoieIndexNow()" style="flex:1;padding:.55rem 1rem;background:linear-gradient(135deg,#1d4ed8,#6366f1);border:0;border-radius:9px;color:#fff;font-size:.83rem;font-weight:700;cursor:pointer;font-family:inherit">📤 Envoyer toutes les URL du sitemap</button>' +
+          '<button onclick="chargeIndexNow()" style="padding:.55rem .9rem;background:rgba(59,130,246,.1);border:1px solid rgba(96,165,250,.3);border-radius:9px;color:#93c5fd;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit">🔄 Rafraîchir</button>' +
+        '</div>' +
+        '<div id="in-msg" style="font-size:.75rem;margin-top:.7rem;min-height:1.1rem"></div>' +
+      '</div>';
+    document.body.appendChild(indexNowModal);
+    indexNowModal.addEventListener('click', (e) => { if (e.target === indexNowModal) closeIndexNowModal(); });
+  } else {
+    indexNowModal.style.display = 'flex';
+  }
+  await chargeIndexNow();
+}
+function closeIndexNowModal(){ if (indexNowModal) indexNowModal.style.display = 'none'; }
+async function chargeIndexNow(){
+  const stEl = document.getElementById('in-status'); if (!stEl) return;
+  stEl.textContent = 'Chargement…';
+  const r = await api('/api/indexnow/status').catch(() => null);
+  if (!r || !r.success) { stEl.innerHTML = '<span style="color:#f87171">Impossible de charger le statut IndexNow.</span>'; return; }
+  const a = r.analytics || {};
+  stEl.innerHTML =
+    'Clé : <code style="color:#93c5fd">' + inEsc(r.key) + '</code><br>' +
+    'Fichier clé : ' + ((r.fileOk && r.contentOk) ? '<b style="color:#4ade80">OK</b>' : '<b style="color:#f87171">manquant ou invalide</b>') + ' — <span style="color:#64748b">' + inEsc(r.keyLocation) + '</span><br>' +
+    'Hôte : <b>' + inEsc(r.host) + '</b> · Endpoint : <span style="color:#64748b">' + inEsc(r.endpoint) + '</span><br>' +
+    'URL dans le sitemap : <b>' + (r.sitemapUrlCount || 0) + '</b>';
+  document.getElementById('in-stats').innerHTML = [
+    ['Soumissions', a.totalSubmissions || 0], ['URL envoyées', a.totalUrls || 0], ['Succès', a.success || 0],
+    ['Échecs', a.failed || 0], ['Aujourd\'hui', a.submissionsToday || 0], ['Dernier HTTP', a.lastStatus == null ? '—' : a.lastStatus],
+  ].map((x) => '<div style="background:rgba(15,23,42,.7);border:1px solid rgba(51,65,85,.5);border-radius:10px;padding:.55rem;text-align:center"><div style="font-size:1.05rem;font-weight:800">' + x[1] + '</div><div style="font-size:.6rem;color:#64748b;text-transform:uppercase;letter-spacing:.05em">' + x[0] + '</div></div>').join('');
+  const hist = a.history || [];
+  document.getElementById('in-hist').innerHTML = hist.length ? hist.map((h) =>
+    '<div style="display:flex;gap:.5rem;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(51,65,85,.35);font-size:.71rem">' +
+      '<span style="color:#94a3b8">' + new Date(h.at).toLocaleString('fr-FR') + '</span>' +
+      '<span>' + h.count + ' URL</span>' +
+      (h.ok ? '<b style="color:#4ade80">HTTP ' + h.status + ' ✅</b>' : '<b style="color:#f87171">HTTP ' + h.status + ' ❌</b>') +
+      '<span style="color:#64748b">' + inEsc(h.trigger || '') + '</span>' +
+    '</div>').join('') : '<div style="color:#64748b;font-size:.75rem">Aucune soumission enregistrée pour le moment.</div>';
+  const lastEl = document.getElementById('in-last');
+  if (lastEl) lastEl.textContent = a.lastSubmission ? ('Dernier envoi : ' + new Date(a.lastSubmission).toLocaleString('fr-FR') + (a.lastOk ? ' — réussi' : ' — échec') + (a.lastMessage ? ' (' + a.lastMessage + ')' : '')) : 'Aucun envoi pour le moment.';
+}
+async function envoieIndexNow(){
+  const msg = document.getElementById('in-msg'); if (!msg) return;
+  msg.style.color = '#94a3b8'; msg.textContent = 'Envoi à IndexNow…';
+  const btnMsg = await api('/api/indexnow/submit', { method: 'POST', body: JSON.stringify({ trigger: 'super admin' }) }).catch(() => null);
+  if (btnMsg && btnMsg.ok) { msg.style.color = '#4ade80'; msg.textContent = '✅ ' + btnMsg.count + ' URL envoyée(s) — HTTP ' + btnMsg.status + ' (' + (btnMsg.message || '') + ')'; }
+  else { msg.style.color = '#f87171'; msg.textContent = (btnMsg && btnMsg.message) || 'Échec de l\'envoi.'; }
+  await chargeIndexNow();
 }
 
 const T = () => localStorage.getItem('token');
