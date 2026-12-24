@@ -135,6 +135,25 @@ app.get('/', (req, res) => {
 // /service.html = moteur de recherche interne SkyFactory (voir services/search.js).
 // L'ancienne URL /services.html (404 dans Search Console) redirige vers le moteur.
 app.get('/services.html', (req, res) => res.redirect(301, '/service.html'));
+// Sécurité — Google Safe Browsing « Téléchargements nuisibles » : les
+// téléchargements de logiciels (APK Acting Studio, extension Tournely) ne sont
+// plus distribués par le site. Les anciennes URL répondent 410 Gone pour que
+// Google les retire de l'index.
+const GONE_DOWNLOADS = [
+  "/download/acting-android",
+  "/download/tm-extension",
+  "/api/sertourn/extension/download",
+  "/api/tourn/extension/download",
+  "/tournely/extension.html",
+];
+for (const p of GONE_DOWNLOADS) {
+  app.get(p, (req, res) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.status(410).type("text/plain").send("Téléchargement retiré définitivement.");
+  });
+}
+// Ancienne page de téléchargement de l'APK → accueil Acting Studio.
+app.get("/acting/download.html", (req, res) => res.redirect(301, "/acting/"));
 // Pages publiques générées automatiquement : films publics Acting Studio,
 // partenaires et récompenses Skypointy, pages légales par service + sitemap
 // dynamique (/sitemap.xml = sitemap statique + pages auto).
@@ -151,7 +170,7 @@ require(require('path').join(ROOT_DIR, "services/search")).initSearch(app, {
 // redirigent vers la page « Bientôt disponible » (les accès équipe/login/dashboard
 // restent fonctionnels).
 app.get(
-  ["/tournely", "/tournely/", "/tournely/index.html", "/tournely/extension.html", "/tournely/payment.html"],
+  ["/tournely", "/tournely/", "/tournely/index.html", "/tournely/payment.html"],
   (req, res) => res.redirect(302, "/coming-soon.html?s=tournely")
 );
 app.get(
@@ -7115,17 +7134,8 @@ app.put("/api/acting/director-requests/:id/reject", requireActingAuth, (req, res
 // ══════════════════════════════════════════════════════
 //  ROUTES DE TÉLÉCHARGEMENT
 // ══════════════════════════════════════════════════════
-const DOWNLOADS_DIR = path.join(ROOT_DIR, "tools", "devmode", "server", 'downloads');
-
-
-// Application Android Acting Studio
-app.get("/download/acting-android", (req, res) => {
-  const filepath = path.join(DOWNLOADS_DIR, 'acting-android.apk');
-  if (!fs.existsSync(filepath)) return res.status(404).send("APK non disponible — version en cours de développement");
-  res.setHeader('Content-Disposition', 'attachment; filename="ActingStudio.apk"');
-  res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-  res.sendFile(filepath);
-});
+// Téléchargements retirés (voir GONE_DOWNLOADS plus haut) : l'APK Acting Studio
+// n'est plus distribué par le site.
 
 // Infos sur la version Android (API)
 // GET /api/acting/notifications — notifications non lues de l'utilisateur
@@ -7276,7 +7286,7 @@ footer a{color:#94a3b8}
   <div class="cta">
     <a class="or" href="/acting/login.html">Créer mon film</a>
     <a class="gh" href="/acting/#features">Découvrir Acting Studio</a>
-    <a class="gh" href="/acting/download.html">Télécharger l'app Android</a>
+    <a class="gh" href="/acting/">Accueil Acting Studio</a>
   </div>
   <footer>Acting Studio · <a href="/">SkyFactory</a> · <a href="/acting/">Accueil Acting Studio</a> · <a href="/acting/login.html">Connexion</a></footer>
 </main>
@@ -7937,9 +7947,8 @@ app.get("/api/acting/server-config", (req, res) => {
 });
 
 app.get("/api/acting/android/version", (req, res) => {
-  const apkPath = path.join(DOWNLOADS_DIR, 'acting-android.apk');
-  const available = fs.existsSync(apkPath) && fs.statSync(apkPath).size > 100;
-  res.json({ available, version: ACTING_APP_VERSION, minAndroid: "8.0", size: available ? fs.statSync(apkPath).size : 0 });
+  // APK retiré du site (téléchargements de logiciels supprimés).
+  res.json({ available: false, version: ACTING_APP_VERSION, minAndroid: "8.0", size: 0 });
 });
 
 // Version de l'application Acting Studio (force update)

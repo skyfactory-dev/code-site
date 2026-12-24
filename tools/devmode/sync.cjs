@@ -94,8 +94,6 @@ replaceOnce('archive sandbox', 'const BANNED_ARCHIVE_PATH = path.join(DATA_DIR, 
   `const BANNED_ARCHIVE_PATH = path.join(${SANDBOX}, "banned-archive.json");`);
 replaceOnce('builder sandbox', 'const BUILDER_DIR = path.join(DATA_DIR, "builder-data");',
   `const BUILDER_DIR = path.join(${SANDBOX}, "builder-data");`);
-replaceOnce('downloads sandbox', "const DOWNLOADS_DIR = path.join(ROOT_DIR, 'downloads');",
-  `const DOWNLOADS_DIR = path.join(${SANDBOX}, 'downloads');`);
 replaceOnce('mkdir acttd', 'fs.mkdirSync(path.join(DATA_DIR, "acttd"), { recursive: true });',
   'fs.mkdirSync(path.dirname(ACTTD_FILE), { recursive: true });');
 replaceOnce('mkdir incidents', 'fs.mkdirSync(path.join(DATA_DIR, "incidents"), { recursive: true });',
