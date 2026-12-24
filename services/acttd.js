@@ -45,9 +45,9 @@ const SITES = [
   },
   {
     key: "sertourn",
-    label: "Tournely (SérTourn)",
+    label: "Tournely",
     desc: "Accueil, dashboard, paiement et panel organisateur Tournely",
-    paths: ["/sertourn"],
+    paths: ["/tournely"],
   },
   {
     key: "acting",

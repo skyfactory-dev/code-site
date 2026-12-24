@@ -14,14 +14,14 @@ Disallow: /patience/dashboard.html
 Disallow: /patience/admin.html
 Disallow: /skybot/dashboard.html
 Disallow: /skybot/admin.html
-Disallow: /sertourn/dashboard.html
-Disallow: /sertourn/admin.html
-Disallow: /sertourn/panel-organisateur.html
+Disallow: /tournely/dashboard.html
+Disallow: /tournely/admin.html
+Disallow: /tournely/panel-organisateur.html
 Disallow: /acting/dashboard.html
 Disallow: /acting/panel.html
 Disallow: /acting/offline.html
 # Services pas encore publics (redirigés vers « Bientôt disponible »).
-Disallow: /sertourn/
+Disallow: /tournely/
 Disallow: /patience/
 
 Sitemap: https://skyfactory.apps.bot-hosting.cloud/sitemap.xml

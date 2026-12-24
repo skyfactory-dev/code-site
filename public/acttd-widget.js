@@ -21,7 +21,7 @@
   const FALLBACK_PATHS = {
     patience: ['/patience'],
     skybot: ['/skybot'],
-    sertourn: ['/sertourn'],
+    sertourn: ['/tournely'],
     acting: ['/acting'],
     skweby: ['/skweby'],
     skypointy: ['/skypointy'],

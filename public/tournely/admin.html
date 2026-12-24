@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" sizes="48x48" href="/sertourn/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/sertourn/favicon-192.png">
-<link rel="apple-touch-icon" href="/sertourn/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/tournely/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/tournely/favicon-192.png">
+<link rel="apple-touch-icon" href="/tournely/favicon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Tournely — Panel Admin</title>
@@ -94,7 +94,7 @@ td{padding:.65rem .75rem;font-size:.82rem;border-bottom:1px solid rgba(16,185,12
     <button class="ni" data-sec="logs">🖥️ Logs</button>
     <div class="ns">Navigation</div>
     <button class="ni" onclick="window.location.href='/service.html'">🌐 Services</button>
-    <button class="ni" onclick="window.location.href='/sertourn/'">🏠 Accueil</button>
+    <button class="ni" onclick="window.location.href='/tournely/'">🏠 Accueil</button>
   </div>
 
   <div class="main">
@@ -182,7 +182,7 @@ td{padding:.65rem .75rem;font-size:.82rem;border-bottom:1px solid rgba(16,185,12
 console.log('[sertourn/admin.html] Chargé');
 const token = localStorage.getItem('token');
 const role  = localStorage.getItem('role');
-if (!token || role !== 'admin') { window.location.href = '/sertourn/login.html'; }
+if (!token || role !== 'admin') { window.location.href = '/tournely/login.html'; }
 
 const H = { Authorization: 'Bearer ' + token };
 const HJ = { ...H, 'Content-Type': 'application/json' };
@@ -207,7 +207,7 @@ document.querySelectorAll('.ni[data-sec]').forEach(btn => {
 async function init() {
   try {
     const d = await fetch('/api/me', { headers: H }).then(r => r.json());
-    if (!d.success || d.user.role !== 'admin') { localStorage.clear(); window.location.href = '/sertourn/login.html'; return; }
+    if (!d.success || d.user.role !== 'admin') { localStorage.clear(); window.location.href = '/tournely/login.html'; return; }
     document.getElementById('tu').textContent = d.user.name + ' · Admin';
     document.getElementById('loader').style.display = 'none';
     console.log('[sertourn/admin] Admin connecté:', d.user.name);
@@ -444,7 +444,7 @@ async function loadLogs() {
 async function doLogout() {
   console.log('[sertourn/admin] Déconnexion…');
   try { await fetch('/api/logout', { method:'POST', headers: H }); } catch {}
-  localStorage.clear(); window.location.href = '/sertourn/login.html';
+  localStorage.clear(); window.location.href = '/tournely/login.html';
 }
 
 init();

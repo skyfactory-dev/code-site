@@ -144,7 +144,7 @@ body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-hei
 <div class="service-tabs" id="service-tabs">
   <button class="stab" data-svc="skybot">🏆 SkyBot</button>
   <button class="stab" data-svc="patience">🤖 Patience</button>
-  <button class="stab" data-svc="sertourn">🎮 SérTourn</button>
+  <button class="stab" data-svc="sertourn">🎮 Tournely</button>
 </div>
 
 <!-- Section nav -->
@@ -251,12 +251,13 @@ function openModal(id){document.getElementById(id).classList.add('open')}
 const pathParts = window.location.pathname.split('/').filter(Boolean);
 // /portal/:service/:section
 let currentService = pathParts[1] || 'skybot';
+if (currentService === 'tournely') currentService = 'sertourn';
 let currentSection = pathParts[2] || 'logs';
 
 const SERVICE_INFO = {
   skybot:   { icon:'🏆', name:'SkyBot Tournament' },
   patience: { icon:'🤖', name:'Patience Bot' },
-  sertourn: { icon:'🎮', name:'SérTourn' },
+  sertourn: { icon:'🎮', name:'Tournely' },
 };
 const SECTION_INFO = {
   logs:         { icon:'📋', name:'Logs' },

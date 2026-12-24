@@ -1,27 +1,27 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" sizes="48x48" href="/sertourn/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/sertourn/favicon-192.png">
-<link rel="apple-touch-icon" href="/sertourn/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/tournely/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/tournely/favicon-192.png">
+<link rel="apple-touch-icon" href="/tournely/favicon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Connexion — Tournely (Matcherino) | SkyFactory</title>
 <meta name="description" content="Connectez-vous à Tournely, le panel et l'extension de gestion de tournois Matcherino de SkyFactory.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://skyfactory.apps.bot-hosting.cloud/sertourn/login.html">
+<link rel="canonical" href="https://skyfactory.apps.bot-hosting.cloud/tournely/login.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="SkyFactory">
 <meta property="og:title" content="Connexion — Tournely (Matcherino) | SkyFactory">
 <meta property="og:description" content="Connectez-vous à Tournely, le panel et l'extension de gestion de tournois Matcherino de SkyFactory.">
-<meta property="og:url" content="https://skyfactory.apps.bot-hosting.cloud/sertourn/login.html">
+<meta property="og:url" content="https://skyfactory.apps.bot-hosting.cloud/tournely/login.html">
 <meta property="og:image" content="https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png">
 <meta property="og:image:alt" content="SkyFactory">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Connexion — Tournely (Matcherino) | SkyFactory","description":"Connectez-vous à Tournely, le panel et l'extension de gestion de tournois Matcherino de SkyFactory.","url":"https://skyfactory.apps.bot-hosting.cloud/sertourn/login.html","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/"}}
+{"@context":"https://schema.org","@type":"WebPage","name":"Connexion — Tournely (Matcherino) | SkyFactory","description":"Connectez-vous à Tournely, le panel et l'extension de gestion de tournois Matcherino de SkyFactory.","url":"https://skyfactory.apps.bot-hosting.cloud/tournely/login.html","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/"}}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -92,11 +92,11 @@ input.err{border-color:#ef4444 !important}
   <button class="btn" id="verify-btn" style="display:none;background:linear-gradient(135deg,#14532d,#22c55e)" onclick="doVerify()">Valider le code ✓</button>
 
   <div class="hint">
-    <a href="/sertourn/" data-i18n="back_home">← Retour à l'accueil</a>
+    <a href="/tournely/" data-i18n="back_home">← Retour à l'accueil</a>
   </div>
 </div>
 
-<script src="/sertourn/i18n.js"></script>
+<script src="/tournely/i18n.js"></script>
 <script>
 const BACKEND = localStorage.getItem("tm_backend_url") || "";
 const ROLE_LEVEL={member:0,trial_moderateur:1,moderateur:2,admin:3,superadmin:4};
@@ -120,8 +120,8 @@ document.getElementById("f-code").addEventListener("keydown", e => { if(e.key===
     if(d.success){
       // Portail membre séparé du portail admin : staff → dashboard, membre → panel organisateur
       window.location.href = (ROLE_LEVEL[d.user.role]||0) >= 1
-        ? "/sertourn/dashboard.html"
-        : "/sertourn/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
+        ? "/tournely/dashboard.html"
+        : "/tournely/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
     }
   }catch(e){}
 })();
@@ -131,8 +131,8 @@ async function afterAuth(d){
   localStorage.setItem("tm_user",JSON.stringify(d.user));
   document.getElementById("msg-ok").style.display="block";
   const dest = (ROLE_LEVEL[d.user.role]||0) >= 1
-    ? "/sertourn/dashboard.html"
-    : "/sertourn/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
+    ? "/tournely/dashboard.html"
+    : "/tournely/panel/" + encodeURIComponent(d.user.matcherinoId || "none") + "/" + d.user.id;
   setTimeout(()=>window.location.href=dest,900);
 }
 

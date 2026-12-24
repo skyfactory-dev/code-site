@@ -290,9 +290,9 @@ async function load() {
 
     // Services activés
     const svcs = u.services || [];
-    const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 PatienceNaw', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail' };
+    const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 PatienceNaw', sertourn:'🎮 Tournely', skymail:'📧 SkyMail' };
     const SVC_COLORS = { skybot:'#3b82f6', patiencenaw:'#8b5cf6', sertourn:'#22c55e', skymail:'#818cf8' };
-    const SVC_LINKS = { skybot:'/skybot/dashboard.html', patiencenaw:'/patience/dashboard.html', sertourn:'/sertourn/dashboard.html', skymail:'/mail/' };
+    const SVC_LINKS = { skybot:'/skybot/dashboard.html', patiencenaw:'/patience/dashboard.html', sertourn:'/tournely/dashboard.html', skymail:'/mail/' };
     const box = document.getElementById('services-list');
     if (!svcs.length) {
       box.innerHTML = '<div class="empty-state">Aucun service activé sur votre compte.</div>';

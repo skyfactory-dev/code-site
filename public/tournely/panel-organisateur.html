@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" sizes="48x48" href="/sertourn/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/sertourn/favicon-192.png">
-<link rel="apple-touch-icon" href="/sertourn/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/tournely/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/tournely/favicon-192.png">
+<link rel="apple-touch-icon" href="/tournely/favicon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Tournely — Panel organisateur</title>
@@ -229,7 +229,7 @@ body.neon .badge[style]{background:var(--accent-bg)!important;color:var(--accent
 </div>
 
 <div class="top">
-  <a href="/sertourn/" class="top-logo"><img src="/logo/sertourn.png" alt="Tournely" onerror="this.style.display='none'"><span class="brand"><b>Tournely</b><i>Tournament Manager</i></span></a>
+  <a href="/tournely/" class="top-logo"><img src="/logo/tournely.png" alt="Tournely" onerror="this.style.display='none'"><span class="brand"><b>Tournely</b><i>Tournament Manager</i></span></a>
   <div class="top-pill" data-i18n="panel_org">Organisateur</div>
   <div class="spacer"></div>
   <div class="avatar" id="user-avatar">?</div>
@@ -270,7 +270,7 @@ body.neon .badge[style]{background:var(--accent-bg)!important;color:var(--accent
   </div>
 </div>
 
-<script src="/sertourn/i18n.js"></script>
+<script src="/tournely/i18n.js"></script>
 <script>
 const BACKEND = localStorage.getItem("tm_backend_url") || "";
 const TOURN_ROLE_LEVEL={member:0,trial_moderateur:1,moderateur:2,admin:3,superadmin:4};
@@ -367,7 +367,7 @@ async function api(method,path,body,tok){
   }catch(e){ return {success:false,_serverDown:true}; }
 }
 
-// URL /sertourn/panel/:matcherinoId/:userId
+// URL /tournely/panel/:matcherinoId/:userId
 const pathParts=location.pathname.split("/").filter(Boolean);
 const urlMatcherinoId=decodeURIComponent(pathParts[pathParts.length-2]||"");
 const urlUserId=decodeURIComponent(pathParts[pathParts.length-1]||"");
@@ -396,7 +396,7 @@ async function checkMaintenance(){
 async function init(){
   const urlTok=new URLSearchParams(location.search).get("token");
   let token=urlTok||localStorage.getItem("tm_token")||"";
-  if(!token){ window.location.href="/sertourn/login.html"; return; }
+  if(!token){ window.location.href="/tournely/login.html"; return; }
   let d=await api("GET","/api/tourn/me",null,token);
   if(!d.success && urlTok && localStorage.getItem("tm_token") && localStorage.getItem("tm_token")!==urlTok){
     token=localStorage.getItem("tm_token");
@@ -405,14 +405,14 @@ async function init(){
   if(!d.success){
     // Token temporaire de l'URL invalide/expiré → retour vers Matcherino
     if(urlTok){ window.location.href="https://www.matcherino.com/supercell"; return; }
-    window.location.href="/sertourn/login.html"; return;
+    window.location.href="/tournely/login.html"; return;
   }
   // Échange : si l'auth est passée par un token temporaire, /me renvoie la vraie session.
   // On la stocke (même origine) et le token court de l'URL ne sert plus.
   if(d.token) localStorage.setItem("tm_token", d.token);
   else if(token) localStorage.setItem("tm_token", token);
   const u=d.user;
-  const canonical="/sertourn/panel/"+encodeURIComponent(u.matcherinoId||"none")+"/"+u.id;
+  const canonical="/tournely/panel/"+encodeURIComponent(u.matcherinoId||"none")+"/"+u.id;
   if(location.pathname!==canonical){ window.location.replace(canonical); return; }
   // Nettoyer le token temporaire de l'URL (localStorage fait foi désormais)
   if(urlTok){ try{ history.replaceState({}, "", canonical); }catch(e){} }
@@ -437,7 +437,7 @@ async function init(){
   setInterval(checkMaintenance,15000);
   loadMyTournaments(u);
 }
-function logout(){ localStorage.removeItem("tm_token"); window.location.href="/sertourn/login.html"; }
+function logout(){ localStorage.removeItem("tm_token"); window.location.href="/tournely/login.html"; }
 
 // ── Écran commun : sélecteur de tournoi + états ──
 async function loadMyTournaments(u){
@@ -2202,7 +2202,7 @@ async function refreshEntitlements(){
 async function checkoutPlan(plan){
   const d=await api("POST","/api/tourn/payments/checkout",{plan});
   if(d.success&&d.paymentUrl){
-    // Retour après paiement : le panel courant (url complète), jamais /sertourn/panel seul
+    // Retour après paiement : le panel courant (url complète), jamais /tournely/panel seul
     const here=location.pathname+(location.search?location.search:"");
     location.href=d.paymentUrl+"&return="+encodeURIComponent(here);
     return;

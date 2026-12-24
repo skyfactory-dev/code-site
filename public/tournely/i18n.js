@@ -2,7 +2,7 @@
 //  TOURNELY — i18n partagé (toutes les pages sertourn/)
 //  6 langues : fr · en · es · de · ar · zh
 //  Usage :
-//    <script src="/sertourn/i18n.js"></script>
+//    <script src="/tournely/i18n.js"></script>
 //    <span data-i18n="key">…</span>   (textContent)
 //    <input data-i18n-ph="key">       (placeholder)
 //    TmI18n.selector(domEl)           (sélecteur de langue)

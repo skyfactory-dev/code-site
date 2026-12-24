@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" sizes="48x48" href="/sertourn/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/sertourn/favicon-192.png">
-<link rel="apple-touch-icon" href="/sertourn/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/tournely/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/tournely/favicon-192.png">
+<link rel="apple-touch-icon" href="/tournely/favicon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Tournely — Panel</title>
@@ -177,7 +177,7 @@ h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-item
     <div style="font-size:1.15rem;font-weight:900;color:#fbbf24;margin-bottom:.6rem" data-i18n="maint_title">Tournely est actuellement indisponible pour maintenance.</div>
     <div id="maint-msg" style="font-size:.85rem;color:#64748b;line-height:1.6;margin-bottom:1.4rem"></div>
     <button class="btn btn-primary" data-i18n="maint_continue_admin" onclick="document.getElementById('maint-overlay').style.display='none'">Continuer en tant qu'admin</button>
-    <div style="margin-top:.9rem"><a href="/sertourn/login.html" style="color:#4c6ef5;font-size:.78rem;text-decoration:none">← Déconnexion</a></div>
+    <div style="margin-top:.9rem"><a href="/tournely/login.html" style="color:#4c6ef5;font-size:.78rem;text-decoration:none">← Déconnexion</a></div>
   </div>
 </div>
 
@@ -185,7 +185,7 @@ h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-item
 <div class="top">
   <button class="ham" id="ham" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
   <a href="/service.html" class="top-logo">
-    <img src="/logo/sertourn.png" alt="Tournely" onerror="this.style.display='none'">
+    <img src="/logo/tournely.png" alt="Tournely" onerror="this.style.display='none'">
     <span class="brand"><b>Tournely</b><i>Tournament Manager</i></span>
   </a>
   <div class="top-pill">Admin</div>
@@ -341,7 +341,7 @@ h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-item
           <div style="font-size:.8rem;color:var(--sub);line-height:1.6">Extension de navigateur pour gérer les tournois Supercell depuis n'importe quelle page. Intégration directe avec Matcherino et les outils Tournely.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.5rem">
-          <a href="/sertourn/extension.html" class="btn btn-gold" style="text-decoration:none;display:block;text-align:center">📥 Page de téléchargement</a>
+          <a href="/tournely/extension.html" class="btn btn-gold" style="text-decoration:none;display:block;text-align:center">📥 Page de téléchargement</a>
           <button class="btn btn-primary" onclick="previewExtension()" style="cursor:pointer">▶️ Preview extension</button>
           <button class="btn btn-ghost" onclick="openMatcherinoSupercell()" style="cursor:pointer">🌐 Tester sur matcherino.com</button>
           <div style="font-size:.68rem;color:var(--sub)">« Preview » charge les scripts de l'extension et ouvre le popup directement dans ce portail. « Tester sur matcherino.com » ouvre le vrai site (extension installée requise).</div>
@@ -393,7 +393,7 @@ h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-item
           <div style="font-size:1.5rem;margin-bottom:.5rem">💬</div>
           <div style="font-size:.9rem;font-weight:800;color:#f1f5f9;margin-bottom:.25rem">Discord Tournely</div>
           <div style="font-size:.78rem;color:var(--sub);line-height:1.6;margin-bottom:1rem">Serveur officiel pour les annonces de tournois et support communautaire.</div>
-          <a href="https://discord.gg/sertourn" target="_blank" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">Rejoindre ↗</a>
+          <a href="https://discord.gg/tournely" target="_blank" class="btn btn-ghost" style="text-decoration:none;display:inline-block;font-size:.76rem">Rejoindre ↗</a>
         </div>
 
         <div style="background:var(--card);border:1px solid rgba(76,110,245,.15);border-radius:14px;padding:1.25rem">
@@ -575,7 +575,7 @@ h2{font-size:1.1rem;font-weight:900;margin-bottom:1.4rem;display:flex;align-item
   </div>
 </div>
 
-<script src="/sertourn/i18n.js"></script>
+<script src="/tournely/i18n.js"></script>
 <script>
 const BACKEND = "";
 // Hiérarchie des rôles Tournely (étape 3.6 / 9-10) : Trial Mod → Mod → Admin → Super Admin
@@ -629,19 +629,19 @@ async function init(){
   // Si le token de l'URL est périmé (nouveau login), on réessaie avec le token localStorage.
   const urlTok=new URLSearchParams(location.search).get("token");
   let token=urlTok||getToken()||"";
-  if(!token){ window.location.href="/sertourn/login.html"; return; }
+  if(!token){ window.location.href="/tournely/login.html"; return; }
   let d=await api("GET","/api/tourn/me",null,token);
   if(!d.success && urlTok && localStorage.getItem("tm_token") && localStorage.getItem("tm_token")!==urlTok){
     token=localStorage.getItem("tm_token");
     d=await api("GET","/api/tourn/me",null,token);
   }
-  if(!d.success){ window.location.href="/sertourn/login.html"; return; }
+  if(!d.success){ window.location.href="/tournely/login.html"; return; }
   // Persiste la session sur CETTE origine → plus de demande de connexion au rechargement.
   if(token) localStorage.setItem("tm_token",token);
   // Portail membre séparé du portail admin : le dashboard est réservé au staff (rôle ≥ 1).
-  // Les membres/T0 accèdent au panel organisateur /sertourn/panel/:matcherinoId/:userId.
+  // Les membres/T0 accèdent au panel organisateur /tournely/panel/:matcherinoId/:userId.
   if((TOURN_ROLE_LEVEL[d.user.role]||0) < 1){
-    window.location.replace("/sertourn/panel/"+encodeURIComponent(d.user.matcherinoId||"none")+"/"+d.user.id);
+    window.location.replace("/tournely/panel/"+encodeURIComponent(d.user.matcherinoId||"none")+"/"+d.user.id);
     return;
   }
   _currentUser=d.user;
@@ -675,7 +675,7 @@ function applyRoleNav(role){
     ["nav-requests","nav-tournreqs","nav-staffreqs","nav-tournaments","nav-users","nav-create","nav-payments","nav-logs","nav-settings","nav-discord"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display="none"; });
   }
 }
-function logout(){ localStorage.removeItem("tm_token"); window.location.href="/sertourn/login.html"; }
+function logout(){ localStorage.removeItem("tm_token"); window.location.href="/tournely/login.html"; }
 
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));

@@ -259,9 +259,9 @@ app.get("/api/tourn/me", requireTournAuth, (req, res) => {
   // les permissions d'administration restent gated par le rôle côté serveur.
   const tier = Math.min(Math.max(Number(u.tier) || 0, 0), 4);
   // « Accéder au panel » mène TOUJOURS au panel organisateur
-  // /sertourn/panel/:matcherinoId/:userId (le portail admin /sertourn/dashboard.html
+  // /tournely/panel/:matcherinoId/:userId (le portail admin /tournely/dashboard.html
   // reste accessible aux staff via la connexion login.html).
-  const panelUrl = "/sertourn/panel/" + encodeURIComponent(u.matcherinoId || "none") + "/" + u.id;
+  const panelUrl = "/tournely/panel/" + encodeURIComponent(u.matcherinoId || "none") + "/" + u.id;
   // Échange du token temporaire → vrai token de session (le panel le stocke en localStorage,
   // le token court dans l'URL ne sert plus). Jamais envoyé sinon.
   const out = {
@@ -397,7 +397,7 @@ function computeEntitlements(u) {
 
 // Mes commandes + droits (entitlements) — source pour le panel.
 // `user` (id + matcherinoId) permet à la page de paiement de construire le retour
-// canonique vers /sertourn/panel/{matcherinoId}/{userId} après l'achat.
+// canonique vers /tournely/panel/{matcherinoId}/{userId} après l'achat.
 app.get("/api/tourn/payments", requireTournAuth, (req, res) => {
   const u = req.tournUser;
   res.json({
@@ -446,7 +446,7 @@ app.post("/api/tourn/payments/checkout", requireTournAuth, async (req, res) => {
   }
   res.json({
     success: true, order,
-    paymentUrl: "/sertourn/payment.html?order=" + order.id + "&token=" + u.token,
+    paymentUrl: "/tournely/payment.html?order=" + order.id + "&token=" + u.token,
     provider: PAYMENT_PROVIDER, ppOrderId, approveUrl,
   });
 });
@@ -519,7 +519,7 @@ app.post("/api/tourn/payments/skypoints/begin", requireTournAuth, (req, res) => 
     points,
     expiresAt: Date.now() + 10 * 60 * 1000,
     // Retour après consentement : la page Skypointy renvoie vers le panel paiement avec le code
-    redirectUrl: "/sertourn/payment.html?order=" + encodeURIComponent(order.id) + "&token=" + encodeURIComponent(u.token) + "&skp_code=",
+    redirectUrl: "/tournely/payment.html?order=" + encodeURIComponent(order.id) + "&token=" + encodeURIComponent(u.token) + "&skp_code=",
   });
   tournLog("payment_skypoints_begin", u.name, u.name, `${planLabel} = ${points} pts (ordre ${order.id})`);
   res.json({ success: true, points, consentUrl: "/skypointy/oauth.html?app=tournely&request=" + encodeURIComponent(reqId), orderId: order.id });
@@ -3062,9 +3062,9 @@ app.get("/api/sertourn/extension/file", (req, res) => {
 });
 
 // ── Portail membre (panel organisateur) séparé du portail admin ──
-// URL : /sertourn/panel/:matcherinoId/:userId — se termine par l'ID Matcherino + l'ID extension.
-app.get("/sertourn/panel/:matcherinoId/:userId", (req, res) => {
-  const filepath = path.join(__dirname, "..", "..", "public", "sertourn", "panel-organisateur.html");
+// URL : /tournely/panel/:matcherinoId/:userId — se termine par l'ID Matcherino + l'ID extension.
+app.get("/tournely/panel/:matcherinoId/:userId", (req, res) => {
+  const filepath = path.join(__dirname, "..", "..", "public", "tournely", "panel-organisateur.html");
   if (!fs.existsSync(filepath)) return res.status(404).send("Page non disponible");
   // Contrôle serveur : si un token est fourni (header ou query), l'identité doit correspondre à l'URL.
   // Le bouton « Accéder au panel » ouvre la page avec un TOKEN TEMPORAIRE (60 s, panelTokens)
@@ -3380,7 +3380,7 @@ async function initTournelyBot() {
     });
     client.commands = new Collection();
 
-    // Charger les commandes depuis services/sertourn/bot/commands/
+    // Charger les commandes depuis services/tournely/bot/commands/
     const cmdDir = path.join(__dirname, "bot", "commands");
     const files = fs.existsSync(cmdDir) ? fs.readdirSync(cmdDir).filter(f => f.endsWith(".js")) : [];
     const cmdData = [];

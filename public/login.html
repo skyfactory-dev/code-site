@@ -247,7 +247,7 @@ textarea{padding:.65rem .85rem;min-height:80px;resize:vertical}
       </div>
       <div class="svc-card" id="svc-sertourn" onclick="toggleService('sertourn')">
         <span class="svc-icon">🎮</span>
-        <div class="svc-name">Sertourn</div>
+        <div class="svc-name">Tournely</div>
         <div class="svc-desc">Serveur & site web</div>
         <div class="svc-check">✓</div>
       </div>
@@ -508,7 +508,7 @@ function buildConfigBlocks(){
       ]
     },
     sertourn: {
-      title:'🎮 Sertourn — Configuration',
+      title:'🎮 Tournely — Configuration',
       fields:[
         {key:'BOT_TOKEN', label:'Token du bot', placeholder:'Token bot Discord', icon:'🔑', type:'password'},
         {key:'GUILD_ID', label:'ID du serveur', placeholder:'ID du serveur Discord', icon:'🏠', type:'text'},
@@ -577,7 +577,7 @@ function goStep4Discord(){
   discordBlock.style.display = discordRequired ? 'block' : 'none';
   loadCaptcha();
 
-  const svcNames = { skybot:'SkyBot', patiencenaw:'PatienceNaw', sertourn:'Sertourn' };
+  const svcNames = { skybot:'SkyBot', patiencenaw:'PatienceNaw', sertourn:'Tournely' };
   document.getElementById('summary-content').innerHTML = `
     <div>👤 <strong style="color:#f1f5f9">${name}</strong></div>
     <div>✉️ ${email}</div>

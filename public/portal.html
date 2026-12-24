@@ -211,7 +211,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
     <div class="grid">
       <a class="sc" href="/patience/dashboard.html"><div class="sc-icon"><img src="/logo/patience%20bot.png" alt="Patience Bot" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🤖'"></div><div class="sc-name">Patience Bot</div><div class="sc-desc">Mon espace Patience Bot — points, activité, plateformes connectées.</div><span class="sc-tag t-user">Mon espace</span></a>
       <a class="sc" href="/skybot/dashboard.html"><div class="sc-icon"><img src="/logo/skybot%20tournament.png" alt="SkyBot Tournament" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🏆'"></div><div class="sc-name">SkyBot Tournament</div><div class="sc-desc">Mon espace SkyBot — tournois en cours, équipes, classements.</div><span class="sc-tag t-user">Mon espace</span></a>
-      <a class="sc" href="/sertourn/dashboard.html"><div class="sc-icon"><img src="/logo/sertourn.png" alt="SérTourn" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🎮'"></div><div class="sc-name">SérTourn</div><div class="sc-desc">Mon espace SérTourn — tournois compétitifs, profil joueur.</div><span class="sc-tag t-user">Mon espace</span></a>
+      <a class="sc" href="/tournely/dashboard.html"><div class="sc-icon"><img src="/logo/tournely.png" alt="Tournely" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🎮'"></div><div class="sc-name">Tournely</div><div class="sc-desc">Mon espace Tournely — tournois compétitifs, profil joueur.</div><span class="sc-tag t-user">Mon espace</span></a>
       <a class="sc" href="/acting/dashboard.html" style="border-color:rgba(220,160,30,.25);background:rgba(220,160,30,.04)"><div class="sc-icon"><img src="/logo/acting%20studio.png" alt="Acting Studio" style="width:42px;height:42px;object-fit:contain;border-radius:8px" onerror="this.outerHTML='🎬'"></div><div class="sc-name" style="color:#dca01e">Acting Studio</div><div class="sc-desc">Mon espace cinéma — projets, scripts, personnages, casting.</div><span class="sc-tag" style="background:rgba(220,160,30,.1);color:#dca01e;border:1px solid rgba(220,160,30,.25)">Mon espace</span></a>
       <!-- SkyMail — carte « Mes services » : affichée comme les autres services, avec lien vers /mail/ -->
       <a class="sc" href="/mail/" style="border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.05)"><div class="sc-icon">📧</div><div class="sc-name" style="color:#a5b4fc">SkyMail</div><div class="sc-desc">Mon webmail — boîtes @skyfactory.mailk.us, envois, réception.</div><span class="sc-tag t-modo">Webmail</span></a>
@@ -285,7 +285,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
             <option value="">— Choisir —</option>
             <option value="skybot">🏆 SkyBot Tournament</option>
             <option value="patiencenaw">🤖 Patience Bot</option>
-            <option value="sertourn">🎮 SérTourn</option>
+            <option value="sertourn">🎮 Tournely</option>
             <option value="skymail">📧 SkyMail</option>
             <option value="annonceur">📢 SkyAds — Annonceur</option>
             <option value="publisher">🌐 SkyAds — Publisher</option>
@@ -318,7 +318,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
           <option value="auth">🔐 Auth</option>
           <option value="skybot">🏆 SkyBot</option>
           <option value="patience">🤖 Patience</option>
-          <option value="sertourn">🎮 SérTourn</option>
+          <option value="sertourn">🎮 Tournely</option>
           <option value="acting">🎬 Acting</option>
           <option value="system">⚙️ System</option>
         </select>
@@ -405,19 +405,19 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
         <div style="display:flex;align-items:center;gap:.6rem">
           <span style="font-size:1.5rem">🎮</span>
           <div>
-            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">SérTourn</div>
+            <div style="font-weight:800;font-size:.9rem;color:#f1f5f9">Tournely</div>
             <div style="font-size:.68rem;color:#475569">Gestion des tournois compétitifs</div>
           </div>
         </div>
-        <a href="/sertourn/admin.html" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15));border:1px solid rgba(16,185,129,.3);border-radius:8px;color:#34d399;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(16,185,129,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15))'">🛡️ Ouvrir le Panel Admin →</a>
+        <a href="/tournely/admin.html" style="display:flex;align-items:center;justify-content:center;gap:.4rem;background:linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15));border:1px solid rgba(16,185,129,.3);border-radius:8px;color:#34d399;text-decoration:none;padding:.5rem;font-size:.78rem;font-weight:700;transition:all .2s" onmouseover="this.style.background='rgba(16,185,129,.2)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(5,150,105,.25),rgba(16,185,129,.15))'">🛡️ Ouvrir le Panel Admin →</a>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-          <a href="/sertourn/admin.html" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🛡️ Panel Modo →</a>
-          <a href="/sertourn/admin.html" class="sc-tag" style="background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.25);text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🔰 Panel Trial →</a>
+          <a href="/tournely/admin.html" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🛡️ Panel Modo →</a>
+          <a href="/tournely/admin.html" class="sc-tag" style="background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.25);text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">🔰 Panel Trial →</a>
         </div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-          <a href="/portal/sertourn/logs" class="sc-tag t-admin" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📋 Logs</a>
-          <a href="/portal/sertourn/support" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💬 Support</a>
-          <a href="/portal/sertourn/acceptations" class="sc-tag t-super" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📨 Acceptations</a>
+          <a href="/portal/tournely/logs" class="sc-tag t-admin" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📋 Logs</a>
+          <a href="/portal/tournely/support" class="sc-tag t-modo" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">💬 Support</a>
+          <a href="/portal/tournely/acceptations" class="sc-tag t-super" style="text-decoration:none;padding:.2rem .5rem;border-radius:6px;font-size:.65rem;font-weight:700">📨 Acceptations</a>
         </div>
       </div>
       <!-- Acting Studio service card -->
@@ -688,7 +688,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
       <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Portail (connexion principale)<select id="pol-portal" style="min-width:210px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
       <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Patience<select id="pol-patience" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
       <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">SkyBot<select id="pol-skybot" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
-      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">SérTourn<select id="pol-sertourn" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:.3rem;font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Tournely<select id="pol-sertourn" style="min-width:180px;background:rgba(2,8,23,.9);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .6rem;font-size:.8rem;font-family:inherit;outline:none;cursor:pointer;text-transform:none;letter-spacing:0"><option value="auto">🟡 Auto — selon le compte</option><option value="off">⚪ Off — aucun code</option><option value="forced">🔴 Forcé — code pour tous</option></select></label>
       <button id="pol-save" onclick="saveVerifyPolicy()" style="padding:.55rem 1.1rem;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);border-radius:9px;color:#60a5fa;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit">💾 Appliquer</button>
       <span id="pol-msg" style="font-size:.74rem;color:#64748b;align-self:center"></span>
     </div>
@@ -779,7 +779,7 @@ select.role-sel{background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);bo
           <select id="envmgr-service" style="width:100%;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:9px;color:#e2e8f0;padding:.55rem .75rem;font-size:.82rem;font-family:inherit;outline:none;cursor:pointer">
             <option value="skybot">🤖 SkyBot</option>
             <option value="patiencenaw">🎮 PatienceNaw</option>
-            <option value="sertourn">🏆 SertOurn</option>
+            <option value="sertourn">🏆 Tournely</option>
           </select>
         </div>
         <button class="btn btn-blue" onclick="loadAdminEnv()" style="height:36px;white-space:nowrap">📂 Charger</button>
@@ -1185,7 +1185,7 @@ window.toggleCodeReq = async function(uid, enable) {
 // ── Politique de vérification par service (Super Admin) ──
 const POLICY_KEYS = ['portal','patience','skybot','sertourn'];
 const POLICY_LABELS = { off:'⚪ Off — aucun code', auto:'🟡 Auto — selon le compte', forced:'🔴 Forcé — code pour tous' };
-const POLICY_NAMES = { portal:'Portail (connexion principale)', patience:'Patience', skybot:'SkyBot', sertourn:'SérTourn' };
+const POLICY_NAMES = { portal:'Portail (connexion principale)', patience:'Patience', skybot:'SkyBot', sertourn:'Tournely' };
 
 function verifyPolicyOptions(cur) {
   return Object.keys(POLICY_LABELS).map(v => `<option value="${v}"${v===cur?' selected':''}>${POLICY_LABELS[v]}</option>`).join('');
@@ -1264,7 +1264,7 @@ const ACTTD_FALLBACK_SITES = [
   { key:'main',      label:'Page principale', desc:'Accueil public et pages vitrines' },
   { key:'patience',  label:'Patience Bot', desc:'Accueil, dashboard et panel Patience Bot' },
   { key:'skybot',    label:'SkyBot Tournament', desc:'Accueil, dashboard et panel SkyBot' },
-  { key:'sertourn',  label:'Tournely (SérTourn)', desc:'Accueil, dashboard, paiement et panel organisateur' },
+  { key:'sertourn',  label:'Tournely', desc:'Accueil, dashboard, paiement et panel organisateur' },
   { key:'acting',    label:'Acting Studio', desc:'Accueil, dashboard, panel et téléchargements' },
   { key:'skweby',    label:'Skweby', desc:'Navigateur embarqué : accueil, session live, démarrage' },
   { key:'skypointy', label:'Skypointy', desc:'Sondages rémunérés, consentement, mise en service' },
@@ -1392,7 +1392,7 @@ async function loadModoServices() {
   if (!d.success) { el.innerHTML='<div style="padding:1rem;color:#f87171;font-size:.78rem">Erreur chargement services.</div>'; return; }
   const svcs = d.services||[];
   const reqs  = d.requests||[];
-  const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 Patience Bot', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail', annonceur:'📢 SkyAds — Annonceur', publisher:'🌐 SkyAds — Publisher' };
+  const SVC_NAMES = { skybot:'🏆 SkyBot Tournament', patiencenaw:'🤖 Patience Bot', sertourn:'🎮 Tournely', skymail:'📧 SkyMail', annonceur:'📢 SkyAds — Annonceur', publisher:'🌐 SkyAds — Publisher' };
   const pending = reqs.filter(r=>r.status==='pending');
   let html = '';
   if (svcs.length) {
@@ -1425,7 +1425,7 @@ async function loadStaffRequests() {
   if (!el) return;
   const d = await api('/api/services/staff-requests');
   const list = (d.requests||[]).filter(r=>r.status==='pending');
-  const SVC_NAMES = { skybot:'🏆 SkyBot', patiencenaw:'🤖 Patience', sertourn:'🎮 SérTourn', skymail:'📧 SkyMail', annonceur:'📢 Annonceur', publisher:'🌐 Publisher' };
+  const SVC_NAMES = { skybot:'🏆 SkyBot', patiencenaw:'🤖 Patience', sertourn:'🎮 Tournely', skymail:'📧 SkyMail', annonceur:'📢 Annonceur', publisher:'🌐 Publisher' };
   if (!list.length) {
     el.innerHTML='<div style="padding:1rem 1.25rem;background:rgba(13,20,40,.6);border:1px solid rgba(51,65,85,.3);border-radius:12px;font-size:.78rem;color:#334155">Aucune demande en attente.</div>';
     return;
@@ -1603,7 +1603,7 @@ async function loadLogs() {
   const SVC_META = {
     skybot:   { icon:'🏆', label:'SkyBot Tournament', color:'rgba(59,130,246,.14)' },
     patience: { icon:'🤖', label:'Patience Bot',      color:'rgba(139,92,246,.14)' },
-    sertourn: { icon:'🎮', label:'SérTourn',          color:'rgba(16,185,129,.14)' },
+    sertourn: { icon:'🎮', label:'Tournely',          color:'rgba(16,185,129,.14)' },
     skymail:  { icon:'📧', label:'SkyMail',           color:'rgba(99,102,241,.18)' }
   };
 
@@ -2016,7 +2016,7 @@ async function loadLogs() {
           <select id="env-svc-sel" style="flex:1;background:rgba(2,8,23,.8);border:1px solid rgba(51,65,85,.5);border-radius:8px;color:#e2e8f0;padding:.5rem .7rem;font-size:.8rem;font-family:inherit;outline:none">
             <option value="skybot">SkyBot</option>
             <option value="patiencenaw">PatienceNaw</option>
-            <option value="sertourn">Sertourn</option>
+            <option value="sertourn">Tournely</option>
           </select>
           <button onclick="loadEnvForUser()" style="padding:.5rem 1rem;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);border-radius:8px;color:#60a5fa;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit">Charger</button>
         </div>

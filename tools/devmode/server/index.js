@@ -82,9 +82,9 @@ app.use((req, res, next) => {
     pathname.startsWith("/patience/admin") ||
     pathname.startsWith("/skybot/dashboard") ||
     pathname.startsWith("/skybot/admin") ||
-    pathname.startsWith("/sertourn/dashboard") ||
-    pathname.startsWith("/sertourn/admin") ||
-    pathname.startsWith("/sertourn/panel-organisateur") ||
+    pathname.startsWith("/tournely/dashboard") ||
+    pathname.startsWith("/tournely/admin") ||
+    pathname.startsWith("/tournely/panel-organisateur") ||
     pathname.startsWith("/acting/dashboard") ||
     pathname.startsWith("/acting/panel") ||
     pathname === "/acting/offline.html" ||
@@ -135,7 +135,7 @@ require(require('path').join(ROOT_DIR, "services/search")).initSearch(app, { get
 // redirigent vers la page « Bientôt disponible » (les accès équipe/login/dashboard
 // restent fonctionnels).
 app.get(
-  ["/sertourn", "/sertourn/", "/sertourn/index.html", "/sertourn/extension.html", "/sertourn/payment.html"],
+  ["/tournely", "/tournely/", "/tournely/index.html", "/tournely/extension.html", "/tournely/payment.html"],
   (req, res) => res.redirect(302, "/coming-soon.html?s=tournely")
 );
 app.get(
@@ -149,7 +149,10 @@ app.use((req, res, next) => {
   const p = req.path;
   if (p === "/index.html") return res.redirect(301, "/");
   if (p === "/mail" || p === "/skymail" || p === "/skymail/" || p === "/skymail/index.html") return res.redirect(301, "/mail/");
-  for (const d of ["/acting", "/skybot", "/sertourn", "/patience", "/skypointy"]) {
+  // Ancienne URL Tournely (/sertourn/... avant le renommage) → /tournely/...
+  if (p === "/sertourn" || p === "/sertourn/") return res.redirect(301, "/tournely/");
+  if (p.startsWith("/sertourn/")) return res.redirect(301, "/tournely" + p.slice("/sertourn".length));
+  for (const d of ["/acting", "/skybot", "/tournely", "/patience", "/skypointy"]) {
     if (p === d) return res.redirect(301, d + "/");
     if (p === d + "/index.html") return res.redirect(301, d + "/");
   }
@@ -637,7 +640,7 @@ function tournLog(action, target, by, details) {
   saveTournDB();
 }
 loadTournDB();
-// Compte admin SérTourn par défaut
+// Compte admin Tournely par défaut
 (function ensureTournAdmin(){
   const email = "skycatgaming.espore74@gmail.com";
   if(!tournDB.users.find(u => u.email.toLowerCase() === email)){
@@ -2746,7 +2749,7 @@ app.put("/api/services/staff", requireAdmin, (req, res) => {
 // ══════════════════════════════════════════════════════
 //  ROUTES PORTAIL — sous-pages par service
 // ══════════════════════════════════════════════════════
-const VALID_SERVICES = ["skybot", "patience", "sertourn"];
+const VALID_SERVICES = ["skybot", "patience", "sertourn", "tournely"];
 const VALID_SECTIONS = ["logs", "support", "acceptations"];
 
 app.get("/portal/:service/:section", (req, res) => {
@@ -4941,9 +4944,9 @@ persistenceReadyPromise.then(() => {
   console.log("  ├──────────────────────────────────────────────────┤");
   console.log("  │  🏆  TOURNAMENT MANAGER (Matcherino)             │");
   console.log("  ├──────────────────────────────────────────────────┤");
-  console.log(`  │  🏠  Accueil         → ${base}/sertourn/`);
-  console.log(`  │  🔐  Admin Login     → ${base}/sertourn/login.html`);
-  console.log(`  │  📊  Admin Panel     → ${base}/sertourn/dashboard.html`);
+  console.log(`  │  🏠  Accueil         → ${base}/tournely/`);
+  console.log(`  │  🔐  Admin Login     → ${base}/tournely/login.html`);
+  console.log(`  │  📊  Admin Panel     → ${base}/tournely/dashboard.html`);
   console.log(`  │  🧩  Extension       → tools/extension-matcherino/ (Firefox/Chrome)`);
   console.log(`  │  🔌  API             → ${base}/api/tourn/`);
   console.log("  ├──────────────────────────────────────────────────┤");
@@ -6725,7 +6728,7 @@ app.put("/api/acting/films/applications/:appId/respond", requireActingAuth, (req
 // ══════════════════════════════════════════════════════
 //  TOURNELY — SERVICE SÉPARÉ (étape 15)
 //  Routes /api/tourn/* + téléchargement extension déplacées
-//  dans services/sertourn/indexTournely.js (URLs inchangées).
+//  dans services/sertourn/indexTournely.js (URLs /api/tourn/* inchangées).
 // ══════════════════════════════════════════════════════
 // Pont partagé Tournely ↔ Skypointy : paiement en points virtuels Skypointy.
 // Tournely dépose une « demande » (orderId + montant en points), Skypointy l'autorise

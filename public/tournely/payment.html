@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" sizes="48x48" href="/sertourn/favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/sertourn/favicon-192.png">
-<link rel="apple-touch-icon" href="/sertourn/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/tournely/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/tournely/favicon-192.png">
+<link rel="apple-touch-icon" href="/tournely/favicon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Tournely — Paiement</title>
@@ -36,7 +36,7 @@ h1{font-size:1.15rem;font-weight:900;margin-bottom:.3rem}
 <body>
 <div class="bg-glow"></div>
 <div class="box">
-  <div class="brand"><img src="/logo/sertourn.png" alt="" onerror="this.style.display='none'"><span>Tournely <i>Tournament Manager</i></span></div>
+  <div class="brand"><img src="/logo/tournely.png" alt="" onerror="this.style.display='none'"><span>Tournely <i>Tournament Manager</i></span></div>
   <h1 id="pay-title">Paiement</h1>
   <div class="lede" id="pay-lede">Finalisez votre commande.</div>
   <div id="pay-body">
@@ -63,14 +63,14 @@ const paypalReturned = q.get("paypalCaptured") === "1";
 // Retour de Skypointy : ?skp_code=… (autorisation OAuth, débit en points)
 const skpCode = q.get("skp_code") || "";
 // Où retourner après paiement : retour=URL complète du panel (sinon panneau par défaut)
-const panelReturnUrl = q.get("return") || "/sertourn/panel";
+const panelReturnUrl = q.get("return") || "/tournely/panel";
 let approveUrl = null;
 let currentUser = null;
 function goBackToPanel() {
-  // Chemin canonique du panel : /sertourn/panel/{matcherinoId}/{userId} (jamais /sertourn/panel seul)
+  // Chemin canonique du panel : /tournely/panel/{matcherinoId}/{userId} (jamais /tournely/panel seul)
   if (currentUser && currentUser.matcherinoId && currentUser.id) {
-    const canonical = "/sertourn/panel/" + encodeURIComponent(currentUser.matcherinoId) + "/" + encodeURIComponent(currentUser.id);
-    if (panelReturnUrl.indexOf("/sertourn/panel/") >= 0) { location.href = panelReturnUrl; return; }
+    const canonical = "/tournely/panel/" + encodeURIComponent(currentUser.matcherinoId) + "/" + encodeURIComponent(currentUser.id);
+    if (panelReturnUrl.indexOf("/tournely/panel/") >= 0) { location.href = panelReturnUrl; return; }
     location.href = canonical + (token ? "?token=" + encodeURIComponent(token) : "");
   } else {
     location.href = panelReturnUrl;
