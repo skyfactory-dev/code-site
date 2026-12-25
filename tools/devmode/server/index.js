@@ -85,9 +85,9 @@ app.use((req, res, next) => {
     pathname.startsWith("/tournely/dashboard") ||
     pathname.startsWith("/tournely/admin") ||
     pathname.startsWith("/tournely/panel-organisateur") ||
-    // Tournely et Patience Bot ne sont pas publics : aucune page de ces services
-    // ne doit être indexée (les accès équipe restent fonctionnels).
-    pathname.startsWith("/tournely/") ||
+    // Patience Bot n'est pas public : aucune page de ce service n'est indexée.
+    // Tournely : seule la page de présentation /tournely/extension.html est
+    // indexable (les accès équipe/dashboard restent en noindex).
     pathname.startsWith("/patience/") ||
     pathname.startsWith("/acting/dashboard") ||
     pathname.startsWith("/acting/panel") ||
@@ -149,8 +149,6 @@ const GONE_DOWNLOADS = [
   "/api/sertourn/extension/download",
   "/api/tourn/extension/download",
   "/api/sertourn/extension/file",
-  "/tournely/extension.html",
-  "/sertourn/extension.html",
   "/sertourn/extension",
   "/sertourn/download",
   "/sertourn/downloads",
@@ -171,8 +169,6 @@ for (const p of GONE_DOWNLOADS) {
     res.status(410).type("text/plain").send("Téléchargement retiré définitivement.");
   });
 }
-// Ancienne page de téléchargement de l'APK → accueil Acting Studio.
-app.get("/acting/download.html", (req, res) => res.redirect(301, "/acting/"));
 // Pages publiques générées automatiquement : films publics Acting Studio,
 // partenaires et récompenses Skypointy, pages légales par service + sitemap
 // dynamique (/sitemap.xml = sitemap statique + pages auto).

@@ -7,7 +7,6 @@ Disallow: /api/
 # Téléchargements de logiciels retirés définitivement (410 Gone).
 Disallow: /download/
 Disallow: /downloads/
-Disallow: /sertourn/
 Disallow: /auto-login.html
 Disallow: /choose-service.html
 Disallow: /cpx-postback-urls.html
@@ -34,6 +33,8 @@ Disallow: /acting/panel.html
 Disallow: /acting/offline.html
 # Services pas encore publics (redirigés vers « Bientôt disponible »).
 Disallow: /tournely/
+# Page de présentation de l'extension Tournely : indexable.
+Allow: /tournely/extension.html
 Disallow: /patience/
 
 Sitemap: https://skyfactory.apps.bot-hosting.cloud/sitemap.xml
