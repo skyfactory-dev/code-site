@@ -85,6 +85,10 @@ app.use((req, res, next) => {
     pathname.startsWith("/tournely/dashboard") ||
     pathname.startsWith("/tournely/admin") ||
     pathname.startsWith("/tournely/panel-organisateur") ||
+    // Tournely et Patience Bot ne sont pas publics : aucune page de ces services
+    // ne doit être indexée (les accès équipe restent fonctionnels).
+    pathname.startsWith("/tournely/") ||
+    pathname.startsWith("/patience/") ||
     pathname.startsWith("/acting/dashboard") ||
     pathname.startsWith("/acting/panel") ||
     pathname === "/acting/offline.html" ||
@@ -144,8 +148,23 @@ const GONE_DOWNLOADS = [
   "/download/tm-extension",
   "/api/sertourn/extension/download",
   "/api/tourn/extension/download",
+  "/api/sertourn/extension/file",
   "/tournely/extension.html",
+  "/sertourn/extension.html",
+  "/sertourn/extension",
+  "/sertourn/download",
+  "/sertourn/downloads",
 ];
+// Tout le dossier de téléchargements (y compris /downloads/... resté sur le
+// serveur après le retrait des fichiers) répond 410 Gone, jamais 404/200.
+app.use((req, res, next) => {
+  const p = req.path;
+  if (p === "/download" || p === "/downloads" || p.startsWith("/download/") || p.startsWith("/downloads/")) {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    return res.status(410).type("text/plain").send("Téléchargement retiré définitivement.");
+  }
+  next();
+});
 for (const p of GONE_DOWNLOADS) {
   app.get(p, (req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");

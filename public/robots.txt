@@ -4,6 +4,10 @@ Allow: /
 # Seules zones privées bloquées : l'API et les dashboards / panneaux.
 # Tout le reste (pages publiques, pages de connexion, films, services) est indexable.
 Disallow: /api/
+# Téléchargements de logiciels retirés définitivement (410 Gone).
+Disallow: /download/
+Disallow: /downloads/
+Disallow: /sertourn/
 Disallow: /auto-login.html
 Disallow: /choose-service.html
 Disallow: /cpx-postback-urls.html

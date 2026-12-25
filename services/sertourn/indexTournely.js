@@ -3035,17 +3035,12 @@ app.get(["/api/sertourn/extension/download", "/download/tm-extension"], (req, re
   res.status(410).json({ message: "Téléchargement retiré définitivement." });
 });
 
-// Fichiers individuels de l'extension (preview dans le portail : le dashboard charge
-// backendManager.js + popup.js et exécute le code de l'extension depuis cette page).
-const TM_EXT_FILES = ['backendManager.js', 'popup.js', 'content.js', 'readEvent.js', 'style.css', 'manifest.json'];
+// Fichiers de l'extension Tournely : distribution retirée définitivement.
+// Toute demande de fichier de l'extension répond 410 Gone (Google Safe Browsing
+// « Téléchargements nuisibles ») : aucun code d'extension n'est plus servi.
 app.get("/api/sertourn/extension/file", (req, res) => {
-  const name = String(req.query.name || "").replace(/[^a-zA-Z0-9_.-]/g, "");
-  if (!TM_EXT_FILES.includes(name)) return res.status(400).json({ message: "Fichier non autorisé" });
-  const filepath = path.join(DOWNLOADS_DIR, 'tm-extension', name);
-  if (!fs.existsSync(filepath)) return res.status(404).json({ message: "Fichier non disponible" });
-  const ct = name.endsWith('.js') ? 'application/javascript' : name.endsWith('.css') ? 'text/css' : 'application/json';
-  res.setHeader('Content-Type', ct);
-  res.sendFile(filepath);
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.status(410).json({ message: "Extension retirée définitivement." });
 });
 
 // ── Portail membre (panel organisateur) séparé du portail admin ──

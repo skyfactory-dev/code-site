@@ -1,5 +1,5 @@
 // Acting Studio — Service Worker v1.1
-const CACHE_VERSION = 'acting-v1.2';
+const CACHE_VERSION = 'acting-v1.3';
 const CACHE = `acting-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = '/acting/offline.html';
 const PRECACHE = [
@@ -30,8 +30,6 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // API calls: network only, never cache
   if (url.pathname.startsWith('/api/')) return;
-  // Downloads: network only
-  if (url.pathname.startsWith('/download/')) return;
 
   e.respondWith(
     fetch(e.request)
