@@ -7,8 +7,9 @@
     if (document.getElementById("sf-feedback")) return;
     var css = document.createElement("style");
     css.textContent =
-      "#sf-feedback{max-width:760px;margin:2.4rem auto 1.6rem;padding:1.15rem 1.25rem;border:1px solid rgba(96,165,250,.28);border-radius:16px;background:rgba(15,23,42,.72);color:#e2e8f0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.55;box-sizing:border-box}" +
+      "#sf-feedback{width:min(760px,calc(100% - 2rem));max-width:760px;margin:2.4rem auto 1.6rem;padding:1.15rem 1.25rem;border:1px solid rgba(96,165,250,.28);border-radius:16px;background:rgba(15,23,42,.72);color:#e2e8f0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.55;box-sizing:border-box}" +
       "#sf-feedback *{box-sizing:border-box}" +
+      "#sf-feedback form{display:block!important;width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;gap:0!important}" +
       "#sf-feedback h2{margin:0 0 .25rem;font-size:1.02rem;font-weight:800;color:#f1f5f9}" +
       "#sf-feedback p.sf-fb-sub{margin:0 0 .8rem;font-size:.8rem;color:#94a3b8}" +
       "#sf-feedback .sf-fb-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}" +
@@ -41,6 +42,14 @@
       '<button type="submit" id="sf-fb-submit">Envoyer mon avis</button>' +
       '<div id="sf-fb-msg" class="sf-fb-msg" role="status" aria-live="polite"></div>' +
       "</form>";
+    // Si le body est une rangée flex (pages de connexion), on passe en colonne
+    // pour que le widget se place sous la carte au lieu de la compresser.
+    try {
+      var bcs = getComputedStyle(document.body);
+      if (String(bcs.display).indexOf("flex") !== -1 && String(bcs.flexDirection).indexOf("row") !== -1 && !document.querySelector("main")) {
+        document.body.style.flexDirection = "column";
+      }
+    } catch (e) {}
     document.body.appendChild(box);
 
     var form = box.querySelector("#sf-fb-form");

@@ -85,4 +85,4 @@ label{font-size:.78rem;font-weight:500;color:var(--sub);display:block;margin:.35
 .modal-box h3{margin:.2rem 0 .4rem;color:var(--txt);font-size:1rem}
 .modal-box p{color:var(--sub);font-size:.82rem;line-height:1.55;margin-bottom:1.1rem}
 
-@media(max-width:640px){nav{padding:.6rem .85rem}.wrap{padding:1.25rem .85rem}}
+@media(max-width:640px){nav{padding:.6rem .85rem;flex-wrap:wrap;gap:.45rem}.wrap{padding:1.25rem .85rem}.nav-links{flex-wrap:wrap;max-width:100%}.nav-links a{font-size:.74rem;padding:.3rem .5rem}.grid{grid-template-columns:1fr}}

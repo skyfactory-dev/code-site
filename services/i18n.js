@@ -188,6 +188,13 @@ function applyHtmlI18n(html, opts) {
   html = html.replace(/("availableLanguage"\s*:\s*)\[[^\]]*\]/g, `$1[${LANG_CODES.map((c) => `"${c}"`).join(",")}]`);
   html = html.replace(/("knowsLanguage"\s*:\s*)\[[^\]]*\]/g, `$1[${LANG_CODES.map((c) => `"${c}"`).join(",")}]`);
 
+  // Styles responsives globaux (toutes les pages, y compris 404 et pages dynamiques)
+  if (html.indexOf('id="sf-responsive"') === -1) {
+    const respCss = "html,body{max-width:100%;overflow-x:clip}img,video,iframe,canvas,svg{max-width:100%}pre,code{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:768px){header,.top{flex-wrap:wrap}.nav-links{flex-wrap:wrap;max-width:100%}input,select,textarea,button{max-width:100%}.card{max-width:calc(100% - 1rem)!important}table{display:block;max-width:100%;overflow-x:auto}#sf-feedback{width:calc(100% - 1.5rem)!important}#sf-feedback form{display:block!important;width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;gap:0!important}}";
+    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, `<style id="sf-responsive">${respCss}</style>\n</head>`);
+    else html = `<style id="sf-responsive">${respCss}</style>\n` + html;
+  }
+
   // Scripts de traduction + sélecteur de langue sur toutes les pages
   if (html.indexOf("/i18n-data.js") === -1) {
     if (/<script\b[^>]*src=["']\/lang\.js["']/i.test(html)) {

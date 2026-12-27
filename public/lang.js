@@ -453,8 +453,23 @@
       window.location.reload();
     }
   }
+  function injectBaseStyle() {
+    if (document.getElementById("_lang-style")) return;
+    var st = document.createElement("style");
+    st.id = "_lang-style";
+    st.textContent = "#_lang-btn{display:inline-flex;align-items:center;gap:.35rem}" +
+      "@media(max-width:700px){" +
+      "#_lang-bar{bottom:.7rem!important;right:.7rem!important;left:auto!important}" +
+      "#_lang-btn{padding:0!important;width:2.6rem;height:2.6rem;border-radius:50%!important;justify-content:center;font-size:1.15rem!important;box-shadow:0 4px 16px rgba(0,0,0,.45)}" +
+      "#_lang-btn .lang-label{display:none!important}" +
+      "#_lang-dropdown{left:auto!important;right:0!important}" +
+      "body{padding-bottom:3.4rem}}" +
+      "@media(min-width:701px){body{padding-bottom:3.2rem}}";
+    document.head.appendChild(st);
+  }
   function injectSelector() {
     if (document.getElementById("_lang-bar")) return;
+    injectBaseStyle();
     var bar = document.createElement("div");
     bar.id = "_lang-bar";
     var rtl = langInfo(currentLang).dir === "rtl";
@@ -477,7 +492,8 @@
     btn.setAttribute("aria-label", "Choisir la langue / Choose language");
     btn.style.cssText = "background:rgba(15,23,42,.9);border:1px solid rgba(99,102,241,.3);border-radius:9px;padding:.45rem .85rem;font-size:.78rem;color:#cbd5e1;cursor:pointer;backdrop-filter:blur(12px);font-family:inherit";
     var info = langInfo(currentLang);
-    btn.textContent = info.flag + " " + info.label;
+    btn.title = info.label;
+    btn.innerHTML = '<span class="lang-flag">' + info.flag + '</span><span class="lang-label"> ' + info.label + '</span>';
     var open = false;
     btn.addEventListener("click", function (e) { e.stopPropagation(); open = !open; dd.style.display = open ? "block" : "none"; });
     document.addEventListener("click", function () { open = false; dd.style.display = "none"; });

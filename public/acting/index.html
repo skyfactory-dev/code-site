@@ -173,7 +173,7 @@ footer a:hover{color:#94a3b8}
   .hero p{font-size:.98rem}
   .hero-btns{flex-direction:column;align-items:stretch;gap:.7rem;margin-bottom:2.5rem}
   .btn-hero{width:100%;justify-content:center}
-  .hero-preview{max-width:100%;padding:0}
+  .hero-preview{max-width:100%;padding:0;overflow:hidden}
   .preview-body{display:flex;overflow-x:auto;gap:.6rem;padding:1rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .preview-body::-webkit-scrollbar{display:none}
   .preview-card{flex:0 0 140px;min-width:140px}
@@ -511,20 +511,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
   });
 });
 
-// Intersection observer for animations
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(entry=>{
-    if(entry.isIntersecting){
-      entry.target.style.opacity='1';
-      entry.target.style.transform='translateY(0)';
-    }
-  });
-},{threshold:.1});
+// Les cartes restent toujours visibles (pas de contenu masqué si le défilement
+// ou l'observateur d'intersection ne se déclenche pas).
 document.querySelectorAll('.feature-card,.how-step,.role-card').forEach(el=>{
-  el.style.opacity='0';
-  el.style.transform='translateY(16px)';
-  el.style.transition='opacity .5s ease, transform .5s ease';
-  io.observe(el);
+  el.style.opacity='1';
+  el.style.transform='none';
 });
 </script>
 <script src="/acttd-widget.js" defer></script>
