@@ -18,6 +18,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const i18n = require("./i18n");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const BASE = "https://skyfactory.apps.bot-hosting.cloud";
@@ -937,9 +938,11 @@ function sitemapXml() {
   const urls = sitemapUrls();
   const rows = urls.map((u) => {
     const imgs = sitemapImages(u).map((im) => `    <image:image><image:loc>${xesc(im.loc)}</image:loc>${im.title ? `<image:title>${xesc(im.title)}</image:title>` : ""}${im.caption ? `<image:caption>${xesc(im.caption)}</image:caption>` : ""}</image:image>`).join("\n");
-    return `  <url>\n    <loc>${xesc(u)}</loc>${imgs ? "\n" + imgs : ""}\n  </url>`;
+    const loc = i18n.withHl(u, "fr");
+    const links = i18n.LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${xesc(i18n.withHl(u, l.code))}"/>`).join("\n") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${xesc(loc)}"/>`;
+    return `  <url>\n    <loc>${xesc(loc)}</loc>\n${links}${imgs ? "\n" + imgs : ""}\n  </url>`;
   }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${rows}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows}\n</urlset>\n`;
 }
 function eventList() {
   let raw = [];

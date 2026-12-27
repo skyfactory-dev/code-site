@@ -31,6 +31,8 @@ const roles = require(require('path').join(ROOT_DIR, "services/roles"));
 const acttd = require(require('path').join(ROOT_DIR, "services/acttd"));
 // Pause du site (plage horaire gérée depuis le portail super admin).
 const sitePause = require(require('path').join(ROOT_DIR, "services/pause"));
+// 8 langues du site + ?hl=<langue> sur toutes les pages (y compris 404).
+const i18n = require(require('path').join(ROOT_DIR, "services/i18n"));
 
 const app = express();
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
@@ -101,6 +103,9 @@ app.use((req, res, next) => {
   if (privatePath) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   next();
 });
+// i18n : redirection vers ?hl=<langue> (toutes les pages, même 404) + HTML localisé.
+app.use(i18n.hlRedirect);
+app.use(i18n.htmlMiddleware);
 // Pause du site : pendant la plage configurée, TOUTE requête (page existante ou
 // non, y compris les 404) reçoit la page de pause avec le compte à rebours.
 // Exceptions : /health, /api/pause/*, requêtes locales et jeton de déblocage.
@@ -134,7 +139,7 @@ app.use((req, res, next) => {
   res.send(html);
 });
 app.get('/', (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'public', 'index.html'));
+  i18n.sendHtmlFile(req, res, path.join(ROOT_DIR, 'public', 'index.html'));
 });
 // /service.html = recherche SkyFactory (barre de recherche seule, voir services/search.js).
 // /services.html = page des services (étiquettes / cartes de service, fichier public/services.html).
@@ -261,6 +266,8 @@ app.get("/acting/uploads/:name", async (req, res, next) => {
   }
   next();
 });
+// Pages HTML statiques servies via res.send pour appliquer la localisation.
+app.use(i18n.staticHtml);
 app.use(express.static("public"));
 // Barre devmode : CSS/JS servis depuis devmode/public (chemin Windows-safe)
 app.use(express.static(path.join(__dirname, "..", "public")));

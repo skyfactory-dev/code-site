@@ -13,6 +13,8 @@ const roles = require("./services/roles");
 const acttd = require("./services/acttd");
 // Pause du site (plage horaire gérée depuis le portail super admin).
 const sitePause = require("./services/pause");
+// 8 langues du site + ?hl=<langue> sur toutes les pages (y compris 404).
+const i18n = require("./services/i18n");
 
 const app = express();
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
@@ -83,6 +85,9 @@ app.use((req, res, next) => {
   if (privatePath) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   next();
 });
+// i18n : redirection vers ?hl=<langue> (toutes les pages, même 404) + HTML localisé.
+app.use(i18n.hlRedirect);
+app.use(i18n.htmlMiddleware);
 // Pause du site : pendant la plage configurée, TOUTE requête (page existante ou
 // non, y compris les 404) reçoit la page de pause avec le compte à rebours.
 // Exceptions : /health, /api/pause/*, requêtes locales et jeton de déblocage.
@@ -90,7 +95,7 @@ app.use(sitePause.middleware);
 // Page d'accueil du site (http://localhost:3000). Le navigateur Chromium
 // Playwright reste accessible via /skweby-pw.html et les routes /pw/*.
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  i18n.sendHtmlFile(req, res, path.join(__dirname, 'public', 'index.html'));
 });
 // /service.html = recherche SkyFactory (barre de recherche seule, voir services/search.js).
 // /services.html = page des services (étiquettes / cartes de service, fichier public/services.html).
@@ -217,6 +222,8 @@ app.get("/acting/uploads/:name", async (req, res, next) => {
   }
   next();
 });
+// Pages HTML statiques servies via res.send pour appliquer la localisation.
+app.use(i18n.staticHtml);
 app.use(express.static("public"));
 
 // Skweby PW — Chromium/Playwright (routes /pw/* : état, onglets, navigation,
