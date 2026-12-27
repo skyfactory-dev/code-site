@@ -99,7 +99,7 @@ app.get('/', (req, res) => {
 });
 // /service.html = recherche SkyFactory (barre de recherche seule, voir services/search.js).
 // /services.html = page des services (étiquettes / cartes de service, fichier public/services.html).
-app.get('/services', (req, res) => res.redirect(301, '/services.html'));
+app.get('/services', (req, res) => res.redirect(301, i18n.withHl('/services.html', i18n.getLang(req))));
 // Sécurité — Google Safe Browsing « Téléchargements nuisibles » : les
 // téléchargements de logiciels (APK Acting Studio, extension Tournely) ne sont
 // plus distribués par le site. Les anciennes URL répondent 410 Gone pour que
@@ -170,25 +170,26 @@ require('./services/search').initSearch(app, {
 // restent fonctionnels).
 app.get(
   ["/tournely", "/tournely/", "/tournely/index.html", "/tournely/payment.html"],
-  (req, res) => res.redirect(302, "/coming-soon.html?s=tournely")
+  (req, res) => res.redirect(302, i18n.withHl("/coming-soon.html?s=tournely", i18n.getLang(req)))
 );
 app.get(
   ["/patience", "/patience/", "/patience/index.html"],
-  (req, res) => res.redirect(302, "/coming-soon.html?s=patience")
+  (req, res) => res.redirect(302, i18n.withHl("/coming-soon.html?s=patience", i18n.getLang(req)))
 );
 // Canonicalisation : une seule URL par page (évite les doublons dans Google).
 // /acting → /acting/ · /acting/index.html → /acting/ · /index.html → /
 app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   const p = req.path;
-  if (p === "/index.html") return res.redirect(301, "/");
-  if (p === "/mail" || p === "/skymail" || p === "/skymail/" || p === "/skymail/index.html") return res.redirect(301, "/mail/");
+  const to = (target) => i18n.withHl(target, i18n.getLang(req));
+  if (p === "/index.html") return res.redirect(301, to("/"));
+  if (p === "/mail" || p === "/skymail" || p === "/skymail/" || p === "/skymail/index.html") return res.redirect(301, to("/mail/"));
   // Ancienne URL Tournely (/sertourn/... avant le renommage) → /tournely/...
-  if (p === "/sertourn" || p === "/sertourn/") return res.redirect(301, "/tournely/");
-  if (p.startsWith("/sertourn/")) return res.redirect(301, "/tournely" + p.slice("/sertourn".length));
+  if (p === "/sertourn" || p === "/sertourn/") return res.redirect(301, to("/tournely/"));
+  if (p.startsWith("/sertourn/")) return res.redirect(301, to("/tournely" + p.slice("/sertourn".length)));
   for (const d of ["/acting", "/skybot", "/tournely", "/patience", "/skypointy"]) {
-    if (p === d) return res.redirect(301, d + "/");
-    if (p === d + "/index.html") return res.redirect(301, d + "/");
+    if (p === d) return res.redirect(301, to(d + "/"));
+    if (p === d + "/index.html") return res.redirect(301, to(d + "/"));
   }
   next();
 });
@@ -2919,7 +2920,7 @@ const VALID_SECTIONS = ["logs", "support", "acceptations"];
 app.get("/portal/:service/:section", (req, res) => {
   const { service, section } = req.params;
   if (!VALID_SERVICES.includes(service) || !VALID_SECTIONS.includes(section))
-    return res.redirect("/service.html");
+    return res.redirect(i18n.withHl("/service.html", i18n.getLang(req)));
   res.sendFile(path.resolve("public", "portal", "panel.html"));
 });
 

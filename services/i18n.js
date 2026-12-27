@@ -195,16 +195,20 @@ function applyHtmlI18n(html, opts) {
     else html = `<style id="sf-responsive">${respCss}</style>\n` + html;
   }
 
-  // Scripts de traduction + sélecteur de langue sur toutes les pages
+  // Scripts de traduction + sélecteur de langue sur toutes les pages.
+  // On ne cherche qu'une vraie balise complète (fermeture littérale </script>)
+  // pour ne pas injecter dans un modèle JS contenant « <\/script> ».
+  const langTagRe = /<script\b[^>]*src=["']\/lang\.js["'][^>]*>\s*<\/script>/i;
   if (html.indexOf("/i18n-data.js") === -1) {
-    if (/<script\b[^>]*src=["']\/lang\.js["']/i.test(html)) {
-      html = html.replace(/(<script\b[^>]*src=["']\/lang\.js["'][^>]*>)/i, `<script src="/i18n-data.js"></script>\n$1`);
+    const m = html.match(langTagRe);
+    if (m) {
+      html = html.replace(m[0], () => `<script src="/i18n-data.js"></script>\n` + m[0]);
     } else if (/<\/body>/i.test(html)) {
       html = html.replace(/<\/body>/i, `<script src="/i18n-data.js"></script>\n<script src="/lang.js" defer></script>\n</body>`);
     } else {
       html += `\n<script src="/i18n-data.js"></script>\n<script src="/lang.js" defer></script>`;
     }
-  } else if (!/src=["']\/lang\.js["']/i.test(html)) {
+  } else if (!langTagRe.test(html)) {
     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, `<script src="/lang.js" defer></script>\n</body>`);
     else html += `\n<script src="/lang.js" defer></script>`;
   }
@@ -235,6 +239,7 @@ function resolveHtmlFile(pathname) {
   let p = String(pathname || "/");
   try { p = decodeURIComponent(p); } catch (e) { return null; }
   if (!p || p.indexOf("\0") !== -1 || p.indexOf("..") !== -1) return null;
+  if (ALIASES[p]) p = ALIASES[p];
   const rel = p.replace(/^\/+/, "");
   let candidates = [];
   if (rel === "") candidates = ["index.html"];

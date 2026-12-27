@@ -1124,9 +1124,9 @@ function initAutoPages(app, d) {
   app.get("/evenements.html", (req, res) => sendHtml(res, renderEventsPage()));
 
   // Skypointy — partenaires de sondages
-  app.get("/skypointy/partenaires/index.html", (req, res) => res.redirect(301, "/skypointy/partenaires/"));
+  app.get("/skypointy/partenaires/index.html", (req, res) => res.redirect(301, i18n.withHl("/skypointy/partenaires/", i18n.getLang(req))));
   app.get("/skypointy/partenaires/", (req, res) => {
-    if (req.path !== "/skypointy/partenaires/") return res.redirect(301, "/skypointy/partenaires/");
+    if (req.path !== "/skypointy/partenaires/") return res.redirect(301, i18n.withHl("/skypointy/partenaires/", i18n.getLang(req)));
     return sendHtml(res, renderPartnersIndex());
   });
   app.get("/skypointy/partenaires/:id", (req, res, next) => {
@@ -1136,9 +1136,9 @@ function initAutoPages(app, d) {
   });
 
   // Skypointy — récompenses
-  app.get("/skypointy/recompenses/index.html", (req, res) => res.redirect(301, "/skypointy/recompenses/"));
+  app.get("/skypointy/recompenses/index.html", (req, res) => res.redirect(301, i18n.withHl("/skypointy/recompenses/", i18n.getLang(req))));
   app.get("/skypointy/recompenses/", (req, res) => {
-    if (req.path !== "/skypointy/recompenses/") return res.redirect(301, "/skypointy/recompenses/");
+    if (req.path !== "/skypointy/recompenses/") return res.redirect(301, i18n.withHl("/skypointy/recompenses/", i18n.getLang(req)));
     return sendHtml(res, renderRewardsIndex());
   });
   app.get("/skypointy/recompenses/:key", (req, res, next) => {
