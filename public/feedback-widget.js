@@ -23,7 +23,7 @@
       "#sf-feedback .sf-fb-msg{font-size:.8rem;margin-top:.55rem;min-height:1.1rem}" +
       "#sf-feedback .sf-fb-msg.ok{color:#4ade80}" +
       "#sf-feedback .sf-fb-msg.err{color:#f87171}" +
-      "#sf-feedback .sf-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}";
+      "#sf-feedback .sf-fb-hp{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;opacity:0;pointer-events:none}";
     document.head.appendChild(css);
 
     var box = document.createElement("section");

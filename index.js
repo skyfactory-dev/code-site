@@ -15,6 +15,8 @@ const acttd = require("./services/acttd");
 const sitePause = require("./services/pause");
 // 8 langues du site + ?hl=<langue> sur toutes les pages (y compris 404).
 const i18n = require("./services/i18n");
+// Traduction automatique gratuite des textes de page (y compris contenus API).
+const translator = require("./services/translate");
 
 const app = express();
 // Limite généreuse : la sync Matcherino (readEvent) envoie les tournois avec leurs
@@ -43,6 +45,7 @@ app.use("/api/mail/inbound", (req, res, next) => {
 });
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+translator.initTranslate(app);
 app.use(
   cors({ origin: "*", methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"] }),
 );

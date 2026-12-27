@@ -938,7 +938,7 @@ function sitemapXml() {
   const urls = sitemapUrls();
   const rows = urls.map((u) => {
     const imgs = sitemapImages(u).map((im) => `    <image:image><image:loc>${xesc(im.loc)}</image:loc>${im.title ? `<image:title>${xesc(im.title)}</image:title>` : ""}${im.caption ? `<image:caption>${xesc(im.caption)}</image:caption>` : ""}</image:image>`).join("\n");
-    const loc = i18n.withHl(u, "fr");
+    const loc = i18n.withHl(u, i18n.DEFAULT_LANG);
     const links = i18n.LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${xesc(i18n.withHl(u, l.code))}"/>`).join("\n") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${xesc(loc)}"/>`;
     return `  <url>\n    <loc>${xesc(loc)}</loc>\n${links}${imgs ? "\n" + imgs : ""}\n  </url>`;
   }).join("\n");

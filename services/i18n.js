@@ -13,7 +13,7 @@ const DATA = require("../public/i18n-data.js");
 const PAGES = require("../public/i18n-pages.js").PAGES;
 const LANGS = DATA.LANGS;
 const ORDER = DATA.ORDER; // [en, es, de, pt, it, ar, zh]
-const DEFAULT_LANG = "fr";
+const DEFAULT_LANG = "en";
 const BASE = "https://skyfactory.apps.bot-hosting.cloud";
 const PUBLIC_DIR = path.resolve(__dirname, "..", "public");
 
@@ -38,9 +38,21 @@ function isLang(c) {
 function langInfo(code) {
   return BY_CODE[isLang(code) ? String(code).toLowerCase() : DEFAULT_LANG];
 }
+function cookieLang(req) {
+  const raw = String((req && req.headers && req.headers.cookie) || "");
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    if (part.slice(0, i).trim() !== "sf_lang") continue;
+    const v = decodeURIComponent(part.slice(i + 1).trim()).toLowerCase();
+    if (isLang(v)) return v;
+  }
+  return null;
+}
 function getLang(req) {
   const h = String((req && req.query && req.query.hl) || "").toLowerCase();
-  return isLang(h) ? h : DEFAULT_LANG;
+  if (isLang(h)) return h;
+  return cookieLang(req) || DEFAULT_LANG;
 }
 function esc(v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -70,12 +82,16 @@ function isPageRequest(req) {
   if (ASSET_RE.test(p)) return false;
   return true;
 }
-// Redirige toute page sans ?hl valide vers la même URL avec ?hl=fr (ou ?hl=xx).
+// Redirige toute page sans ?hl valide vers la même URL avec ?hl=xx
+// (langue mémorisée dans le cookie sf_lang, sinon anglais par défaut).
 function hlRedirect(req, res, next) {
   if (!isPageRequest(req)) return next();
   const raw = req.query && req.query.hl;
   const val = Array.isArray(raw) ? String(raw[0] || "").toLowerCase() : String(raw || "").toLowerCase();
-  const lang = isLang(val) ? val : DEFAULT_LANG;
+  const lang = isLang(val) ? val : (cookieLang(req) || DEFAULT_LANG);
+  if (isLang(val)) {
+    try { res.cookie("sf_lang", lang, { maxAge: 31536000000, sameSite: "lax", path: "/" }); } catch (e) {}
+  }
   const original = String(req.originalUrl || req.url || "/").split("#")[0];
   const query = original.indexOf("?") >= 0 ? original.slice(original.indexOf("?") + 1) : "";
   const lastParam = query ? (query.split("&").filter(Boolean).pop() || "") : "";
@@ -101,7 +117,7 @@ const LEGAL_DESC = {
   zh: (l, s) => `${s}（SkyFactory 服务）的${l}：实用规则与使用条件。`,
 };
 function pageMeta(pathname, lang, status) {
-  if (!lang || lang === DEFAULT_LANG) return null;
+  if (!lang) return null;
   const idx = ORDER.indexOf(lang);
   if (idx < 0) return null;
   let key = String(pathname || "/");
