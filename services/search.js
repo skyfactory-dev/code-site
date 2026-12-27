@@ -163,9 +163,9 @@ function readDoc(file, dis) {
 function filmDocs(getProjects) {
   let list = [];
   try { list = (getProjects ? getProjects() : []) || []; } catch (e) { list = []; }
-  return list.filter((p) => p && p.visibility === "public").map((p) => ({
+  return list.filter((p) => p && (p.visibility === "public" || p.visibility === "soon")).map((p) => ({
     url: require("./autopages").filmUrl(p),
-    title: (p.title || "Film") + " — Film Acting Studio",
+    title: (p.title || "Film") + " — Film Acting Studio" + (p.visibility === "soon" ? " (Bientôt disponible)" : ""),
     description: String(p.synopsis || "").slice(0, 200),
     keywords: [p.genre, p.directorName, EXTRA_KEYWORDS.acting].filter(Boolean).join(" "),
     headings: [p.genre, p.status].filter(Boolean).join(" "),
@@ -408,8 +408,9 @@ footer a{color:#94a3b8}
     <button class="go" type="submit">Rechercher</button>
   </form>
   ${resultsBlock}
-  <footer>SkyFactory · <a href="/">Accueil</a> · <a href="/services.html">Services</a> · <a href="/sitemap.xml">Plan du site</a> · <a href="/robots.txt">robots.txt</a></footer>
+  <footer>SkyFactory · <a href="/">Accueil</a> · <a href="/services.html">Services</a> · <a href="/blog/">Blog</a> · <a href="/faq.html">FAQ</a> · <a href="/sitemap.xml">Plan du site</a> · <a href="/robots.txt">robots.txt</a></footer>
 </main>
+<script src="/feedback-widget.js" defer></script>
 <script>
 (function(){
   var form=document.getElementById('sf-form'), input=document.getElementById('sf-q');

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/skybot/favicon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organiser un tournoi Discord avec SkyBot Tournament | SkyFactory</title>
+<meta name="description" content="Guide pas à pas pour organiser un tournoi gaming sur Discord avec SkyBot Tournament : configuration du bot, commandes, équipes, scores, classement et événements Matcherino.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#020817">
+<link rel="canonical" href="https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html">
+<link rel="alternate" hreflang="fr" href="https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html">
+<link rel="alternate" hreflang="x-default" href="https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html">
+<meta name="geo.region" content="FR">
+<meta name="geo.placename" content="France">
+<meta name="ICBM" content="46.603354, 1.888334">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="SkyFactory">
+<meta property="og:title" content="Organiser un tournoi Discord avec SkyBot Tournament">
+<meta property="og:description" content="Configuration du bot, commandes, équipes, scores et classement : la méthode complète pour votre tournoi Discord.">
+<meta property="og:url" content="https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html">
+<meta property="og:image" content="https://skyfactory.apps.bot-hosting.cloud/skybot/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkyBot Tournament — tournois Discord">
+<meta property="article:published_time" content="2026-12-27T10:00:00+01:00">
+<meta property="article:modified_time" content="2026-12-27T10:00:00+01:00">
+<meta property="article:section" content="SkyBot Tournament">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Organiser un tournoi Discord avec SkyBot Tournament">
+<meta name="twitter:description" content="Guide complet : bot Discord, équipes, inscriptions, scores et classement.">
+<meta name="twitter:image" content="https://skyfactory.apps.bot-hosting.cloud/skybot/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html#article","headline":"Organiser un tournoi Discord avec SkyBot Tournament","description":"Guide pas à pas pour organiser un tournoi gaming sur Discord avec SkyBot Tournament : configuration du bot, commandes, équipes, scores, classement et événements Matcherino.","image":{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/skybot/og-image.png","contentUrl":"https://skyfactory.apps.bot-hosting.cloud/skybot/og-image.png","width":1200,"height":630,"caption":"SkyBot Tournament — bot Discord de tournois","creditText":"SkyFactory","copyrightNotice":"© SkyFactory"},"datePublished":"2026-12-27T10:00:00+01:00","dateModified":"2026-12-27T10:00:00+01:00","inLanguage":"fr-FR","articleSection":"SkyBot Tournament","keywords":"SkyBot Tournament, tournoi Discord, organiser tournoi gaming, bot Discord, Matcherino, SkyFactory","author":{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/"},"publisher":{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","logo":{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/favicon-192.png","width":192,"height":192}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SkyFactory","item":"https://skyfactory.apps.bot-hosting.cloud/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://skyfactory.apps.bot-hosting.cloud/blog/"},{"@type":"ListItem","position":3,"name":"Organiser un tournoi Discord avec SkyBot Tournament","item":"https://skyfactory.apps.bot-hosting.cloud/blog/skybot-organiser-un-tournoi-discord.html"}]}]}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:radial-gradient(1000px 520px at 50% -10%,rgba(245,158,11,.18),transparent 62%),#020817;color:#e2e8f0;min-height:100vh;line-height:1.75}
+a{color:#fbbf24;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.6rem;flex-wrap:wrap;border-bottom:1px solid rgba(245,158,11,.15);background:rgba(2,8,23,.88);position:sticky;top:0;backdrop-filter:blur(14px);z-index:10}
+.brand{font-size:1.15rem;font-weight:900;color:#f1f5f9;display:flex;align-items:center;gap:.45rem}
+.brand img{width:28px;height:28px;border-radius:7px;object-fit:cover}
+.brand em{font-style:normal;color:#60a5fa}
+.top nav{display:flex;gap:.45rem;flex-wrap:wrap}
+.top nav a{font-size:.82rem;font-weight:600;padding:.42rem .8rem;border-radius:9px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.08);color:#93c5fd}
+.wrap{max-width:860px;margin:0 auto;padding:2.2rem 1.2rem 3rem}
+.crumbs{font-size:.78rem;color:#64748b;margin-bottom:1rem}
+.crumbs a{color:#94a3b8}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:900;line-height:1.2;letter-spacing:-.02em;color:#f8fafc;margin-bottom:.5rem}
+.byline{font-size:.78rem;color:#64748b;margin-bottom:1.1rem}
+.hero{width:100%;height:auto;border-radius:16px;border:1px solid rgba(245,158,11,.25);display:block;margin-bottom:1.4rem}
+article p{color:#cbd5e1;font-size:.94rem;margin-bottom:.9rem}
+article h2{font-size:1.25rem;font-weight:800;color:#fbbf24;margin:1.7rem 0 .6rem}
+article ul,article ol{margin:0 0 .9rem 1.2rem;color:#cbd5e1;font-size:.94rem}
+article li{margin-bottom:.35rem}
+.box{background:rgba(15,23,42,.7);border:1px solid rgba(245,158,11,.22);border-radius:14px;padding:1rem 1.2rem;margin:1.2rem 0}
+.box h2{margin-top:0}
+.cta{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.6rem 0}
+.cta a{padding:.7rem 1.2rem;border-radius:11px;font-weight:800;font-size:.85rem}
+.cta .p{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff}
+.cta .g{border:1px solid rgba(245,158,11,.35);color:#fbbf24;background:rgba(245,158,11,.06)}
+footer{margin-top:2.4rem;padding-top:1.1rem;border-top:1px solid rgba(148,163,184,.14);color:#64748b;font-size:.78rem;display:flex;gap:.7rem;flex-wrap:wrap}
+footer a{color:#94a3b8}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/favicon-192.png" alt="Logo SkyFactory" width="28" height="28"> <em>Sky</em>Factory</a>
+  <nav aria-label="Navigation">
+    <a href="/">Accueil</a>
+    <a href="/services.html">Services</a>
+    <a href="/blog/">Blog</a>
+    <a href="/faq.html">FAQ</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="crumbs"><a href="/">SkyFactory</a> › <a href="/blog/">Blog</a> › <span>Tournoi Discord SkyBot</span></div>
+  <h1>Organiser un tournoi Discord avec SkyBot Tournament</h1>
+  <p class="byline">Par l'équipe SkyFactory · Publié le 27 décembre 2026 · Guide SkyBot Tournament</p>
+  <img class="hero" src="/skybot/og-image.png" alt="SkyBot Tournament — organisation de tournois Discord par SkyFactory" width="1200" height="630">
+  <article>
+    <p><a href="/skybot/">SkyBot Tournament</a> est le bot Discord de SkyFactory pour créer, organiser et animer des tournois gaming directement sur votre serveur. Équipes, inscriptions, scores, classements et annonces : tout passe par Discord et son panel de gestion web. Voici comment préparer et lancer votre compétition.</p>
+
+    <h2>1. Préparer votre serveur Discord</h2>
+    <p>Avant d'ajouter le bot, structurez votre serveur : créez un salon pour les annonces du tournoi, un salon pour les résultats et un salon d'aide ou de tickets. Donnez les permissions nécessaires au bot pour lire et écrire dans ces salons. Préparez aussi les rôles des organisateurs, des arbitres et des capitaines d'équipe : ils faciliteront la gestion des inscriptions.</p>
+
+    <h2>2. Ajouter SkyBot Tournament et se connecter au panel</h2>
+    <p>Invitez SkyBot Tournament sur votre serveur, puis connectez-vous au panel web depuis la <a href="/skybot/login.html">page de connexion SkyBot</a>. Le panel centralise vos tournois, les équipes inscrites, les messages automatiques et les commandes du bot. Pensez à renseigner les informations de votre événement : nom, jeu, format, date et règles.</p>
+
+    <h2>3. Créer le tournoi et ouvrir les inscriptions</h2>
+    <p>Utilisez la commande <code>/ajoutertournoi</code> dans Discord pour créer la compétition, puis configurez les paramètres depuis le panel : nombre d'équipes, format (élimination directe, phases de groupes, etc.), horaires et salons d'annonce. Les joueurs s'inscrivent via les commandes du bot ou depuis le panel. Vérifiez que chaque équipe respecte les règles : un seul compte par joueur, effectif complet et informations exactes.</p>
+
+    <h2>4. Gérer les matchs, les scores et le classement</h2>
+    <p>Pendant le tournoi, les organisateurs saisissent les scores dans le panel. Le bot met à jour les classements et publie les résultats dans les salons configurés. En cas de litige, demandez une preuve (capture d'écran ou replay) et faites trancher un arbitre. Évitez de rejouer un match sans validation : cela fausse le classement.</p>
+
+    <div class="box">
+      <h2>Conseils pour un tournoi réussi</h2>
+      <ul>
+        <li>Publiez le règlement complet avant l'ouverture des inscriptions.</li>
+        <li>Annoncez clairement les horaires et le fuseau horaire utilisé.</li>
+        <li>Prévoyez au moins un arbitre disponible pendant les phases finales.</li>
+        <li>Communiquez le lien du tournoi sur vos réseaux et sur Discord.</li>
+        <li>Archivez les résultats pour garder un historique des éditions.</li>
+      </ul>
+    </div>
+
+    <h2>5. Annoncer votre événement</h2>
+    <p>Les tournois peuvent être liés à des événements Matcherino et à la diffusion en direct. La page <a href="/evenements.html">Événements</a> de SkyFactory met en avant les tournois publiés de la communauté, et la page <a href="/skybot/">SkyBot Tournament</a> présente toutes les fonctionnalités du bot.</p>
+
+    <h2>Pour conclure</h2>
+    <p>SkyBot Tournament simplifie toute l'organisation d'un tournoi Discord : préparation du serveur, inscriptions, suivi des matchs et publication du classement. Commencez par un petit tournoi pour tester vos réglages, puis augmentez progressivement la taille de vos compétitions.</p>
+    <div class="cta">
+      <a class="p" href="/skybot/">Découvrir SkyBot Tournament</a>
+      <a class="g" href="/evenements.html">Voir les événements</a>
+      <a class="g" href="/faq.html">Lire la FAQ</a>
+    </div>
+  </article>
+  <footer>
+    <span>SkyFactory</span>
+    <a href="/">Accueil</a>
+    <a href="/blog/">Blog</a>
+    <a href="/services.html">Services</a>
+    <a href="/skybot/">SkyBot Tournament</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/evenements.html">Événements</a>
+  </footer>
+</main>
+<script src="/feedback-widget.js" defer></script>
+</body>
+</html>

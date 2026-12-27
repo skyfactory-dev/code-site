@@ -132,6 +132,13 @@ const autoPages = require("./services/autopages");
 autoPages.initAutoPages(app, {
   getActingProjects: () => actingDB.actingProjects || [],
   getSkp: () => skypointyDB,
+  getEvents: () => {
+    const list = [];
+    for (const owner of (tournDB.matcherinoEvents || [])) {
+      for (const ev of (owner.events || [])) list.push(Object.assign({}, ev, { ownerName: owner.matcherinoName || "SkyFactory" }));
+    }
+    return list;
+  },
 });
 require('./services/search').initSearch(app, {
   getActingProjects: () => actingDB.actingProjects || [],
@@ -393,6 +400,7 @@ console.warn = (...a) => {
 //  BASE DE DONNÉES
 // ══════════════════════════════════════════════════════
 let db = {
+  feedback: [],
   users: [],
   requests: [],
   appeals: [],
@@ -433,6 +441,7 @@ function loadDB() {
     db.staffRequests = Array.isArray(parsed.staffRequests)
       ? parsed.staffRequests
       : [];
+    db.feedback = Array.isArray(parsed.feedback) ? parsed.feedback : [];
     db.botGlobalSettings =
       parsed.botGlobalSettings instanceof Object &&
       !Array.isArray(parsed.botGlobalSettings)
@@ -480,6 +489,7 @@ function loadDB() {
       builderThemes: {},
       serviceRequests: [],
       staffRequests: [],
+      feedback: [],
     };
     saveDB();
   }
@@ -5553,6 +5563,7 @@ app.post("/api/acting/projects", requireActingAuth, (req, res) => {
   const { title, genre, synopsis, status, visibility } = req.body;
   if (!title)
     return res.status(400).json({ success: false, message: "Titre requis" });
+  const ALLOWED_VISIBILITY = ["public", "soon", "actors", "private"];
   const baseSlug = slugify(title);
   let slug = baseSlug;
   let n = 2;
@@ -5564,7 +5575,7 @@ app.post("/api/acting/projects", requireActingAuth, (req, res) => {
     genre: genre || "",
     synopsis: synopsis || "",
     status: status || "development",
-    visibility: visibility || "actors",
+    visibility: ALLOWED_VISIBILITY.includes(visibility) ? visibility : "actors",
     directorId: req.actingUser.id,
     directorName: req.actingUser.name,
     actors: [],
@@ -5591,7 +5602,7 @@ app.put("/api/acting/projects/:id", requireActingAuth, (req, res) => {
   if (synopsis !== undefined) p.synopsis = synopsis;
   if (status) p.status = status;
   if (actors) p.actors = actors;
-  if (visibility !== undefined) p.visibility = visibility;
+  if (visibility !== undefined && ["public", "soon", "actors", "private"].includes(visibility)) p.visibility = visibility;
   if (thumbnail !== undefined) p.thumbnail = thumbnail;
   if (applicationsOpen !== undefined) p.applicationsOpen = applicationsOpen;
   p.updatedAt = Date.now();
@@ -7022,29 +7033,57 @@ function _escPub(v) {
 }
 app.get(["/acting/films", "/acting/films.html"], (req, res) => {
   const BASE = "https://skyfactory.apps.bot-hosting.cloud";
-  const films = (actingDB.actingProjects || []).filter((p) => p && p.visibility === "public");
-  const cards = films.map((p) => {
+  const absImg = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : BASE + String(u || ""));
+  const films = (actingDB.actingProjects || []).filter((p) => p && (p.visibility === "public" || p.visibility === "soon"));
+  const items = films.map((p) => {
+    const soon = p.visibility === "soon";
+    const thumb = p.thumbnail && /^(\/acting\/|https?:\/\/)/i.test(String(p.thumbnail)) ? String(p.thumbnail) : "";
+    return { p, soon, thumb, fUrl: autoPages.filmUrl(p) };
+  });
+  const cards = items.map(({ p, soon, thumb, fUrl }) => {
     const id = _escPub(p.id);
     const genre = p.genre ? _escPub(p.genre) : "Film";
-    const statut = ACTING_FILM_STATUS_LABEL[p.status] || _escPub(p.status || "En développement");
+    const statut = soon ? "Bientôt disponible" : (ACTING_FILM_STATUS_LABEL[p.status] || _escPub(p.status || "En développement"));
     const synopsis = _escPub(String(p.synopsis || "").slice(0, 240));
     const realisateur = p.directorName ? `<span>Réalisation : ${_escPub(p.directorName)}</span>` : "";
     const cast = Array.isArray(p.actors) ? p.actors.length : Array.isArray(p.cast) ? p.cast.length : 0;
-    const fUrl = autoPages.filmUrl(p);
     return `<article class="film" id="film-${id}">
-      <div class="film-thumb">🎬</div>
+      <div class="film-thumb${thumb ? " has-img" : ""}">${thumb ? `<img src="${_escPub(thumb)}" alt="Affiche du film ${_escPub(p.title || "Film")} — Acting Studio" loading="lazy" width="128" height="96">` : "🎬"}</div>
       <div class="film-body">
         <h2><a href="${_escPub(fUrl)}" style="color:inherit;text-decoration:none">${_escPub(p.title || "Film sans titre")}</a></h2>
         <div style="margin-top:.45rem"><a href="${_escPub(fUrl)}" style="font-size:.82rem;font-weight:700;color:#f5d58a;text-decoration:none">Voir la page du film →</a></div>
-        <div class="film-meta"><span>${genre}</span><span class="badge">${statut}</span>${realisateur}${cast ? `<span>${cast} acteur(s)</span>` : ""}</div>
+        <div class="film-meta">${soon ? `<span class="badge">🕒 Bientôt disponible</span>` : ""}<span>${genre}</span><span class="badge">${statut}</span>${realisateur}${cast ? `<span>${cast} acteur(s)</span>` : ""}</div>
         ${synopsis ? `<p>${synopsis}</p>` : ""}
       </div>
     </article>`;
   }).join("\n");
   const contenu = films.length
     ? `<div class="films">${cards}</div>`
-    : `<div class="vide"><div style="font-size:2.4rem">🎬</div><h2>Aucun film public pour le moment</h2><p>Créez votre film sur Acting Studio et rendez-le public pour qu'il apparaisse ici.</p></div>`;
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Films disponibles — Acting Studio", url: BASE + "/acting/films", inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, mainEntity: { "@type": "ItemList", numberOfItems: films.length, itemListElement: films.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: String(p.title || "Film"), url: BASE + autoPages.filmUrl(p) })) } }).replace(/</g, "\\u003c");
+    : `<div class="vide"><div style="font-size:2.4rem">🎬</div><h2>Aucun film public pour le moment</h2><p>Créez votre film sur Acting Studio et rendez-le public ou « bientôt disponible » pour qu'il apparaisse ici.</p></div>`;
+  const movieItems = items.map(({ p, soon, thumb, fUrl }, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Movie",
+      name: String(p.title || "Film"),
+      url: BASE + fUrl,
+      description: String(p.synopsis || `${p.title || "Film"} : film${p.genre ? " " + p.genre : ""}${soon ? " bientôt disponible" : ""} sur Acting Studio.`).slice(0, 300),
+      image: thumb ? { "@type": "ImageObject", url: absImg(thumb), caption: `Affiche du film « ${p.title || "Film"} »`, creditText: "Acting Studio — SkyFactory" } : BASE + "/acting/og-image.png",
+      genre: p.genre || undefined,
+      director: p.directorName ? { "@type": "Person", name: p.directorName } : undefined,
+      dateCreated: p.createdAt ? new Date(p.createdAt).toISOString() : undefined,
+      inLanguage: "fr-FR",
+      publisher: { "@type": "Organization", name: "SkyFactory", url: BASE + "/" },
+    },
+  }));
+  const graphLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "CollectionPage", "@id": BASE + "/acting/films#page", url: BASE + "/acting/films", name: "Films disponibles et bientôt disponibles — Acting Studio", description: "Découvrez les films publics et bientôt disponibles créés avec Acting Studio, la plateforme de création cinématographique de SkyFactory.", inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, primaryImageOfPage: { "@type": "ImageObject", url: BASE + "/acting/og-image.png", caption: "Acting Studio — SkyFactory" }, mainEntity: { "@type": "ItemList", "@id": BASE + "/acting/films#films", numberOfItems: items.length, itemListElement: movieItems } },
+      { "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "SkyFactory", item: BASE + "/" }, { "@type": "ListItem", position: 2, name: "Acting Studio", item: BASE + "/acting/" }, { "@type": "ListItem", position: 3, name: "Films", item: BASE + "/acting/films" } ] },
+    ],
+  };
+  const jsonLd = JSON.stringify(graphLd).replace(/</g, "\\u003c");
   const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7053,8 +7092,8 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
 <link rel="icon" type="image/png" sizes="48x48" href="/acting/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/acting/icon-192.png">
 <link rel="apple-touch-icon" href="/acting/icon-192.png">
-<title>Films disponibles — Acting Studio | SkyFactory</title>
-<meta name="description" content="Découvrez les films et projets publics créés avec Acting Studio, la plateforme de création cinématographique de SkyFactory.">
+<title>Films disponibles et bientôt disponibles — Acting Studio | SkyFactory</title>
+<meta name="description" content="Découvrez les films publics et bientôt disponibles créés avec Acting Studio : affiches, genres, réalisateurs, bandes-annonces et vidéos publiques.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${BASE}/acting/films">
 <link rel="alternate" hreflang="fr" href="${BASE}/acting/films">
@@ -7066,13 +7105,14 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="SkyFactory">
 <meta property="og:title" content="Films disponibles — Acting Studio | SkyFactory">
-<meta property="og:description" content="Découvrez les films et projets publics créés avec Acting Studio.">
+<meta property="og:description" content="Découvrez les films et projets publics ou bientôt disponibles créés avec Acting Studio.">
 <meta property="og:url" content="${BASE}/acting/films">
 <meta property="og:image" content="${BASE}/acting/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Acting Studio — SkyFactory">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Films disponibles — Acting Studio | SkyFactory">
 <meta name="twitter:image" content="${BASE}/acting/og-image.png">
 <meta name="theme-color" content="#06030a">
 <script type="application/ld+json">${jsonLd}</script>
@@ -7080,7 +7120,7 @@ app.get(["/acting/films", "/acting/films.html"], (req, res) => {
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',system-ui,sans-serif;background:#06030a;color:#e2e8f0;min-height:100vh;line-height:1.6}
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.4rem;background:rgba(6,3,10,.92);border-bottom:1px solid rgba(220,160,30,.2);backdrop-filter:blur(14px)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.4rem;background:rgba(6,3,10,.92);border-bottom:1px solid rgba(220,160,30,.2);backdrop-filter:blur(14px);flex-wrap:wrap}
 .top a{color:#e2e8f0;text-decoration:none;font-weight:800}
 .top .links{display:flex;gap:.6rem;flex-wrap:wrap}
 .top .links a{font-size:.82rem;font-weight:600;padding:.42rem .85rem;border-radius:9px;border:1px solid rgba(220,160,30,.35);background:rgba(220,160,30,.08);color:#f5d58a}
@@ -7089,7 +7129,10 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900;background:linear-gradient
 .lead{color:#94a3b8;font-size:.95rem;margin-bottom:1.6rem}
 .films{display:grid;gap:1rem}
 .film{display:flex;gap:1rem;align-items:flex-start;padding:1.1rem;border:1px solid rgba(220,160,30,.18);border-radius:16px;background:rgba(255,255,255,.03)}
-.film-thumb{flex:0 0 auto;width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.25)}
+.film-thumb{flex:0 0 auto;width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(220,160,30,.12);border:1px solid rgba(220,160,30,.25);overflow:hidden}
+.film-thumb.has-img{width:128px;height:96px;background:#000}
+.film-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.film-body{min-width:0}
 .film h2{font-size:1.08rem;margin-bottom:.3rem}
 .film-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.76rem;color:#94a3b8;margin-bottom:.4rem}
 .badge{padding:.12rem .55rem;border-radius:999px;border:1px solid rgba(220,160,30,.35);color:#f5d58a;font-weight:700}
@@ -7116,15 +7159,17 @@ footer a{color:#94a3b8}
 </header>
 <main class="wrap">
   <h1>Films disponibles</h1>
-  <p class="lead">Les films et projets publics créés sur Acting Studio${films.length ? ` (${films.length})` : ""}.</p>
+  <p class="lead">Les films publics et « bientôt disponibles » créés sur Acting Studio${films.length ? ` (${films.length})` : ""} : affiches, fiches et vidéos publiques.</p>
   ${contenu}
   <div class="cta">
     <a class="or" href="/acting/login.html">Créer mon film</a>
     <a class="gh" href="/acting/#features">Découvrir Acting Studio</a>
     <a class="gh" href="/acting/">Accueil Acting Studio</a>
+    <a class="gh" href="/blog/">Blog SkyFactory</a>
   </div>
-  <footer>Acting Studio · <a href="/">SkyFactory</a> · <a href="/acting/">Accueil Acting Studio</a> · <a href="/acting/login.html">Connexion</a></footer>
+  <footer>Acting Studio · <a href="/">SkyFactory</a> · <a href="/acting/films">Films</a> · <a href="/blog/">Blog</a> · <a href="/faq.html">FAQ</a> · <a href="/evenements.html">Événements</a></footer>
 </main>
+<script src="/feedback-widget.js" defer></script>
 </body>
 </html>`;
   res.status(200).type("html").send(html);
@@ -7259,6 +7304,13 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
     }
     const { sceneId, sceneName, description } = req.body;
     if (!p.videos) p.videos = [];
+    // Type de vidéo + visibilité publique (bande-annonce, casting, FAQ = public par défaut).
+    const kindRaw = String(req.body.kind || "film").toLowerCase();
+    const kind = ["film", "trailer", "casting", "faq"].includes(kindRaw) ? kindRaw : "film";
+    const visRaw = String(req.body.visibility || "").toLowerCase();
+    const visibility = visRaw === "public" || visRaw === "private"
+      ? visRaw
+      : (["trailer", "casting", "faq"].includes(kind) ? "public" : "private");
     const video = {
       id: uuidv4(),
       filename: newName,
@@ -7272,6 +7324,8 @@ app.post("/api/acting/projects/:id/videos", requireActingAuth, (req, res) => {
       sceneId: sceneId || null,
       sceneName: sceneName || null,
       description: description || '',
+      kind,
+      visibility,
       uploadedBy: au.id,
       uploaderName: au.name,
       createdAt: Date.now()
@@ -7291,11 +7345,13 @@ app.put("/api/acting/projects/:id/videos/:videoId", requireActingAuth, (req, res
   if (!video) return res.status(404).json({ success: false });
   if (p.directorId !== au.id && video.uploadedBy !== au.id && !au.isMainAdmin)
     return res.status(403).json({ success: false });
-  const { name, sceneId, sceneName, description } = req.body;
+  const { name, sceneId, sceneName, description, visibility, kind } = req.body;
   if (name !== undefined) video.name = name;
   if (sceneId !== undefined) video.sceneId = sceneId;
   if (sceneName !== undefined) video.sceneName = sceneName;
   if (description !== undefined) video.description = description;
+  if (visibility !== undefined && ["public", "private"].includes(String(visibility))) video.visibility = String(visibility);
+  if (kind !== undefined && ["film", "trailer", "casting", "faq"].includes(String(kind))) video.kind = String(kind);
   video.updatedAt = Date.now();
   saveActingDB();
   res.json({ success: true, video });
@@ -7521,6 +7577,8 @@ app.post("/api/acting/projects/:id/live/:sessionId/recording/finish", requireAct
     cameraOverlay: !!session.cameraOverlay,
     isLiveRecording: true,
     liveSessionId: session.id,
+    kind: "film",
+    visibility: "private",
     duration: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
     createdAt: Date.now(),
   };
@@ -7799,6 +7857,74 @@ app.get("/api/acting/app-version", (req, res) => {
       { version: "1.0.0", notes: ["Lancement d'Acting Studio (BÊTA)", "Projets, scripts, personnages, acteurs", "Système de points et PayPal", "Dashboard réalisateur et acteur", "Notifications natives Android"] }
     ]
   });
+});
+
+// ══════════════════════════════════════════════════════
+//  AVIS & SUGGESTIONS (widget bas de page, sans connexion)
+// ══════════════════════════════════════════════════════
+app.post("/api/feedback", (req, res) => {
+  try {
+    if (!rateLimit("feedback:" + clientIp(req), 6, 10 * 60 * 1000)) {
+      return res.status(429).json({ success: false, message: "Trop d'envois. Réessayez dans quelques minutes." });
+    }
+    const body = req.body || {};
+    // Champ piège anti-robot : rempli = on ignore silencieusement.
+    if (body.website) return res.json({ success: true, message: "Merci, votre avis a bien été envoyé." });
+    const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    const email = String(body.email || "").trim().slice(0, 160);
+    const message = String(body.message || "").trim().slice(0, 2000);
+    const page = String(body.page || "/").trim().slice(0, 200);
+    if (name.length < 2) return res.status(400).json({ success: false, message: "Indiquez votre nom (2 caractères minimum)." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ success: false, message: "Indiquez une adresse email valide." });
+    if (message.length < 3) return res.status(400).json({ success: false, message: "Écrivez votre avis ou suggestion (3 caractères minimum)." });
+    if (!Array.isArray(db.feedback)) db.feedback = [];
+    const entry = {
+      id: uuidv4(),
+      name,
+      email,
+      message,
+      page: /^\//.test(page) ? page : "/",
+      createdAt: Date.now(),
+      status: "new",
+    };
+    db.feedback.unshift(entry);
+    if (db.feedback.length > 5000) db.feedback.length = 5000;
+    saveDB();
+    res.json({ success: true, message: "Merci, votre avis a bien été envoyé." });
+  } catch (e) {
+    res.status(500).json({ success: false, message: "Envoi impossible pour le moment." });
+  }
+});
+app.get("/api/admin/feedback", requireAdmin, (req, res) => {
+  res.json({ success: true, feedback: db.feedback || [] });
+});
+
+// Vidéos publiques (bandes-annonces, castings, FAQ) des films publics / bientôt disponibles.
+app.get("/api/public/videos", (req, res) => {
+  const kind = String(req.query.kind || "").toLowerCase();
+  const out = [];
+  for (const p of (actingDB.actingProjects || [])) {
+    if (!p || !["public", "soon"].includes(p.visibility)) continue;
+    for (const v of autoPages.publicVideos(p)) {
+      if (v.missing) continue;
+      if (kind && String(v.kind || "").toLowerCase() !== kind) continue;
+      out.push({
+        id: v.id,
+        name: v.name || v.originalName || "Vidéo",
+        description: v.description || "",
+        url: v.url,
+        mimetype: v.mimetype || "video/mp4",
+        kind: v.kind || "film",
+        createdAt: v.createdAt || null,
+        duration: v.duration || null,
+        filmTitle: p.title || "Film",
+        filmUrl: autoPages.filmUrl(p),
+        poster: p.thumbnail && /^(\/acting\/|https?:\/\/)/i.test(String(p.thumbnail)) ? p.thumbnail : "",
+      });
+    }
+  }
+  out.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  res.json({ success: true, videos: out });
 });
 
 // ══════════════════════════════════════════════════════

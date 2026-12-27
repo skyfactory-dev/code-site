@@ -414,6 +414,22 @@ body{background:#080611;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-seri
             <option value="">Aucune scène</option>
           </select>
         </div>
+        <div class="field">
+          <label>Type de vidéo</label>
+          <select id="video-kind-select" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#f1f5f9;padding:.55rem .75rem;font-size:.83rem;font-family:inherit">
+            <option value="trailer">Bande-annonce (publique)</option>
+            <option value="casting">Vidéo de casting (publique)</option>
+            <option value="faq">FAQ / aide (publique)</option>
+            <option value="film">Vidéo du film (privée par défaut)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Visibilité de la vidéo</label>
+          <select id="video-visibility-select" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(51,65,85,.4);border-radius:8px;color:#f1f5f9;padding:.55rem .75rem;font-size:.83rem;font-family:inherit">
+            <option value="public">Publique (visible sur la fiche film et indexable)</option>
+            <option value="private">Privée (équipe du film uniquement)</option>
+          </select>
+        </div>
         <div class="field"><label>Description</label><textarea id="video-desc" rows="2" placeholder="Notes sur cette prise…"></textarea></div>
         <div id="video-upload-progress" style="display:none;margin-bottom:.75rem">
           <div style="font-size:.75rem;color:#64748b;margin-bottom:.35rem" id="video-upload-label">Envoi en cours…</div>
@@ -625,6 +641,7 @@ body{background:#080611;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-seri
         <select id="edit-visibility">
           <option value="actors">Acteurs uniquement</option>
           <option value="public">Public</option>
+          <option value="soon">Bientôt disponible (public, affiche et fiche visibles)</option>
           <option value="private">Privé (réalisateur seul)</option>
         </select>
       </div>
@@ -992,7 +1009,7 @@ function showTab(name){
   const infoItems = [
     {label:'Genre', value: film.genre||'—'},
     {label:'Statut', value: dot+' '+lbl},
-    {label:'Visibilité', value: {actors:'Acteurs',public:'Public',private:'Privé'}[film.visibility]||film.visibility||'—'},
+    {label:'Visibilité', value: {actors:'Acteurs',public:'Public',soon:'Bientôt disponible',private:'Privé'}[film.visibility]||film.visibility||'—'},
     {label:'Acteurs', value: (film.cast||film.actors||[]).length},
     {label:'Créé le', value: new Date(film.createdAt).toLocaleDateString('fr-FR')},
     {label:'Mis à jour', value: film.updatedAt?new Date(film.updatedAt).toLocaleDateString('fr-FR'):'—'},
@@ -1794,9 +1811,11 @@ function renderVideos(list){
           <div class="video-name">${esc(v.name||v.originalName)}</div>
           <div class="video-meta">Par ${esc(v.uploaderName)} · ${date}${size?' · '+size:''}${v.isLiveRecording?' · 🔴 Live'+(v.sourceType==='screen'?' (écran)':' (caméra)'):''}${v.missing?' · <span style="color:#f87171">⚠️ fichier introuvable, réimportez la vidéo</span>':''}</div>
           ${v.sceneName?`<span class="video-scene-tag">🎬 ${esc(v.sceneName)}</span>`:''}
+          ${(v.visibility==='public'||['trailer','casting','faq'].includes(v.kind))?`<span class="video-scene-tag" style="background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.25);color:#4ade80">🌍 Publique · ${{trailer:'Bande-annonce',casting:'Casting',faq:'FAQ'}[v.kind]||'Vidéo'}</span>`:'<span class="video-scene-tag" style="color:#94a3b8">🔒 Privée</span>'}
         </div>
         <div class="video-actions">
           <button class="video-act-btn" onclick="openRenameVideo('${esc(v.id)}','${esc(v.name||v.originalName)}','${esc(v.sceneId||'')}','${esc(v.description||'')}')">✏️ Renommer</button>
+          ${(isDirector||isAdmin||v.uploadedBy===me.id)?`<button class="video-act-btn" onclick="toggleVideoVisibility('${esc(v.id)}','${v.visibility==='public'?'private':'public'}')">${v.visibility==='public'?'🔒 Rendre privée':'🌍 Rendre publique'}</button>`:''}
           <a class="video-act-btn" href="${esc(v.url)}" download style="text-decoration:none">⬇️ DL</a>
           ${(isDirector||isAdmin||v.uploadedBy===me.id)?`<button class="video-act-btn danger" onclick="deleteVideo('${esc(v.id)}')">🗑️</button>`:''}
         </div>
@@ -1835,6 +1854,8 @@ function openVideoUpload(){
   document.getElementById('video-file-input').value='';
   document.getElementById('video-name').value='';
   document.getElementById('video-desc').value='';
+  const kindSel=document.getElementById('video-kind-select'); if(kindSel) kindSel.value='trailer';
+  const visSel=document.getElementById('video-visibility-select'); if(visSel) visSel.value='public';
   document.getElementById('video-upload-progress').style.display='none';
   document.getElementById('video-upload-msg').textContent='';
   document.getElementById('video-upload-msg').className='';
@@ -1859,6 +1880,10 @@ async function submitVideoUpload(){
   const fd=new FormData();
   fd.append('file',file);
   fd.append('name',name);
+  const kindVal=(document.getElementById('video-kind-select')||{}).value||'trailer';
+  const visVal=(document.getElementById('video-visibility-select')||{}).value||'public';
+  fd.append('kind',kindVal);
+  fd.append('visibility',visVal);
   if(sceneId){fd.append('sceneId',sceneId);fd.append('sceneName',sceneName);}
   if(desc)fd.append('description',desc);
   try{
@@ -1920,6 +1945,11 @@ async function deleteVideo(id){
   if(!confirm('Supprimer définitivement cette vidéo ?'))return;
   const d=await api('/api/acting/projects/'+filmId+'/videos/'+id,'DELETE');
   if(d.success){toast('✅ Vidéo supprimée');loadVideos();}else toast('Erreur','err');
+}
+async function toggleVideoVisibility(id, visibility){
+  const d=await api('/api/acting/projects/'+filmId+'/videos/'+id,'PUT',{visibility});
+  if(d.success){toast(visibility==='public'?'✅ Vidéo publique (visible sur la fiche du film)':'🔒 Vidéo privée');loadVideos();}
+  else toast('Erreur : '+(d.message||''),'err');
 }
 
 // ─── LIVE + WebRTC ───

@@ -33,7 +33,7 @@
 <meta name="twitter:description" content="SkyFactory : des services pour vos besoins — site web, bot, service et hébergement.">
 <meta name="twitter:image" content="https://skyfactory.apps.bot-hosting.cloud/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","logo":"https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png","description":"Plateforme indépendante : site web, bot Discord, services en ligne et hébergement.","areaServed":{"@type":"Country","name":"France"},"availableLanguage":["fr"],"knowsLanguage":["fr"]},{"@type":"WebSite","@id":"https://skyfactory.apps.bot-hosting.cloud/#site","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","inLanguage":"fr-FR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://skyfactory.apps.bot-hosting.cloud/service.html?q={search_term_string}"},"query-input":"required name=search_term_string"},"publisher":{"@id":"https://skyfactory.apps.bot-hosting.cloud/#org"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skyfactory.apps.bot-hosting.cloud/#org","name":"SkyFactory","alternateName":"SkyFactory Services","url":"https://skyfactory.apps.bot-hosting.cloud/","logo":{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/favicon-192.png","contentUrl":"https://skyfactory.apps.bot-hosting.cloud/favicon-192.png","width":192,"height":192,"caption":"Logo SkyFactory"},"image":[{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/og-image.png","width":1200,"height":630,"caption":"SkyFactory — site, bot, service et hébergement"},{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/favicon-192.png","width":192,"height":192,"caption":"Logo SkyFactory"},{"@type":"ImageObject","url":"https://skyfactory.apps.bot-hosting.cloud/acting/icon-512.png","caption":"Logo Acting Studio par SkyFactory"}],"description":"Plateforme indépendante : site web, bot Discord, services en ligne et hébergement. Services : Acting Studio, SkyBot Tournament, SkyMail et Skypointy.","areaServed":{"@type":"Country","name":"France"},"availableLanguage":["fr"],"knowsLanguage":["fr"]},{"@type":"WebSite","@id":"https://skyfactory.apps.bot-hosting.cloud/#site","name":"SkyFactory","url":"https://skyfactory.apps.bot-hosting.cloud/","inLanguage":"fr-FR","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://skyfactory.apps.bot-hosting.cloud/service.html?q={search_term_string}"},"query-input":"required name=search_term_string"},"publisher":{"@id":"https://skyfactory.apps.bot-hosting.cloud/#org"}}]}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-se
 a{color:#93c5fd;text-decoration:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.6rem;flex-wrap:wrap}
 .brand{font-size:1.15rem;font-weight:900;color:#f1f5f9;display:flex;align-items:center;gap:.45rem}
+.brand img{width:28px;height:28px;border-radius:7px;object-fit:cover}
 .brand em{font-style:normal;color:#60a5fa}
 .top nav{display:flex;gap:.45rem;flex-wrap:wrap}
 .top nav a{font-size:.82rem;font-weight:600;padding:.42rem .8rem;border-radius:9px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.08);color:#93c5fd}
@@ -61,7 +62,7 @@ footer a{color:#94a3b8}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/">✨ <em>Sky</em>Factory</a>
+  <a class="brand" href="/"><img src="/favicon-192.png" alt="Logo SkyFactory" width="28" height="28"> <em>Sky</em>Factory</a>
   <nav aria-label="Navigation">
     <a href="/services.html">Services</a>
     <a href="/status.html">Statut</a>
@@ -80,10 +81,15 @@ footer a{color:#94a3b8}
   <span>© 2026 SkyFactory</span>
   <a href="/services.html">Services</a>
   <a href="/status.html">Statut</a>
+  <a href="/blog/">Blog</a>
+  <a href="/faq.html">FAQ</a>
+  <a href="/evenements.html">Événements</a>
+  <a href="/acting/films">Films Acting</a>
   <a href="/cgu.html">CGU</a>
   <a href="/reglement.html">Règlement</a>
   <a href="/conditions.html">Conditions d'utilisation</a>
   <a href="/privacy.html">Confidentialité</a>
 </footer>
+<script src="/feedback-widget.js" defer></script>
 </body>
 </html>

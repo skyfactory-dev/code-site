@@ -22,7 +22,58 @@ const path = require("path");
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const BASE = "https://skyfactory.apps.bot-hosting.cloud";
 
-let deps = { getActingProjects: () => [], getSkp: () => ({}) };
+let deps = { getActingProjects: () => [], getSkp: () => ({}), getEvents: () => [] };
+
+const ORG_REF = { "@type": "Organization", "@id": BASE + "/#org", name: "SkyFactory", url: BASE + "/" };
+function orgLogoImage() {
+  return { "@type": "ImageObject", url: BASE + "/favicon-192.png", contentUrl: BASE + "/favicon-192.png", width: 192, height: 192, caption: "Logo SkyFactory" };
+}
+function absUrl(u) {
+  const s = String(u || "");
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  return BASE + (s.startsWith("/") ? s : "/" + s);
+}
+function imageObject(u, o) {
+  const opts = o || {};
+  return Object.assign({
+    "@type": "ImageObject",
+    url: absUrl(u),
+    contentUrl: absUrl(u),
+    caption: opts.caption || undefined,
+    creator: opts.creator || undefined,
+    creditText: opts.creditText || "SkyFactory",
+    copyrightNotice: opts.copyrightNotice || "© SkyFactory",
+  }, opts.width ? { width: opts.width } : {}, opts.height ? { height: opts.height } : {});
+}
+function videoIsPublic(v) {
+  if (!v || !v.url) return false;
+  if (v.visibility === "private") return false;
+  const kind = String(v.kind || "").toLowerCase();
+  if (v.visibility === "public") return true;
+  return ["trailer", "casting", "faq"].includes(kind);
+}
+function publicVideos(p) {
+  return (Array.isArray(p && p.videos) ? p.videos : []).filter(videoIsPublic);
+}
+function videoLd(v, pageUrl, fallbackThumb) {
+  const created = v.createdAt ? new Date(v.createdAt) : null;
+  const dur = Number(v.duration);
+  const ld = {
+    "@type": "VideoObject",
+    name: v.name || v.originalName || "Vidéo Acting Studio",
+    description: v.description || v.name || "Vidéo publique Acting Studio",
+    thumbnailUrl: absUrl(fallbackThumb || "/acting/og-image.png"),
+    uploadDate: created && !isNaN(created) ? created.toISOString() : new Date().toISOString(),
+    contentUrl: absUrl(v.url || v.embedUrl || ""),
+    embedUrl: BASE + pageUrl,
+    encodingFormat: v.mimetype || "video/mp4",
+    publisher: ORG_REF,
+  };
+  if (v.url && !/^https?:\/\//i.test(String(v.url))) ld.contentUrl = absUrl(v.url);
+  if (dur > 0) ld.duration = "PT" + Math.round(dur) + "S";
+  return ld;
+}
 
 // ── Utilitaires ──
 function esc(v) {
@@ -211,8 +262,11 @@ li{margin-bottom:.35rem}
 `;
   const navLinks = (o.nav || []).map((n) => `<a href="${n.url}">${esc(n.label)}</a>`).join("");
   const nav = o.isGlobal
-    ? `<a class="brand" href="/"><img src="${svc.fav48}" alt="SkyFactory">SkyFactory</a><nav><a href="/">Accueil</a><a href="/services.html">Services</a><a href="/service.html">Recherche</a><a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions</a></nav>`
-    : `<a class="brand" href="${svc.home}"><img src="${svc.fav192}" alt="${esc(svc.name)}">${esc(svc.name)}</a><nav>${navLinks}</nav>`;
+    ? `<a class="brand" href="/"><img src="${svc.fav48}" alt="Logo SkyFactory">SkyFactory</a><nav><a href="/">Accueil</a><a href="/services.html">Services</a><a href="/service.html">Recherche</a><a href="/blog/">Blog</a><a href="/faq.html">FAQ</a><a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions</a></nav>`
+    : `<a class="brand" href="${svc.home}"><img src="${svc.fav192}" alt="Logo ${esc(svc.name)}">${esc(svc.name)}</a><nav>${navLinks}</nav>`;
+  const footLinks = o.isGlobal
+    ? `<a href="/blog/">Blog</a><a href="/faq.html">FAQ</a><a href="/evenements.html">Événements</a><a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions d'utilisation</a><a href="/privacy.html">Confidentialité</a>`
+    : `<a href="${svc.home}">Accueil ${esc(svc.name)}</a><a href="${svc.home}reglement.html">Règlement</a><a href="${svc.home}conditions.html">Conditions d'utilisation</a><a href="/faq.html">FAQ</a><a href="/blog/">Blog</a><a href="/">SkyFactory</a>`;
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -224,8 +278,9 @@ ${headHtml(o)}
 <main class="wrap${o.legal ? " legal" : ""}">
 ${o.crumbs || ""}
 ${o.body}
-<footer class="foot"><span>${esc(svc.name)} · SkyFactory</span>${o.isGlobal ? `<a href="/cgu.html">CGU</a><a href="/reglement.html">Règlement</a><a href="/conditions.html">Conditions d'utilisation</a><a href="/privacy.html">Confidentialité</a>` : `<a href="${svc.home}">Accueil ${esc(svc.name)}</a><a href="${svc.home}cgu.html">CGU</a><a href="${svc.home}reglement.html">Règlement</a><a href="${svc.home}conditions.html">Conditions d'utilisation</a><a href="/">SkyFactory</a>`}</footer>
+<footer class="foot"><span>${esc(svc.name)} · SkyFactory</span>${footLinks}</footer>
 </main>
+<script src="/feedback-widget.js" defer></script>
 </body>
 </html>`;
 }
@@ -242,7 +297,7 @@ const FILM_STATUS = { development: "En développement", preproduction: "Pré-pro
 function publicFilms() {
   let list = [];
   try { list = deps.getActingProjects() || []; } catch (e) { list = []; }
-  return list.filter((p) => p && p.visibility === "public");
+  return list.filter((p) => p && (p.visibility === "public" || p.visibility === "soon"));
 }
 function filmKey(p) {
   return slugify(p.slug || p.title || "film") + "-" + String(p.id || "").slice(0, 8);
@@ -278,53 +333,98 @@ function castNames(p) {
 function renderFilmPage(p) {
   const svc = SERVICE_PAGES.acting;
   const url = filmUrl(p);
+  const soon = p.visibility === "soon";
   const title = p.title || "Film sans titre";
   const genre = p.genre || "";
-  const statut = FILM_STATUS[p.status] || p.status || "En développement";
+  const realStatus = FILM_STATUS[p.status] || p.status || "En développement";
+  const statut = soon ? "Bientôt disponible" : realStatus;
   const names = castNames(p);
   const synopsis = String(p.synopsis || "").trim();
-  const descAuto = synopsis || `${title} : film${genre ? " " + genre : ""} (${statut})${p.directorName ? " réalisé par " + p.directorName : ""} sur Acting Studio, la plateforme de création cinématographique de SkyFactory.`;
+  const descAuto = synopsis || `${title} : film${genre ? " " + genre : ""} (${soon ? "bientôt disponible" : statut})${p.directorName ? " réalisé par " + p.directorName : ""} sur Acting Studio, la plateforme de création cinématographique de SkyFactory.`;
   const metaDesc = truncate(descAuto, 158);
-  const pageTitle = `${title} — Film Acting Studio | SkyFactory`;
+  const pageTitle = `${title} — ${soon ? "Bientôt disponible — " : ""}Film Acting Studio | SkyFactory`;
   const created = p.createdAt ? new Date(p.createdAt) : null;
   const createdTxt = created && !isNaN(created) ? created.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
-  const thumb = p.thumbnail && /^\/acting\//.test(String(p.thumbnail)) ? String(p.thumbnail) : "";
+  const thumb = p.thumbnail && /^(\/acting\/|https?:\/\/)/i.test(String(p.thumbnail)) ? String(p.thumbnail) : "";
+  const videos = publicVideos(p);
+  const trailer = videos.find((v) => String(v.kind || "").toLowerCase() === "trailer");
+  const posterLd = thumb ? imageObject(thumb, {
+    caption: `Affiche du film « ${title} »`,
+    creator: p.directorName ? { "@type": "Person", name: p.directorName } : ORG_REF,
+    creditText: `Affiche du film « ${title} » — Acting Studio (SkyFactory)`,
+    copyrightNotice: `© SkyFactory — Acting Studio`,
+  }) : undefined;
+  const videosLd = videos.map((v) => videoLd(v, url, thumb));
   const movieLd = {
-    "@context": "https://schema.org",
     "@type": "Movie",
+    "@id": BASE + url + "#movie",
     name: title,
     url: BASE + url,
-    description: synopsis || descAuto,
+    description: descAuto,
     inLanguage: "fr-FR",
     genre: genre || undefined,
-    image: thumb ? BASE + thumb : undefined,
+    image: posterLd,
     dateCreated: created && !isNaN(created) ? created.toISOString() : undefined,
     director: p.directorName ? { "@type": "Person", name: p.directorName } : undefined,
     actor: names.slice(0, 15).map((n) => ({ "@type": "Person", name: n })),
-    publisher: { "@type": "Organization", name: "SkyFactory", url: BASE + "/" },
+    publisher: ORG_REF,
+    trailer: trailer ? videosLd[videos.indexOf(trailer)] : undefined,
+    video: videosLd.length ? videosLd : undefined,
   };
-  const bcLd = breadcrumbLd([
-    { name: "SkyFactory", url: "/" },
-    { name: "Acting Studio", url: "/acting/" },
-    { name: "Films disponibles", url: "/acting/films" },
-    { name: title, url },
-  ]);
+  const pageLd = {
+    "@type": "WebPage",
+    "@id": BASE + url + "#page",
+    url: BASE + url,
+    name: pageTitle,
+    description: metaDesc,
+    inLanguage: "fr-FR",
+    isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" },
+    primaryImageOfPage: posterLd,
+    mainEntity: { "@id": BASE + url + "#movie" },
+  };
+  const graphLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageLd,
+      movieLd,
+      ...videosLd.map((v, i) => Object.assign({ "@id": BASE + url + "#video-" + (i + 1) }, v)),
+      breadcrumbLd([
+        { name: "SkyFactory", url: "/" },
+        { name: "Acting Studio", url: "/acting/" },
+        { name: "Films disponibles", url: "/acting/films" },
+        { name: title, url },
+      ]),
+    ],
+  };
+  const videoBlocks = videos.map((v, i) => {
+    const vName = v.name || v.originalName || "Vidéo";
+    const label = ["trailer"].includes(String(v.kind || "").toLowerCase()) ? "Bande-annonce" : String(v.kind || "").toLowerCase() === "casting" ? "Vidéo de casting" : String(v.kind || "").toLowerCase() === "faq" ? "FAQ" : "Vidéo";
+    return `<div class="card">
+  <h3>${esc(vName)}</h3>
+  <p class="badge">${esc(label)}</p>
+  ${v.description ? `<p>${esc(v.description)}</p>` : ""}
+  <video controls preload="metadata" playsinline ${thumb ? `poster="${esc(absUrl(thumb))}"` : ""} src="${esc(absUrl(v.url))}" style="width:100%;border-radius:12px;border:1px solid ${svc.border};background:#000">Votre navigateur ne lit pas la vidéo.</video>
+</div>`;
+  }).join("\n");
   const body = `
 ${crumbsHtml([{ name: "SkyFactory", url: "/" }, { name: "Acting Studio", url: "/acting/" }, { name: "Films", url: "/acting/films" }, { name: title }])}
 <h1>${esc(title)}</h1>
-<div class="meta">${genre ? `<span>🎭 ${esc(genre)}</span>` : ""}<span>📌 ${esc(statut)}</span>${p.directorName ? `<span>🎬 Réalisation : ${esc(p.directorName)}</span>` : ""}${names.length ? `<span>👥 ${names.length} acteur(s)</span>` : ""}${createdTxt ? `<span>📅 ${esc(createdTxt)}</span>` : ""}</div>
-${thumb ? `<img class="thumb" src="${esc(thumb)}" alt="${esc(title)} — Acting Studio" loading="lazy">` : ""}
+<div class="meta">${soon ? `<span>🕒 Bientôt disponible</span>` : ""}${genre ? `<span>🎭 ${esc(genre)}</span>` : ""}<span>📌 ${esc(statut)}</span>${p.directorName ? `<span>🎬 Réalisation : ${esc(p.directorName)}</span>` : ""}${names.length ? `<span>👥 ${names.length} acteur(s)</span>` : ""}${createdTxt ? `<span>📅 ${esc(createdTxt)}</span>` : ""}</div>
+${thumb ? `<figure style="margin:0 0 1.1rem"><img class="thumb" src="${esc(thumb)}" alt="Affiche du film ${esc(title)} — Acting Studio" loading="eager" width="900" height="506"><figcaption style="font-size:.78rem;color:#94a3b8;margin-top:.35rem">Affiche du film « ${esc(title)} » — Acting Studio, SkyFactory.</figcaption></figure>` : ""}
 <div class="card">
   <h2>Synopsis</h2>
   <p>${esc(synopsis || `« ${title} » est un projet ${genre ? "de genre " + genre.toLowerCase() : "cinématographique"} ${statut.toLowerCase()}${p.directorName ? ", réalisé par " + p.directorName : ""}, créé avec Acting Studio. Retrouvez ce film et ses informations sur Acting Studio, la plateforme de création cinématographique de SkyFactory.`)}</p>
+${soon ? `<p><strong>Bientôt disponible :</strong> ce film est présenté en avant-première publique sur Acting Studio. Sa sortie complète sera annoncée prochainement.</p>` : ""}
 </div>
+${videoBlocks ? `<h2>Bandes-annonces et vidéos publiques</h2>${videoBlocks}` : ""}
 ${names.length ? `<h2>Casting</h2><p>${names.map((n) => esc(n)).join(" · ")}</p>` : ""}
 <h2>À propos de ce film</h2>
-<p>${esc(`« ${title} » est référencé dans la liste des films publics d'Acting Studio. Sa fiche présente son genre, son statut de production${p.directorName ? ", son réalisateur" : ""} et son équipe de tournage. Les films publics peuvent être découverts par tous les visiteurs et par les moteurs de recherche.`)}</p>
+<p>${esc(`« ${title} » est référencé dans la liste des films publics d'Acting Studio. Sa fiche présente son genre, son statut de production${p.directorName ? ", son réalisateur" : ""} et son équipe de tournage. Les films publics et « bientôt disponibles » peuvent être découverts par tous les visiteurs et par les moteurs de recherche.`)}</p>
 <div class="cta">
   <a class="primary" href="/acting/login.html">Rejoindre Acting Studio</a>
   <a href="/acting/films">Tous les films</a>
-  <a href="/acting/">Accueil Acting Studio</a>
+  <a href="/blog/">Blog SkyFactory</a>
+  <a href="/faq.html">FAQ</a>
 </div>`;
   return shell({
     svc,
@@ -332,7 +432,7 @@ ${names.length ? `<h2>Casting</h2><p>${names.map((n) => esc(n)).join(" · ")}</p
     title: pageTitle,
     description: metaDesc,
     ogType: "video.movie",
-    jsonLd: movieLd,
+    jsonLd: graphLd,
     nav: [
       { url: "/acting/", label: "Accueil" },
       { url: "/acting/films", label: "Films" },
@@ -800,12 +900,128 @@ function sitemapUrls() {
   }
   return urls;
 }
+// Images à déclarer dans le sitemap (logo SkyFactory, visuels services, affiches de films, articles).
+function sitemapImages(u) {
+  const out = [];
+  const add = (loc, title, caption) => { if (loc && !out.some((x) => x.loc === loc)) out.push({ loc, title: title || "", caption: caption || "" }); };
+  if (u === BASE + "/") {
+    add(BASE + "/favicon-192.png", "Logo SkyFactory", "Logo officiel SkyFactory");
+    add(BASE + "/og-image.png", "SkyFactory — site, bot, service et hébergement", "Visuel SkyFactory");
+    add(BASE + "/acting/icon-512.png", "Logo Acting Studio", "Logo Acting Studio par SkyFactory");
+  }
+  if (u.startsWith(BASE + "/acting") || u.includes("/acting/")) {
+    add(BASE + "/acting/icon-512.png", "Logo Acting Studio", "Logo Acting Studio par SkyFactory");
+    add(BASE + "/acting/og-image.png", "Acting Studio — création cinématographique", "Visuel Acting Studio");
+  }
+  if (u.startsWith(BASE + "/skybot")) add(BASE + "/skybot/og-image.png", "SkyBot Tournament", "Visuel SkyBot Tournament");
+  if (u.startsWith(BASE + "/mail")) add(BASE + "/skymail/og-image.png", "SkyMail", "Visuel SkyMail");
+  if (u.startsWith(BASE + "/skypointy")) add(BASE + "/skypointy/og-image.png", "Skypointy", "Visuel Skypointy");
+  if (u.startsWith(BASE + "/acting/film/")) {
+    const key = u.slice((BASE + "/acting/film/").length);
+    const film = findFilm(key);
+    if (film && film.thumbnail && /^(\/acting\/|https?:\/\/)/i.test(String(film.thumbnail))) add(absUrl(film.thumbnail), `Affiche du film ${film.title || ""}`.trim(), `Affiche du film « ${film.title || "Film"} » — Acting Studio`);
+  }
+  if (u === BASE + "/acting/films") {
+    for (const f of publicFilms()) {
+      if (f.thumbnail && /^(\/acting\/|https?:\/\/)/i.test(String(f.thumbnail))) add(absUrl(f.thumbnail), `Affiche du film ${f.title || ""}`.trim(), `Affiche du film « ${f.title || "Film"} » — Acting Studio`);
+    }
+  }
+  if (u.startsWith(BASE + "/blog/")) {
+    const slug = u.slice((BASE + "/blog/").length).replace(/\.html$/, "");
+    const img = { "acting-studio-creer-un-film": "/acting/og-image.png", "skybot-organiser-un-tournoi-discord": "/skybot/og-image.png", "skypointy-gagner-des-points": "/skypointy/og-image.png" }[slug];
+    if (img) add(BASE + img, "Article SkyFactory", "Illustration de l'article SkyFactory");
+  }
+  return out;
+}
 function sitemapXml() {
   const urls = sitemapUrls();
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${xesc(u)}</loc></url>`).join("\n")}\n</urlset>\n`;
+  const rows = urls.map((u) => {
+    const imgs = sitemapImages(u).map((im) => `    <image:image><image:loc>${xesc(im.loc)}</image:loc>${im.title ? `<image:title>${xesc(im.title)}</image:title>` : ""}${im.caption ? `<image:caption>${xesc(im.caption)}</image:caption>` : ""}</image:image>`).join("\n");
+    return `  <url>\n    <loc>${xesc(u)}</loc>${imgs ? "\n" + imgs : ""}\n  </url>`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${rows}\n</urlset>\n`;
 }
+function eventList() {
+  let raw = [];
+  try { raw = deps.getEvents() || []; } catch (e) { raw = []; }
+  return raw.filter((ev) => ev && ev.name && ev.startAt && !isNaN(new Date(ev.startAt)))
+    .sort((a, b) => new Date(b.startAt) - new Date(a.startAt));
+}
+function renderEventsPage() {
+  const svc = SKYFACTORY;
+  const url = "/evenements.html";
+  const events = eventList();
+  const now = Date.now();
+  const title = "Événements — Tournois et rendez-vous SkyFactory";
+  const description = "Découvrez les tournois et événements SkyFactory : SkyBot Tournament, tournois Matcherino et rendez-vous de la communauté.";
+  const clean = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const cards = events.map((ev) => {
+    const d = new Date(ev.startAt);
+    const dateTxt = d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const st = String(ev.status || "").toLowerCase();
+    const label = d.getTime() > now ? "À venir" : st === "in-progress" ? "En cours" : st === "complete" ? "Terminé" : "Passé";
+    const desc = truncate(clean(ev.description) || `${ev.name} : tournoi ${ev.game || "gaming"} organisé avec SkyBot Tournament et Matcherino.`, 220);
+    const href = /^https?:\/\//i.test(String(ev.url || "")) ? ev.url : (/^https?:\/\//i.test(String(ev.adminUrl || "")) ? ev.adminUrl : null);
+    return `<article class="card">
+  <span class="badge">${esc(label)}${ev.game ? " · " + esc(ev.game) : ""}</span>
+  <h2 style="margin-top:.5rem">${esc(ev.name.trim())}</h2>
+  <p class="meta-line"><strong>Date :</strong> ${esc(dateTxt)}</p>
+  <p>${esc(desc)}</p>
+  ${href ? `<p><a href="${esc(href)}" rel="noopener nofollow" target="_blank">Voir l'événement sur Matcherino →</a></p>` : ""}
+</article>`;
+  }).join("\n");
+  const eventsLd = events.map((ev) => {
+    const st = String(ev.status || "").toLowerCase();
+    const desc = truncate(clean(ev.description) || `${ev.name} : événement gaming SkyFactory.`, 300);
+    return {
+      "@type": "Event",
+      "@id": BASE + url + "#event-" + encodeURIComponent(String(ev.id || ev.name)),
+      name: String(ev.name).trim(),
+      startDate: new Date(ev.startAt).toISOString(),
+      description: desc,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+      location: { "@type": "VirtualLocation", url: /^https?:\/\//i.test(String(ev.url || "")) ? ev.url : BASE + "/skybot/" },
+      image: [BASE + "/skybot/og-image.png"],
+      organizer: ORG_REF,
+      performer: undefined,
+      about: ev.game ? { "@type": "Thing", name: ev.game } : undefined,
+      isAccessibleForFree: ev.entryFee === 0 ? true : undefined,
+      url: /^https?:\/\//i.test(String(ev.url || "")) ? ev.url : BASE + url,
+    };
+  });
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "CollectionPage", "@id": BASE + url + "#page", url: BASE + url, name: title, description, inLanguage: "fr-FR", isPartOf: { "@type": "WebSite", name: "SkyFactory", url: BASE + "/" }, mainEntity: { "@type": "ItemList", numberOfItems: events.length, itemListElement: events.map((ev, i) => ({ "@type": "ListItem", position: i + 1, name: String(ev.name).trim(), url: BASE + url + "#event-" + encodeURIComponent(String(ev.id || ev.name)) })) } },
+      ...eventsLd,
+      breadcrumbLd([{ name: "SkyFactory", url: "/" }, { name: "Événements", url }]),
+    ],
+  };
+  const body = `
+${crumbsHtml([{ name: "SkyFactory", url: "/" }, { name: "Événements" }])}
+<h1>Événements SkyFactory</h1>
+<p class="lead">Tournois et rendez-vous de la communauté SkyFactory : événements Matcherino organisés avec SkyBot Tournament.</p>
+${cards || `<div class="card"><p>Aucun événement publié pour le moment. Les prochains tournois seront annoncés ici et sur SkyBot Tournament.</p></div>`}
+<div class="cta">
+  <a class="primary" href="/skybot/">Découvrir SkyBot Tournament</a>
+  <a href="/blog/">Lire le blog</a>
+  <a href="/faq.html">FAQ</a>
+</div>`;
+  return shell({ svc, url, title, description, isGlobal: true, jsonLd: graph, body });
+}
+
 function searchDocs() {
   const docs = [];
+  docs.push({
+    url: "/evenements.html",
+    title: "Événements — Tournois et rendez-vous SkyFactory",
+    description: "Tournois et événements SkyFactory : tournois Matcherino et rendez-vous de la communauté.",
+    keywords: "événements evenements tournois matcherino skybot événement gaming",
+    headings: "Événements SkyFactory tournois",
+    text: "événements tournois matcherino skybot " + eventList().map((ev) => `${ev.name} ${ev.game || ""}`).join(" "),
+    service: "skyfactory",
+  });
   // Pages légales par service
   for (const key of Object.keys(SERVICE_PAGES)) {
     const svc = SERVICE_PAGES[key];
@@ -901,6 +1117,9 @@ function initAutoPages(app, d) {
     }
   }
 
+  // Événements (tournois Matcherino publics)
+  app.get("/evenements.html", (req, res) => sendHtml(res, renderEventsPage()));
+
   // Skypointy — partenaires de sondages
   app.get("/skypointy/partenaires/index.html", (req, res) => res.redirect(301, "/skypointy/partenaires/"));
   app.get("/skypointy/partenaires/", (req, res) => {
@@ -948,6 +1167,10 @@ module.exports = {
   renderPartnersIndex,
   renderRewardsIndex,
   renderLegalPage,
+  renderEventsPage,
+  eventList,
+  videoIsPublic,
+  publicVideos,
   SERVICE_PAGES,
   SERVICE_LEGAL,
   LEGAL_TYPES,

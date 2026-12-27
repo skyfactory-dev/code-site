@@ -287,5 +287,6 @@ const tok=localStorage.getItem('token');
 if(tok){fetch('/api/me',{headers:{Authorization:'Bearer '+tok}}).then(r=>r.json()).then(d=>{if(d.success)doRedirectWithActivation(d.user,'/skybot/admin.html','/skybot/dashboard.html','skybot');else localStorage.clear();}).catch(()=>{});}
 </script>
 <script src="/lang.js"></script>
+<script src="/feedback-widget.js" defer></script>
 </body>
 </html>
