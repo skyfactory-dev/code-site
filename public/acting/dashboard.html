@@ -172,7 +172,6 @@ body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-hei
     <button class="nav-item" id="nav-votes" onclick="showPage('votes')"><span class="nav-icon">🗳️</span>Votes</button>
     <button class="nav-item" id="nav-appointments" onclick="showPage('appointments')"><span class="nav-icon">📅</span>RDV Tournage</button>
     <div class="nav-sep"></div>
-    <button class="nav-item" id="nav-android" onclick="showPage('android')"><span class="nav-icon">📱</span>App Android</button>
     <button class="nav-item" id="nav-notes" onclick="location.href='/acting/notes.html'"><span class="nav-icon">📄</span>Notes de version</button>
     <div class="nav-sep"></div>
     <button class="nav-item nav-exit" id="btn-nav-logout" onclick="logout()"><span class="nav-icon">🚪</span>Déconnexion</button>
@@ -384,72 +383,6 @@ body{font-family:'Inter',sans-serif;background:var(--dark);color:#e2e8f0;min-hei
           <button class="btn-gold" id="btn-redeem-code" onclick="redeemCode()">Valider</button>
         </div>
         <div id="code-msg" style="font-size:.75rem;margin-top:.5rem;display:none"></div>
-      </div>
-    </div>
-
-    <!-- ═══ APPLICATION ANDROID ═══ -->
-    <div class="page" id="page-android">
-      <h2 style="font-size:1.15rem;font-weight:800;color:#f1f5f9;margin-bottom:1.25rem">📱 Application Android</h2>
-
-      <!-- Bannière hero -->
-      <div style="background:linear-gradient(135deg,rgba(220,160,30,.12),rgba(180,50,220,.08));border:1px solid rgba(220,160,30,.2);border-radius:18px;padding:1.75rem 1.5rem;margin-bottom:1.25rem;text-align:center">
-        <div style="font-size:2.5rem;margin-bottom:.65rem">🎬📱</div>
-        <div style="font-size:1.1rem;font-weight:800;color:#f1f5f9;margin-bottom:.45rem">Acting Studio — App Android</div>
-        <p style="font-size:.82rem;color:#94a3b8;line-height:1.7;max-width:380px;margin:0 auto .85rem">Filmez directement depuis votre téléphone, envoyez les vidéos au serveur et gérez vos productions en déplacement.</p>
-        <div id="android-dl-wrap">
-          <a href="/acting/" id="btn-dl-apk" style="display:inline-flex;align-items:center;gap:.6rem;background:rgba(220,160,30,.15);border:1px solid rgba(220,160,30,.35);color:#dca01e;text-decoration:none;font-size:.88rem;font-weight:800;padding:.75rem 1.5rem;border-radius:12px">
-            ⬇️ Télécharger l'APK
-          </a>
-          <div style="font-size:.7rem;color:#475569;margin-top:.55rem" id="android-version-info">Chargement…</div>
-        </div>
-      </div>
-
-      <!-- Fonctionnalités -->
-      <div class="card">
-        <div class="card-head"><div class="card-title">✨ Fonctionnalités</div></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.65rem;margin-top:.25rem">
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🎥</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Filmer</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Tournez directement depuis votre téléphone</div></div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📤</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Envoi auto</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Vidéos envoyées automatiquement au serveur</div></div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📺</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Visionnage</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Regardez les prises en temps réel</div></div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🗂️</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Fichiers</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Accédez à toutes vos vidéos enregistrées</div></div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">📅</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Calendrier</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Consultez le planning de tournage</div></div>
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.85rem;text-align:center"><div style="font-size:1.4rem;margin-bottom:.35rem">🔔</div><div style="font-size:.78rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem">Notifications</div><div style="font-size:.7rem;color:#64748b;line-height:1.5">Alertes pour les rendez-vous et annonces</div></div>
-        </div>
-      </div>
-
-      <!-- Prérequis -->
-      <div class="card">
-        <div class="card-head"><div class="card-title">📋 Prérequis d'installation</div></div>
-        <ul style="margin:0;padding-left:1.1rem;font-size:.82rem;color:#94a3b8;line-height:2">
-          <li>Android <strong style="color:#f1f5f9">8.0+</strong> (Oreo ou supérieur)</li>
-          <li>Autoriser l'installation depuis sources inconnues dans les paramètres</li>
-          <li>Connexion internet requise pour la synchronisation</li>
-          <li>Accès caméra et stockage nécessaires</li>
-        </ul>
-      </div>
-
-      <!-- Avis / idées bêta -->
-      <div class="card" id="beta-feedback-card">
-        <div class="card-head"><div class="card-title">💡 Aidez-nous à améliorer Acting Studio</div></div>
-        <p style="font-size:.78rem;color:#64748b;line-height:1.6;margin-bottom:.8rem">Acting Studio est en <strong style="color:#dca01e">bêta v0.65</strong>. Signalez un bug ou proposez une idée : chaque avis est lu par l'équipe.</p>
-        <div class="field"><label>Votre message *</label><textarea id="beta-msg" rows="3" placeholder="Ex : le bouton X ne marche pas… / j'aimerais pouvoir…"></textarea></div>
-        <div class="field"><label>Email de contact (optionnel)</label><input type="email" id="beta-email" placeholder="vous@exemple.com"></div>
-        <div style="display:flex;justify-content:flex-end;align-items:center;gap:.65rem;flex-wrap:wrap">
-          <div id="beta-note" style="font-size:.75rem;flex:1"></div>
-          <button class="btn-gold" onclick="submitBetaFeedback()">Envoyer mon avis →</button>
-        </div>
-      </div>
-
-      <!-- Guide d'installation -->
-      <div class="card">
-        <div class="card-head"><div class="card-title">🔧 Guide d'installation</div></div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;margin-top:.25rem">
-          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">1</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Télécharger l'APK</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Cliquez sur le bouton de téléchargement ci-dessus.</div></div></div>
-          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">2</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Autoriser les sources inconnues</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Paramètres → Sécurité → Sources inconnues → Activer.</div></div></div>
-          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">3</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Ouvrir le fichier APK</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Ouvrez le fichier téléchargé depuis le gestionnaire de fichiers.</div></div></div>
-          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">4</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Installer</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Suivez les étapes d'installation Android.</div></div></div>
-          <div style="display:flex;align-items:flex-start;gap:.75rem"><div style="background:rgba(220,160,30,.15);color:#dca01e;font-weight:800;font-size:.78rem;border-radius:8px;padding:.3rem .6rem;min-width:1.6rem;text-align:center;flex-shrink:0">5</div><div><div style="font-size:.82rem;font-weight:700;color:#f1f5f9">Connexion</div><div style="font-size:.75rem;color:#64748b;margin-top:.15rem">Utilisez vos identifiants Acting Studio pour vous connecter.</div></div></div>
-        </div>
       </div>
     </div>
 
@@ -724,11 +657,9 @@ function showPage(name){
   if(name==='votes')loadVotes();
   if(name==='myactor')loadMyActor();
   if(name==='logs')loadLogs();
-  if(name==='android'){loadAndroidInfo();loadBetaEmail();}
   if(name==='appointments')loadAppointments();
   if(name==='points')loadPoints();
   if(name==='films')loadFilms();
-  if(name==='android')loadAndroidInfo();
   if(name==='accounts')loadAccounts();
 }
 function logout(){localStorage.removeItem('acting_token');localStorage.removeItem('acting_user');window.location.href='/acting/login.html';}
@@ -788,7 +719,7 @@ function logout(){localStorage.removeItem('acting_token');localStorage.removeIte
 
   // Naviguer vers le hash URL (ou films par défaut)
   const startPage = (location.hash||'').replace('#','') || 'films';
-  const validPages = ['films','home','projects','scripts','accounts','myactor','logs','votes','appointments','points','android'];
+  const validPages = ['films','home','projects','scripts','accounts','myactor','logs','votes','appointments','points'];
   showPage(validPages.includes(startPage) ? startPage : 'films');
   loadHomeStats();
 
@@ -1781,35 +1712,6 @@ function dismissNotes(){
   closeModal('modal-notes');
 }
 
-// ── ANDROID ──
-async function loadAndroidInfo(){
-  try {
-    const d = await api('/api/acting/android/version');
-    const info = document.getElementById('android-version-info');
-    const btn = document.getElementById('btn-dl-apk');
-    if(d && d.available){
-      if(info) info.textContent = `v${d.version} · Android ${d.minAndroid}+ · ${Math.round(d.size/1024)} Ko`;
-        if(btn){
-          btn.style.opacity='1';
-          btn.style.pointerEvents='auto';
-          btn.href = '/acting/';
-          btn.textContent = '⬇️ Télécharger l\'APK';
-        }
-      } else {
-        if(info) info.textContent = 'APK bientôt disponible — version en cours de développement';
-        if(btn){
-          btn.style.opacity='0.45';
-          btn.style.pointerEvents='none';
-          btn.href = '#';
-          btn.textContent='⏳ Pas encore disponible';
-        }
-      }
-    } catch(e){
-      console.warn('Android info error',e);
-      const info = document.getElementById('android-version-info');
-      if(info) info.textContent = 'Impossible de vérifier l\'APK pour le moment.';
-    }
-}
 </script>
 
 <!-- Notes de version v0.65 -->

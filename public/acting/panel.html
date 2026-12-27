@@ -542,7 +542,7 @@ body{background:#080611;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-seri
       <div class="card" style="text-align:center;padding:2.5rem">
         <div style="font-size:2.5rem;margin-bottom:.75rem">📡</div>
         <div style="font-size:.95rem;font-weight:800;color:#f1f5f9;margin-bottom:.5rem">Aucun tournage en direct</div>
-        <div style="font-size:.82rem;color:#64748b;line-height:1.65;margin-bottom:1.5rem;max-width:380px;margin-left:auto;margin-right:auto">N'importe quel membre du film (réalisateur, acteur ou équipe technique) peut démarrer un tournage en direct depuis cette page ou l'application Android. L'équipe suit le flux vidéo en temps réel.</div>
+        <div style="font-size:.82rem;color:#64748b;line-height:1.65;margin-bottom:1.5rem;max-width:380px;margin-left:auto;margin-right:auto">N'importe quel membre du film (réalisateur, acteur ou équipe technique) peut démarrer un tournage en direct depuis cette page. L'équipe suit le flux vidéo en temps réel.</div>
         <button id="btn-start-live" class="btn-gold" onclick="openStartLive()" style="display:none">🔴 Démarrer un live</button>
       </div>
     </div>
@@ -1816,7 +1816,7 @@ function renderVideos(list){
         <div class="video-actions">
           <button class="video-act-btn" onclick="openRenameVideo('${esc(v.id)}','${esc(v.name||v.originalName)}','${esc(v.sceneId||'')}','${esc(v.description||'')}')">✏️ Renommer</button>
           ${(isDirector||isAdmin||v.uploadedBy===me.id)?`<button class="video-act-btn" onclick="toggleVideoVisibility('${esc(v.id)}','${v.visibility==='public'?'private':'public'}')">${v.visibility==='public'?'🔒 Rendre privée':'🌍 Rendre publique'}</button>`:''}
-          <a class="video-act-btn" href="${esc(v.url)}" download style="text-decoration:none">⬇️ DL</a>
+          <a class="video-act-btn" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none">▶ Ouvrir</a>
           ${(isDirector||isAdmin||v.uploadedBy===me.id)?`<button class="video-act-btn danger" onclick="deleteVideo('${esc(v.id)}')">🗑️</button>`:''}
         </div>
       </div>`;

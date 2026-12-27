@@ -111,9 +111,25 @@ const GONE_DOWNLOADS = [
 ];
 // Tout le dossier de téléchargements (y compris /downloads/... resté sur le
 // serveur après le retrait des fichiers) répond 410 Gone, jamais 404/200.
+// Tout fichier de logiciel (APK, archive d'extension, exécutable...) répond
+// aussi 410 Gone, même s'il restait sur le serveur dans un autre dossier.
+const GONE_SOFTWARE_EXT =
+  /\.(apk|aab|apks|xapk|zip|rar|7z|tar|tgz|gz|bz2|xz|crx|xpi|exe|msi|msp|dmg|pkg|deb|rpm|jar|bat|cmd|ps1|vbs|scr|com|dll|iso|img|bin|appimage)$/i;
 app.use((req, res, next) => {
-  const p = req.path;
-  if (p === "/download" || p === "/downloads" || p.startsWith("/download/") || p.startsWith("/downloads/")) {
+  let p = req.path || "/";
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+    /* chemin invalide : on garde le chemin brut */
+  }
+  p = p.toLowerCase();
+  if (
+    p === "/download" ||
+    p === "/downloads" ||
+    p.startsWith("/download/") ||
+    p.startsWith("/downloads/") ||
+    GONE_SOFTWARE_EXT.test(p)
+  ) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
     return res.status(410).type("text/plain").send("Téléchargement retiré définitivement.");
   }
