@@ -187,6 +187,36 @@ app.use((req, res, next) => {
   }
   next();
 });
+// Anciennes affiches Acting (/acting/uploads/...) : si le fichier local existe
+// encore, on le copie dans Turso avant de le servir (migration automatique).
+// Si le disque a été effacé, l'image est relue depuis Turso.
+app.get("/acting/uploads/:name", async (req, res, next) => {
+  const name = String(req.params.name || "");
+  if (!/^[a-zA-Z0-9._-]+$/.test(name) || name.includes("..")) return next();
+  const ext = path.extname(name).toLowerCase();
+  const mime = ACTING_POSTER_MIME_BY_EXT[ext];
+  if (!mime) return next();
+  const localPath = path.join(__dirname, "public", "acting", "uploads", name);
+  try {
+    if (fs.existsSync(localPath)) {
+      if (tursoPostersAvailable()) {
+        try {
+          await saveActingPoster(ACTING_POSTER_LEGACY_PREFIX + name, fs.readFileSync(localPath), mime);
+        } catch (e) {
+          console.error("❌ Migration affiche vers Turso:", e.message);
+        }
+      }
+      return next(); // express.static sert le fichier local
+    }
+    if (tursoPostersAvailable()) {
+      const data = await readActingPoster(ACTING_POSTER_LEGACY_PREFIX + name);
+      if (data && sendActingPoster(res, data)) return;
+    }
+  } catch (e) {
+    console.error("❌ Lecture affiche:", e.message);
+  }
+  next();
+});
 app.use(express.static("public"));
 
 // Skweby PW — Chromium/Playwright (routes /pw/* : état, onglets, navigation,
@@ -245,6 +275,10 @@ const PERSISTENT_STORE_TABLE = "app_json_store";
 // périmée (utilisateurs/acteurs absents au chargement). Acting lit et écrit
 // désormais sa propre table, restaurée en priorité au démarrage.
 const ACTING_STORE_TABLE = "acting_store";
+// Affiches Acting : images stockées dans Turso (le disque de l'hébergeur est
+// effacé à chaque redémarrage). Table dédiée, créée automatiquement comme
+// acting_store : storage_key / data (data URL base64) / updated_at.
+const ACTING_POSTER_TABLE = "acting_posters";
 const STORE_TABLES = new Set([PERSISTENT_STORE_TABLE, ACTING_STORE_TABLE]);
 // Stockage persistant cloud : Turso (libsql) en priorité, sinon PostgreSQL (Replit),
 // sinon null → base JSON locale (le serveur démarre quand même).
@@ -258,7 +292,7 @@ const envFileGet = (k) => {
 };
 const persistentPool =
   envFileGet("TURSO_DATABASE_URL") && envFileGet("TURSO_AUTH_TOKEN")
-    ? createTursoPool(envFileGet("TURSO_DATABASE_URL"), envFileGet("TURSO_AUTH_TOKEN"), { extraTables: [ACTING_STORE_TABLE] })
+    ? createTursoPool(envFileGet("TURSO_DATABASE_URL"), envFileGet("TURSO_AUTH_TOKEN"), { extraTables: [ACTING_STORE_TABLE, ACTING_POSTER_TABLE] })
     : envFileGet("DATABASE_URL")
       ? new Pool({ connectionString: envFileGet("DATABASE_URL"), max: 5 })
       : null;
@@ -328,6 +362,81 @@ function schedulePersistentWrite(storageKey, getValue, table = PERSISTENT_STORE_
       }
     });
   persistentWriteQueues.set(storageKey, next);
+}
+
+// ── Affiches Acting : stockage persistant dans Turso ──
+// Les images sont enregistrées en data URL base64 dans acting_posters et
+// servies par /acting/poster/:id. Les anciennes affiches restées dans
+// public/acting/uploads sont migrées vers Turso au premier accès.
+const ACTING_POSTER_KEY_PREFIX = "poster:";
+const ACTING_POSTER_LEGACY_PREFIX = "legacy:";
+const ACTING_POSTER_MIME_BY_EXT = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+};
+function actingPosterExtFromMime(mime) {
+  const m = String(mime || "").toLowerCase();
+  if (m === "image/png") return ".png";
+  if (m === "image/webp") return ".webp";
+  if (m === "image/gif") return ".gif";
+  if (m === "image/avif") return ".avif";
+  return ".jpg";
+}
+function tursoPostersAvailable() {
+  return !!(persistentPool && persistentPool.isTurso);
+}
+async function saveActingPoster(key, buffer, mime) {
+  const dataUrl = `data:${mime};base64,${Buffer.from(buffer).toString("base64")}`;
+  await persistentPool.query(
+    `INSERT INTO ${ACTING_POSTER_TABLE} (storage_key, data, updated_at)
+     VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (storage_key)
+     DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+    [key, dataUrl],
+  );
+  return dataUrl;
+}
+async function readActingPoster(key) {
+  const r = await persistentPool.query(
+    `SELECT data FROM ${ACTING_POSTER_TABLE} WHERE storage_key = $1`,
+    [key],
+  );
+  const d = r.rows[0] && r.rows[0].data;
+  if (typeof d === "string" && /^data:image\//i.test(d)) return d;
+  if (d && typeof d === "object" && typeof d.data === "string") return d.data;
+  return null;
+}
+function sendActingPoster(res, dataUrl) {
+  const m = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(String(dataUrl || ""));
+  if (!m) return false;
+  const buf = Buffer.from(m[2], "base64");
+  if (!buf.length) return false;
+  res.setHeader("Content-Type", m[1]);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  res.send(buf);
+  return true;
+}
+async function deleteActingPosterByUrl(url) {
+  if (!tursoPostersAvailable()) return;
+  const s = String(url || "");
+  let key = "";
+  let m = /^\/acting\/poster\/([a-zA-Z0-9-]{8,80})$/i.exec(s);
+  if (m) key = ACTING_POSTER_KEY_PREFIX + m[1];
+  if (!key) {
+    m = /^\/acting\/uploads\/([a-zA-Z0-9._-]+)$/i.exec(s);
+    if (m) key = ACTING_POSTER_LEGACY_PREFIX + m[1];
+  }
+  if (!key) return;
+  try {
+    await persistentPool.query(`DELETE FROM ${ACTING_POSTER_TABLE} WHERE storage_key = $1`, [key]);
+  } catch (e) {
+    console.error("❌ Suppression affiche Turso:", e.message);
+  }
 }
 
 async function initializePersistentStorage() {
@@ -5619,7 +5728,11 @@ app.put("/api/acting/projects/:id", requireActingAuth, (req, res) => {
   if (status) p.status = status;
   if (actors) p.actors = actors;
   if (visibility !== undefined && ["public", "soon", "actors", "private"].includes(visibility)) p.visibility = visibility;
-  if (thumbnail !== undefined) p.thumbnail = thumbnail;
+  if (thumbnail !== undefined && thumbnail !== p.thumbnail) {
+    const oldThumb = p.thumbnail;
+    p.thumbnail = thumbnail;
+    if (oldThumb) deleteActingPosterByUrl(oldThumb).catch(() => {});
+  }
   if (applicationsOpen !== undefined) p.applicationsOpen = applicationsOpen;
   p.updatedAt = Date.now();
   saveActingDB();
@@ -5633,6 +5746,7 @@ app.delete("/api/acting/projects/:id", requireActingAuth, (req, res) => {
     return res.status(403).json({ success: false, message: "Non autorisé" });
   actingAudit("film supprimé", p.title, au, req);
   actingDB.actingProjects = actingDB.actingProjects.filter((x) => x.id !== req.params.id);
+  if (p.thumbnail) deleteActingPosterByUrl(p.thumbnail).catch(() => {});
   saveActingDB();
   res.json({ success: true });
 });
@@ -5640,25 +5754,55 @@ app.delete("/api/acting/projects/:id", requireActingAuth, (req, res) => {
 // ── Upload thumbnail image ──
 const actingUploadDir = path.join(__dirname, 'public', 'acting', 'uploads');
 if (!fs.existsSync(actingUploadDir)) fs.mkdirSync(actingUploadDir, { recursive: true });
+const ACTING_POSTER_ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const multerActing = require('multer')({
   dest: actingUploadDir,
   limits: { fileSize: 8 * 1024 * 1024 }, // 8MB max
   fileFilter: (req, file, cb) => {
-    if (!file.mimetype.startsWith('image/')) return cb(new Error('Images uniquement'));
+    if (!ACTING_POSTER_ALLOWED_MIMES.has(String(file.mimetype || '').toLowerCase()))
+      return cb(new Error("Format d'image non pris en charge (JPG, PNG, WebP, GIF)."));
     cb(null, true);
   }
 });
-app.post("/api/acting/upload/thumbnail", requireActingAuth, (req, res, next) => {
-  multerActing.single('file')(req, res, (err) => {
+app.post("/api/acting/upload/thumbnail", requireActingAuth, (req, res) => {
+  multerActing.single('file')(req, res, async (err) => {
     if (err) return res.status(400).json({ success: false, message: err.message });
     if (!req.file) return res.status(400).json({ success: false, message: 'Aucun fichier' });
-    const ext = path.extname(req.file.originalname).toLowerCase() || '.jpg';
-    const newName = req.file.filename + ext;
-    const newPath = path.join(actingUploadDir, newName);
-    fs.renameSync(req.file.path, newPath);
-    const url = '/acting/uploads/' + newName;
-    res.json({ success: true, url });
+    const tmpPath = req.file.path;
+    const mime = String(req.file.mimetype || 'image/jpeg').toLowerCase();
+    try {
+      if (tursoPostersAvailable()) {
+        const id = uuidv4();
+        const buf = fs.readFileSync(tmpPath);
+        await saveActingPoster(ACTING_POSTER_KEY_PREFIX + id, buf, mime);
+        try { fs.unlinkSync(tmpPath); } catch {}
+        return res.json({ success: true, url: '/acting/poster/' + id });
+      }
+      // Sans Turso configuré (développement local uniquement) : fichier local.
+      const ext = actingPosterExtFromMime(mime);
+      const newName = req.file.filename + ext;
+      fs.renameSync(tmpPath, path.join(actingUploadDir, newName));
+      res.json({ success: true, url: '/acting/uploads/' + newName });
+    } catch (e) {
+      try { fs.unlinkSync(tmpPath); } catch {}
+      console.error("❌ Enregistrement affiche:", e.message);
+      res.status(500).json({ success: false, message: "Impossible d'enregistrer l'affiche dans le stockage persistant Turso." });
+    }
   });
+});
+// Affiche persistante servie depuis Turso (URL stable : /acting/poster/<id>).
+app.get("/acting/poster/:id", async (req, res) => {
+  const id = String(req.params.id || "");
+  if (!/^[a-zA-Z0-9-]{8,80}$/.test(id)) return res.status(404).end();
+  if (!tursoPostersAvailable()) return res.status(404).end();
+  try {
+    const data = await readActingPoster(ACTING_POSTER_KEY_PREFIX + id);
+    if (data && sendActingPoster(res, data)) return;
+  } catch (e) {
+    console.error("❌ Lecture affiche Turso:", e.message);
+    return res.status(502).end();
+  }
+  res.status(404).end();
 });
 
 // ── Scripts — actingDB ──
